@@ -359,7 +359,7 @@ for (const [tier, id, roll] of [
   [2, "chalk", 0.11],
 ] as const)
   test(
-    "終演の確定絵は払出を保ち、復元後は静止画になる " + id,
+    "終演は確定絵1枚と払出を最初から表示し、復元時は光らない " + id,
     async ({ page }, info) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await fixQuestionRoll(page, roll);
@@ -370,8 +370,18 @@ for (const [tier, id, roll] of [
       await page.reload();
       await page.click("#lowerPanel");
       const layer = page.locator("#tourStill [data-curtain][data-ready]");
+      const photo = page.locator("#tourStill img");
+      const glow = () =>
+        layer.evaluate((el) => getComputedStyle(el, "::after").animationName);
+      await expect(photo).toHaveCount(1);
+      await expect(photo).toHaveAttribute(
+        "src",
+        "./" + curtains[id].art + ".jpg",
+      );
       await expect(layer).toHaveAttribute("data-curtain", id);
-      await expect(layer).toHaveCSS("animation-name", "curtain-bloom");
+      await expect(layer).toHaveCSS("animation-name", "none");
+      await expect(layer).toHaveCSS("opacity", "1");
+      expect(await glow()).toBe("curtain-glow");
       await expect(page.locator("#tourValue")).toHaveText(
         tours[tier].paid + " 枚",
       );
@@ -380,8 +390,9 @@ for (const [tier, id, roll] of [
         .locator(".lcd")
         .screenshot({ path: info.outputPath(id + ".png") });
       await page.reload();
+      await expect(photo).toHaveCount(1);
       await expect(layer).toHaveAttribute("data-curtain", id);
-      await expect(layer).toHaveCSS("animation-name", "none");
+      expect(await glow()).toBe("none");
       await page.click("#data");
       await page.click("#openPictures");
       await expect(page.locator("#pictureAlbum summary")).toContainText(
@@ -393,6 +404,51 @@ for (const [tier, id, roll] of [
       expect((await saved(page)).pictures?.counts).toEqual({ [id]: 1 });
     },
   );
+
+test("確定絵の到着を待つ間もTOTALが見え、通常絵は挟まない", async ({
+  page,
+}) => {
+  await fixQuestionRoll(page, 0.01);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/assets/live-parade.jpg", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const photo = page.locator("#tourStill img");
+  try {
+    await load(page, lastReel(tours[0], "miss", 6));
+    await page.keyboard.press("2");
+    await page.click("#lowerPanel");
+    await expect(page.locator("#tourValue")).toHaveText("105 枚");
+    await expect(page.locator("#tourValue")).toBeVisible();
+    await expect(photo).toHaveCount(1);
+    await expect(photo).toHaveAttribute("src", /live-parade[.]jpg$/);
+    await expect(photo).toBeHidden();
+  } finally {
+    release();
+  }
+  await expect(photo).toBeVisible();
+  await expect(photo).toHaveAttribute("src", /live-parade[.]jpg$/);
+});
+
+test("終演の確定絵を取得できなかったときだけ通常絵で続行する", async ({
+  page,
+}) => {
+  await fixQuestionRoll(page, 0.07);
+  await page.route("**/assets/live-toys.jpg", (route) => route.abort());
+  await load(page, lastReel(tours[1], "miss", 6));
+  await page.keyboard.press("2");
+  await page.click("#lowerPanel");
+  await expect(page.locator("#tourStill img[data-ready]")).toHaveAttribute(
+    "data-shot",
+    "live-snapshot",
+  );
+  await expect(page.locator("#tourValue")).toHaveText("1573 枚");
+  expect((await saved(page)).pictures?.counts).toEqual({ toys: 1 });
+});
 
 test("STの終演予約を再読み込みしても指定した絵が出る", async ({ page }) => {
   await pressScene(page, "curtain-chalk");

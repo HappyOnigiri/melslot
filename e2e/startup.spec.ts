@@ -7,7 +7,7 @@ import { seedSave } from "./save.ts";
 import { key } from "../src/storage.ts";
 import type { Page } from "@playwright/test";
 import { forceNext, openDebug } from "./debug.ts";
-import { toggleSound, expect, test } from "./fixtures.ts";
+import { toggleSound, expect, fixQuestionRoll, test } from "./fixtures.ts";
 import { observeTakes, playLog, readyTakes } from "./takes.ts";
 
 for (const hasSave of [false, true]) {
@@ -419,6 +419,43 @@ test("神社と今の場所のパロディを遊技開始後に先読みし、�
         !path.includes("/notebook/") && !path.includes("/assets/shrine"),
     ),
   ).toEqual([]);
+});
+
+test("本番のSTでは筐体を表示してから設定示唆の8枚を先読みし、告知でその絵を使う", async ({
+  page,
+}) => {
+  const s = initial();
+  s.setting = productionSetting;
+  expect(start(s, "judge", () => 0.98)).toBe(true);
+  for (const i of [0, 1, 2]) stopReel(s, i);
+  // A production checkpoint cannot contain debug reservations.
+  s.forced = 0;
+  await seedSave(page, { s, sound: false }, 0.98);
+  await fixQuestionRoll(page, 0.501);
+  await page.goto(productionURL);
+  await expect(page.locator("#suspense")).toBeVisible();
+  const pictures = () =>
+    page.evaluate(() => {
+      const ready = performance.getEntriesByName("cabinetReady")[0].startTime;
+      return performance
+        .getEntriesByType("resource")
+        .filter((entry) =>
+          /\/assets\/(premiere-\w+|live-(parade|toys|chalk))\.jpg$/.test(
+            entry.name,
+          ),
+        )
+        .map((entry) => ({ name: entry.name, early: entry.startTime < ready }));
+    });
+  await expect
+    .poll(async () => new Set((await pictures()).map((p) => p.name)).size)
+    .toBe(8);
+  expect((await pictures()).every((p) => !p.early)).toBe(true);
+  await expect(page.locator("#awardArt")).toBeHidden();
+  await page.click("#lowerPanel");
+  await expect(page.locator("#awardArt[data-primed] > img")).toHaveAttribute(
+    "data-premiere",
+    "studio",
+  );
 });
 
 test("本番の初期画面の素材が増えすぎず、演出と音源を先に取得しない", async ({

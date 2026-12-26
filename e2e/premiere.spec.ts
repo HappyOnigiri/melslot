@@ -3,12 +3,13 @@ import type { GameState } from "../src/engine/types.ts";
 import { curtainIds, premiereIds, premieres } from "../src/premiere.ts";
 import { finishReveal } from "./award-controls.ts";
 import { forceDetails, forceNext, openDebug } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { expect, fixQuestionRoll, test } from "./fixtures.ts";
 
 const saved = (page: Page): Promise<GameState> =>
   page.evaluate(() => JSON.parse(window.testSave.getItem("melslot.v3")!).s);
 const card = "#awardArt[data-confirmed][data-kind=judge]";
-const rare = card + " > .award-premiere";
+const rare = card + " > img[data-premiere]";
+const handoff = ".lcd > .award-backing, #awardArt > img";
 const pull = (page: Page) => page.click("#lowerPanel");
 async function stop(page: Page) {
   for (const key of "213") await page.keyboard.press(key);
@@ -34,44 +35,41 @@ async function announce(page: Page, premiere: string, role?: string) {
   await expect(page.locator(card + " strong")).toHaveText("ボーナス確定");
 }
 
-test("プレミアは告知の文字が出てから初めて読み込み、同じ文字・ナビのまま絵だけを替える", async ({
+test("告知の示唆絵は導光板の裏から復元まで同じ1枚で、通常絵を挟まない", async ({
   page,
 }, info) => {
-  const asked: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().includes("/assets/premiere-")) asked.push(request.url());
-  });
-  // The debug menu shows the same pictures as thumbnails. Keep them out of
-  // the cache so that the announcement has to ask for its own.
-  const pictures = "**/assets/premiere-*";
-  await page.route(pictures, (route) => route.abort());
-  await forceDetails(page, "judge", { kind: "bonus", premiere: "studio" });
-  await openDebug(page, "role");
+  await fixQuestionRoll(page, 0.501);
   await page.reload();
-  await page.unroute(pictures);
-  asked.length = 0;
+  await forceDetails(page, "judge", { kind: "bonus", premiere: "auto" });
   await pull(page);
   await stop(page);
-  expect(asked).toEqual([]);
+  expect((await saved(page)).premiere).toBeUndefined();
+  await expect(page.locator(handoff)).toHaveCount(0);
   await pull(page);
-  // Neither the reveal nor its timing gives the picture away.
-  expect(asked).toEqual([]);
+  const picture = page.locator(handoff);
+  const art = /premiere-studio[.]jpg$/;
+  await expect(page.locator(".light-guide")).toHaveCount(1);
+  await expect(picture).toHaveCount(1);
+  await expect(picture).toHaveAttribute("src", art);
+  await expect(picture).toHaveJSProperty("complete", true);
+  await expect(page.locator(card + " strong")).toHaveCount(0);
   await finishReveal(page, "paused");
   await expect(page.locator(card + " strong")).toHaveText("ボーナス確定");
-  await expect(page.locator(rare)).toHaveAttribute(
-    "src",
-    /premiere-studio[.]jpg$/,
+  await expect(picture).toHaveCount(1);
+  await expect(page.locator(rare)).toHaveAttribute("src", art);
+  await expect(page.locator(card)).toHaveCSS(
+    "background-image",
+    /premiere-studio/,
   );
-  expect(asked).toHaveLength(1);
-  // The usual picture stays underneath, so nothing flashes or darkens.
-  await expect(page.locator(card + " > img")).toHaveCount(2);
+  await expect(page.locator(rare)).toHaveCSS("opacity", "1");
   await page.clock.runFor(2000);
   const budget = await saved(page);
   await page
     .locator(".lcd")
     .screenshot({ path: info.outputPath("premiere.png") });
   await page.reload();
-  await expect(page.locator(rare)).toHaveCount(1);
+  await expect(picture).toHaveCount(1);
+  await expect(page.locator(rare)).toHaveAttribute("src", art);
   await expect(page.locator(rare)).toHaveCSS("animation-name", "none");
   expect((await saved(page)).coins).toBe(budget.coins);
   await stop(page);
@@ -80,8 +78,35 @@ test("プレミアは告知の文字が出てから初めて読み込み、同�
     "data-step",
     "ready",
   );
-  await expect(page.locator(".award-premiere")).toHaveCount(0);
+  await expect(page.locator(rare)).toHaveCount(0);
   expect((await saved(page)).premiere).toBeUndefined();
+});
+
+test("告知の示唆絵が遅れても文字と停止を待たせず、通常絵は出さない", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/assets/premiere-dream.jpg", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await announce(page, "dream");
+    await expect(page.locator(card + " > img")).toHaveCount(0);
+    await expect(page.locator(card)).not.toHaveCSS(
+      "background-image",
+      /bonus-celebrate/,
+    );
+    await page.keyboard.press("2");
+    await expect(page.locator(".spinning")).toHaveCount(2);
+  } finally {
+    release();
+  }
+  await expect(page.locator(rare)).toHaveAttribute("data-premiere", "dream");
+  await expect(page.locator(handoff)).toHaveCount(1);
 });
 
 test("プレミアの絵が届かなくても、通常の告知のまま操作を続けられる", async ({
@@ -140,6 +165,7 @@ test("デバッグの試写タブで通常と5種を見比べても、台の記�
     await page.keyboard.press("Space");
     await finishReveal(page, "paused");
     await expect(page.locator(card + " strong")).toHaveText("ボーナス確定");
+    await expect(page.locator(card + " > img")).toHaveCount(1);
     if (id === "none") await expect(page.locator(rare)).toHaveCount(0);
     else await expect(page.locator(rare)).toHaveAttribute("data-premiere", id);
     await openDebug(page, "films");
@@ -155,7 +181,7 @@ for (const id of ["mel", "nagi"] as const)
     async ({ page }, info) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await announce(page, id, "cherry");
-      await expect(page.locator(rare)).toHaveAttribute("data-ready", "");
+      await expect(page.locator(rare)).toBeVisible();
       await page.clock.runFor(2000);
       await page.locator(".lcd").screenshot({
         path: info.outputPath(id + ".png"),
@@ -193,6 +219,7 @@ test("終演の試写はMAX BETで始まり、遊技中の台を変更しない"
     );
     await page.keyboard.press("Space");
     await expect(page.locator("#recap")).toBeVisible();
+    await expect(page.locator("#tourStill img")).toHaveCount(1);
     if (id === "none")
       await expect(page.locator("[data-curtain]")).toHaveCount(0);
     else

@@ -4,7 +4,12 @@ import test from "node:test";
 import { choices, prepareParody } from "../src/debug/parody.ts";
 import { initial, start } from "../src/engine/game.ts";
 import { lengths } from "../src/engine/parody-lengths.ts";
-import { curtainFiles, shrineFiles, upcoming } from "../src/scene-files.ts";
+import {
+  curtainFiles,
+  premiereFiles,
+  shrineFiles,
+  upcoming,
+} from "../src/scene-files.ts";
 import { publishable } from "../tools/public-files.ts";
 
 await test("全試写で抽選前の先読み候補と開始時の演出が一致し、未登録・欠落の画像がない", () => {
@@ -49,15 +54,19 @@ await test("神社は初当たり前の90Gから優先し、当選後は候補�
   assert(!upcoming(s).includes(shrineFiles));
 });
 
-await test("終演の先読みは設定や選ばれる絵にかかわらず同じ3枚", () => {
+await test("STでは設定によらず告知5枚と終演3枚を先読みする", () => {
   const s = initial();
   assert(!upcoming(s).includes(curtainFiles));
-  for (const setting of [1, 4, 5, 6] as const) {
+  assert(!upcoming(s).includes(premiereFiles));
+  for (const setting of [0, 1, 2, 3, 4, 5, 6, 7] as const) {
     s.mode = "rush";
     s.setting = setting;
     assert(upcoming(s).includes(curtainFiles));
+    assert(upcoming(s).includes(premiereFiles));
   }
+  assert.equal(Object.keys(premiereFiles.pictures).length, 5);
   assert.equal(Object.keys(curtainFiles.pictures).length, 3);
-  for (const path of Object.values(curtainFiles.pictures))
-    assert(existsSync("public/" + path), path);
+  for (const files of [premiereFiles, curtainFiles])
+    for (const path of Object.values(files.pictures))
+      assert(existsSync("public/" + path), path);
 });

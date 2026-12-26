@@ -157,7 +157,7 @@ for (const [speed, premiere, kind] of [
       "ボーナス確定",
     );
     if (premiere !== "none")
-      await expect(page.locator(".award-premiere[data-ready]")).toHaveAttribute(
+      await expect(page.locator("#awardArt > img")).toHaveAttribute(
         "data-premiere",
         premiere,
       );

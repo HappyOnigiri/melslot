@@ -38,7 +38,16 @@
   position: absolute;
   inset: 0;
 }
-#tourStill > :not([data-ready]) {
+#tourStill [data-curtain]:not([data-ready]) {
+  background: radial-gradient(
+    ellipse at 56% 40%,
+    #fff9db,
+    #ffc9ac 45%,
+    #c792ce
+  );
+}
+#tourStill > img:not([data-ready]),
+#tourStill [data-curtain]:not([data-ready]) img {
   visibility: hidden;
 }
 #recap::before {

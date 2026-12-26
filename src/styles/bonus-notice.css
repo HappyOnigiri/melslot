@@ -105,23 +105,3 @@ main:not([data-calm]) #awardArt[data-confirmed]:not([data-restored]) {
       0 0;
   }
 }
-
-/* A rare picture blooms over the usual one, under the same words, frame and
-   stop order. It arrives by itself and never moves or darkens the card. */
-main #awardArt[data-confirmed] > img.award-premiere {
-  animation: none;
-}
-.award-premiere:not([data-ready]) {
-  visibility: hidden;
-}
-main:not([data-calm])
-  #awardArt[data-confirmed]:not([data-restored])
-  > img.award-premiere[data-ready] {
-  animation: premiere-bloom 900ms 260ms ease-out both;
-}
-@keyframes premiere-bloom {
-  from {
-    opacity: 0;
-    filter: brightness(1.5) saturate(0.8);
-  }
-}

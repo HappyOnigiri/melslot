@@ -233,7 +233,7 @@ export const scenes: Scene[] = [
   },
   {
     id: "curtain",
-    label: "ライブ終演の絵替わり",
+    label: "ライブ終演・夢の共演",
     levers: 2,
     seed: draw("at", { phase: "st", left: "1", curtain: "chalk" }),
     buttons: ["#lowerPanel"],

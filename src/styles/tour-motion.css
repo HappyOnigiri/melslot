@@ -71,30 +71,22 @@ main:not([data-calm]) #recap[data-arrival] {
   }
 }
 
-/* Keep TOTAL in front throughout the dissolve. On a restored or skipped
-   result the decoded illustration is already the final frame. */
-main:not([data-calm]) #recap[data-arrival] [data-curtain][data-ready] {
-  animation: curtain-bloom 780ms 350ms ease-out both;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 12% 32%, #fffed7, transparent 1.1%),
-      radial-gradient(circle at 20% 55%, #fff4b9, transparent 2.4%),
-      radial-gradient(circle at 35% 23%, #fff, transparent 1.6%),
-      radial-gradient(circle at 54% 62%, #fffbd4, transparent 1.2%),
-      radial-gradient(circle at 72% 27%, #fffcea, transparent 2.1%),
-      radial-gradient(circle at 86% 58%, #fff, transparent 1.3%),
-      radial-gradient(circle at 94% 38%, #fff7bf, transparent 3.2%),
-      radial-gradient(ellipse at 56% 52%, #fff8d6ac, transparent 68%);
-    animation: curtain-glow 1.2s 350ms ease-out both;
-  }
-}
-@keyframes curtain-bloom {
-  from {
-    opacity: 0;
-  }
+/* The selected illustration is opaque from its first frame. Only the
+   light above it fades, leaving TOTAL in front. */
+main:not([data-calm]) #recap[data-arrival] [data-curtain][data-ready]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 32%, #fffed7, transparent 1.1%),
+    radial-gradient(circle at 20% 55%, #fff4b9, transparent 2.4%),
+    radial-gradient(circle at 35% 23%, #fff, transparent 1.6%),
+    radial-gradient(circle at 54% 62%, #fffbd4, transparent 1.2%),
+    radial-gradient(circle at 72% 27%, #fffcea, transparent 2.1%),
+    radial-gradient(circle at 86% 58%, #fff, transparent 1.3%),
+    radial-gradient(circle at 94% 38%, #fff7bf, transparent 3.2%),
+    radial-gradient(ellipse at 56% 52%, #fff8d6ac, transparent 68%);
+  animation: curtain-glow 1.2s ease-out both;
 }
 @keyframes curtain-glow {
   from {

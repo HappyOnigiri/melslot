@@ -107,7 +107,7 @@ export function picturePanel(
         "ライブ終演",
         curtainIds,
         counts.end ?? 0,
-        "通常の絵から特別な絵に替わると、設定4以上が確定します。",
+        "特別な絵が出ると、設定4以上が確定します。",
       ) +
       history(log?.recent ?? []) +
       '<p class="hint">演出を省略したオート中も集計します。台を移動すると、この記録はリセットされます。</p></div>',

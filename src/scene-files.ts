@@ -1,5 +1,5 @@
 import { nextParody, type ParodyId } from "./engine/parody.ts";
-import { curtains, curtainIds } from "./premiere.ts";
+import { curtains, curtainIds, premieres, premiereIds } from "./premiere.ts";
 import { latest } from "./engine/results.ts";
 import { approachingShrine } from "./engine/shrine.ts";
 import type { GameState } from "./engine/types.ts";
@@ -18,8 +18,12 @@ export function parodyFiles(id: ParodyId) {
   };
 }
 
-// Every public ST warms the same set, irrespective of the hidden setting
-// or the outcome. Retain it through the verdict and the MAX BET screen.
+// Every ST warms the same candidates, irrespective of the setting or draw.
+export const premiereFiles = {
+  pictures: Object.fromEntries(
+    premiereIds.map((id) => [id, premieres[id].art + ".jpg"]),
+  ),
+};
 export const curtainFiles = {
   pictures: Object.fromEntries(
     curtainIds.map((id) => [id, curtains[id].art + ".jpg"]),
@@ -33,6 +37,8 @@ const selectors: ((s: GameState) => SceneFiles | undefined)[] = [
     const id = nextParody(s);
     return id && parodyFiles(id);
   },
+  // MAX BET needs its picture immediately. The bonus has the length of
+  // the light guide to finish a load. Keep the closing pictures first.
   (s) =>
     !s.parody &&
     (s.mode === "rush" ||
@@ -42,6 +48,7 @@ const selectors: ((s: GameState) => SceneFiles | undefined)[] = [
       latest(s))
       ? curtainFiles
       : undefined,
+  (s) => (!s.parody && s.mode === "rush" ? premiereFiles : undefined),
 ];
 
 export function upcoming(s: GameState) {

@@ -155,7 +155,7 @@ export const substitutes: Substitute[] = [
   },
   {
     scene: "curtain",
-    why: "光の粒と絵の切り替えは同じ。背景とチャイムの有無が違う",
+    why: "確定絵に重なる光の粒は同じ。背景とチャイムの有無が違う",
     keys: ["scene:curtain-toys"],
   },
   {

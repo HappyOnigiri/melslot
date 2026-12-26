@@ -8,7 +8,8 @@ import { asset } from "./files.ts";
 import { clearLightGuide, playLightGuide } from "./light-guide.ts";
 import { guideClock, guideTone } from "./guide-timing.ts";
 import { sessionLanding, type Reveal } from "./reveal-timing.ts";
-import { premieres } from "./premiere.ts";
+import { premiereFiles } from "./scene-files.ts";
+import { scenePicture } from "./scene-loading.ts";
 import { playStoryWin, settleStoryWin } from "./st-story-view.ts";
 import { calm } from "./title-card.ts";
 import { playingResult, useVerdictStill } from "./verdict-still.ts";
@@ -140,7 +141,17 @@ function isPrepared(win: Win) {
   const sources = prepared.map((image) => image.getAttribute("src"));
   return sources.join() === picturesOf(win).join();
 }
-function prepare(win: Win) {
+function prepare(win: Win, premiere?: GameState["premiere"]) {
+  // The lever has now picked the picture. Use it for the guide handoff,
+  // the card and a restored spin, even if the ordinary card was preloaded.
+  if (win.kind === "judge" && premiere) {
+    if (prepared[0]?.dataset.premiere === premiere) return;
+    const image = scenePicture(premiereFiles.pictures[premiere]);
+    image.alt = "";
+    image.dataset.premiere = premiere;
+    prepared = [image];
+    return;
+  }
   if (!isPrepared(win)) prepared = picturesOf(win).map(picture);
 }
 function dress(win: Win, tone: Tone, confirmed: boolean) {
@@ -221,21 +232,6 @@ function removeCard() {
   prepared = [];
 }
 
-// Fetched only once the card is on screen, so no request or delay can precede
-// the announcement. It dissolves over the usual picture. Without it, or on a
-// quick lever, that picture simply stays.
-function showPremiere(id: GameState["premiere"]) {
-  if (!id) return;
-  const image = picture(asset(premieres[id].art + ".jpg"));
-  image.className = "award-premiere";
-  image.dataset.premiere = id;
-  trim.before(image);
-  image.decode().then(
-    () => image.setAttribute("data-ready", ""),
-    () => image.remove(),
-  );
-}
-
 export function cancelAwardView(next?: Verdict) {
   // An accepted lever can use the same image already loading behind the
   // question. Recreating it here races the start of the light guide.
@@ -250,7 +246,7 @@ export function lightAward(s: GameState, cue: Reveal, onset: number) {
   if (!s.spin) return;
   const win = cue === "chance" ? undefined : s.spin.verdict;
   if (cue !== "chance" && !win?.won) return;
-  if (win?.won) prepare(win);
+  if (win?.won) prepare(win, s.premiere);
   dropBacking();
   playLightGuide({
     tone: guideTone[cue],
@@ -300,7 +296,7 @@ function presentAward(
   else if (!award.hidden) removeCard();
   if (lcd.querySelector(".light-guide")) clearLightGuide();
   presented = win;
-  if (!kept) prepare(win);
+  if (!kept) prepare(win, s.premiere);
   const card = awardCard(win);
   // Only a card that is still to turn begins with the usual picture.
   const [image, later] =
@@ -312,7 +308,7 @@ function presentAward(
   useVerdictStill(award, win);
   // After the light guide the new still is already on screen. The card's
   // sweep must not uncover the stage from before the lever again.
-  if (handoff)
+  if (handoff || (!fresh && image.dataset.premiere))
     award.style.setProperty("--outgoing", 'url("' + image.src + '")');
   else if (finalCut) {
     finalCut.removeAttribute("id");
@@ -321,23 +317,26 @@ function presentAward(
     award.prepend(finalCut);
   }
   const sessionEntry = isSessionEntry(win);
-  const reveal = () => {
+  async function reveal(photo: HTMLImageElement): Promise<void> {
+    // Keep the scene loader's own load/error handlers intact. Only a failed
+    // request can substitute the ordinary illustration for a selected one.
+    if (!photo.complete) await photo.decode().catch(() => {});
     if (win !== presented) return;
-    if (image.naturalWidth && image.parentNode !== award) {
+    if (!photo.naturalWidth && photo.dataset.premiere)
+      return reveal(picture(picturesOf(win)[0]));
+    if (photo.naturalWidth && photo.parentNode !== award) {
       if (sessionEntry && fresh && !handoff)
-        image.setAttribute("data-entry-fade", "");
-      else image.removeAttribute("data-entry-fade");
-      award.prepend(image);
+        photo.setAttribute("data-entry-fade", "");
+      else photo.removeAttribute("data-entry-fade");
+      award.prepend(photo);
     }
     dropBacking();
-  };
-  if (image.complete) reveal();
-  else image.onload = image.onerror = reveal;
+  }
+  void reveal(image);
   if (later) {
     later.style.opacity = "0";
     trim.before(later);
   }
-  showPremiere(s.premiere);
   if (win.session || win.kind === "upper") trim.before(stars);
   if (fresh && win.session && !award.closest("main[data-calm]"))
     playSessionGold(award);

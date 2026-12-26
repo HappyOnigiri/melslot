@@ -51,27 +51,28 @@ function textSpan(text: string) {
   return span;
 }
 
-// Only expose the second image once it can cover the first completely.
-// The normal shot and payout remain usable even on a failed request.
-function addCurtain(id: Curtain) {
+// Only the selected picture goes under TOTAL. A slow request must never
+// expose the ordinary shot or let a previous result replace the current one.
+function curtain(id: Curtain, tier: number) {
   const layer = document.createElement("div");
   layer.dataset.curtain = id;
   const art = scenePicture(curtainFiles.pictures[id]);
   art.alt = "";
   layer.append(art);
-  still.append(layer);
-  art.decode().then(
-    () => layer.setAttribute("data-ready", ""),
-    () => layer.remove(),
-  );
+  const ready = () => layer.setAttribute("data-ready", "");
+  if (art.complete && art.naturalWidth) ready();
+  else
+    art.decode().then(ready, () => {
+      if (layer.isConnected) layer.replaceWith(image(tier));
+    });
+  return layer;
 }
 
 function display(run: LiveSummary) {
   const tier = liveTier(run);
   const { text, digits, places } = payoutSteps(run.paid);
   recap.dataset.tier = String(tier);
-  still.replaceChildren(image(tier));
-  if (run.curtain) addCurtain(run.curtain);
+  still.replaceChildren(run.curtain ? curtain(run.curtain, tier) : image(tier));
   amount.setAttribute("role", "group");
   amount.setAttribute("aria-label", "TOTAL " + text + " 枚");
   amount.style.setProperty("--places", String(places));

@@ -217,9 +217,7 @@ export function highlights(): Group[] {
         flag: "at",
         details: { phase: "st", left: "1", curtain: id },
         guide:
-          "最後の1Gを消化してMAX BETで" +
-          curtains[id].hint +
-          "の絵に切り替わります。",
+          "最後の1Gを消化してMAX BETで" + curtains[id].hint + "の絵が出ます。",
       })),
     },
     {
@@ -278,9 +276,9 @@ export function highlights(): Group[] {
           flag: "judge" as const,
           details: { kind: "bonus", premiere: id },
           guide:
-            "次のレバーでボーナス確定。絵が替わると" +
+            "次のレバーでボーナス確定。" +
             premieres[id].hint +
-            "です。",
+            "の絵が出ます。",
         })),
         {
           id: "drive",
