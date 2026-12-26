@@ -1,5 +1,5 @@
 /** What the lamps inside the cabinet show: the pillars and the top feathers on
- * both sides, the ring around the reels and the base. Runs in the page. */
+ * both sides and the ring around the reels. Runs in the page. */
 export function readLamps() {
   const read = (node: Element) => {
     const body = getComputedStyle(node);
@@ -15,10 +15,10 @@ export function readLamps() {
       band: band.backgroundImage,
     };
   };
-  const [left, right, topLeft, topRight, ring, base] = Array.from(
+  const [left, right, topLeft, topRight, ring] = Array.from(
     document.querySelectorAll(".housing > i"),
     read,
   );
-  return { left, right, topLeft, topRight, ring, base };
+  return { left, right, topLeft, topRight, ring };
 }
 export type Lamps = ReturnType<typeof readLamps>;

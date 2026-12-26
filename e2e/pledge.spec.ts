@@ -415,7 +415,6 @@ test("メルノートは第3停止後も外装が光り、最後の効果音と�
   });
   expect(lamps.topLeft).toEqual(lamps.left);
   expect(lamps.ring.name).toBe("lamp-spin");
-  expect(lamps.base).toEqual(lamps.ring);
   expect(lamps.ring.duration).toBeCloseTo(120 / 164);
   await press(page);
   expect(await page.evaluate(readLamps)).toEqual(lamps);

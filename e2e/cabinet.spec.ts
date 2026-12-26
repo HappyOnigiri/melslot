@@ -151,6 +151,8 @@ test("小さい画面でも筐体と遊び方・設定の操作ボタンを切�
       const main = box("main");
       return {
         center: main.x + main.width / 2,
+        // The silver trim begins at y=165.9 in the 100 × 174 model.
+        logoBottom: ((box(".faceplate h1").bottom - main.y) * 100) / main.width,
         bottom: main.bottom,
         height: document.documentElement.scrollHeight,
         width: document.documentElement.scrollWidth,
@@ -159,6 +161,7 @@ test("小さい画面でも筐体と遊び方・設定の操作ボタンを切�
       };
     });
     expect(layout.center).toBeCloseTo(width / 2, 0);
+    expect(layout.logoBottom).toBeLessThan(165.9);
     expect(layout.width).toBe(width);
     expect(layout.height).toBeLessThanOrEqual(height + 1);
     expect(layout.bottom).toBeLessThanOrEqual(height + 1);

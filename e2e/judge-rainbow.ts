@@ -5,7 +5,7 @@ import { lightSpan } from "./reveal-times.ts";
 // "charge" is the reverse spin, in which only the ring has the rainbow.
 type State = "wave" | "charge" | "moving" | "paused";
 
-// Read the painted surfaces: the six lamps, then the rim around the screen.
+// Read the painted surfaces: the five lamps, then the rim around the screen.
 function cabinet() {
   const lcd = document.querySelector(".lcd")!.getBoundingClientRect();
   const halo = document.querySelector<HTMLElement>("#judgeView > .judge-halo")!;
@@ -70,10 +70,10 @@ export async function landingLights(page: Page, state: State) {
   const on = state === "moving" || state === "paused";
   expect(lights.rim).toBe(on);
   expect(lights.lit).toEqual(
-    Array.from({ length: 7 }, (_, i) => on || (state === "charge" && i === 4)),
+    Array.from({ length: 6 }, (_, i) => on || (state === "charge" && i === 4)),
   );
   const ring = state === "charge" ? "lamp-race" : "lamp-spin";
-  const bands = [...Array(4).fill("lamp-wave"), ring, "lamp-spin"];
+  const bands = [...Array(4).fill("lamp-wave"), ring];
   expect(lights.names).toEqual(
     on
       ? [...bands.map((name) => name + ", lamp-yield"), "judge-prism-frame"]
@@ -85,8 +85,8 @@ export async function landingLights(page: Page, state: State) {
     hollow: true,
     pass: true,
   });
-  expect(lights.timing).toEqual(Array(7).fill([lightSpan, 1]));
-  expect(lights.paused).toEqual(Array(7).fill(state === "paused"));
+  expect(lights.timing).toEqual(Array(6).fill([lightSpan, 1]));
+  expect(lights.paused).toEqual(Array(6).fill(state === "paused"));
 }
 
 // Playwright's fake clock advances the game, not native CSS time. Seek
@@ -101,7 +101,7 @@ export async function checkPass(page: Page) {
           a instanceof CSSAnimation &&
           /^(judge-prism-frame|lamp-(yield|wave|spin))$/.test(a.animationName),
       );
-    if (tracks.length !== 13)
+    if (tracks.length !== 11)
       throw new Error("青7の筐体のランプと枠が同期していません");
     for (const track of tracks) track.pause();
     return [0, 0.5, 0.9, 0.95].map((fraction) => {

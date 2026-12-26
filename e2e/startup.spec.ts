@@ -278,7 +278,7 @@ test("何も届かない間もゲージを動かし続け、準備が終わる�
 test("最初の画面の絵がそろうまで Loading を続け、欠けた筐体や暗い液晶を見せない", async ({
   page,
 }) => {
-  const picture = await hold(page, /\/assets\/housing-frame\.webp/);
+  const picture = await hold(page, /\/assets\/housing-ring\.webp/);
   await page.goto("/", { waitUntil: "commit" });
   await expect.poll(() => picture.requests.length).toBeGreaterThan(0);
   await page.waitForFunction(

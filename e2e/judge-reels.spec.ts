@@ -92,7 +92,7 @@ async function expectRun(page: Page, active: boolean, play = "running") {
   await expect(page.locator(".frame[data-blue-run]")).toHaveCount(
     active ? 1 : 0,
   );
-  const { ring, base } = await page.evaluate(readLamps);
+  const { ring } = await page.evaluate(readLamps);
   const hues = new Set(ring.band.match(/rgba?\([^)]+\)/g));
   if (!active) {
     expect(ring.duration).not.toBe(judgeLanding.blue / 1000);
@@ -105,7 +105,6 @@ async function expectRun(page: Page, active: boolean, play = "running") {
     play,
   });
   expect(hues.size).toBeGreaterThanOrEqual(6);
-  expect(base.band).not.toBe(ring.band);
 }
 
 function sweepTurns() {

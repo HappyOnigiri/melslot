@@ -85,13 +85,15 @@ test("暗転後のロゴと同時にサイレン、上乗せ中は停止音の�
     page.locator(selector),
   );
   for (const lamp of lamps) await expect(lamp).toHaveCSS("filter", "none");
+  const panel = page.locator(".faceplate");
+  const housing = page.locator(".housing");
+  await expect(panel).toHaveCSS("filter", "none");
+  await expect(housing).toHaveCSS("filter", "none");
   await sound(page);
   await lever(page);
   await expect(card).toBeHidden();
   await expect(page.locator("#stage")).toHaveText("DUAL DRIVE");
   await sound(page, "driveBlackout");
-  const panel = page.locator(".faceplate");
-  const housing = page.locator(".housing");
   const wheel = page.locator("#reels");
   const symbols = wheel.locator(".cell");
   await expect(panel).toHaveCSS("filter", "brightness(0.12)");

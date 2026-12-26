@@ -40,10 +40,9 @@ const usual = "rgb(22, 104, 255)";
 const waves = ["lamp-wave", "lamp-spin"];
 
 // The right side mirrors the left one, and the light runs on into the top.
-function mirrored({ left, right, topLeft, topRight, ring, base }: Lamps) {
+function mirrored({ left, right, topLeft, topRight }: Lamps) {
   expect(right).toEqual(left);
   expect([topLeft, topRight]).toEqual([left, left]);
-  expect(base).toEqual(ring);
 }
 
 test("通常時は青くゆっくり流れ、STでは曲ごとの色で速く回る。左右は同じ光", async ({
@@ -83,16 +82,15 @@ test("通常時は青くゆっくり流れ、STでは曲ごとの色で速く回
   }
 });
 
-test("軽量モードのランプは帯を止めて足元から順に明るくなり、画質を戻すと1周の切れ目で流れ始める", async ({
+test("軽量モードのランプは帯を止めてリール枠から順に明るくなり、画質を戻すと1周の切れ目で流れ始める", async ({
   page,
 }) => {
   const rush = { mode: "rush", phase: "main", left: 17 } as const;
   await restore(page, { ...rush, track: "drum" }, "light");
   const main = page.locator("main");
   await expect(main).toHaveAttribute("data-lean");
-  const { left, ring, topLeft, base } = await page.evaluate(readLamps);
-  expect([base, ring, left, topLeft].map(({ answer }) => answer)).toEqual([
-    "lamp-breath-base",
+  const { left, ring, topLeft } = await page.evaluate(readLamps);
+  expect([ring, left, topLeft].map(({ answer }) => answer)).toEqual([
     "lamp-breath-ring",
     "lamp-breath-pillar",
     "lamp-breath-plume",

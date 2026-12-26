@@ -65,7 +65,7 @@ main:not([data-calm]):has(
       lamp-wave 833ms linear infinite var(--lamp-clock, running),
       lamp-yield 2500ms linear both var(--lamp-clock, running);
   }
-  & .housing :is(.ring, .base)::before {
+  & .housing .ring::before {
     animation:
       lamp-spin 833ms linear infinite var(--lamp-clock, running),
       lamp-yield 2500ms linear both var(--lamp-clock, running);

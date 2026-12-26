@@ -21,7 +21,6 @@ IMAGES = {
     "menu-pillar": "assets/housing-pillar.webp",
     "menu-plume": "assets/housing-plume.webp",
     "menu-rframe": "assets/housing-ring.webp",
-    "menu-frame": "assets/housing-frame.webp",
     "menu-nav": "assets/housing-arrow.webp",
     "parts-cap-red": "assets/housing-cap-red.webp",
     "parts-cap-blue": "assets/housing-cap-blue.webp",

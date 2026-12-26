@@ -11,7 +11,6 @@ CROPS = {
     "pillar": (0, 4, 30, 130),
     "plume": (0, 0, 50, 20),
     "rframe": (10, 62, 80, 42),
-    "frame": (0, 128, 100, 46),
     "nav": (40, 96, 20, 12),
     "crest": (20, 0, 60, 22),
     "cap-red": (27.66, 117.5, 11, 11),
@@ -85,7 +84,7 @@ def crop(name, image):
     left, top = round(x * unit), round(y * unit)
     right, bottom = round((x + width) * unit), round((y + height) * unit)
     part = image[top:bottom, left:right].copy()
-    if name in ("pillar", "plume", "rframe", "frame", "nav", "crest"):
+    if name in ("pillar", "plume", "rframe", "nav", "crest"):
         fade = FADE.get(name, WIDE) * unit
         for axis, start, end in ((1, left, w - right), (0, top, h - bottom)):
             n = part.shape[axis]

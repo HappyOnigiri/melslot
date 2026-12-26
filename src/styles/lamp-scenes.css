@@ -268,12 +268,12 @@ main:is([data-zone="normal"], :has(> * > #failure[data-kind="song"])):not(
     --lamp-spin: lamp-spin;
   }
   /* A graphics chip that is short of time. Each lamp is then one picture with a
-     resting band. They brighten one after another, from the foot to the top. */
+     resting band. They brighten one after another, from the reels to the top. */
   main[data-lean]:not([data-calm]) {
     --lamp-wave: none;
     --lamp-spin: none;
     --lamp-rest: 1;
-    & .housing :is(.pillar, .plume, .ring, .base) {
+    & .housing :is(.pillar, .plume, .ring) {
       animation: var(--lamp-breath, var(--breath))
         calc(var(--lamp-pace, 6s) * 1.5) ease-in-out infinite
         var(--lamp-clock, running);
@@ -307,7 +307,7 @@ main:is([data-zone="normal"], :has(> * > #failure[data-kind="song"])):not(
       animation: lamp-answer 420ms ease-in-out var(--lamp-clock, running);
     }
     &:not([data-payout="bell"], [data-payout="replay"]) .housing {
-      & :is(.pillar, .plume, .ring, .base, .crest) {
+      & :is(.pillar, .plume, .ring, .crest) {
         animation: lamp-answer 420ms ease-in-out 3 var(--lamp-clock, running);
       }
       & :is(.pillar, .plume) {
@@ -334,11 +334,6 @@ main:is([data-zone="normal"], :has(> * > #failure[data-kind="song"])):not(
     .housing
     .ring {
     animation: lamp-charge 2s linear both var(--lamp-clock, running);
-  }
-}
-@keyframes lamp-breath-base {
-  20% {
-    opacity: calc(var(--level) * 0.15);
   }
 }
 @keyframes lamp-breath-ring {

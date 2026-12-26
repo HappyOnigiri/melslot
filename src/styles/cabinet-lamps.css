@@ -61,8 +61,8 @@
   width: 50cqw;
   height: 20cqw;
 }
-/* The light circles around the reels and around the picture below. */
-.housing :is(.ring, .base)::before {
+/* The light circles around the reels. */
+.housing .ring::before {
   left: 50%;
   aspect-ratio: 1;
   translate: -50% -50%;
@@ -83,16 +83,6 @@
     width: 92cqw;
   }
 }
-.housing .base {
-  --breath: lamp-breath-base;
-  --shape: url(/assets/housing-frame.webp);
-  inset: 128cqw 0 auto;
-  height: 46cqw;
-  &::before {
-    top: 22cqw;
-    width: 112cqw;
-  }
-}
 /* What shines behind the lamps while they brighten in turn: all of them in the
    dark end of the colour. It never moves, so it is part of the cabinet picture.
    The second half is the mirror of the pillar and the feathers. */
@@ -105,9 +95,7 @@
       var(--pillar, url(/assets/housing-pillar.webp)) 0 4cqw / 30cqw 130cqw
         no-repeat,
       var(--plume, url(/assets/housing-plume.webp)) 0 0 / 50cqw 20cqw no-repeat;
-    --middle:
-      url(/assets/housing-ring.webp) 10cqw 62cqw / 80cqw 42cqw no-repeat,
-      url(/assets/housing-frame.webp) 0 128cqw / 100cqw 46cqw no-repeat;
+    --middle: url(/assets/housing-ring.webp) 10cqw 62cqw / 80cqw 42cqw no-repeat;
     content: "";
     position: absolute;
     inset: 0;

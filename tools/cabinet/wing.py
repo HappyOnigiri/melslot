@@ -492,24 +492,9 @@ def base(kit, paint):
     """The lit picture at the bottom, its frame and the grille."""
     ring = lambda d, r=2.0: poly(inset(LOWER, d), r)
     kit.extrude([ring(-1.0), ring(0)], -8, 8.6, paint.chrome, 0.35)
-    outline = [
-        (0, -3, 0.4),
-        (0.05, 0.2, 0.9),
-        (0.42, 1.3, 0.32),
-        (0.9, 1.75, 0.6),
-        (1.2, 1.9, 2.8),
-        (1.5, 1.75, 0.6),
-        (1.98, 1.3, 0.32),
-        (2.35, 0.2, 0.9),
-        (2.4, -3, 0.4),
-    ]
-    resin = kit.resin("frame", "#a9b9ca", 2.6, 0.5, 0.75)
-    edge = lambda d: ring(d, 2.0 - d * 0.2)
-    kit.ribbed(edge, outline, resin, "frame", 2.8, 0.7)
-    kit.extrude([ring(2.4, 1.5), ring(2.8, 1.35)], -8, 8.3, paint.chrome, 0.15)
-    kit.slope(ring(2.8, 1.35), 0.2, ring(3.5, 1.1), -2.2, paint.void)
+    kit.slope(ring(0), 0.3, ring(0.6, 1.5), -2.2, paint.smoked)
     film = ROOT / "panel.jpg"
-    kit.picture(ring(3.3, 0.8), film, -2.2, (0.497, 0.355), 1.12, "panel")
+    kit.picture(ring(0.45, 1.4), film, -2.2, (0.497, 0.45), 1.04, "panel")
 
     foot = [(6.7, 167.5), (93.3, 167.5), (97.2, 172.4)]
     foot += [(96.0, 173.6), (4.0, 173.6), (2.8, 172.4)]
