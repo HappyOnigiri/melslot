@@ -37,6 +37,9 @@ export async function replayStartup(seconds: number) {
     // The keys of the cabinet would play on behind the picture.
     const hold = (event: KeyboardEvent) => {
       event.stopPropagation();
+      // Space can also activate the focused lever through the browser's
+      // default button action, even when the key never reaches the cabinet.
+      if (event.code === "Space") event.preventDefault();
       if (event.key === "Escape") resolve();
     };
     window.addEventListener("keydown", hold, { capture: true, signal });
