@@ -158,7 +158,8 @@ await test("旧セーブの貸出残高を除いて復元し、所持メダル�
   s.loan = 3500;
   s.totalIn = 9003;
   s.totalOut = 6311;
-  const saved = restore({ ...s, skills: { ...progress(s), borrowed: 502 } });
+  const legacySkills = { ...progress(s), borrowed: 502 };
+  const saved = restore({ ...s, skills: legacySkills });
   assert.deepEqual(saved.skills, s.skills);
   spinOnce(saved);
   assert(buy(saved, "parkPromise"));
