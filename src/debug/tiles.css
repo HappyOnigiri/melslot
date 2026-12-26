@@ -245,6 +245,12 @@
 #debug-bonus .tile-grid .tile:has(#skyStart, #climbStart) {
   --height: 104px;
 }
+#debug-films {
+  gap: 8px;
+}
+#debug-films .tile {
+  --height: clamp(44px, 10cqh - 40px, 54px);
+}
 #debug-films .tile-grid[style*="4"] .tile-main {
   font-size: 10px;
   padding-inline: 2px;

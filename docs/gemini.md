@@ -230,7 +230,7 @@ DUAL DRIVE の確定画面では押し順ナビを表示しない。
   上位は連数を問わず夜明けの屋上の `live-sunrise.jpg`。顔を右寄りにして、左の総払出と右上の新記録を避ける。
   背景が明るいときは表示側で文字の下を暗くし、成績を読みやすくする。
 - **設定示唆**　[告知](/docs/after-school.md#ボーナス確定の設定示唆)のソロは `premiere-mel.jpg` と `premiere-nagi.jpg`。上端のナビ、下部の見出しを避けて顔と楽器を配置する。
-  [ライブ終演](/docs/at.md#ライブの終了画面)の `live-parade.jpg` は左上を空けて、下に鳩と猫を描く。`live-toys.jpg` と `live-chalk.jpg` は左下の総払出を避ける。
+  [ライブ終演](/docs/at.md#ライブの終了画面)の `live-parade.jpg` は猫と鳩が左の石垣の上を一列に歩く。`live-toys.jpg`、`live-chalk.jpg` とともに左下の総払出を避ける。
 - **プロローグBONUS**　`prologue-sing.jpg`、`prologue-tambourine.jpg`、`prologue-ice-cream.jpg`。
   ライブ前のお祝いのカラオケ。熱唱、タンバリンと白いドリンク・コーラ、ソフトクリームの順に12秒ずつ表示する。
   `bonus-celebrate.jpg` を二人の資料に添え、Gemini アプリの新しいチャットで1枚ずつ制作し、後からたすきだけを描き足した。

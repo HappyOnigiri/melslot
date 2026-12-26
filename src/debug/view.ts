@@ -51,12 +51,9 @@ export const notices: Record<string, [string, string]> = {
 };
 
 export const endings: Record<string, [string, string]> = {
-  none: ["終演・通常", "assets/live-home"],
+  none: ["通常", "assets/live-home"],
   ...Object.fromEntries(
-    curtainIds.map((id) => [
-      id,
-      ["終演・" + curtains[id].title, curtains[id].art],
-    ]),
+    curtainIds.map((id) => [id, [curtains[id].title, curtains[id].art]]),
   ),
 };
 
@@ -115,7 +112,7 @@ function filmPane() {
     "</div></section><section><h3>ライブ・完走</h3>" +
     filmGrid(2, ["live", "finale"]) +
     "</section><section><h3>ライブ終演</h3>" +
-    pictureGrid("data-curtain-preview", 2, endings) +
+    pictureGrid("data-curtain-preview", 4, endings) +
     "</section><section><h3>起動画面</h3>" +
     tileGrid(
       3,

@@ -98,18 +98,6 @@
   text-shadow: none;
 }
 
-/* The pigeons walk right through the usual TOTAL position. Move it into
-   the open sky only when the new image is actually available. */
-#recap:has([data-curtain="parade"][data-ready]) {
-  align-content: start;
-  padding-top: 3cqw;
-  &::before {
-    background: none;
-  }
-  & #tourValue {
-    font-size: min(12.85cqw, calc(50cqw / var(--places)));
-  }
-}
 .lcd:has(#recap [data-curtain]) #leftFirst:not([hidden]) {
   top: 1cqw;
 }

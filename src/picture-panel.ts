@@ -15,7 +15,7 @@ type Id = keyof typeof art;
 
 function group(
   counts: PictureLog["counts"],
-  title: string,
+  heading: string,
   ids: Id[],
   normal: number,
   guide: string,
@@ -44,7 +44,7 @@ function group(
     });
   return (
     "<h3>" +
-    title +
+    heading +
     "　" +
     number(total) +
     "回</h3>" +

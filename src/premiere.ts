@@ -54,7 +54,7 @@ const display: Random = () =>
   crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
 export function bonusPicture(setting: Setting, rng: Random = display) {
-  if (setting === 0 || setting === 7) return;
+  if (setting === 0 || setting === 7) return undefined;
   const roll = rng() * 1000;
   if (roll < 500) {
     const mel = setting % 2 === 1 ? 350 : 150;
@@ -64,14 +64,16 @@ export function bonusPicture(setting: Setting, rng: Random = display) {
   if (roll < 500 + studio) return "studio";
   if (roll < 500 + studio + plush) return "plush";
   if (roll < 500 + studio + plush + dream) return "dream";
+  return undefined;
 }
 
 export function curtainPicture(setting: Setting, rng: Random = display) {
-  if (setting < 4 || setting === 7) return;
+  if (setting < 4 || setting === 7) return undefined;
   const roll = rng();
   if (roll < 0.06) return "parade";
   if (setting >= 5 && roll < 0.09) return "toys";
   if (setting === 6 && roll < 0.12) return "chalk";
+  return undefined;
 }
 
 type Picture = Premiere | Curtain | "bonus" | "end";

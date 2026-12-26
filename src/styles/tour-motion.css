@@ -105,13 +105,3 @@ main:not([data-calm]) #recap[data-arrival] [data-curtain][data-ready] {
     opacity: 0;
   }
 }
-main:not([data-calm])
-  #recap[data-arrival]:has([data-curtain="parade"][data-ready])
-  :is(#tourTotal, #tourValue) {
-  animation: curtain-total 680ms 260ms ease-in-out both;
-}
-@keyframes curtain-total {
-  from {
-    translate: 0 28cqw;
-  }
-}

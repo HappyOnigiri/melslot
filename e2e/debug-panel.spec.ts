@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { tiles } from "../src/debug/catalog.ts";
 import { flags } from "../src/engine/rules.ts";
 import { expect, test } from "./fixtures.ts";
 import { observeTakes, playLog, readyTakes } from "./takes.ts";
@@ -18,11 +19,16 @@ test("PCは右側に11タブを常設し、全フラグをタイルに並べる�
   await expect(page.getByRole("tab")).toHaveCount(11);
   const values = await page
     .locator('[data-draw^="flag:"]')
-    .evaluateAll((tiles) =>
-      tiles.map((el) => el.getAttribute("data-draw")!.slice(5)),
+    .evaluateAll((nodes) =>
+      nodes.map((el) => el.getAttribute("data-draw")!.slice(5)),
     );
   expect(values.sort()).toEqual(Object.keys(flags).sort());
-  await expect(page.locator('[data-draw^="scene:"]')).toHaveCount(34);
+  const scenes = await page
+    .locator('[data-draw^="scene:"]')
+    .evaluateAll((nodes) => nodes.map((el) => el.getAttribute("data-draw")));
+  expect(scenes.sort()).toEqual(
+    [...tiles.keys()].filter((key) => key.startsWith("scene:")).sort(),
+  );
   await expect(page.locator("#debugQueue")).toHaveText("通常抽選");
   for (const [width, height] of [
     [1366, 768],

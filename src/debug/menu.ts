@@ -208,7 +208,7 @@ export function setupDebug(host: Cabinet) {
       stopDebug(state, prefs, reel);
     holdScene(state, before);
     perform(state, prefs, {
-      title: endings[curtain][0],
+      title: "終演・" + endings[curtain][0],
       games: 0,
       playback: "once",
     });

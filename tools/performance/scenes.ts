@@ -241,7 +241,7 @@ export const scenes: Scene[] = [
   },
   {
     id: "curtain-parade",
-    label: "ライブ終演でTOTALが空へ移動",
+    label: "ライブ終演・一緒に帰ろう",
     levers: 2,
     seed: draw("at", { phase: "st", left: "1", curtain: "parade" }),
     buttons: ["#lowerPanel"],
