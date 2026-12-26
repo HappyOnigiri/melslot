@@ -259,8 +259,8 @@ Firefox と WebKit は、同じ見た目でも Chrome と違う値を返すこ�
   `page.goto` の完了後に `await seed.dispose()` で解除します。登録を残すと再読込のたびに進行が上書きされます。
 - [DUAL DRIVE の途中復旧](/e2e/legend.spec.ts)では、確定画面から上乗せ、合計の画面、次の払い出しまでを続けて確認します。
   固定の待ち時間を表示内容の確認に替え、長い試験だけ `test.slow()` で全体の時間を確保します。
-- 起動が終わる前に引いたレバーでもゲームは進みますが、場面転換と見出しは出ません。
-  [共通の fixture](/e2e/fixtures.ts) の `page.goto` と `page.reload` は、筐体が表示されるまで待ちます。起動中の画面を見る試験では `waitUntil: "commit"` を指定します。
+- 筐体の操作が解禁されるまで、Space・B・停止キーの入力は無視されます。押し続けても解禁後に操作は予約されません。
+  [共通の fixture](/e2e/fixtures.ts) の `page.goto` と `page.reload` は、起動画面が消えるまで待ちます。起動中の画面を見る試験では `page.goto` に `waitUntil: "commit"` を指定します。
   起動画面を最低限見せる時間と切り替わりの動きは、fixture が省きます。動きを確かめる試験では `test.use({ startupMotion: true })` を指定します。
   `context.newPage()` で開いたページは待たないので、`#startupLoading` が消えてから操作します。
 

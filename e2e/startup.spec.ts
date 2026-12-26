@@ -291,6 +291,51 @@ test("最初の画面の絵がそろうまで Loading を続け、欠けた筐�
   await expect(page.locator("#cabinet")).toBeVisible();
 });
 
+test("筐体の操作解禁まで遊技キーを無視し、押しっぱなしでも予約しない", async ({
+  page,
+}) => {
+  const picture = await hold(page, /\/assets\/housing-ring\.webp/);
+  const cabinet = page.locator("#cabinet");
+  const coins = page.locator("#coins");
+  const spinning = page.locator(".spinning");
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect.poll(() => picture.requests.length).toBeGreaterThan(0);
+    await expect(page.locator("main")).toHaveAttribute("data-zone", /.+/);
+    await expect(cabinet).toHaveAttribute("inert", "");
+    await page.keyboard.press("b");
+    await expect(coins).toHaveText("500");
+    await page.keyboard.down("Space");
+    await expect(spinning).toHaveCount(0);
+  } finally {
+    picture.release();
+  }
+  await expect(cabinet).toBeVisible();
+  await page.keyboard.down("Space");
+  await page.keyboard.up("Space");
+  await expect(coins).toHaveText("500");
+  await expect(spinning).toHaveCount(0);
+  await page.keyboard.press("b");
+  await expect(coins).toHaveText("497");
+  await page.keyboard.press("Space");
+  await expect(spinning).toHaveCount(3);
+
+  const restored = await hold(page, /\/assets\/housing-ring\.webp/);
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect.poll(() => restored.requests.length).toBeGreaterThan(0);
+    await expect(page.locator(".stops button:enabled")).toHaveCount(3);
+    await expect(cabinet).toHaveAttribute("inert", "");
+    for (const stop of "123") await page.keyboard.press(stop);
+    await expect(page.locator(".stops button:enabled")).toHaveCount(3);
+  } finally {
+    restored.release();
+  }
+  await expect(cabinet).toBeVisible();
+  await page.keyboard.press("1");
+  await expect(page.locator(".stops button:enabled")).toHaveCount(2);
+});
+
 test("筐体の画像が届かなくても20秒間進展がなければ遊べる", async ({ page }) => {
   await page.clock.install();
   const housing = await hold(page, /\/assets\/housing\.webp/);

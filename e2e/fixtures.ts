@@ -120,8 +120,7 @@ export const test = base.extend<{ startupMotion: boolean }>({
       console.warn("failure diagnostics were not recorded:", error),
     );
   },
-  // The keys already work behind the loading screen, but a lever pulled there
-  // has no scene on screen to change from. Begin once the cabinet is shown.
+  // Begin once the cabinet is shown and the loading screen has left.
   page: async ({ page }, use) => {
     const goto = page.goto.bind(page);
     const reload = page.reload.bind(page);

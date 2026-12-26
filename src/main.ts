@@ -940,7 +940,11 @@ bindPress(
   halt,
 );
 bindCabinetKeys({
-  ignore: (e) => shrine.open || !!debug?.handlesKeys(e) || $("panel").open,
+  ignore: (e) =>
+    $("cabinet").inert ||
+    shrine.open ||
+    !!debug?.handlesKeys(e) ||
+    $("panel").open,
   lever: () => {
     takeControl();
     play();
