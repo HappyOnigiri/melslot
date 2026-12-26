@@ -201,6 +201,7 @@ test("別タブは確定額を読み、そこでの次レバーは元のタブ�
   await ready(page);
   const other = await context.newPage();
   await other.goto("/");
+  await other.locator("#startupLoading").waitFor({ state: "detached" });
   await finish(page);
   await expect(other.locator("#games")).toHaveText("81");
   await amounts(other, 512, 15);

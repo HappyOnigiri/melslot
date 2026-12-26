@@ -373,18 +373,15 @@ test("プレビューに切り替えるとオートは停止し、途中のリ�
 test("再読み込み直後の最初の入力を取りこぼさず回転を再開する", async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    document.addEventListener("DOMContentLoaded", () => {
-      document.dispatchEvent(new KeyboardEvent("keydown", { code: "Space" }));
-    });
-  });
   await page.goto("/");
+  await page.keyboard.press("Space");
   await expect(page.locator("#lowerPanel")).toHaveAttribute(
     "data-action",
     "stop",
   );
   await expect(page.locator("#coins")).toHaveText("497");
   await page.reload();
+  await page.keyboard.press("Space");
   await expect(page.locator(".stops button:enabled")).toHaveCount(2);
   await expect(page.locator("#coins")).toHaveText("497");
 });

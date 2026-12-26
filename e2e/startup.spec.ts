@@ -319,21 +319,29 @@ test("筐体の操作解禁まで遊技キーを無視し、押しっぱなし�
   await expect(coins).toHaveText("497");
   await page.keyboard.press("Space");
   await expect(spinning).toHaveCount(3);
+  await expect(coins).toHaveText("497");
+});
 
+test("筐体の操作解禁まで復元した回転の停止キーを無視する", async ({ page }) => {
+  const s = initial();
+  start(s, "miss", () => 0.98);
+  await seedSave(page, { s, sound: false }, 0.98);
   const restored = await hold(page, /\/assets\/housing-ring\.webp/);
+  const cabinet = page.locator("#cabinet");
+  const stops = page.locator(".stops button:enabled");
   try {
     await page.goto("/", { waitUntil: "commit" });
     await expect.poll(() => restored.requests.length).toBeGreaterThan(0);
-    await expect(page.locator(".stops button:enabled")).toHaveCount(3);
+    await expect(stops).toHaveCount(3);
     await expect(cabinet).toHaveAttribute("inert", "");
     for (const stop of "123") await page.keyboard.press(stop);
-    await expect(page.locator(".stops button:enabled")).toHaveCount(3);
+    await expect(stops).toHaveCount(3);
   } finally {
     restored.release();
   }
   await expect(cabinet).toBeVisible();
   await page.keyboard.press("1");
-  await expect(page.locator(".stops button:enabled")).toHaveCount(2);
+  await expect(stops).toHaveCount(2);
 });
 
 test("筐体の画像が届かなくても20秒間進展がなければ遊べる", async ({ page }) => {
