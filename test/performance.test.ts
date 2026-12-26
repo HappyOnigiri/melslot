@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { buttonAction, panelInput } from "../src/controls.ts";
+import { startDebug, stopDebug } from "../src/debug/draw.ts";
+import { decideJudge, openJudge } from "../src/engine/live-judge.ts";
+import { nextReel } from "../src/stop-order.ts";
+import { play } from "../tools/performance/page.ts";
+import { dice } from "./support.ts";
 import { offerShrine } from "../src/engine/shrine.ts";
 import { unlockShop } from "../src/prizes/collection.ts";
 import { restoreGameState } from "../src/save-state.ts";
@@ -225,9 +231,11 @@ await test("合成の塗りは、途中の描画先と効果の分も画面の�
 await test("区間の名前はゲーム数と停止順で付ける", () => {
   assert.deepEqual(
     labels(
-      ["load", "bet", "start", "stop", "stop", "judge"].map((action) => ({
-        action,
-      })),
+      ["load", "bet", "start", "stop", "stop", "settled", "judge"].map(
+        (action) => ({
+          action,
+        }),
+      ),
     ),
     [
       "読み込み後",
@@ -235,6 +243,7 @@ await test("区間の名前はゲーム数と停止順で付ける", () => {
       "1G目 レバー後",
       "1G目 第1停止後",
       "1G目 第2停止後",
+      "1G目 レバー（合計表示）後",
       "2G目 レバー（LIVE JUDGE）後",
     ],
   );
@@ -358,4 +367,124 @@ await test("合成の塗りと GPU の描画を、その前に押した操作の
     },
     { action: "stop", drawn: drawn(small, small, "skyView", small) },
   ]);
+});
+
+async function playPanel(
+  id: string,
+  options: {
+    blocked?: boolean;
+    dialog?: boolean;
+    change?: boolean;
+    settle?: boolean;
+    levers?: number;
+  } = {},
+) {
+  const scene = scenes.find((item) => item.id === id)!;
+  const { s, debug } = scene.seed();
+  const { levers = scene.levers, dialog, change, blocked } = options;
+  const initialGames = s.games;
+  const rng = dice(7);
+  let settle = options.settle;
+  let now = 0;
+  const clicks: string[] = [];
+  const action = () => buttonAction(s, { movie: false });
+  class Button {
+    disabled = false;
+    dataset: Record<string, string> = { action: action() };
+    click() {
+      const command = action();
+      clicks.push(command);
+      const accepted = panelInput(s, command, (): "settled" | void => {
+        if (blocked) return;
+        if (settle && s.legend?.climb?.revived && command === "start") {
+          settle = false;
+          return "settled";
+        }
+        if (command === "open") openJudge(s);
+        else if (command === "judge") decideJudge(s, () => 0.93, "double");
+        else if (command === "stop") stopDebug(s, debug, nextReel(s.spin!)!);
+        else startDebug(s, debug, rng);
+        this.dataset.action = action();
+      });
+      if (accepted) this.dataset.accepted = accepted;
+    }
+  }
+  const panel = new Button();
+  const globals = {
+    HTMLButtonElement: Button,
+    document: {
+      getElementById: () => panel,
+      querySelector: () => (dialog ? {} : null),
+    },
+    performance: { now: () => now, mark: () => {} },
+    setTimeout: (done: () => void, ms: number) => {
+      now += ms;
+      if (change && s.games > initialGames && ms === 2400)
+        panel.dataset.action = "judge";
+      done();
+    },
+  };
+  const previous = Object.entries(globals).map(([name, value]) => {
+    const prior = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    return () => {
+      if (prior) Object.defineProperty(globalThis, name, prior);
+      else Reflect.deleteProperty(globalThis, name);
+    };
+  });
+  try {
+    const result = await play({
+      levers,
+      look: 1100,
+      buttons: scene.buttons,
+      limit: 160000,
+    });
+    return {
+      ...result,
+      clicks,
+      games: s.games - initialGames,
+      revived: s.legend?.climb?.revived,
+    };
+  } finally {
+    previous.forEach((restore) => restore());
+  }
+}
+
+await test("計測は無反応のレバーや案内中の操作を完了にしない", async () => {
+  for (const options of [{ blocked: true }, { dialog: true }]) {
+    const result = await playPanel("daily", options);
+    assert.equal(result.finished, false);
+    assert.equal(result.pulled, 0);
+    assert.equal(result.games, 0);
+    assert.equal(result.clicks.length, options.blocked ? 1 : 0);
+  }
+  const changed = await playPanel("daily", { change: true });
+  assert.equal(changed.finished, false);
+  assert.equal(changed.pulled, 1);
+  assert.equal(changed.games, 1);
+  assert.equal(changed.clicks.length, 4);
+  const missing = await playPanel("shrine");
+  assert.equal(missing.pulled, 1);
+  assert.equal(missing.finished, false);
+});
+
+await test("計測は回転と判定だけを数え、演出の終了や停止を除く", async () => {
+  const daily = await playPanel("daily");
+  assert.equal(daily.finished, true);
+  assert.equal(daily.pulled, 5);
+  assert.equal(daily.games, 5);
+  const liveJudge = await playPanel("judge", { levers: 3 });
+  assert.equal(liveJudge.finished, true);
+  assert.equal(liveJudge.pulled, 3);
+  assert.equal(liveJudge.games, 2);
+  assert.deepEqual(liveJudge.clicks.slice(-2), ["open", "judge"]);
+  const drive = await playPanel("drive-back", { settle: true });
+  assert.equal(drive.finished, true);
+  assert.equal(drive.pulled, 3);
+  assert.equal(drive.games, 2);
+  assert.equal(drive.revived, true);
+  assert.deepEqual(
+    drive.clicks.filter((action) => action !== "stop"),
+    ["judge", "start", "start", "start"],
+  );
 });

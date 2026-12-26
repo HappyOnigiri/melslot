@@ -286,8 +286,8 @@ export const scenes: Scene[] = [
   {
     id: "drive-back",
     label: "DUAL DRIVE の締めの画面から復活",
-    // One of them only hurries the total along.
-    levers: 4,
+    // Hurrying the total along does not count as a game.
+    levers: 3,
     seed: () => stage("climb", { climbLuck: "back" }),
   },
   {

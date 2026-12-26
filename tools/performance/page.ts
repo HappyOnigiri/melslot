@@ -317,10 +317,12 @@ export async function play({
   const wait = (ms: number) =>
     new Promise((resolve) => setTimeout(resolve, ms));
   const end = performance.now() + limit;
+  const dialog = () => document.querySelector("dialog[open]");
   let pulled = 0;
   let last = "";
   let finished = false;
-  while (!finished && performance.now() < end) {
+  while (performance.now() < end) {
+    if (dialog() && (!pulled || pulled !== levers || !buttons?.length)) break;
     const action = panel.dataset.action ?? "wait";
     if (action === "wait" || panel.disabled) {
       await wait(50);
@@ -341,27 +343,41 @@ export async function play({
             : 2400,
     );
     // A scene can take over or end by itself during the pause.
-    if (panel.disabled || panel.dataset.action !== action) continue;
+    if (panel.disabled || panel.dataset.action !== action) {
+      if (action === "skip") continue;
+      break;
+    }
+    if (dialog() && !over) break;
     if (over) {
+      let completed = 0;
       for (const selector of buttons ?? []) {
         const button = document.querySelector(selector);
+        const modal = dialog();
         if (
           !(button instanceof HTMLButtonElement) ||
+          (modal && !modal.contains(button)) ||
           button.disabled ||
           !button.checkVisibility()
         )
-          throw Error("操作できません: " + selector);
+          break;
         performance.mark("input:" + selector);
+        delete panel.dataset.accepted;
         button.click();
+        if (button === panel && panel.dataset.accepted !== action) break;
         await wait(2400);
+        completed++;
       }
-      finished = true;
-      continue;
+      finished = completed === (buttons?.length ?? 0) && !dialog();
+      break;
     }
-    performance.mark("input:" + action);
+    const pressedAt = performance.now();
+    delete panel.dataset.accepted;
     panel.click();
+    const accepted = panel.dataset.accepted;
+    performance.mark("input:" + (accepted ?? action), { startTime: pressedAt });
+    if (accepted !== action && !(lever && accepted === "settled")) break;
     last = action;
-    if (lever) pulled++;
+    if (lever && accepted === action) pulled++;
     await wait(60);
   }
   performance.mark("input:end");

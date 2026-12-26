@@ -72,6 +72,7 @@ import { leverAccent } from "./reveal-timing.ts";
 import { transferPanel } from "./transfer.ts";
 import {
   bindCabinetControl,
+  panelInput,
   strikeLever,
   buttonAction,
   paintControls,
@@ -565,7 +566,10 @@ function play() {
   if (command === "credit") return credit();
   if (command === "bet") return bet();
   // A big SKY number that is still on its way arrives first.
-  if (settleSky()) return strikeLever();
+  if (settleSky()) {
+    strikeLever();
+    return "settled";
+  }
   if (s.resultBet && syncOtherTab(true)) return;
   startPlay();
 }
@@ -901,8 +905,13 @@ for (const type of ["pointerdown", "click"] as const)
     },
     true,
   );
-for (const id of ["lever", "lowerPanel"] as const)
-  bindCabinetControl($(id), play);
+bindCabinetControl($("lever"), play);
+const lowerPanel = $("lowerPanel");
+bindCabinetControl(lowerPanel, () => {
+  const command = action();
+  const accepted = panelInput(s, command, play);
+  if (accepted) lowerPanel.dataset.accepted = accepted;
+});
 function bet() {
   if (
     document.hidden ||

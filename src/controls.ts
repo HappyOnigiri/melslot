@@ -18,6 +18,28 @@ export function buttonAction(
   if (!s.resultBet && hasBetResult(s)) return "bet";
   return s.replay ? "replay" : "start";
 }
+// A click can be ignored by a dialog, or just finish the SKY or DRIVE tally.
+// A spin or a LIVE JUDGE step can advance even while the controls show "wait".
+export function panelInput(
+  s: GameState,
+  command: ReturnType<typeof buttonAction>,
+  play: () => "settled" | void,
+): ReturnType<typeof buttonAction> | "settled" | undefined {
+  const spin = s.spin;
+  const stopped = spin?.stopped.length;
+  const step = s.judge?.step;
+  const result = play();
+  if (result === "settled") return result;
+  if (command === "start" || command === "replay") {
+    if (!spin && s.spin) return command;
+  } else if (command === "stop") {
+    if (spin && s.spin?.stopped.length !== stopped) return command;
+  } else if (command === "judge" || command === "open") {
+    if (s.judge?.step !== step) return command;
+  } else if (command !== "wait" && $("lowerPanel").dataset.action !== command)
+    return command;
+  return undefined;
+}
 const labels = {
   wait: "演出中",
   open: "LIVE JUDGE 開始",

@@ -88,6 +88,7 @@ const actions: Record<string, string> = {
   start: "レバー",
   replay: "レバー（リプレイ）",
   judge: "レバー（LIVE JUDGE）",
+  settled: "レバー（合計表示）",
   stop: "停止",
   bet: "BET",
   skip: "映像のスキップ",
