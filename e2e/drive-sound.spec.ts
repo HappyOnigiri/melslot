@@ -9,7 +9,12 @@ import { expect, test } from "./fixtures.ts";
 import { readLamps } from "./lamps.ts";
 import { spinAfterReveal } from "./award-controls.ts";
 import { checkSong, listen, played } from "./music-loop.ts";
-import { afterSkillIntro, savedGame, seedSave } from "./save.ts";
+import {
+  afterShopIntro,
+  afterSkillIntro,
+  savedGame,
+  seedSave,
+} from "./save.ts";
 import { flightView, stageReady } from "./sky-stage.ts";
 import { observeTakes, playLog, readyTakes, strikeLog } from "./takes.ts";
 
@@ -297,8 +302,9 @@ for (const clip of ["legend", "finale"] as const) {
       expect(s.bonusResult?.kind).toBe("legend");
       if (clip === "finale") {
         expect(s.mode).toBe("finale");
-        // Paying out the climb to the moon already took us past 200G.
+        // The climb to the moon already took us past 200G and 2,000 medals.
         s.skills = afterSkillIntro();
+        s.prizes = afterShopIntro();
       } else expect(s.verdict).toMatchObject({ kind: "legend", clip });
       await enter(page, s);
       await lever(page);
