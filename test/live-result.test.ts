@@ -109,6 +109,7 @@ await test("終演絵はMAX BETまで集計せず、再読込や演出省略で�
     const saved = readTransfer(
       writeTransfer({ ...snapshot(state), debug: prefs }),
     );
+    assert(saved.debug);
     assert(startDebug(saved.s, saved.debug));
     for (const i of [1, 0, 2]) assert(stopDebug(saved.s, saved.debug, i));
     const run = latest(saved.s)!;
