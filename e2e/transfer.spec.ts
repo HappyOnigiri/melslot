@@ -35,8 +35,13 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
       });
       const states = [];
       for (const end of ["success", "failure", "cancel", "close"]) {
-        const deferred = Promise.withResolvers<string>();
-        const pending = select(() => deferred.promise);
+        let resolve!: (value: string) => void;
+        let reject!: (error: Error) => void;
+        const deferred = new Promise<string>((done, fail) => {
+          resolve = done;
+          reject = fail;
+        });
+        const pending = select(() => deferred);
         if (end !== "close") await select(async () => latest);
         if (end === "cancel") {
           const accept =
@@ -46,8 +51,8 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
         }
         if (end === "close")
           document.querySelector<HTMLDialogElement>("#panel")!.close();
-        if (end === "failure") deferred.reject(new Error("read failed"));
-        else deferred.resolve(older);
+        if (end === "failure") reject(new Error("read failed"));
+        else resolve(older);
         await pending;
         states.push(read());
       }
