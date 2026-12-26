@@ -334,12 +334,16 @@ test("筐体の操作解禁まで復元した回転の停止キーを無視す�
     await expect.poll(() => restored.requests.length).toBeGreaterThan(0);
     await expect(stops).toHaveCount(3);
     await expect(cabinet).toHaveAttribute("inert", "");
-    for (const stop of "123") await page.keyboard.press(stop);
+    for (const stop of "23") await page.keyboard.press(stop);
+    await page.keyboard.down("1");
     await expect(stops).toHaveCount(3);
   } finally {
     restored.release();
   }
   await expect(cabinet).toBeVisible();
+  await page.keyboard.down("1");
+  await page.keyboard.up("1");
+  await expect(stops).toHaveCount(3);
   await page.keyboard.press("1");
   await expect(stops).toHaveCount(2);
 });
