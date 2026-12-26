@@ -50,6 +50,10 @@ export function transferPanel(
     setTimeout(() => URL.revokeObjectURL(path), 30000);
   };
   $("importSave").onclick = () => file.click();
+  file.oncancel = () => {
+    // Keep an already displayed candidate, but discard a read still in flight.
+    if (!info.hasChildNodes()) selection++;
+  };
   file.onchange = async () => {
     const input = file.files?.[0];
     if (!input) return;

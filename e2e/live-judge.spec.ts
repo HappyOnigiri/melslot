@@ -106,6 +106,7 @@ test("途中復帰・二重押し・別タブでも決定レバーまで種類�
   expect(before.judge?.kind).toBeUndefined();
   const other = await context.newPage();
   await other.goto("/");
+  await other.locator("#startupLoading").waitFor({ state: "detached" });
   await step(other, "ready");
   await page.bringToFront();
   await pull(page);
@@ -118,6 +119,9 @@ test("途中復帰・二重押し・別タブでも決定レバーまで種類�
   expect(budget(await read(other))).toEqual(budget(before));
   await other.bringToFront();
   await other.keyboard.press("b");
+  await expect
+    .poll(async () => (await read(other)).coins)
+    .toBe(before.coins - 3);
   await expect(other.locator("#lowerPanel")).toHaveAttribute(
     "data-action",
     "start",

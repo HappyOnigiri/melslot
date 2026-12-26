@@ -55,7 +55,7 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
       } finally {
         Object.defineProperty(Storage.prototype, "setItem", original);
       }
-      for (const end of ["success", "failure", "cancel", "close"]) {
+      for (const end of ["success", "failure", "cancel", "picker", "close"]) {
         let resolve!: (value: string) => void;
         let reject!: (error: Error) => void;
         const deferred = new Promise<string>((done, fail) => {
@@ -63,7 +63,8 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
           reject = fail;
         });
         const pending = select(() => deferred);
-        if (end !== "close") await select(async () => latest);
+        if (end === "picker") input.dispatchEvent(new Event("cancel"));
+        else if (end !== "close") await select(async () => latest);
         if (end === "cancel") {
           const accept =
             info.querySelector<HTMLButtonElement>("#confirmImport")!;
@@ -85,8 +86,8 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
     expect(result.buttons).toBe(1);
     expect(result.text).toContain("512 枚");
   }
-  expect(results[3]).toEqual({ buttons: 0, text: "" });
-  expect(results[4]).toEqual({ buttons: 0, text: "" });
+  for (const result of results.slice(3))
+    expect(result).toEqual({ buttons: 0, text: "" });
   await expect(page.locator("#coins")).toHaveText("500");
   await page.click("#data");
   await page.click("#transfer");
