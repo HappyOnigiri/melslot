@@ -122,21 +122,30 @@ test.describe("起動画面の切り替わり", () => {
       () =>
         new Promise<string[]>((resolve) => {
           const seen: string[] = [];
-          document.addEventListener("animationstart", (event) => {
-            const { target, animationName } = event;
-            if (!(target instanceof Element) || target.id !== "startupLoading")
-              return;
-            const style = getComputedStyle(target);
+          // Read each style when the screen is inserted or starts leaving.
+          // Animation events can arrive after the style has already changed.
+          const observer = new MutationObserver(() => {
+            const screen = document.getElementById("startupLoading");
+            if (!screen) return;
+            if (seen.length && !screen.classList.contains("leaving")) return;
+            const style = getComputedStyle(screen);
             seen.push(
               [
-                animationName,
+                style.animationName,
                 style.animationDuration,
                 style.animationDelay,
                 style.pointerEvents,
               ].join(" "),
             );
-            if (animationName === "startup-fade") resolve(seen);
+            observer.disconnect();
+            if (screen.classList.contains("leaving")) resolve(seen);
+            else
+              observer.observe(screen, {
+                attributes: true,
+                attributeFilter: ["class"],
+              });
           });
+          observer.observe(document.body, { childList: true });
         }),
     );
     await page.click('[data-startup="0"]');
