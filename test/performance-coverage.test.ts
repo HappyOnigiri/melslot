@@ -62,6 +62,7 @@ await test("中段チェリーの試写を最後まで進め、確定画面か�
     assert(scene, key);
     const seed = scene.seed();
     const s = restoreGameState(seed.s);
+    if (key === "shop") assert.equal(s.bonusNotice, null);
     for (let turn = 1; turn <= scene.levers; turn++) {
       assert(
         startDebug(s, seed.debug, () => 0.93),

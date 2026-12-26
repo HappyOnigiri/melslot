@@ -97,7 +97,11 @@ function parody(key: keyof typeof choices): Scene {
       const place = state.daily.place;
       state.daily =
         byPlace[place] === key ? { ...seed.s.daily, place } : seed.s.daily;
-      return queue({ ...seed, s: state }, "middleCherry");
+      seed.s = state;
+      // Settle the opening banner before the first measured input. Its GPU
+      // cost is not in the film's frames, which begin with the cherry.
+      if (key === "shop") played(seed, "miss");
+      return queue(seed, "middleCherry");
     },
   };
 }
