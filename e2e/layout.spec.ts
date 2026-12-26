@@ -258,7 +258,7 @@ test.describe("タッチ端末の設定画面", () => {
       await expect(page.locator("#menu")).toBeFocused();
       await page.tap("#data");
       expect(await panel.boundingBox()).toEqual(box);
-      for (const id of ["openAnalysis", "transfer"]) {
+      for (const id of ["openAnalysis", "openPictures", "transfer"]) {
         await page.locator("#" + id).tap();
         expect(await panel.boundingBox()).toEqual(box);
         await panel.getByRole("button", { name: "遊技データに戻る" }).tap();

@@ -21,7 +21,7 @@ import { normalCeiling } from "./ceiling.ts";
 import { startBlueAmount, stopBlueTurn } from "./bonus-amount.ts";
 import { climbStop, closeClimb } from "./legend.ts";
 import type { ParkPreset } from "./park.ts";
-import { drawPremiere } from "../premiere.ts";
+import { drawPremiere, type Premiere } from "../premiere.ts";
 import { settleScenery } from "../scenery.ts";
 import { chooseTalk } from "../talk-draw.ts";
 import { debugBuild } from "../build.ts";
@@ -29,7 +29,7 @@ import { countPreset } from "./session-cz.ts";
 import type { Flag, Random, GameState, Spin } from "./types.ts";
 import { beforeStop, afterStop } from "./counters.ts";
 import { awaitsJudge } from "./live-judge.ts";
-import { hasBetResult } from "./results.ts";
+import { hasBetResult, recordRecap } from "./results.ts";
 import { baseStLamps } from "./rush.ts";
 import { announcedVictory, moveRim } from "./hold-story.ts";
 import {
@@ -145,6 +145,7 @@ export function maxBet(s: GameState) {
     payWager(s);
     s.pay = 0;
   }
+  if (result) recordRecap(s);
   s.resultBet = result;
   return true;
 }
@@ -154,9 +155,11 @@ export function start(
   rng: Random = Math.random,
   parkPreset?: ParkPreset,
   skipParkGate = false,
+  picture?: Premiere | "none",
 ) {
   if (s.spin || visitingShrine(s) || exclusive(s) || needsMedals(s))
     return false;
+  recordRecap(s);
   const award = openingAward(s);
   prepareDaily(s);
   leaveFinale(s);
@@ -189,7 +192,7 @@ export function start(
   rewriteStoryFailure(s, verdict);
   beginDaily(s);
   settleScenery(s);
-  drawPremiere(s);
+  drawPremiere(s, debugBuild ? picture : undefined);
   chooseTalk(s);
   turnOuting(s);
   return true;

@@ -1,4 +1,5 @@
 import { isRole, lotteryRole } from "../engine/rules.ts";
+import { latest } from "../engine/results.ts";
 import { placeRush, placeTrack } from "../engine/entry.ts";
 import { maxStageGames } from "../engine/boost.ts";
 import type { Climb } from "../engine/climb.ts";
@@ -22,15 +23,6 @@ import {
   steerSky,
 } from "./stages.ts";
 import { startTalk } from "./talk-stage.ts";
-
-// The picture chosen for the card that this lever has just published.
-function showPicture(s: GameState, details: Draft) {
-  if (s.bonusNotice?.kind !== "judge") return;
-  const { plan } = describe("judge", details);
-  if (plan?.zone !== "judge" || plan.premiere === "auto") return;
-  if (plan.premiere === "none") delete s.premiere;
-  else s.premiere = plan.premiere;
-}
 
 function steer(s: GameState, turn: SkyTurn | null, luck: SkyLuck, rng: Random) {
   if (!s.amount || !s.spin) return;
@@ -119,12 +111,16 @@ export function startDebug(
   if (plan?.zone === "cz") prepareCZ(s, plan.preset);
   // Keep only the ST preview on its selected path through the failure lever.
   if (!force && !s.hold && !s.rematch) delete prefs.fixedStory;
+  const judge = prefs.judge && describe("judge", prefs.judge).plan;
+  const last = prefs.curtain && s.mode === "rush" && s.left === 1;
   const role =
     plan?.zone === "cz"
       ? plan.role
       : force ||
         noted ||
-        (missing || (prefs.fixedStory && (s.hold || s.rematch)) ? "miss" : "");
+        (last || missing || (prefs.fixedStory && (s.hold || s.rematch))
+          ? "miss"
+          : "");
   if (
     !start(
       s,
@@ -132,11 +128,13 @@ export function startDebug(
       rng,
       entrance?.preset ?? (plan?.zone === "park" ? plan.preset : undefined),
       prefs.skipParkGate,
+      judge?.zone === "judge" && judge.premiere !== "auto"
+        ? judge.premiere
+        : undefined,
     )
   )
     return false;
   delete prefs.skipParkGate;
-  if (prefs.judge) showPicture(s, prefs.judge);
   if (luck) steer(s, turn, luck, rng);
   if (flying && climbLuck) steerFlight(s, flying, climbLuck, rng);
   if (noted && note) setNote(s, note);
@@ -223,6 +221,14 @@ export function enterZone(
 // Let the normal award and accounting run first. Starting a scene midway
 // never pays the prize twice or consumes the next draw's settings.
 function finishDebug(s: GameState, prefs: DebugPreferences) {
+  if (prefs.curtain) {
+    const run = latest(s);
+    if (run) {
+      if (prefs.curtain === "none") delete run.curtain;
+      else run.curtain = prefs.curtain;
+    }
+    delete prefs.curtain;
+  }
   if (!prefs.inFlight) return;
   const { flag, details } = prefs.inFlight;
   delete prefs.inFlight;
@@ -252,5 +258,6 @@ function finishDebug(s: GameState, prefs: DebugPreferences) {
   }
   if (s.mode !== "rush" && s.bonusType !== "opening") return;
   if (plan.judge) prefs.judge = describe("judge", details).data;
+  if (plan.curtain && plan.curtain !== "auto") prefs.curtain = plan.curtain;
   placeRush(s, plan);
 }

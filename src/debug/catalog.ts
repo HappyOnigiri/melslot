@@ -1,3 +1,4 @@
+import { curtainIds, premiereIds } from "../premiere.ts";
 import { challenges } from "../engine/practice.ts";
 import { moves } from "../engine/hold-story.ts";
 import type { Flag } from "../engine/types.ts";
@@ -112,7 +113,7 @@ for (const { scenes } of highlights())
       key,
       flag: scene.flag,
       label: scene.label,
-      short: captions[key] ?? scene.label.replace("プレミア・", ""),
+      short: captions[key] ?? scene.label.replace(/^(告知|終演)・/, ""),
       image: scene.image,
       scene,
     });
@@ -219,6 +220,11 @@ export const pages: Record<DrawPage, Section[]> = {
         ["アンコール", story("st")],
       ],
     },
+    {
+      title: "ライブ終演・設定確定",
+      columns: 3,
+      tiles: scene(...curtainIds.map((id) => "curtain-" + id)),
+    },
   ],
   bonus: [
     {
@@ -227,9 +233,9 @@ export const pages: Record<DrawPage, Section[]> = {
       tiles: [...flag("judge"), ...scene("judge-double", "judge-blue")],
     },
     {
-      title: "プレミア告知",
+      title: "ボーナス確定・設定示唆",
       columns: 3,
-      tiles: scene("premiere-studio", "premiere-plush", "premiere-dream"),
+      tiles: scene(...premiereIds.map((id) => "premiere-" + id)),
     },
     {
       title: "特化・完走",

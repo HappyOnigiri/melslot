@@ -18,6 +18,7 @@ export function changeSeat(s: GameState, pick?: Setting) {
   )
     return undefined;
   const next = resetSeat(s);
+  delete next.pictures;
   const p = progress(next);
   p.seatFrom = s.games;
   p.misses = 0;
@@ -64,6 +65,7 @@ export function resetSeat(s: GameState): GameState {
   }
   return {
     ...initial(),
+    ...(s.pictures && { pictures: structuredClone(s.pictures) }),
     ...(skills && { skills }),
     coins,
     loan,

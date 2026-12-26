@@ -8,7 +8,7 @@ import type { Flag, GameState, HoldStory, Party } from "../engine/types.ts";
 import { moves } from "../engine/hold-story.ts";
 import { omens } from "../engine/pledge.ts";
 import { omenArt, omenVow } from "../omen-lines.ts";
-import { premiereIds, premieres } from "../premiere.ts";
+import { curtainIds, curtains, premiereIds, premieres } from "../premiere.ts";
 import { shotFile } from "../cue-shot.ts";
 import { type Draft, omenNames } from "./draw-fields.ts";
 
@@ -209,6 +209,20 @@ export function highlights(): Group[] {
     section("main", "前半ST"),
     section("st", "アンコールST"),
     {
+      name: "ライブ終演",
+      scenes: curtainIds.map((id) => ({
+        id: "curtain-" + id,
+        label: "終演・" + curtains[id].title,
+        image: curtains[id].art,
+        flag: "at",
+        details: { phase: "st", left: "1", curtain: id },
+        guide:
+          "最後の1Gを消化してMAX BETで" +
+          curtains[id].hint +
+          "の絵に切り替わります。",
+      })),
+    },
+    {
       name: "STチャンス演出",
       scenes: [
         {
@@ -259,12 +273,14 @@ export function highlights(): Group[] {
         },
         ...premiereIds.map((id) => ({
           id: "premiere-" + id,
-          label: "プレミア・" + premieres[id].title,
+          label: "告知・" + premieres[id].title,
           image: premieres[id].art,
           flag: "judge" as const,
           details: { kind: "bonus", premiere: id },
           guide:
-            "次のレバーで通常どおりボーナス確定。告知の絵だけが少し遅れて替わります。",
+            "次のレバーでボーナス確定。絵が替わると" +
+            premieres[id].hint +
+            "です。",
         })),
         {
           id: "drive",

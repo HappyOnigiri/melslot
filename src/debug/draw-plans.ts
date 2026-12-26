@@ -1,3 +1,4 @@
+import { curtainIds, curtains } from "../premiere.ts";
 import { parts, stLampLevels } from "../engine/st-lamps.ts";
 import { livePointLimit } from "../engine/live-points.ts";
 import { climbGames } from "../engine/climb.ts";
@@ -275,6 +276,17 @@ function rush(flag: Flag, f: Form) {
       ? null
       : holdDetails(f, prize === "judge", prize === "overturn");
   const stLamps = stLampSet(f);
+  const curtain =
+    !hold &&
+    (phase === "intro" || phase === "st") &&
+    left === 1 &&
+    stLamps.points < livePointLimit
+      ? f.pick("curtain", "終演の絵（指定時はハズレ）", [
+          auto,
+          ["none", "通常"],
+          ...curtainIds.map((id) => [id, curtains[id].title] as const),
+        ])
+      : undefined;
   const elevated = upper || stLamps.doubleNext;
   if (hold?.right && elevated) hold.right.floor = "double";
   const judge =
@@ -283,6 +295,7 @@ function rush(flag: Flag, f: Form) {
       : undefined;
   return {
     zone: "at",
+    curtain,
     judge,
     upper,
     phase,

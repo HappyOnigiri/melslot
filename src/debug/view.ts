@@ -3,7 +3,7 @@ import { challengeArt, isChallenge } from "../challenge-intro.ts";
 import { challenges } from "../engine/practice.ts";
 import { settings } from "../engine/settings.ts";
 import { asset } from "../files.ts";
-import { premiereIds, premieres } from "../premiere.ts";
+import { curtainIds, curtains, premiereIds, premieres } from "../premiere.ts";
 import type { Film } from "../movie.ts";
 import { type DrawPage, pages } from "./catalog.ts";
 import { drawSheet } from "./draw-sheet.ts";
@@ -46,6 +46,16 @@ export const notices: Record<string, [string, string]> = {
     premiereIds.map((id) => [
       id,
       ["告知・" + premieres[id].title, premieres[id].art],
+    ]),
+  ),
+};
+
+export const endings: Record<string, [string, string]> = {
+  none: ["終演・通常", "assets/live-home"],
+  ...Object.fromEntries(
+    curtainIds.map((id) => [
+      id,
+      ["終演・" + curtains[id].title, curtains[id].art],
     ]),
   ),
 };
@@ -100,10 +110,12 @@ function filmPane() {
     filmGrid(3, ["session", "high-session", "wa-session"]) +
     pictureGrid("data-session-preview", 2, sessionPreviews) +
     '</div></section><section><h3>ボーナス</h3><div class="tile-stack">' +
-    pictureGrid("data-notice", 4, notices) +
+    pictureGrid("data-notice", 3, notices) +
     filmGrid(3, ["stage-drum", "stage-guitar", "stage-duo"]) +
     "</div></section><section><h3>ライブ・完走</h3>" +
     filmGrid(2, ["live", "finale"]) +
+    "</section><section><h3>ライブ終演</h3>" +
+    pictureGrid("data-curtain-preview", 2, endings) +
     "</section><section><h3>起動画面</h3>" +
     tileGrid(
       3,

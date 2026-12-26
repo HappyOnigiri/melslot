@@ -2,7 +2,9 @@ import type { Page } from "@playwright/test";
 import { initial, start, stop } from "../src/engine/game.ts";
 import { openLive } from "../src/engine/results.ts";
 import type { GameState } from "../src/engine/types.ts";
-import { expect, test } from "./fixtures.ts";
+import { expect, fixQuestionRoll, test } from "./fixtures.ts";
+import { curtains } from "../src/premiere.ts";
+import { pressScene } from "./debug.ts";
 import { afterSkillIntro } from "./save.ts";
 
 const tours = [
@@ -31,9 +33,11 @@ const tours = [
 function lastReel(
   { tier, chain, paid }: (typeof tours)[number],
   role: "miss" | "replay" = "miss",
+  setting: GameState["setting"] = 1,
 ) {
   const s = initial();
   Object.assign(s, {
+    setting,
     games: 200,
     totalIn: 600,
     skills: afterSkillIntro(),
@@ -51,8 +55,8 @@ function lastReel(
   s.best = Math.max(s.best, paid);
   s.totalOut = s.earned = paid;
   expect(start(s, role, () => 0.98)).toBe(true);
-  stop(s, 2);
   stop(s, 0);
+  stop(s, 2);
   return s;
 }
 
@@ -347,4 +351,56 @@ test("リプレイで終演したときは無料でリザルトを表示し、�
     bet: false,
     replay: false,
   });
+});
+
+for (const [tier, id, roll] of [
+  [0, "parade", 0.01],
+  [1, "toys", 0.07],
+  [2, "chalk", 0.11],
+] as const)
+  test(
+    "終演の確定絵は払出を保ち、復元後は静止画になる " + id,
+    async ({ page }, info) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await fixQuestionRoll(page, roll);
+      await load(page, lastReel(tours[tier], "miss", 6));
+      await page.keyboard.press("2");
+      await expect(page.locator("#recap")).toBeHidden();
+      expect((await saved(page)).pictures).toBeUndefined();
+      await page.reload();
+      await page.click("#lowerPanel");
+      const layer = page.locator("#tourStill [data-curtain][data-ready]");
+      await expect(layer).toHaveAttribute("data-curtain", id);
+      await expect(layer).toHaveCSS("animation-name", "curtain-bloom");
+      await expect(page.locator("#tourValue")).toHaveText(
+        tours[tier].paid + " 枚",
+      );
+      expect(await page.locator("#recap").evaluate(fitCard)).toEqual([]);
+      await page
+        .locator(".lcd")
+        .screenshot({ path: info.outputPath(id + ".png") });
+      await page.reload();
+      await expect(layer).toHaveAttribute("data-curtain", id);
+      await expect(layer).toHaveCSS("animation-name", "none");
+      await page.click("#data");
+      await page.click("#openPictures");
+      await expect(page.locator("#pictureAlbum summary")).toContainText(
+        curtains[id].hint,
+      );
+      await page.click("#ok");
+      await page.click("#lowerPanel");
+      await expect(page.locator("#recap")).toBeHidden();
+      expect((await saved(page)).pictures?.counts).toEqual({ [id]: 1 });
+    },
+  );
+
+test("STの終演予約を再読み込みしても指定した絵が出る", async ({ page }) => {
+  await pressScene(page, "curtain-chalk");
+  await page.reload();
+  await page.click("#lowerPanel");
+  for (const key of "123") await page.keyboard.press(key);
+  await page.click("#lowerPanel");
+  await expect(
+    page.locator("#tourStill [data-curtain][data-ready]"),
+  ).toHaveAttribute("data-curtain", "chalk");
 });

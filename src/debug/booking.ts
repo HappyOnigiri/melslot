@@ -42,6 +42,7 @@ function clearDraw(prefs: DebugPreferences) {
 function clearRunning(prefs: DebugPreferences) {
   delete prefs.inFlight;
   delete prefs.judge;
+  delete prefs.curtain;
 }
 
 // A conversation one lever ahead, on a cabinet with nothing else running.
@@ -222,6 +223,7 @@ export function setupBooking(desk: Desk) {
       desk.stopAuto();
       const { state, prefs: old } = before;
       // These are settings of the menu itself, not part of the lost game.
+      if (state.setting !== current().setting) delete state.pictures;
       state.setting = current().setting;
       const { autoSpeed, autoLimit, autoPause, skyLuck, climbLuck } = prefs;
       const settings = {

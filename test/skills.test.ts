@@ -374,7 +374,10 @@ await test("台移動は予約中に行えず、移動時は所持メダル、�
   s.since = 100;
   assert(!changeSeat(s, 7));
   setSkills(s, true);
+  s.pictures = { counts: { mel: 1 }, recent: [{ id: "mel", g: s.games }] };
   const next = changeSeat(s, 7)!;
+  assert.equal(next.pictures, undefined);
+  assert.equal(s.pictures.counts.mel, 1);
   assert.equal(next.since, 0);
   assert.equal(next.games, 1200);
   assert.equal(next.coins, s.coins);

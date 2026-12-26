@@ -34,7 +34,11 @@
   object-fit: cover;
   transform-origin: var(--art-origin);
 }
-#tourStill img:not([data-ready]) {
+#tourStill [data-curtain] {
+  position: absolute;
+  inset: 0;
+}
+#tourStill > :not([data-ready]) {
   visibility: hidden;
 }
 #recap::before {
@@ -92,4 +96,20 @@
   font: 700 clamp(3.8cqw, 0.52em, 5.15cqw) / 1.13 var(--font-caption);
   -webkit-text-stroke: 0;
   text-shadow: none;
+}
+
+/* The pigeons walk right through the usual TOTAL position. Move it into
+   the open sky only when the new image is actually available. */
+#recap:has([data-curtain="parade"][data-ready]) {
+  align-content: start;
+  padding-top: 3cqw;
+  &::before {
+    background: none;
+  }
+  & #tourValue {
+    font-size: min(12.85cqw, calc(50cqw / var(--places)));
+  }
+}
+.lcd:has(#recap [data-curtain]) #leftFirst:not([hidden]) {
+  top: 1cqw;
 }

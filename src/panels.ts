@@ -3,6 +3,7 @@ import type { Action, DataDialog } from "./dom.ts";
 import type { GameState } from "./engine/types.ts";
 import { driveRecordLabel, revealedDrives } from "./engine/bonus-names.ts";
 import { liveNet } from "./engine/results.ts";
+import { picturePanel } from "./picture-panel.ts";
 import { resultsPanel } from "./analysis-panel.ts";
 import { trend } from "./trend.ts";
 
@@ -50,6 +51,7 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
     "遊技データ",
     plot.html +
       '<button id="openAnalysis">出玉率・小役・セッション成功率</button>' +
+      '<button id="openPictures">設定示唆イラスト</button>' +
       "<dl>" +
       stat("総回転数", number(s.games) + " G") +
       stat("ライブRUSH間", number(s.since) + " G") +
@@ -79,6 +81,8 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
       '<h3>当選履歴</h3><div id="history"></div>',
   );
   plot.wire();
+  $("openPictures").onclick = () =>
+    picturePanel(s.pictures, dialog, () => showStats(s, dialog, transfer));
   $("openAnalysis").onclick = () => {
     if (!judge?.drive)
       return resultsPanel(s, dialog, () => showStats(s, dialog, transfer));

@@ -9,7 +9,7 @@ import type { BoostPhase } from "./boost.ts";
 import type { TalkChoice } from "../talks.ts";
 import type { TalkHistory } from "../talk-draw.ts";
 import type { Scenery } from "../scenery.ts";
-import type { Premiere } from "../premiere.ts";
+import type { Curtain, PictureLog, Premiere } from "../premiere.ts";
 import type { Readout } from "../scene-readout.ts";
 import type { SessionOrigin } from "./session-origin.ts";
 import type { DebugPreferences } from "../debug/preferences.ts";
@@ -219,6 +219,7 @@ interface Live {
   best: number;
 }
 export interface LiveSummary {
+  curtain?: Curtain;
   end: number;
   games: number;
   paid: number;
@@ -266,6 +267,7 @@ export interface GameState {
   scenery?: Scenery;
   // The picture behind an announced bonus, for that card only.
   premiere?: Premiere;
+  pictures?: PictureLog;
   coins: number;
   loan: number;
   games: number;

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { GameState } from "../src/engine/types.ts";
-import { premiereIds } from "../src/premiere.ts";
+import { curtainIds, premiereIds, premieres } from "../src/premiere.ts";
 import { finishReveal } from "./award-controls.ts";
 import { forceDetails, forceNext, openDebug } from "./debug.ts";
 import { expect, test } from "./fixtures.ts";
@@ -125,7 +125,7 @@ for (const width of [390, 320])
     },
   );
 
-test("デバッグの試写タブで通常と3種を見比べても、台の記録は変わらない", async ({
+test("デバッグの試写タブで通常と5種を見比べても、台の記録は変わらない", async ({
   page,
 }) => {
   await openDebug(page, "films");
@@ -145,6 +145,64 @@ test("デバッグの試写タブで通常と3種を見比べても、台の記�
     await openDebug(page, "films");
     await page.click("#endPreview");
     await expect(page.locator("#awardArt")).toBeHidden();
+    expect(await saved(page).catch(() => undefined)).toEqual(before);
+  }
+});
+
+for (const id of ["mel", "nagi"] as const)
+  test(
+    "ソロ告知を遊技データで拡大して見直せる " + id,
+    async ({ page }, info) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await announce(page, id, "cherry");
+      await expect(page.locator(rare)).toHaveAttribute("data-ready", "");
+      await page.clock.runFor(2000);
+      await page.locator(".lcd").screenshot({
+        path: info.outputPath(id + ".png"),
+        animations: "disabled",
+      });
+      await page.reload();
+      await expect(page.locator(rare)).toHaveAttribute("data-premiere", id);
+      await page.click("#data");
+      await page.click("#openPictures");
+      const summary = page.locator("#pictureAlbum summary");
+      await expect(summary).toHaveCount(1);
+      await expect(summary).toContainText(premieres[id].hint);
+      await summary.click();
+      await expect(page.locator("#pictureAlbum details > img")).toBeVisible();
+      await page
+        .locator("#panel")
+        .screenshot({ path: info.outputPath("album-" + id + ".png") });
+      await page.click("#returnStats");
+      await page.click("#ok");
+      expect((await saved(page)).pictures?.counts).toEqual({ [id]: 1 });
+    },
+  );
+
+test("終演の試写はMAX BETで始まり、遊技中の台を変更しない", async ({
+  page,
+}) => {
+  await openDebug(page, "films");
+  const before = await saved(page).catch(() => undefined);
+  for (const id of ["none", ...curtainIds]) {
+    await openDebug(page, "films");
+    await page.click('[data-curtain-preview="' + id + '"]');
+    await expect(page.locator("#lowerPanel")).toHaveAttribute(
+      "data-action",
+      "bet",
+    );
+    await page.keyboard.press("Space");
+    await expect(page.locator("#recap")).toBeVisible();
+    if (id === "none")
+      await expect(page.locator("[data-curtain]")).toHaveCount(0);
+    else
+      await expect(page.locator("[data-curtain][data-ready]")).toHaveAttribute(
+        "data-curtain",
+        id,
+      );
+    await openDebug(page, "films");
+    await page.click("#endPreview");
+    await expect(page.locator("#recap")).toBeHidden();
     expect(await saved(page).catch(() => undefined)).toEqual(before);
   }
 });

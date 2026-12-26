@@ -113,7 +113,7 @@ function connectChannels(context: AudioContext) {
   fx.gain.value = levels.fx / 100;
   fx.connect(master);
 }
-function beginBonusFanfare(fresh: boolean, type: Fanfare) {
+function beginBonusFanfare(fresh: boolean, type: Fanfare, curtainCall = false) {
   opening.cancel();
   if (fanfare === type) {
     // Updating the same card preserves its jingle. Replacing a save or
@@ -138,7 +138,11 @@ function beginBonusFanfare(fresh: boolean, type: Fanfare) {
     fx.disconnect();
     connectChannels(ctx);
   }
-  if (play) playCue(type === "result" ? "result" : "jackpot", fx);
+  if (play) {
+    playCue(type === "result" ? "result" : "jackpot", fx);
+    // A chime answers the result cue just as the chalk figures step out.
+    if (curtainCall) playCue("skyChime", fx, 0.45);
+  }
 }
 export function endBonusFanfare(fresh = true) {
   if (!fresh) opening.cancel();
@@ -151,7 +155,12 @@ export function hasResultFanfare(s: GameState) {
 }
 // Restoring a MAX BET result or a bonus announcement keeps it silent.
 export function bonusSound(s: GameState, fresh: boolean) {
-  if (hasResultFanfare(s)) beginBonusFanfare(fresh, "result");
+  if (hasResultFanfare(s))
+    beginBonusFanfare(
+      fresh,
+      "result",
+      !s.bonusResult && latest(s)?.curtain === "chalk",
+    );
   else if (s.bonusNotice || s.resultNotice?.kind === "upper")
     beginBonusFanfare(fresh, "notice");
   else endBonusFanfare(fresh);

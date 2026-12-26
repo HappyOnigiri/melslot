@@ -33,7 +33,7 @@ import { setupDraw } from "./draw-view.ts";
 import { setupPlaces } from "./place-view.ts";
 import { setupStages } from "./stage-view.ts";
 import { segment } from "./segments.ts";
-import { startDebug, stopDebug } from "./draw.ts";
+import { enterZone, startDebug, stopDebug } from "./draw.ts";
 import { describe } from "./draw-plans.ts";
 import { routeTurns } from "./talk-stage.ts";
 import { setupTalks, talkLabel, type TalkRequest } from "./talk-view.ts";
@@ -44,6 +44,7 @@ import {
   films,
   isPreview,
   notices,
+  endings,
   type Preview,
   sessionPreviews,
 } from "./view.ts";
@@ -132,6 +133,7 @@ export function setupDebug(host: Cabinet) {
     delete preferences.details;
     delete preferences.inFlight;
     delete preferences.judge;
+    delete preferences.curtain;
     delete preferences.talk;
     delete preferences.skyLuck;
     delete preferences.climbLuck;
@@ -190,6 +192,27 @@ export function setupDebug(host: Cabinet) {
       playback: "once",
     });
   }
+  // Settle the last ST on a copy. Leave MAX BET to the cabinet so that
+  // the transition and the sound follow the same path as a real result.
+  function rehearseCurtain(curtain: string) {
+    const state = structuredClone(resetForScene(host.state()));
+    const prefs = debugPreferences();
+    prefs.force = "at";
+    prefs.details = describe("at", { phase: "st", left: "1", curtain }).data;
+    if (broke(state)) borrow(state);
+    if (!enterZone(state, prefs)) return;
+    if (broke(state)) borrow(state);
+    if (!startDebug(state, prefs)) return;
+    const before = beforeSettlement(state);
+    for (const reel of state.spin?.nav ?? [0, 1, 2])
+      stopDebug(state, prefs, reel);
+    holdScene(state, before);
+    perform(state, prefs, {
+      title: endings[curtain][0],
+      games: 0,
+      playback: "once",
+    });
+  }
   function perform(
     state: GameState,
     prefs: DebugPreferences,
@@ -200,7 +223,7 @@ export function setupDebug(host: Cabinet) {
     }: { title: string; games: number; playback: "manual" | "once" | "auto" },
   ) {
     if (broke(state)) borrow(state);
-    maxBet(state);
+    if (games) maxBet(state);
     host.sandbox(state);
     preview = { id: "talk", title };
     const run = { prefs, games, timer: 0, manual: playback === "manual" };
@@ -255,6 +278,7 @@ export function setupDebug(host: Cabinet) {
   });
   $("resetState").onclick = () => booking.reset();
   setting.group.onchange = () => {
+    delete host.state().pictures;
     host.state().setting =
       settings.find((n) => String(n) === setting.value) ?? defaultSetting;
     commit();
@@ -430,6 +454,14 @@ export function setupDebug(host: Cabinet) {
       auto.stop("プレビューで停止");
       endPreview();
       rehearseNotice(button.dataset.notice ?? "none");
+    };
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-curtain-preview]",
+  ))
+    button.onclick = () => {
+      auto.stop("プレビューで停止");
+      endPreview();
+      rehearseCurtain(button.dataset.curtainPreview ?? "none");
     };
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-startup]",

@@ -154,9 +154,16 @@ export const substitutes: Substitute[] = [
     ],
   },
   {
+    scene: "curtain",
+    why: "光の粒と絵の切り替えは同じ。背景とチャイムの有無が違う",
+    keys: ["scene:curtain-toys"],
+  },
+  {
     scene: "judge",
     why: "確定画の後ろの絵だけが替わる",
     keys: [
+      "scene:premiere-mel",
+      "scene:premiere-nagi",
       "scene:premiere-studio",
       "scene:premiere-plush",
       "scene:premiere-dream",

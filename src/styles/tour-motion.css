@@ -1,13 +1,13 @@
 /* Result animation is armed once by the closing spin. Reloads and
    interrupted presentations settle on the actual values immediately. */
 main:not([data-calm]) #recap[data-arrival] {
-  & #tourStill img[data-ready] {
+  & #tourStill > img[data-ready] {
     animation: tour-camera 10s ease-out both;
   }
-  &[data-tier="1"] #tourStill img[data-ready] {
+  &[data-tier="1"] #tourStill > img[data-ready] {
     animation-name: tour-snapshot;
   }
-  &[data-tier="2"] #tourStill img[data-ready] {
+  &[data-tier="2"] #tourStill > img[data-ready] {
     animation-name: tour-dawn;
   }
   & #tourValue [data-figure] {
@@ -20,19 +20,19 @@ main:not([data-calm]) #recap[data-arrival] {
 @keyframes tour-camera {
   from {
     opacity: 0.35;
-    transform: scale(1.085) translateX(-1%);
+    transform: scale(1);
   }
   5% {
     opacity: 1;
   }
   to {
-    transform: scale(1);
+    transform: scale(1.085) translateX(-1%);
   }
 }
 @keyframes tour-snapshot {
   from {
     opacity: 0.39;
-    transform: scale(1.1) rotate(-1deg);
+    transform: scale(1);
   }
   6% {
     opacity: 1;
@@ -68,5 +68,50 @@ main:not([data-calm]) #recap[data-arrival] {
   74% {
     translate: 0 -0.025em;
     scale: 0.99 1.04;
+  }
+}
+
+/* Keep TOTAL in front throughout the dissolve. On a restored or skipped
+   result the decoded illustration is already the final frame. */
+main:not([data-calm]) #recap[data-arrival] [data-curtain][data-ready] {
+  animation: curtain-bloom 780ms 350ms ease-out both;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 12% 32%, #fffed7, transparent 1.1%),
+      radial-gradient(circle at 20% 55%, #fff4b9, transparent 2.4%),
+      radial-gradient(circle at 35% 23%, #fff, transparent 1.6%),
+      radial-gradient(circle at 54% 62%, #fffbd4, transparent 1.2%),
+      radial-gradient(circle at 72% 27%, #fffcea, transparent 2.1%),
+      radial-gradient(circle at 86% 58%, #fff, transparent 1.3%),
+      radial-gradient(circle at 94% 38%, #fff7bf, transparent 3.2%),
+      radial-gradient(ellipse at 56% 52%, #fff8d6ac, transparent 68%);
+    animation: curtain-glow 1.2s 350ms ease-out both;
+  }
+}
+@keyframes curtain-bloom {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes curtain-glow {
+  from {
+    transform: translateY(12%);
+  }
+  to {
+    transform: translateY(-17%);
+    opacity: 0;
+  }
+}
+main:not([data-calm])
+  #recap[data-arrival]:has([data-curtain="parade"][data-ready])
+  :is(#tourTotal, #tourValue) {
+  animation: curtain-total 680ms 260ms ease-in-out both;
+}
+@keyframes curtain-total {
+  from {
+    translate: 0 28cqw;
   }
 }

@@ -4,6 +4,9 @@ import { latest } from "./engine/results.ts";
 import type { GameState, LiveSummary } from "./engine/types.ts";
 import { asset } from "./files.ts";
 import { liveShots, liveTier } from "./live-result.ts";
+import { scenePicture } from "./scene-loading.ts";
+import { curtainFiles } from "./scene-files.ts";
+import type { Curtain } from "./premiere.ts";
 import { payoutSteps } from "./reward-steps.ts";
 import { playingResult } from "./verdict-still.ts";
 import "./styles/live-result.css";
@@ -48,11 +51,27 @@ function textSpan(text: string) {
   return span;
 }
 
+// Only expose the second image once it can cover the first completely.
+// The normal shot and payout remain usable even on a failed request.
+function addCurtain(id: Curtain) {
+  const layer = document.createElement("div");
+  layer.dataset.curtain = id;
+  const art = scenePicture(curtainFiles.pictures[id]);
+  art.alt = "";
+  layer.append(art);
+  still.append(layer);
+  art.decode().then(
+    () => layer.setAttribute("data-ready", ""),
+    () => layer.remove(),
+  );
+}
+
 function display(run: LiveSummary) {
   const tier = liveTier(run);
   const { text, digits, places } = payoutSteps(run.paid);
   recap.dataset.tier = String(tier);
   still.replaceChildren(image(tier));
+  if (run.curtain) addCurtain(run.curtain);
   amount.setAttribute("role", "group");
   amount.setAttribute("aria-label", "TOTAL " + text + " 枚");
   amount.style.setProperty("--places", String(places));

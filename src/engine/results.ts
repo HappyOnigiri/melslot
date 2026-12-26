@@ -1,4 +1,5 @@
 import type { LiveSummary, GameState } from "./types.ts";
+import { curtainPicture, recordPicture } from "../premiere.ts";
 // The opening spin is settled before the live starts. The closing spin is
 // included. Borrowing cannot affect these totals, even halfway through a run.
 export function openLive(s: GameState) {
@@ -22,7 +23,7 @@ export function readyForFinale(s: GameState, potential = 0) {
 export function closeLive(s: GameState) {
   const live = s.live;
   if (!live) return;
-  const summary = {
+  const summary: LiveSummary = {
     end: s.games,
     games: s.games - live.game,
     paid: s.earned,
@@ -31,6 +32,8 @@ export function closeLive(s: GameState) {
     upper: s.upper,
     best: s.earned > live.best,
   };
+  const curtain = curtainPicture(s.setting);
+  if (curtain) summary.curtain = curtain;
   s.lives.unshift(summary);
   if (s.lives.length > 10) s.lives.pop();
   s.live = null;
@@ -49,6 +52,13 @@ export function latest(s: GameState) {
 }
 export function hasBetResult(s: GameState) {
   return !s.spin && !!(s.bonusResult || latest(s));
+}
+// A closed run may still be behind the losing CZ. Publish the picture on
+// MAX BET, or on the next accepted lever if auto skipped that screen.
+export function recordRecap(s: GameState) {
+  if (s.resultBet || s.bonusResult) return;
+  const run = latest(s);
+  if (run) recordPicture(s, run.curtain ?? "end", run.end);
 }
 const uint = (n: number) => Number.isSafeInteger(n) && n >= 0;
 export function validLive(s: GameState) {

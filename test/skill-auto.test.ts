@@ -119,7 +119,7 @@ await test("告知前の内部当選では止めず、選択した告知のレ�
     assert(!pauseOnLever(s));
   }
 });
-await test("プレミア告知は絵の種類にかかわらずボーナス当選の指定でのみ停止する", () => {
+await test("設定示唆の告知は絵の種類にかかわらずボーナス当選の指定でのみ停止する", () => {
   const s = setup("premium", "drive");
   s.verdict = checkedAward("judge", "bonus");
   assert(start(s, "", () => 0.98));

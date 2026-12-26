@@ -23,7 +23,7 @@ import type {
   Points,
   Spin,
 } from "./engine/types.ts";
-import { restorePremiere } from "./premiere.ts";
+import { isCurtain, restorePremiere } from "./premiere.ts";
 import { restoreScenery } from "./scenery.ts";
 import { restoreShrine } from "./engine/shrine.ts";
 import { validatePark } from "./engine/park.ts";
@@ -196,6 +196,7 @@ function restoreLiveHistory(s: GameState) {
     !s.lives.every(validSummary)
   )
     s.lives = [];
+  for (const run of s.lives) if (!isCurtain(run.curtain)) delete run.curtain;
 }
 
 function restoreProgress(s: GameState, saved: GameState) {

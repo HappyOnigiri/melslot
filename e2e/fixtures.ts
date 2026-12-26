@@ -102,10 +102,10 @@ export const test = base.extend<{ startupMotion: boolean }>({
           return values;
         }
         random(values);
-        // The rare pictures and calls take the lowest rolls. They only
-        // appear in a spec that asks for them.
+        // Keep the standard picture even at setting 6 (66% alternatives).
+        // Picture and dialogue specs can still select their own rolls.
         if (values instanceof Uint32Array && values.length === 1)
-          values[0] = 2 ** 29 + Math.floor((values[0] / 8) * 7);
+          values[0] = 3 * 2 ** 30 + Math.floor(values[0] / 4);
         return values;
       };
     });

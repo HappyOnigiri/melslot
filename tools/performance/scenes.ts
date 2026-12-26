@@ -232,6 +232,22 @@ export const scenes: Scene[] = [
     seed: draw("at", { phase: "main", left: "1", hold: "none" }),
   },
   {
+    id: "curtain",
+    label: "ライブ終演の絵替わり",
+    levers: 2,
+    seed: draw("at", { phase: "st", left: "1", curtain: "chalk" }),
+    buttons: ["#lowerPanel"],
+    rest: 2000,
+  },
+  {
+    id: "curtain-parade",
+    label: "ライブ終演でTOTALが空へ移動",
+    levers: 2,
+    seed: draw("at", { phase: "st", left: "1", curtain: "parade" }),
+    buttons: ["#lowerPanel"],
+    rest: 2000,
+  },
+  {
     id: "hold",
     label: "必殺ライブチャレンジの失敗と復活",
     levers: 8,

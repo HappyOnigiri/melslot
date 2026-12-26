@@ -7,7 +7,7 @@ import { initial, start, stop } from "../src/engine/game.ts";
 import { openLive } from "../src/engine/results.ts";
 import type { GameState } from "../src/engine/types.ts";
 import { enterBonus } from "./bonus-entry.ts";
-import { forceNext } from "./debug.ts";
+import { forceNext, pressScene } from "./debug.ts";
 import { toggleSound, expect, test } from "./fixtures.ts";
 
 interface Snapshot {
@@ -411,6 +411,9 @@ for (const story of [undefined, "answer"] as const) {
       await expect(recap).toBeVisible();
       await expect(failure).toHaveCount(0);
       const started = await jingle(page, "result");
+      expect((await playLog(page)).some(({ key }) => key === "skyChime")).toBe(
+        false,
+      );
       await quiet(page, started);
 
       await page.reload();
@@ -421,6 +424,26 @@ for (const story of [undefined, "answer"] as const) {
     },
   );
 }
+test("夢の共演だけ終了音にチャイムが重なり、再読込で鳴り直さない", async ({
+  page,
+}) => {
+  await pressScene(page, "curtain-chalk");
+  await page.click("#lowerPanel");
+  await stops(page);
+  await page.click("#lowerPanel");
+  await expect(page.locator('#tourStill [data-curtain="chalk"]')).toBeVisible();
+  await jingle(page, "result");
+  const endCues = async () =>
+    (await playLog(page))
+      .map(({ key }) => key)
+      .filter((key) => key === "result" || key === "skyChime");
+  expect(await endCues()).toEqual(["result", "skyChime"]);
+  await page.reload();
+  await readyTakes(page);
+  await expect(page.locator("#recap")).toBeVisible();
+  expect(await endCues()).toEqual([]);
+});
+
 test("効果音ゼロで大当り音を中断。確定画面の再読込後は新たな停止音だけ鳴る", async ({
   page,
 }) => {

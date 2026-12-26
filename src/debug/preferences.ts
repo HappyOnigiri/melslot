@@ -1,3 +1,4 @@
+import { isCurtain, type Curtain } from "../premiere.ts";
 import type { Draft } from "./draw-fields.ts";
 import { describe } from "./draw-plans.ts";
 import type { Flag } from "../engine/types.ts";
@@ -18,6 +19,7 @@ export interface DebugPreferences {
   fixedStory?: true;
   details?: Draft;
   judge?: Draft;
+  curtain?: Curtain | "none";
   // A talk of one game can also be booked with a third stop to practice.
   talk?: TalkChoice & { practice?: true };
   inFlight?: { flag: Flag; details: Draft };
@@ -94,6 +96,9 @@ export function debugPreferences(saved?: SavedOptions): DebugPreferences {
     ...(details ? { details } : {}),
     ...(active ? { inFlight: active } : {}),
     ...(judge ? { judge } : {}),
+    ...(isCurtain(props.curtain) || props.curtain === "none"
+      ? { curtain: props.curtain }
+      : {}),
     ...(isSkyLuck(props.skyLuck) ? { skyLuck: props.skyLuck } : {}),
     ...(isClimbLuck(props.climbLuck) ? { climbLuck: props.climbLuck } : {}),
     ...(payNote(props.payNote) ? { payNote: payNote(props.payNote) } : {}),

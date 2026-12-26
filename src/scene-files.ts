@@ -1,4 +1,6 @@
 import { nextParody, type ParodyId } from "./engine/parody.ts";
+import { curtains, curtainIds } from "./premiere.ts";
+import { latest } from "./engine/results.ts";
 import { approachingShrine } from "./engine/shrine.ts";
 import type { GameState } from "./engine/types.ts";
 import library from "./parody/library.json" with { type: "json" };
@@ -16,6 +18,14 @@ export function parodyFiles(id: ParodyId) {
   };
 }
 
+// Every public ST warms the same set, irrespective of the hidden setting
+// or the outcome. Retain it through the verdict and the MAX BET screen.
+export const curtainFiles = {
+  pictures: Object.fromEntries(
+    curtainIds.map((id) => [id, curtains[id].art + ".jpg"]),
+  ),
+};
+
 // Add a selector in priority order. Use the same descriptors for rendering.
 const selectors: ((s: GameState) => SceneFiles | undefined)[] = [
   (s) => (approachingShrine(s) ? shrineFiles : undefined),
@@ -23,6 +33,15 @@ const selectors: ((s: GameState) => SceneFiles | undefined)[] = [
     const id = nextParody(s);
     return id && parodyFiles(id);
   },
+  (s) =>
+    !s.parody &&
+    (s.mode === "rush" ||
+      s.mode === "extra" ||
+      s.verdict?.kind === "extra" ||
+      s.resultNotice?.kind === "extra" ||
+      latest(s))
+      ? curtainFiles
+      : undefined,
 ];
 
 export function upcoming(s: GameState) {
