@@ -147,9 +147,9 @@ export function analyze(
 ): SceneResult {
   const { events } = timing;
   const page = pageProcess(events);
-  const presses = inputs(events);
   const main = threadEvents(events, "main", page);
   const mainWork = work(main);
+  const presses = inputs(events, mainWork);
   const mainParts = parts(main);
   // Only the main thread runs at the pace of the phone while recording.
   const slowed = (thread: "compositor" | "display" | "gpu") =>

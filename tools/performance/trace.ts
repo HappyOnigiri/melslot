@@ -317,17 +317,28 @@ export interface Input extends Span {
   at: number;
 }
 /** The stretches between one press and the next. */
-export function inputs(events: readonly TraceEvent[]): Input[] {
+export function inputs(
+  events: readonly TraceEvent[],
+  main: readonly Work[],
+): Input[] {
   const marks = events
     .filter(
       ({ name, cat }) =>
         name.startsWith("input:") && cat?.includes("blink.user_timing"),
     )
     .toSorted((a, b) => a.ts - b.ts);
-  return marks.slice(0, -1).map(({ name, ts, args }, i) => ({
+  // The timer task that clicks the button is already running when the
+  // player marks the input. Count it with this press, not the preceding one.
+  let next = 0;
+  const edges = marks.map(({ ts }) => {
+    while (next < main.length && main[next].to <= ts) next++;
+    const task = main[next];
+    return task && task.from <= ts ? task.from : ts;
+  });
+  return marks.slice(0, -1).map(({ name, args }, i) => ({
     action: name.slice("input:".length),
-    from: ts,
-    to: marks[i + 1].ts,
+    from: edges[i],
+    to: edges[i + 1],
     at: Number(field(args, "data", "startTime")),
   }));
 }

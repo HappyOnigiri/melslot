@@ -22,6 +22,7 @@ import { scenes } from "../tools/performance/scenes.ts";
 import { restoreLines } from "../tools/performance/source-lines.ts";
 import {
   causes,
+  inputs,
   parts,
   perFrame,
   samples,
@@ -52,6 +53,23 @@ await test("計測用のセーブを復元しても景品交換所の初回案�
     unlockShop(s);
     assert.equal(s.prizes?.tutorial, undefined, id);
   }
+});
+
+await test("入力の印を付けた処理は、前の操作でなく今の操作の区間に入る", () => {
+  const mark = (action: string, at: number) => ({
+    ...event("input:" + action, at, undefined, {
+      data: { startTime: at / 1000 },
+    }),
+    cat: "blink.user_timing",
+  });
+  const jobs = work([event("RunTask", 0, 100), event("RunTask", 500, 500)]);
+  assert.deepEqual(
+    inputs([mark("start", 50), mark("stop", 550), mark("end", 2000)], jobs),
+    [
+      { action: "start", from: 0, to: 500, at: 0.05 },
+      { action: "stop", from: 500, to: 2000, at: 0.55 },
+    ],
+  );
 });
 
 await test("CPU は点数が目標に近づくまで減速の倍率を測り直す", async () => {
