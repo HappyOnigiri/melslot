@@ -12,7 +12,7 @@ import {
   type SkillLevel,
 } from "./catalog.ts";
 import * as g from "./progress.ts";
-import { borrowed, canChangeSeat, canStrike } from "./progress.ts";
+import { canChangeSeat, canStrike } from "./progress.ts";
 import { mysteryTile, paper, tile } from "./tile.ts";
 
 export const num = (v: number) => v.toLocaleString("ja-JP");
@@ -66,7 +66,6 @@ export function presentation(s: GameState) {
   const settingChoices = () => g.settingChoices(s);
   const chargeSpan = (skill: Skill) => g.chargeSpan(s, skill);
   const chargeCut = () => g.chargeCut(s);
-  const usable = () => g.usable(s);
   const allMax = debugBuild && skills.every(isMax);
   const hiddenWords = secrets.filter(
     (key) => !allMax && !g.count(s, key.count),
@@ -139,7 +138,7 @@ export function presentation(s: GameState) {
           `条件まであと${num(next.n - progressCount(skill))}${unitOf(skill)}`,
         );
       default:
-        return disabled(`メダルがあと${num(next.cost - usable())}枚必要`);
+        return disabled(`メダルがあと${num(next.cost - s.coins)}枚必要`);
     }
   }
   function flagButton(skill: Skill) {
@@ -272,7 +271,6 @@ export function presentation(s: GameState) {
       const requirement = skill.cond?.text ?? "";
       const done = Math.min(progressCount(skill), next.n);
       const width = !next.n ? 100 : (100 * done) / next.n;
-      const debt = borrowed(s) && status(skill) === "poor";
       html +=
         '<div class="requirements">' +
         list(
@@ -282,13 +280,7 @@ export function presentation(s: GameState) {
               ? "メダルのみ"
               : `${hush(requirement).replace("{n}", num(next.n))}　<b>${num(done)}／${num(next.n)}</b><span class="gauge"><i style="width:${width}%"></i></span>`,
           ],
-          [
-            "メダル",
-            (next.cost ? price(next.cost) : "不要") +
-              (debt
-                ? `（借りたメダルの残り${num(borrowed(s))}枚は使えません）`
-                : ""),
-          ],
+          ["メダル", next.cost ? price(next.cost) : "不要"],
         ) +
         "</div>";
     }

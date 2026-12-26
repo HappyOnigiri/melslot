@@ -12,7 +12,6 @@ import {
   markSkillsSeen,
   toggle,
   unlocked,
-  usable,
   useFlag,
 } from "./progress.ts";
 import { layout, num, presentation } from "./view.ts";
@@ -84,7 +83,7 @@ export function installSkills(host: Host) {
       floor.style.height =
         geometry.height + (open ? sheet.offsetHeight : 0) + "px";
       floor.innerHTML = view.treeHtml(geometry, { open, fresh });
-      $("skillCoins").textContent = num(usable(s));
+      $("skillCoins").textContent = num(s.coins);
       $("skillTally").textContent =
         skills.filter((skill) => levelOf(s, skill.id)).length +
         "／" +

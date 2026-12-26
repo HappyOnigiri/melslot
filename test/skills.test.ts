@@ -23,7 +23,6 @@ import {
   status,
   toggle,
   unlocked,
-  usable,
   useFlag,
   waitLeft,
 } from "../src/skills/progress.ts";
@@ -152,22 +151,18 @@ await test("告知待ちの当選では取得条件・新着・未体験の表�
   assert(buy(saved, "dualDriveUp"));
 });
 
-await test("累計借入と別に保存した借入残額を復元直後のBETから減らす", () => {
+await test("旧セーブの貸出残高を除いて復元し、所持メダル全額を使える", () => {
   const s = initial();
   s.games = 3487;
   s.coins = 1308;
   s.loan = 3500;
   s.totalIn = 9003;
   s.totalOut = 6311;
-  assert.throws(() => restore(s), /invalid skill progress/);
-  progress(s).borrowed = 502;
-  const saved = restore(s);
-  assert.equal(saved.skills?.borrowed, 502);
-  assert.equal(usable(saved), 806);
+  const saved = restore({ ...s, skills: { ...progress(s), borrowed: 502 } });
+  assert.deepEqual(saved.skills, s.skills);
   spinOnce(saved);
-  assert.equal(saved.skills?.borrowed, 499);
   assert(buy(saved, "parkPromise"));
-  assert.equal(usable(restore(saved)), 6);
+  assert.equal(restore(saved).coins, 505);
 });
 
 await test("通常時0Gへのリセットは予約だけを解除し、取得やチャージを維持する", () => {
@@ -187,25 +182,24 @@ await test("通常時0Gへのリセットは予約だけを解除し、取得や
   assert.equal(next.spin?.event, "");
 });
 
-await test("貸出分を購入には使えず、消費しても出玉の差枚と入出枚数が変わらない", () => {
+await test("貸出分を含む所持メダルで購入しても差枚と入出枚数は変わらない", () => {
   const s = initial();
   s.games = 200;
   s.coins = 0;
   s.totalIn = 500;
   borrow(s);
-  s.coins += 799;
-  s.totalOut = 799;
-  assert.equal(usable(s), 799);
+  assert.equal(restore(s).coins, 500);
+  s.coins += 299;
+  s.totalOut = 299;
   assert(!buy(s, "parkPromise"));
-  spinOnce(s);
-  assert.equal(usable(s), 799);
   s.coins++;
   s.totalOut++;
   const difference = medalDifference(s);
   assert(buy(s, "parkPromise"));
-  assert.equal(usable(s), 0);
+  assert.equal(s.coins, 0);
   assert.equal(medalDifference(restore(s)), difference);
-  assert.equal(s.totalOut, 800);
+  assert.equal(s.totalIn, 500);
+  assert.equal(s.totalOut, 300);
   assert.equal(s.skills?.spent, 800);
 });
 

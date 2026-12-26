@@ -23,7 +23,7 @@ function record(value: unknown) {
 export function restoreSkills(s: GameState, saved: GameState) {
   const p = saved.skills;
   if (p === undefined) {
-    check(s.loan === 0 && s.spin?.skillFlag === undefined);
+    check(s.spin?.skillFlag === undefined);
     return;
   }
   check(
@@ -33,12 +33,13 @@ export function restoreSkills(s: GameState, saved: GameState) {
     (p.introduced === undefined || Object.is(p.introduced, true)) &&
       count(p.spent) &&
       count(p.seatFrom, s.games) &&
-      count(p.borrowed, Math.min(s.loan, s.coins)) &&
       count(p.misses, 4),
   );
   if (p.autoSkipEffects !== undefined)
     check(Object.is(p.autoSkipEffects, true));
-  s.skills = p;
+  // 旧セーブの貸出残高を次の保存に引き継がない。
+  const { borrowed: _, ...skillsData } = p as typeof p & { borrowed?: number };
+  s.skills = skillsData;
   let spent = 0;
   for (const [id, lv] of Object.entries(p.levels)) {
     check(isSkillId(id) && lv > 0 && count(lv, byId[id].levels.length));

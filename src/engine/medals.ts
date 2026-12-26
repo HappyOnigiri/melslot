@@ -10,8 +10,7 @@ export function needsMedals(s: Pick<GameState, "coins" | "bet" | "replay">) {
   return !s.bet && !s.replay && s.coins < wager;
 }
 
-export function payWager(s: Pick<GameState, "coins" | "totalIn" | "skills">) {
-  if (s.skills) s.skills.borrowed = Math.max(0, s.skills.borrowed - wager);
+export function payWager(s: Pick<GameState, "coins" | "totalIn">) {
   s.coins -= wager;
   s.totalIn += wager;
 }

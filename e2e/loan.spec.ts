@@ -3,7 +3,6 @@ import type { Page, Route } from "@playwright/test";
 import { initial } from "../src/engine/game.ts";
 import { productionSetting } from "../src/engine/rules.ts";
 import type { Setting } from "../src/engine/types.ts";
-import { progress } from "../src/skills/progress.ts";
 import { key } from "../src/storage.ts";
 import { openDebug } from "./debug.ts";
 import { productionURL } from "./ports.ts";
@@ -24,7 +23,6 @@ async function setup(page: Page, coins: number, setting?: Setting) {
     totalIn: 500 + total - coins,
     games: 50,
   };
-  progress(state).borrowed = coins;
   if (setting !== undefined) state.setting = setting;
   await addSaveInitScript(
     page,

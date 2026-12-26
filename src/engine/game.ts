@@ -1,4 +1,4 @@
-import { progress, settleSkills } from "../skills/progress.ts";
+import { settleSkills } from "../skills/progress.ts";
 import {
   beginDaily,
   completeDaily,
@@ -265,7 +265,6 @@ export function broke(s: GameState) {
 }
 export function borrow(s: GameState) {
   if (broke(s)) {
-    progress(s).borrowed += loanMedals;
     s.loan += loanMedals;
     s.coins += loanMedals;
   }

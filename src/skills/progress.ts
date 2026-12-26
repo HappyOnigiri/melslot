@@ -19,7 +19,6 @@ export interface SkillProgress {
   levels: Levels;
   off: SkillId[];
   spent: number;
-  borrowed: number;
   seatFrom: number;
   charging: Levels;
   flag?: SkillId;
@@ -35,7 +34,6 @@ export function progress(s: GameState): SkillProgress {
     levels: {},
     off: [],
     spent: 0,
-    borrowed: 0,
     seatFrom: 0,
     charging: {},
     misses: 0,
@@ -57,10 +55,6 @@ export function aims(s: GameState, spin: Spin) {
 }
 export const unlocked = (s: GameState) =>
   s.games >= unlockGames || !!levelOf(s, "waitCut");
-export function borrowed(s: GameState) {
-  return s.skills?.borrowed ?? 0;
-}
-export const usable = (s: GameState) => Math.max(0, s.coins - borrowed(s));
 export function count(
   s: GameState,
   key: "games" | "hits" | "blue" | "dual" | "extra" | "top" | "finale",
@@ -96,7 +90,7 @@ export function status(s: GameState, skill: Skill) {
   if (missing(s, skill)) return "pre";
   const next = nextLevel(s, skill);
   if (skill.cond && count(s, skill.cond.count) < next.n) return "cond";
-  return usable(s) < next.cost ? "poor" : "can";
+  return s.coins < next.cost ? "poor" : "can";
 }
 // Remember the level, not just the skill or the number of available tickets.
 // Spending and earning the same medals shouldn't announce a level twice.
