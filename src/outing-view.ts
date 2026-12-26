@@ -1,4 +1,4 @@
-import { element } from "./dom.ts";
+import { $, element } from "./dom.ts";
 import { asset } from "./files.ts";
 import { cameraPath } from "./daily-camera.ts";
 import type { DailyPlace } from "./daily-stage.ts";
@@ -58,11 +58,16 @@ function paint(here: Visit, art: OutingArt) {
     original && !cabinet.hasAttribute("data-calm") ? here.place : undefined,
   );
 }
-function picture(here: Visit, art: OutingArt) {
+function picture(
+  here: Visit,
+  art: OutingArt,
+  priority: RequestPriority = "auto",
+) {
   const image = new Image();
   image.alt = "";
   image.draggable = false;
   image.dataset.art = art;
+  image.fetchPriority = priority;
   image.src = asset(
     "assets/" +
       angles[art].file +
@@ -79,11 +84,10 @@ function enter(place: DailyPlace, alt: boolean, art: OutingArt) {
   const here: Visit = { place, alt, shown: art, warm: [] };
   visit = here;
   paint(here, art);
-  for (const [other] of pictures[place]) {
-    const image = picture(here, other);
-    if (other !== art) image.fetchPriority = "low";
-    here.warm.push(image);
-    if (other !== art || art === original) continue;
+  const image = picture(here, art);
+  here.warm.push(image);
+  if (!$("cabinet").inert) warmOuting();
+  if (art !== original) {
     image.decode().catch(() => {
       if (visit !== here || here.shown !== art || here.request) return;
       here.shown = original;
@@ -91,6 +95,15 @@ function enter(place: DailyPlace, alt: boolean, art: OutingArt) {
       // Remember the attempt. The next change of picture asks afresh.
       here.request = { art, image, ready: false, moment: "" };
     });
+  }
+}
+
+// On startup, let the visible picture have the line until the cabinet opens.
+export function warmOuting() {
+  if (!visit) return;
+  for (const [art] of pictures[visit.place]) {
+    if (visit.warm.some((image) => image.dataset.art === art)) continue;
+    visit.warm.push(picture(visit, art, "low"));
   }
 }
 

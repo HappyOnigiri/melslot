@@ -65,10 +65,10 @@
       // when it is behind. The last step to 100% is up to src/startup.ts.
       var stopStartupBar = (() => {
         const { style, classList } = document.getElementById("startupLoading");
-        // Pictures and faces take 3.8 MB in every place, the program about 0.5 MB
-        // once compressed, and the picture of the place 0.2 to 1.1 MB.
-        const whole = 5e6;
-        const program = 0.5e6;
+        // Pictures and faces take about 3.8 MB, including the first daily picture.
+        // The compressed program adds about 0.66 MB.
+        const whole = 4.6e6;
+        const program = 0.66e6;
         const sizes = new Map();
         let arrived = 0;
         const files = new PerformanceObserver((list) => {
@@ -91,8 +91,8 @@
           // A page that was blocked or hidden catches up without a jump.
           const time = Math.min(50, Math.max(0, now - last));
           last = now;
-          // About a tenth of the files is on its way at any time.
-          const goal = arrived + 10;
+          // About an eighth of the files is on its way at any time.
+          const goal = arrived + 13;
           const haste = Math.min(2.5, Math.max(0.35, 1 + (goal - shown) / 30));
           // The rest of the way shrinks near the end, so that it never runs out.
           const rest = (99.5 - shown) * Math.min(1, time / (now / 10));

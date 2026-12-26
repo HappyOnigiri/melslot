@@ -282,6 +282,20 @@ test("最初の画面の絵がそろうまで Loading を続け、欠けた筐�
   await expect(page.locator("#cabinet")).toBeVisible();
 });
 
+test("筐体の画像が届かなくても20秒間進展がなければ遊べる", async ({ page }) => {
+  await page.clock.install();
+  const housing = await hold(page, /\/assets\/housing\.webp/);
+  await page.goto("/", { waitUntil: "commit" });
+  await expect.poll(() => housing.requests.length).toBeGreaterThan(0);
+  await expect(page.locator("main")).toHaveAttribute("data-zone", /.+/);
+  await expect(page.locator("#cabinet")).toBeHidden();
+  await page.clock.fastForward(20000);
+  await expect(page.locator("#cabinet")).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(page.locator(".spinning")).toHaveCount(3);
+  housing.release();
+});
+
 test("パロディの復元では最初のカットが描けてから筐体を表示する", async ({
   page,
 }) => {
@@ -401,10 +415,18 @@ test("神社と今の場所のパロディを遊技開始後に先読みし、�
 test("本番の初期画面の素材が増えすぎず、演出と音源を先に取得しない", async ({
   page,
 }) => {
-  const s = initial(enterDaily("night"));
+  const s = initial(enterDaily("night", "gate"));
   s.setting = productionSetting;
   await seedSave(page, { s, sound: false }, 0.98);
   await page.goto(productionURL);
+  await page.waitForFunction(() =>
+    ["locker", "passage"].every(
+      (name) =>
+        performance.getEntriesByName(
+          new URL("assets/daily-night-" + name + ".jpg", location.href).href,
+        ).length > 0,
+    ),
+  );
   const startup = await page.evaluate(() => {
     const ready = performance.getEntriesByName("cabinetReady")[0].startTime;
     const entries = performance
@@ -422,16 +444,16 @@ test("本番の初期画面の素材が増えすぎず、演出と音源を先�
       early: entries
         .map((entry) => new URL(entry.name).pathname)
         .filter((path) =>
-          /\.(mp3|mp4|sfx|score|encore|parody)$|\/parody\/|\/shrine.*webp$/.test(
+          /daily-night-|\.(mp3|mp4|sfx|score|encore|parody)$|\/parody\/|\/shrine.*webp$/.test(
             path,
           ),
         ),
     };
   });
-  // Night uses about 6.2 MB in the local production preview.
+  // The gate needs about 4.9 MB including the program and cabinet.
   expect(startup.early).toEqual([]);
   expect(startup.bytes).toBeGreaterThan(0);
-  expect(startup.bytes).toBeLessThan(7_000_000);
+  expect(startup.bytes).toBeLessThan(6_000_000);
 });
 
 test("神社からの再開時は巫女の絵が届くまで起動画面を保つ", async ({ page }) => {

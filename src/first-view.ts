@@ -32,6 +32,7 @@ export async function firstView(root: Element, canvas?: Promise<void>) {
       timer = setTimeout(resolve, patience);
     };
     wait();
+    const fonts = [...document.fonts].map((face) => face.load());
     const pictures = [...picturesIn(root)].map(async (url) => {
       const picture = new Image();
       picture.src = url;
@@ -39,7 +40,9 @@ export async function firstView(root: Element, canvas?: Promise<void>) {
       await picture.decode().catch(() => undefined);
       wait();
     });
-    void Promise.allSettled([...pictures, canvas]).then(() => resolve());
+    void Promise.allSettled([...pictures, ...fonts, canvas]).then(() =>
+      resolve(),
+    );
   });
   clearTimeout(timer);
 }

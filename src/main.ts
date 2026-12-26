@@ -4,12 +4,12 @@ import { introduceSkills } from "./skills/introduction.ts";
 import { SkillAuto } from "./skills/auto.ts";
 import { pauseOnJudge, pauseOnLever } from "./skills/auto-stops.ts";
 import { drawScenery } from "./scenery.ts";
+import { warmOuting } from "./outing-view.ts";
 import { newDaily } from "./daily-stage.ts";
 import { startRevival } from "./st-revival.ts";
 import { hasBetResult } from "./engine/results.ts";
 import { finaleGames } from "./engine/rules.ts";
 import { $, element, type DataDialog } from "./dom.ts";
-import { asset } from "./files.ts";
 import { unpacked } from "./inflate.ts";
 import { anticipate } from "./scene-files.ts";
 import { firstView } from "./first-view.ts";
@@ -941,20 +941,8 @@ document.addEventListener("visibilitychange", () => {
     update();
   }
 });
-// Load even the faces used only by later scenes before showing the cabinet, and
-// the basic effects, or the first press would be silent. Chrome looks up the line
-// that asks for a decode. Outside of a function, it would parse the whole program
-// once more for that.
-async function loadCabinet() {
-  const housing = new Image();
-  housing.src = asset("assets/housing.webp");
-  await Promise.allSettled([
-    unpacked(),
-    housing.decode(),
-    ...[...document.fonts].map((face) => face.load()),
-  ]);
-}
-await loadCabinet();
+// Have the basic effects ready for the first press.
+await unpacked().catch(() => undefined);
 easeLamps(cabinet, element(".housing"));
 update();
 await Promise.all([
@@ -967,6 +955,7 @@ loadGameSounds(sound, s);
 if (sound) prepareAudio();
 $("cabinet").inert = false;
 const entered = leaveStartup();
+warmOuting();
 prepareLightGuide();
 void prepareTitles().then((drawn) =>
   drawn ? prepareGlass(element(".lcd")) : undefined,
