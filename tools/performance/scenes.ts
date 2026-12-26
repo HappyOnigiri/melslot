@@ -42,6 +42,7 @@ function game(values: Partial<GameState> = {}): Seed {
     s: {
       ...initial({ place: "night", remaining: 40, pending: false }),
       coins: 3000,
+      prizes: { owned: [], equipped: {}, spent: 0 },
       ...values,
     },
     debug: debugPreferences(),

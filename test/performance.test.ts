@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { offerShrine } from "../src/engine/shrine.ts";
+import { unlockShop } from "../src/prizes/collection.ts";
+import { restoreGameState } from "../src/save-state.ts";
 import {
   judge,
   labels,
@@ -34,6 +37,15 @@ const event = (name: string, ts: number, dur?: number, args = {}) =>
 await test("すべての場面の保存データを作れ、ID が重ならない", () => {
   assert.equal(new Set(scenes.map(({ id }) => id)).size, scenes.length);
   for (const { id, seed } of scenes) assert(seed().s.coins > 0, id);
+});
+
+await test("計測用のセーブを復元しても景品交換所の初回案内が出ない", () => {
+  for (const { id, seed } of scenes) {
+    const s = restoreGameState(JSON.parse(JSON.stringify(seed().s)));
+    offerShrine(s);
+    unlockShop(s);
+    assert.equal(s.prizes?.tutorial, undefined, id);
+  }
 });
 
 await test("CPU は点数が目標に近づくまで減速の倍率を測り直す", async () => {
