@@ -249,6 +249,7 @@ export interface SceneHold {
 }
 export interface GameState {
   skills?: import("../skills/progress.ts").SkillProgress;
+  prizes?: import("../prizes/collection.ts").Collection;
   shrine?: import("./shrine.ts").Shrine;
   parody?: import("./parody.ts").Parody;
   cherryStock?: number;

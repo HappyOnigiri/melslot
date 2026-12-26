@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { initial } from "../src/engine/game.ts";
+import { medalDifference } from "../src/engine/medals.ts";
+import { resetSeat } from "../src/engine/seat.ts";
+import { prizes } from "../src/prizes/catalog.ts";
+import {
+  decorate,
+  exchange,
+  stock,
+  suggestedSlot,
+  unlockShop,
+} from "../src/prizes/collection.ts";
+import { restoreGameState } from "../src/save-state.ts";
+import { progress } from "../src/skills/progress.ts";
+import { readTransfer, writeTransfer } from "../src/storage.ts";
+import { snapshot } from "./support.ts";
+
+function openShop(coins = 500000) {
+  const s = initial();
+  s.coins = coins;
+  s.totalOut = coins - 500;
+  assert(unlockShop(s));
+  delete s.prizes!.tutorial;
+  return s;
+}
+const transfer = (s: ReturnType<typeof initial>) =>
+  readTransfer(writeTransfer(snapshot(s))).s;
+const lineup = (s: ReturnType<typeof initial>) => stock(s).map((p) => p.id);
+
+await test("所持2,000枚以上で一度だけ解放し、案内の途中でも引き継げる", () => {
+  const s = transfer(initial());
+  assert.equal("prizes" in s, false);
+  s.coins = 1999;
+  s.totalOut = 1499;
+  assert(!unlockShop(s));
+  assert.deepEqual(stock(s), []);
+  assert(!exchange(s, "nagi"));
+  s.coins++;
+  s.totalOut++;
+  assert(unlockShop(s));
+  assert.equal(transfer(s).prizes?.tutorial, "welcome");
+  assert(!exchange(s, "nagi"));
+  s.prizes!.tutorial = "decorate";
+  assert.equal(transfer(s).prizes?.tutorial, "decorate");
+  delete s.prizes!.tutorial;
+  assert(exchange(s, "nagi"));
+  assert(!unlockShop(s));
+  assert.equal(s.coins, 1000);
+  const restored = transfer(s);
+  assert.deepEqual(restored.prizes, s.prizes);
+  assert(!unlockShop(restored));
+  restored.coins += 2000;
+  assert(!unlockShop(restored));
+  assert.equal(restored.prizes?.tutorial, undefined);
+});
+
+await test("18点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
+  const s = openShop();
+  assert.equal(prizes.length, 18);
+  assert.equal(new Set(prizes.map((p) => p.id)).size, prizes.length);
+  assert.deepEqual(lineup(s), ["nagi", "walk", "melPlush"]);
+  assert.deepEqual(
+    stock(s).map((p) => [p.kind, p.cost]),
+    [
+      ["badge", 1000],
+      ["panel", 2000],
+      ["plush", 4000],
+    ],
+  );
+  assert.deepEqual(
+    prizes
+      .filter((p) => ["nagiPlush", "guide", "encore"].includes(p.id))
+      .map((p) => p.cost),
+    [30000, 50000, 80000],
+  );
+  for (const [i, item] of prizes.entries()) {
+    if (i) assert(item.cost > prizes[i - 1].cost);
+    if (i >= 2)
+      assert(new Set(prizes.slice(i - 2, i + 1).map((p) => p.kind)).size > 1);
+    assert.deepEqual(stock(s), prizes.slice(i, i + 3));
+    assert(exchange(s, item.id, suggestedSlot(s.prizes!.equipped, item)));
+  }
+  assert.equal(s.coins, 14500);
+  assert.equal(s.prizes?.spent, 485500);
+  assert.deepEqual(stock(s), []);
+  assert.equal(s.prizes?.equipped.panel, "encore");
+  assert(!decorate(s, "guide", "panel"));
+  assert.deepEqual(transfer(s).prizes, s.prizes);
+});
+
+await test("借りた分も交換でき、差枚と遊技の投入・払出はスキルと合算しても変わらない", () => {
+  const s = openShop(2000);
+  s.loan = 500;
+  progress(s).spent = 1800;
+  s.totalOut = 2800;
+  const before = medalDifference(s);
+  assert(!exchange(s, "melPlush"));
+  assert(!exchange(s, "mel"));
+  assert(!exchange(s, "walk", "badge"));
+  assert(!decorate(s, "nagi", "badge"));
+  assert.equal(s.coins, 2000);
+  assert(exchange(s, "walk", "panel"));
+  assert.equal(s.coins, 0);
+  assert.equal(s.loan, 500);
+  assert.equal(s.totalOut, 2800);
+  assert.equal(s.totalIn, 0);
+  assert.equal(medalDifference(s), before);
+  assert.equal(medalDifference(resetSeat(s)), before);
+  assert.deepEqual(lineup(s), ["nagi", "melPlush", "mel"]);
+});
+
+await test("順不同で交換しても二重購入なし。左右の移動・交換・取り外しと台移動は無料", () => {
+  const s = openShop();
+  assert(exchange(s, "melPlush", "plushRight"));
+  assert.deepEqual(lineup(s), ["nagi", "walk", "mel"]);
+  assert(!exchange(s, "melPlush"));
+  assert(exchange(s, "mel", "badgeRight"));
+  assert(exchange(s, "nagi", "badge"));
+  for (const p of prizes.slice(0, 10))
+    if (!s.prizes!.owned.includes(p.id)) assert(exchange(s, p.id));
+  const nagi = prizes.find((p) => p.id === "nagiPlush")!;
+  assert.equal(suggestedSlot(s.prizes!.equipped, nagi), "plush");
+  assert(exchange(s, nagi.id, "plush"));
+  const cash = s.coins;
+  assert(decorate(s, "melPlush", "plush"));
+  assert(decorate(s, "mel", "badge"));
+  assert.deepEqual(s.prizes?.equipped, {
+    plush: "melPlush",
+    plushRight: "nagiPlush",
+    badge: "mel",
+    badgeRight: "nagi",
+  });
+  assert(!decorate(s, "nagiPlush", "panel"));
+  assert(decorate(s, "nagi", "badgeRight"));
+  assert(decorate(s, "mel", "badgeRight"));
+  assert(decorate(s, "walk", "panel"));
+  assert(decorate(s, "river", "panel"));
+  assert.equal(s.coins, cash);
+  const next = resetSeat(transfer(s));
+  assert.deepEqual(next.prizes, s.prizes);
+  assert(decorate(next, "river", "panel"));
+  assert.deepEqual(next.prizes?.equipped, {
+    plush: "melPlush",
+    plushRight: "nagiPlush",
+    badgeRight: "mel",
+  });
+  assert.equal(s.prizes?.equipped.panel, "river");
+});
+
+await test("不正な所持・重複・未入荷品・不正な装着位置・支払額と案内の矛盾は読み込まない", () => {
+  const s = openShop();
+  assert(exchange(s, "nagi", "badge"));
+  for (const change of [
+    { owned: ["missing"] },
+    { owned: ["nagi", "nagi"], spent: 2000 },
+    { owned: ["encore"], spent: 80000, equipped: {} },
+    { equipped: { badge: "mel" } },
+    { equipped: { badge: "nagi", badgeRight: "nagi" } },
+    { equipped: { panel: "nagi" } },
+    { equipped: { shelf: "nagi" } },
+    { spent: 0 },
+    { tutorial: "welcome" },
+    { tutorial: "unknown", owned: [], spent: 0, equipped: {} },
+  ]) {
+    const bad = structuredClone(s);
+    Object.assign(bad.prizes!, change);
+    assert.throws(() => restoreGameState(bad));
+  }
+});

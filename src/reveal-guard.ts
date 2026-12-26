@@ -48,7 +48,14 @@ export function revealGuard() {
   return (busy: boolean) => {
     if (locked === busy) return;
     locked = busy;
-    for (const id of ["data", "skills", "menu", "lever", "lowerPanel"] as const)
+    for (const id of [
+      "data",
+      "skills",
+      "shop",
+      "menu",
+      "lever",
+      "lowerPanel",
+    ] as const)
       $(id).disabled = busy;
   };
 }

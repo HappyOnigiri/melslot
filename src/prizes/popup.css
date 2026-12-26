@@ -1,0 +1,320 @@
+#content #shopScreen {
+  #prizePopup {
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow:
+      0 4px var(--ink),
+      0 0 0 3px #fffaf0,
+      0 6px 26px #46332545;
+    width: min(100cqw - 18px, 100vw - 2 * var(--gutter) - 18px);
+    max-width: none;
+    max-height: min(100cqh - 26px, 100dvh - var(--safe) - 26px);
+    padding: 19px clamp(13px, 4.7cqw, 25px) 20px;
+  }
+  #prizePopup::backdrop {
+    background: #fffcf333;
+    backdrop-filter: blur(3px);
+  }
+  #popupClose {
+    position: absolute;
+    right: 5px;
+    top: 10px;
+  }
+  #prizeTitle {
+    font-size: clamp(17px, 5cqw, 22px);
+    padding-right: 35px;
+    line-height: 1.5;
+    font-weight: 850;
+  }
+  #prizePopup.zoomed {
+    padding: 19px 9px 15px;
+  }
+  .zoomed #prizeTitle {
+    text-align: center;
+    padding: 0 33px;
+  }
+  .large-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    height: clamp(210px, min(49dvh, 100cqw), 560px);
+    margin-top: 14px;
+  }
+  .large-stage .before {
+    left: 0;
+  }
+  .large-stage .next {
+    right: 0;
+  }
+  .large-stage:has(.panel) .step {
+    top: 82%;
+  }
+  .zoomed p {
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 9px auto 0;
+  }
+  .order-info {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(106deg, var(--skin), var(--pale));
+  }
+  .order-info h3 {
+    font-weight: 850;
+    line-height: 1.5;
+  }
+  .mini {
+    aspect-ratio: 1;
+    flex: none;
+  }
+  .order-info .price {
+    margin-top: 7px;
+  }
+  .price .coin {
+    width: 1.42em;
+    height: 1.42em;
+  }
+  .money {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .order-info small {
+    font-size: 12px;
+    font-weight: 750;
+    color: #5e536f;
+  }
+  .receipt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1.5px dashed #d7d1e7;
+    padding: 4px 1px 17px;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .receipt > span + span {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .receipt .ico {
+    width: 19px;
+    color: #817594;
+  }
+  .receipt .money:first-child {
+    color: #817594;
+  }
+  .receipt[data-long] > span + span {
+    flex-direction: column;
+    align-items: flex-end;
+    margin-left: auto;
+    gap: 2px;
+  }
+  .receipt[data-long] .ico {
+    transform: rotate(90deg);
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 19px;
+    width: fit-content;
+  }
+  input {
+    margin: 0;
+    accent-color: var(--mint);
+    width: 19px;
+    height: 19px;
+    cursor: pointer;
+  }
+  .order-hint {
+    margin: 6px 0 0 28px;
+    min-height: 3.3em;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .dialog-actions {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0 3px;
+  }
+  .dialog-actions button {
+    flex: 1 0 auto;
+    padding: 10px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .dialog-actions .primary {
+    flex: 1.7 0 auto;
+  }
+  .order-info {
+    padding: 8px 5px;
+    gap: 10px;
+    margin: 14px 0;
+    border-radius: 10px;
+  }
+  .order-info h3 {
+    font-size: clamp(15px, 4.3cqw, 19px);
+    margin: 2px 0;
+  }
+  .order-info .mini {
+    width: 30%;
+  }
+  .order-info .price {
+    padding: 1px 9px;
+    font-size: 13px;
+  }
+  .order-info .price b {
+    font-size: 15px;
+  }
+  .order-info .price .coin {
+    width: 18px;
+    height: 18px;
+  }
+  .receipt {
+    border-color: #bbab8f;
+    gap: 5px;
+    padding: 1px 0 14px;
+  }
+  .receipt .money strong {
+    font: 800 18px/1.2 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .receipt > span + span {
+    gap: 5px;
+  }
+  .check {
+    min-height: 44px;
+    margin-top: 5px;
+    font-size: 14px;
+  }
+  .order-hint {
+    margin-top: 0;
+  }
+  .dialog-actions {
+    gap: 8px;
+    margin-top: 11px;
+  }
+  .dialog-actions button {
+    padding: 8px 5px;
+    min-width: 0;
+    font-size: clamp(13px, 3.8cqw, 16px);
+  }
+  .dialog-actions .secondary {
+    background: #f1ebdc;
+    color: var(--ink);
+    border-color: #c9bfa8;
+  }
+  .mount-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: space-between;
+    padding: 6px 0 1px;
+  }
+  .mount-line .check {
+    white-space: nowrap;
+    margin: 0;
+    font-size: clamp(12px, 3.53cqw, 15px);
+    gap: 6px;
+  }
+  .mount-line .check input {
+    flex-shrink: 0;
+  }
+  .mount-side {
+    display: flex;
+    gap: 0;
+    align-items: center;
+  }
+  .mount-side label {
+    cursor: pointer;
+    position: relative;
+    width: clamp(44px, 11.4cqw, 59px);
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .mount-side input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .mount-side span {
+    display: grid;
+    place-items: center;
+    height: 35px;
+    width: 100%;
+    border: 1.3px solid #13685d;
+    font-size: 14px;
+    color: #13685d;
+    font-weight: 800;
+    background: #fffefa;
+  }
+  .mount-side label:first-child span {
+    border-radius: 9px 0 0 9px;
+    border-right: 0;
+  }
+  .mount-side label:last-child span {
+    border-radius: 0 9px 9px 0;
+  }
+  .mount-side :checked + span {
+    color: #fff;
+    background: #126f61;
+  }
+  .mount-side :focus-visible + span {
+    outline: 2.5px solid #10739c;
+    outline-offset: 1px;
+  }
+
+  .mount-side[hidden] {
+    display: none;
+  }
+  .order-hint {
+    color: #374159;
+    font-weight: 550;
+  }
+  .order:not(:has(.mount-line)) .order-hint {
+    margin: 10px 0 0;
+    min-height: 0;
+  }
+  @container (max-width:365px) {
+    .receipt .money strong {
+      font-size: 16px;
+    }
+    .receipt > span:first-child {
+      font-size: 12px;
+    }
+    .receipt .money {
+      font-size: 11px;
+    }
+    .mount-line .check {
+      gap: 5px;
+    }
+    .mount-line .check input {
+      width: 17px;
+      height: 17px;
+    }
+    .mount-side span {
+      font-size: 13px;
+    }
+    .order-hint {
+      font-size: 12px;
+      margin-left: 22px;
+    }
+  }
+}

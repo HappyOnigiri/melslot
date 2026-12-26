@@ -75,6 +75,9 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
       (s.skills?.spent
         ? stat("スキル購入累計", number(s.skills.spent) + " 枚")
         : "") +
+      (s.prizes?.spent
+        ? stat("景品交換累計", number(s.prizes.spent) + " 枚")
+        : "") +
       "</dl>" +
       runList(s) +
       '<button id="transfer">データ引き継ぎ</button>' +

@@ -16,7 +16,13 @@ export function payWager(s: Pick<GameState, "coins" | "totalIn">) {
 }
 
 export function medalDifference(
-  s: Pick<GameState, "coins" | "loan" | "skills">,
+  s: Pick<GameState, "coins" | "loan" | "skills" | "prizes">,
 ) {
-  return s.coins + (s.skills?.spent ?? 0) - startingMedals - s.loan;
+  return (
+    s.coins +
+    (s.skills?.spent ?? 0) +
+    (s.prizes?.spent ?? 0) -
+    startingMedals -
+    s.loan
+  );
 }

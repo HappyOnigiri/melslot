@@ -1,4 +1,5 @@
 import { restoreSkills } from "./skills/restore.ts";
+import { restorePrizes } from "./prizes/collection.ts";
 import { restoreDaily, validDaily } from "./daily-stage.ts";
 import { restoreTalk } from "./training-room.ts";
 import { restoreTalks } from "./talk-draw.ts";
@@ -287,7 +288,8 @@ function restoreCabinet(s: GameState) {
         BigInt(s.loan) +
         BigInt(s.totalOut) -
         BigInt(s.totalIn) -
-        BigInt(s.skills?.spent ?? 0)
+        BigInt(s.skills?.spent ?? 0) -
+        BigInt(s.prizes?.spent ?? 0)
   )
     throw Error("invalid medal balance");
   if (!modes.includes(s.mode) || !centers(s.centers) || !isSetting(s.setting))
@@ -380,6 +382,7 @@ export function restoreGameState(saved: GameState | undefined) {
   s.daily = restoreDaily(s.daily);
   s.meters = sanitizeMeters(saved.meters);
   restoreSkills(s, saved);
+  restorePrizes(s, saved.prizes);
   restoreProgress(s, saved);
   restoreParody(s, saved);
   restoreCabinet(s);

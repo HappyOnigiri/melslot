@@ -1,0 +1,40 @@
+import { $ } from "../dom.ts";
+import { asset } from "../files.ts";
+import { prizeById, type Prize } from "./catalog.ts";
+import { slots, type Display } from "./collection.ts";
+
+export function illustration(
+  item: Prize,
+  view: "front" | "side" | "back" = "front",
+) {
+  if (item.kind === "panel") {
+    const url = asset("assets/" + item.file);
+    return `<img src="${url}" alt="" style="object-position:${item.position}">`;
+  }
+  const angle = view === "front" ? "" : "-" + view;
+  const url = asset(`assets/prizes/${item.id}${angle}.webp`);
+  return `<img class="${item.kind}-art" src="${url}" alt="">`;
+}
+
+export function product(item: Prize) {
+  const image = illustration(item);
+  return item.kind === "panel"
+    ? `<span class="plate-art"><span>${image}</span></span>`
+    : image;
+}
+
+// Placement replaces the display object. Spins, stops and payouts need
+// no DOM work and never restart an image load.
+let displayed: Display | undefined;
+export function showDecorations(equipped?: Display) {
+  if (equipped === displayed) return;
+  displayed = equipped;
+  $("decorations").innerHTML = slots
+    .map((slot) => {
+      const item = prizeById(equipped?.[slot]);
+      return item
+        ? `<span data-slot="${slot}" data-placed="${item.id}">${illustration(item)}</span>`
+        : "";
+    })
+    .join("");
+}

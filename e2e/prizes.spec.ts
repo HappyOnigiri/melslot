@@ -1,0 +1,323 @@
+import type { Page } from "@playwright/test";
+import { initial, start, stop } from "../src/engine/game.ts";
+import { productionSetting } from "../src/engine/rules.ts";
+import type { GameState } from "../src/engine/types.ts";
+import { prizes, type PrizeId } from "../src/prizes/catalog.ts";
+import { exchange, suggestedSlot } from "../src/prizes/collection.ts";
+import { forceNext } from "./debug.ts";
+import { expect, test } from "./fixtures.ts";
+import { productionURL } from "./ports.ts";
+import { afterShopIntro, savedGame, seedSave } from "./save.ts";
+
+function wallet(coins: number, loan = 0): GameState {
+  return {
+    ...initial(),
+    setting: productionSetting,
+    coins,
+    loan,
+    totalOut: coins - 500 - loan,
+  };
+}
+async function open(page: Page, s: GameState, url = productionURL) {
+  await seedSave(page, { s, sound: false }, 0.98);
+  await page.goto(url);
+}
+async function choose(page: Page, id: PrizeId) {
+  await page.click(`[data-item="${id}"]`);
+  await page.click("#buy");
+}
+const shelf = (page: Page) =>
+  page
+    .locator("#catalog [data-item]")
+    .evaluateAll((cards) => cards.map((c) => c.getAttribute("data-item")));
+
+test("第3停止で初めて2,000枚に到達。案内中は遊技を止め、続きから再開して一度だけ解放する", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const s = wallet(1988, 500);
+  expect(start(s, "common", () => 0.98)).toBe(true);
+  for (const i of [0, 1]) expect(stop(s, i)).toBe(true);
+  await open(page, s, "/");
+  const key = page.locator("#shop");
+  await expect(page.locator("#coins")).toHaveText("1985");
+  await expect(key).toBeHidden();
+  await expect(page.locator("#shopIntro")).toHaveCount(0);
+  await page.keyboard.press("3");
+  const intro = page.getByRole("dialog", { name: "景品交換所オープン！" });
+  await expect(intro).toContainText("2,000枚達成");
+  await expect(key).toBeVisible();
+  for (const k of ["Escape", "b"]) await page.keyboard.press(k);
+  await expect(intro).toBeVisible();
+  expect(await savedGame(page)).toMatchObject({
+    coins: 2000,
+    bet: false,
+    prizes: { tutorial: "welcome" },
+  });
+  await page.reload();
+  await expect(intro).toContainText("2,000枚達成");
+  await page.click("#shopNext");
+  await page.reload();
+  await expect(intro).toContainText("景品を飾ろう");
+  await page.click("#shopLater");
+  await expect(intro).toHaveCount(0);
+  await page.reload();
+  await key.click();
+  await expect(page.locator("#funds")).toHaveText("2,000");
+  await expect(page.locator("#catalog button")).toHaveCount(3);
+  expect(await shelf(page)).toEqual(["nagi", "walk", "melPlush"]);
+  await page.click("[data-item=melPlush]");
+  await expect(page.locator("#buy")).toBeDisabled();
+  await expect(page.locator("#buy")).toContainText("2,000枚必要");
+  await page.click("#dismiss");
+  await choose(page, "walk");
+  await page.click("#commit");
+  await page.click("#ok");
+  await expect(page.locator("#borrow")).toBeVisible();
+  await page.click("#borrow");
+  await expect(page.locator("#coins")).toHaveText("500");
+  await expect(key).toBeVisible();
+  expect(await savedGame(page)).toMatchObject({
+    loan: 1000,
+    prizes: { owned: ["walk"], spent: 2000 },
+  });
+});
+
+test("従来のセーブから交換所へ進む。確認と取り消し、今回の新入荷、借入と着け替えを本番セーブで確認", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, wallet(2250, 500));
+  await page.click("#shopNext");
+  await page.click("#shopNext");
+  await expect(page.locator("#funds")).toHaveText("2,250");
+  await choose(page, "nagi");
+  await expect(page.locator(".receipt")).toContainText("1,250");
+  await page.click("#cancel");
+  expect((await savedGame(page)).coins).toBe(2250);
+  await page.click("#buy");
+  await page.uncheck("#wearNow");
+  await page.click("#commit");
+  await expect(page.locator("#funds")).toHaveText("1,250");
+  expect(await shelf(page)).toEqual(["walk", "melPlush", "mel"]);
+  const stamp = page.locator("#catalog .new");
+  await expect(stamp).toHaveText("新入荷");
+  await page.click("#inventory");
+  await page.click("[data-item=nagi]");
+  await page.click("#prizeDetail [data-slot=badgeRight]");
+  await page.keyboard.press("Escape");
+  await page.click("#storefront");
+  await expect(stamp).toBeVisible();
+  await page.click("#ok");
+  await expect(
+    page.locator("#decorations [data-slot=badgeRight]"),
+  ).toBeVisible();
+  await page.click("#shop");
+  await expect(stamp).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#shop")).toBeVisible();
+  await expect(page.locator("#shopIntro")).toHaveCount(0);
+  await expect(page.locator("#coins")).toHaveText("1250");
+  expect(await savedGame(page)).toMatchObject({
+    loan: 500,
+    prizes: { owned: ["nagi"], spent: 1000, equipped: { badgeRight: "nagi" } },
+  });
+});
+
+test("両方のぬいぐるみを置き、左右を交換。公式設定資料を拡大して持ちものから再読する", async ({
+  page,
+}) => {
+  const s = wallet(500000);
+  s.prizes = afterShopIntro();
+  for (const p of prizes.slice(0, 10))
+    expect(exchange(s, p.id, suggestedSlot(s.prizes.equipped, p))).toBe(true);
+  await open(page, s);
+  await page.click("#shop");
+  await page.click("[data-item=nagiPlush]");
+  await page.click("#expand");
+  await page.click("[data-view=back]");
+  await expect(page.locator("#prizePopup img")).toHaveAttribute(
+    "src",
+    /nagiPlush-back.webp/,
+  );
+  await page.keyboard.press("Escape");
+  await page.click("#buy");
+  await expect(page.locator("input[value=plushRight]")).toBeChecked();
+  await page.click("#commit");
+  await expect(page.locator("[data-item=guide]")).toContainText("50,000");
+  await choose(page, "guide");
+  await page.click("#commit");
+  const image = page.locator("#referenceView img");
+  await expect(image).toHaveJSProperty("naturalWidth", 3000);
+  await page.click("[data-focus=nagi]");
+  await expect(page.locator("#scaleText")).toHaveText("2倍");
+  await page.keyboard.press("+");
+  await expect(page.locator("#scaleText")).toHaveText("3倍");
+  await page.click("#readClose");
+  await page.click("#inventory");
+  await page.click("[data-item=guide]");
+  await expect(page.locator("#scaleText")).toHaveText("1倍");
+  await page.click("#readClose");
+  await page.click("[data-item=nagiPlush]");
+  await page.click("#prizeDetail [data-slot=plush]");
+  await page.click("#ok");
+  await page.reload();
+  for (const [where, id] of [
+    ["plush", "nagiPlush"],
+    ["plushRight", "melPlush"],
+  ]) {
+    await expect(
+      page.locator(`#decorations [data-slot="${where}"]`),
+    ).toHaveAttribute("data-placed", id);
+  }
+  await page.click("#lowerPanel");
+  await expect(page.locator(".spinning")).toHaveCount(3);
+});
+
+test("景品とスキルが同時に解放されても案内は重ならず、選択した画面に進む", async ({
+  page,
+}) => {
+  const s = wallet(2000);
+  s.games = 200;
+  s.at = 1;
+  await open(page, s);
+  await page.click("#shopNext");
+  await page.click("#shopNext");
+  await expect(page.locator("#shopScreen")).toBeVisible();
+  await page.click("#ok");
+  await expect(page.locator("#skillIntro")).toBeVisible();
+  await page.click("#skillOpen");
+  await expect(page.locator("#skillTree")).toBeVisible();
+  await page.click("#ok");
+  await expect(page.locator("#panel")).toBeHidden();
+});
+
+test("横画面でパネル全体を確認でき、保存失敗時は交換所内に警告を残す", async ({
+  page,
+}) => {
+  const s = wallet(7000);
+  s.prizes = afterShopIntro();
+  await page.setViewportSize({ width: 568, height: 320 });
+  await open(page, s);
+  await page.click("#shop");
+  await page.click("[data-item=walk]");
+  await page.click("#expand");
+  const art = page.locator("#prizePopup .plate-art");
+  const box = await art.boundingBox();
+  const frame = await page.locator(".large-stage").boundingBox();
+  expect(box!.y).toBeGreaterThanOrEqual(frame!.y);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(frame!.y + frame!.height);
+  await page.click("#popupClose");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.click("#buy");
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage full", "QuotaExceededError");
+    };
+  });
+  await page.click("#commit");
+  await expect(page.locator("#shopWarning")).toBeVisible();
+  await expect(page.locator("#funds")).toHaveText("5,000");
+  await page.click("#inventory");
+  await page.click("[data-item=walk]");
+  await page.click("#prizeDetail [data-slot=panel]");
+  await expect(page.locator("#shopWarning")).toBeVisible();
+  expect((await savedGame(page)).coins).toBe(7000);
+  await page.reload();
+  await expect(page.locator("#coins")).toHaveText("7000");
+});
+
+test("フィナーレ中に2,000枚を超えても映像は中断せず、未完了の案内を残す", async ({
+  page,
+}) => {
+  const s = wallet(1999);
+  expect(start(s, "finale", () => 0.98)).toBe(true);
+  for (const i of [0, 1, 2]) expect(stop(s, i)).toBe(true);
+  await open(page, s, "/");
+  await forceNext(page, "common");
+  await page.click("#lowerPanel");
+  const film = page.locator(".lcd>video");
+  await expect(film).toBeVisible();
+  for (const i of [0, 1, 2]) await page.locator(".stops button").nth(i).click();
+  await expect(film).toBeVisible();
+  await expect(page.locator("#shopIntro")).toHaveCount(0);
+  expect(await savedGame(page)).toMatchObject({
+    coins: 2008,
+    prizes: { tutorial: "welcome" },
+  });
+  await page.reload();
+  await expect(page.locator("#shopIntro")).toBeVisible();
+});
+
+test("最後の入荷後も交換所を閉じるまで新入荷を残し、8万枚のパネルで全18点がそろう", async ({
+  page,
+}) => {
+  const s = wallet(500000);
+  s.prizes = afterShopIntro();
+  for (const p of prizes.slice(0, 14)) expect(exchange(s, p.id)).toBe(true);
+  await open(page, s);
+  await page.click("#shop");
+  for (const id of ["taiko", "roof", "shamisen"] as const) {
+    await choose(page, id);
+    await page.click("#commit");
+    await expect(page.locator("[data-item=encore] .new")).toBeVisible();
+  }
+  await expect(page.locator("[data-item=encore]")).toContainText("80,000");
+  await choose(page, "encore");
+  await page.click("#commit");
+  await expect(page.locator("#catalog")).toContainText(
+    "すべての景品がそろいました",
+  );
+  await expect(page.locator("#funds")).toHaveText("14,500");
+  await page.reload();
+  await expect(
+    page.locator("#decorations [data-placed=encore] img"),
+  ).not.toHaveJSProperty("naturalWidth", 0);
+  await page.click("#shop");
+  await page.click("#inventory");
+  await expect(page.locator("#catalog button")).toHaveCount(18);
+});
+
+test("横向きのノッチとホームバーを避けて公式設定資料の操作ボタンを表示する", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Chrome の安全領域エミュレーションを使用",
+  );
+  const s = wallet(500000);
+  s.prizes = afterShopIntro();
+  for (const p of prizes.slice(0, 14)) expect(exchange(s, p.id)).toBe(true);
+  await open(page, s);
+  await page.click("#shop");
+  await page.click("#inventory");
+  await page.click("[data-item=guide]");
+  await expect(page.locator("#readClose")).toBeVisible();
+  const session = await page.context().newCDPSession(page);
+  for (const [width, height, right, left] of [
+    [852, 393, 0, 59],
+    [667, 375, 34, 34],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await session.send("Emulation.setSafeAreaInsetsOverride", {
+      insets: { top: 0, right, bottom: 21, left },
+    });
+    await expect
+      .poll(() =>
+        page.locator("#prizePopup button").evaluateAll(
+          (buttons, box) =>
+            buttons.every((b) => {
+              const r = b.getBoundingClientRect();
+              return (
+                r.left >= box.left &&
+                r.right <= box.width - box.right &&
+                r.bottom <= box.height - 21
+              );
+            }),
+          { width, height, right, left },
+        ),
+      )
+      .toBe(true);
+  }
+});

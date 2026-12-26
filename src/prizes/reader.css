@@ -1,0 +1,190 @@
+#content #shopScreen {
+  #prizePopup.reader {
+    width: min(96vw, 1710px);
+    height: min(96dvh, 1160px);
+    inset: 0;
+    margin: auto;
+    max-height: calc(100dvh - 12px);
+    padding: 0;
+    background: #fffcf5;
+    overflow: hidden;
+    box-shadow:
+      0 4px 0 #263150,
+      0 18px 40px #39244a24;
+  }
+  #prizePopup.reader[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  #prizePopup.reader::backdrop {
+    background: #f9f6edef;
+    backdrop-filter: blur(4px);
+  }
+  #prizePopup.reader .reader-bar,
+  #prizePopup.reader .reader-tools,
+  #prizePopup.reader .presets,
+  #prizePopup.reader .scale-tools {
+    display: flex;
+    align-items: center;
+  }
+  #prizePopup.reader .reader-bar {
+    padding: 6px 7px 6px 18px;
+    gap: 9px;
+  }
+  #prizePopup.reader .reader-bar > .ico {
+    color: #167564;
+    font-size: 17px;
+  }
+  #prizePopup.reader .reader-bar h2 {
+    font-size: clamp(16px, 3.9vw, 21px);
+    font-weight: 840;
+    letter-spacing: 0.03em;
+  }
+  #prizePopup.reader .reader-bar .x {
+    margin-left: auto;
+  }
+  #prizePopup.reader .reader-tools {
+    justify-content: space-between;
+    padding: 9px 14px;
+    gap: 9px;
+  }
+  #prizePopup.reader .scale-tools,
+  #prizePopup.reader .presets {
+    gap: 5px;
+  }
+  #prizePopup.reader .scale-tools button,
+  #prizePopup.reader .presets button {
+    height: 42px;
+    min-width: 42px;
+    padding-inline: 14px;
+    border-radius: 9px;
+    font-size: 15px;
+    background: #e8efe8;
+    color: #165d52;
+  }
+  #prizePopup.reader .scale-tools button {
+    border-radius: 50%;
+    padding-inline: 0;
+  }
+  #prizePopup.reader .presets [aria-pressed="true"] {
+    background: #146e60;
+    color: white;
+  }
+  #prizePopup.reader .reader-tools button:disabled {
+    opacity: 0.45;
+  }
+  #prizePopup.reader #scaleText {
+    width: 55px;
+    text-align: center;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+  }
+  .reader-tools > span {
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    color: #5b6371;
+  }
+  #referenceView {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: contain;
+    cursor: zoom-in;
+    background:
+      radial-gradient(#c3c7c8 1px, transparent 1.3px) 0 0/13px 13px,
+      #e8e9e6;
+    outline-offset: -4px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #referenceView[data-zoomed] {
+    cursor: grab;
+  }
+  #referenceView[data-zoomed]:active {
+    cursor: grabbing;
+  }
+  #referenceView img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: white;
+    box-shadow: 0 1px 5px #0002;
+    display: block;
+    overflow: hidden;
+    transform-origin: 0 0;
+  }
+  @media (max-width: 750px), (max-height: 540px) {
+    #prizePopup.reader {
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      border: none;
+      border-radius: 0;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    #prizePopup.reader .reader-tools {
+      padding: 7px 10px;
+    }
+    #prizePopup.reader .reader-tools > span {
+      display: none;
+    }
+    #prizePopup.reader .presets button {
+      padding-inline: 10px;
+    }
+    #prizePopup.reader .scale-tools,
+    #prizePopup.reader .presets {
+      gap: 3px;
+    }
+    #prizePopup.reader #scaleText {
+      width: 44px;
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 370px) {
+    #prizePopup.reader .reader-tools {
+      padding-inline: 5px;
+      gap: 2px;
+    }
+    #prizePopup.reader .presets button {
+      padding-inline: 6px;
+      font-size: 13px;
+      min-width: 40px;
+    }
+    #prizePopup.reader .scale-tools button {
+      min-width: 39px;
+    }
+    #prizePopup.reader .scale-tools,
+    #prizePopup.reader .presets {
+      gap: 2px;
+    }
+  }
+  @media (max-height: 540px) {
+    #prizePopup.reader .reader-bar {
+      padding-block: 0;
+    }
+    #prizePopup.reader .reader-tools {
+      padding-block: 3px;
+    }
+    #prizePopup.reader .reader-tools button {
+      height: 38px !important;
+    }
+    .reader-tools > span {
+      display: none;
+    }
+  }
+
+  #prizePopup.reader {
+    max-width: none;
+    inset: 0;
+    line-height: 1.5;
+  }
+  #prizePopup.reader #prizeTitle {
+    padding: 0;
+  }
+  #referenceView img {
+    max-width: none;
+  }
+}

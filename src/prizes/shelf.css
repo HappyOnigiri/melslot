@@ -1,0 +1,301 @@
+#content #shopScreen {
+  .card {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: clamp(
+      max(83px, 23.6cqw),
+      calc(
+        (
+            100cqh - 55px - var(--dock) - 42.86cqw -
+              clamp(47px, 12.9cqw, 64px) - 2.55cqw - 3 * var(--g) - 13px
+          ) /
+          3
+      ),
+      40.5cqw
+    );
+    background: var(--paper);
+    border: 1.5px solid #595268;
+    box-shadow: 0 2.4px 0 #827564;
+    border-radius: clamp(10px, 3cqw, 16px);
+    padding: 0;
+    transition:
+      box-shadow 0.16s,
+      border-color 0.16s;
+  }
+  .product {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(#ffffffb5 1px, transparent 1.25px) 5px 3px/10px 10px,
+      radial-gradient(
+        ellipse at 50% 30%,
+        var(--pale),
+        var(--skin) 70%,
+        color-mix(in srgb, var(--item) 75%, white)
+      );
+    box-shadow: inset 0 -1px #49344921;
+    container-type: size;
+  }
+  .product:before,
+  .product:after {
+    content: "";
+    position: absolute;
+    left: 9%;
+    top: 20%;
+    width: 8%;
+    aspect-ratio: 0.76;
+    background: white;
+    clip-path: polygon(
+      50% 0,
+      64% 32%,
+      100% 50%,
+      64% 62%,
+      50% 100%,
+      36% 62%,
+      0 50%,
+      36% 32%
+    );
+    opacity: 0.94;
+  }
+  .product:after {
+    width: 6%;
+    top: 61%;
+    left: 84%;
+  }
+  .card-caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.7cqw;
+    padding: 1.25cqw 0 1.4cqw;
+    white-space: nowrap;
+  }
+  .name {
+    font-size: clamp(10px, 3.02cqw, 16px);
+    letter-spacing: -0.035em;
+    line-height: 1.32;
+    font-weight: 800;
+  }
+  .price,
+  .owned {
+    display: inline-flex;
+    gap: 3px;
+    min-height: clamp(19px, 5.35cqw, 27px);
+    justify-content: center;
+    align-items: center;
+    padding: 0.22cqw 2cqw;
+    border-radius: 30px;
+    font-size: clamp(10px, 2.78cqw, 14px);
+    font-weight: 800;
+  }
+  .price .coin {
+    width: 1.43em;
+    height: 1.43em;
+    margin: 0;
+  }
+  .price b {
+    font: 850 1.2em/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .owned {
+    background: #e0e5f8;
+    color: var(--ink);
+  }
+  .owned.equipped {
+    background: #c4f3df;
+    color: #065344;
+  }
+  .card[aria-expanded="true"] {
+    border-color: var(--ink);
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px var(--ink);
+  }
+
+  .owned .ico {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  .owned {
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .cabinet-items .name {
+    font-size: clamp(9px, 2.98cqw, 16px);
+    white-space: normal;
+    text-align: center;
+  }
+  .cabinet-items .book .owned {
+    color: #135b65;
+    background: #d7efef;
+  }
+
+  #catalog .plush .name {
+    letter-spacing: -0.045em;
+  }
+  #catalog.on-sale {
+    grid-template-columns: 1fr;
+    row-gap: calc(var(--g) + 4px);
+  }
+  #catalog .card-info {
+    display: flex;
+    align-items: center;
+    gap: 2.6cqw;
+    justify-content: flex-start;
+  }
+  #catalog.on-sale .card {
+    height: clamp(
+      75px,
+      calc(
+        (
+            100cqh - 55px - var(--dock) - 42.86cqw - var(--heading) - 3 *
+              var(--g) - 18px
+          ) /
+          3
+      ),
+      43cqw
+    );
+    grid-template-columns: 36% minmax(0, 1fr) 9%;
+    grid-template-rows: 100%;
+    align-items: center;
+    text-align: left;
+    box-shadow: 0 2.5px 0 #655547;
+    border: 1.6px solid #393654;
+    border-radius: clamp(11px, 3.65cqw, 17px);
+    background: var(--paper);
+  }
+  #catalog.on-sale .card[aria-expanded="true"] {
+    border-color: #11695d;
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px #11695d;
+  }
+  #catalog.on-sale .product {
+    border-right: 1.5px dashed #bca888;
+    box-shadow: none;
+  }
+  #catalog.on-sale .card-caption {
+    align-items: flex-start;
+    padding: 0 0 0 4.2cqw;
+    gap: clamp(6px, 1.28cqh, 13px);
+  }
+  #catalog.on-sale .card .name {
+    font-size: clamp(14px, 4.32cqw, 22px);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  #catalog.on-sale .price {
+    padding: 0.45cqw 2.5cqw 0.45cqw 1.4cqw;
+    font-size: clamp(13px, 3.6cqw, 17.5px);
+    background: #ffcf6c;
+    line-height: 1.15;
+    gap: 0.9cqw;
+  }
+  #catalog.on-sale .price .coin {
+    height: 1.48em;
+    width: 1.48em;
+  }
+  #catalog.on-sale .price b {
+    font-size: 1.23em;
+  }
+  #catalog.on-sale .poor .price {
+    color: #923622;
+    background: #f6e7d8;
+  }
+  .shortage {
+    color: #923622;
+    font-size: clamp(10px, 2.9cqw, 14px);
+  }
+  .on-sale .card > .ico {
+    width: clamp(16px, 4.7cqw, 23px);
+    height: auto;
+    font-size: 1em;
+    aspect-ratio: 1;
+    stroke-width: 2.8;
+    color: #5b5361;
+    justify-self: start;
+  }
+  .on-sale .new {
+    color: #b63822;
+    letter-spacing: 0.03em;
+    font-size: clamp(10px, 2.8cqw, 14px);
+    border: 1.5px solid;
+    line-height: 1.35;
+    padding: 0.35cqw 0.96cqw;
+    border-radius: 5px;
+    rotate: -4deg;
+  }
+  #catalog.on-sale .poor .new {
+    position: absolute;
+    left: 1.1cqw;
+    top: 0.9cqw;
+    background: #fff9eb;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arrival {
+      animation: stock-arrive 0.42s cubic-bezier(0.18, 0.83, 0.32, 1.18);
+    }
+  }
+  @container (max-width:365px) {
+    #catalog.on-sale .card-info {
+      gap: 1.4cqw;
+    }
+    #catalog.on-sale .card-caption {
+      padding-left: 3cqw;
+    }
+    #catalog.on-sale .price {
+      font-size: 12px;
+      padding-inline: 1.2cqw 1.8cqw;
+    }
+    #catalog.on-sale .price b {
+      font-size: 1.19em;
+    }
+    .cabinet-items .owned {
+      padding-inline: 5px;
+      font-size: 10px;
+    }
+  }
+
+  @container (max-height:610px) {
+    .card-caption {
+      padding: 2px 0 3px;
+      gap: 2px;
+    }
+    .card .owned {
+      min-height: 17px;
+      font-size: 10px;
+    }
+  }
+
+  @media (hover: hover) {
+    #catalog.on-sale .card:hover {
+      box-shadow:
+        0 0 0 1px #393654,
+        0 3px #655547;
+      background: #fff;
+    }
+  }
+}
+
+@keyframes stock-arrive {
+  from {
+    transform: translateX(13%);
+    opacity: 0.24;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

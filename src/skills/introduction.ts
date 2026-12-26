@@ -1,3 +1,4 @@
+import { openFromIntro } from "../cabinet-panel.ts";
 import { $ } from "../dom.ts";
 import type { GameState } from "../engine/types.ts";
 import { byId } from "./catalog.ts";
@@ -40,13 +41,6 @@ export function introduceSkills(
   </div>`,
   );
   $("skillLater").onclick = () => $("panel").close();
-  $("skillOpen").onclick = () => {
-    // Both views share the dialog. Drain its old close event before attaching
-    // the tree’s Escape handler and resize observer.
-    $("panel").addEventListener("close", () => $("skills").click(), {
-      once: true,
-    });
-    $("panel").close();
-  };
+  $("skillOpen").onclick = () => openFromIntro("skills");
   $("skillOpen").focus({ preventScroll: true });
 }

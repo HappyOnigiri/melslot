@@ -137,6 +137,21 @@
           <div class="stat"><small>総回転</small><b id="games"></b></div>
           <div class="stat"><small>RUSH</small><b id="at"></b></div>
           <div class="stat"><small>大当たり</small><b id="hits"></b></div>
+          <button
+            id="shop"
+            hidden
+            class="inner-key"
+            aria-label="景品交換所"
+            title="景品交換所"
+            aria-haspopup="dialog"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                id="shopIcon"
+                d="M4 11v10h16V11M2 8l2-5h16l2 5c0 5.3-6.5 5.3-6.5 0 0 5.3-7 5.3-7 0C8.5 13.3 2 13.3 2 8Zm6.5 0 1-5m6 5-1-5M9 21v-5h6v5"
+              />
+            </svg>
+          </button>
           <button id="menu" aria-label="遊び方・設定" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
           </button>
@@ -222,6 +237,7 @@
           </div>
         </section>
         <div class="faceplate">
+          <div id="decorations" aria-hidden="true"></div>
           <h1>
             <b><span>スロット</span>めるちゃも</b>
             <small>～ここから、セッション！～</small>

@@ -12,6 +12,7 @@ type Controls = {
     | "endPreview"
     | "turnOuting"
     | "skills"
+    | "shop"
     | "spinRun"
     | "spinRate"
     | "spinSettings"
@@ -20,7 +21,7 @@ type Controls = {
     | "back";
   input: "sound" | "music" | "fx" | "saveFile" | "talkSearch";
   select: "autoPause" | "talkGroup";
-  dialog: "panel";
+  dialog: "panel" | "prizePopup";
 };
 type TagFor<I> = {
   [K in keyof Controls]: I extends Controls[K] ? K : never;

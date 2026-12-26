@@ -1,4 +1,5 @@
 import { initial } from "../src/engine/game.ts";
+import type { Collection } from "../src/prizes/collection.ts";
 import { progress, type SkillProgress } from "../src/skills/progress.ts";
 import { addSaveInitScript } from "./save-script.ts";
 import type { Page } from "@playwright/test";
@@ -32,4 +33,8 @@ export function savedGame(page: Page): Promise<GameState> {
 // Mid-game scenes start after the one-time 200G tutorial, without any purchases.
 export function afterSkillIntro(): SkillProgress {
   return { ...progress(initial()), introduced: true };
+}
+
+export function afterShopIntro(): Collection {
+  return { owned: [], equipped: {}, spent: 0 };
 }

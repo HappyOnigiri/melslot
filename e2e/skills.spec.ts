@@ -1,6 +1,11 @@
 import { test, expect } from "./fixtures.ts";
 import { initial } from "../src/engine/game.ts";
-import { afterSkillIntro, savedGame, seedSave } from "./save.ts";
+import {
+  afterShopIntro,
+  afterSkillIntro,
+  savedGame,
+  seedSave,
+} from "./save.ts";
 import { openDebug } from "./debug.ts";
 import { productionURL } from "./ports.ts";
 
@@ -17,6 +22,7 @@ test("200Gでスキルを解放し、購入とフラグを本番セーブに記�
         games: 199,
         setting: 6,
         coins: 3500,
+        prizes: afterShopIntro(),
         totalOut: 3000,
       },
       sound: false,

@@ -1,0 +1,303 @@
+#content #shopScreen {
+  .step .ico {
+    stroke-width: 2.6;
+    width: 19px;
+    height: 19px;
+  }
+  .before .ico {
+    transform: rotate(180deg);
+  }
+  .showcase {
+    position: absolute;
+    bottom: 10px;
+    left: 9px;
+    right: 9px;
+    z-index: 3;
+    max-height: calc(100cqh - clamp(72px, 22cqh, 178px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    visibility: hidden;
+    transform: translateY(calc(100% + 44px));
+    transition:
+      transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1),
+      visibility 0s 0.24s;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow:
+      0 4px var(--ink),
+      0 0 0 3px #fffaf0,
+      0 6px 28px #46332545;
+    --inset: clamp(12px, 4cqw, 21px);
+    text-align: left;
+  }
+  .showcase:not([inert]) {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .grip {
+    position: absolute;
+    z-index: 3;
+    inset: 0 48px auto 0;
+    width: calc(100% - 84px);
+    margin-left: 42px;
+    height: 23px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .grip:after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 20px;
+    background: #26315066;
+    margin: 7px auto 0;
+  }
+  #dismiss {
+    position: absolute;
+    z-index: 4;
+    top: 12px;
+    right: 5px;
+  }
+  .detail-head {
+    background: color-mix(in srgb, var(--item) 56%, var(--paper));
+    padding: 16px 42px 9px var(--inset);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .detail-head h2 {
+    font-size: clamp(18px, 4.9cqw, 22px);
+    font-weight: 850;
+    line-height: 1.35;
+  }
+  .kind-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: clamp(11px, 3cqw, 15px);
+    font-weight: 700;
+  }
+  .kind-line {
+    margin-top: 3px;
+    min-height: 21px;
+    flex-wrap: wrap;
+  }
+  .kind-line .owned {
+    font-size: 11px;
+    padding: 1px 6px;
+    background: var(--paper);
+    min-height: 20px;
+  }
+  .theater {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    height: clamp(146px, min(51cqw, 27cqh), 265px);
+    overflow: hidden;
+  }
+  #expand,
+  .step {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    z-index: 1;
+    color: var(--ink);
+    isolation: isolate;
+  }
+  .step:before,
+  #expand:before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: #fffefa;
+    border: 1px solid #988d8766;
+    box-shadow: 0 2px 0 #35284c33;
+    z-index: -1;
+  }
+  .step {
+    top: 50%;
+    margin-top: -22px;
+  }
+  .before {
+    left: 1%;
+  }
+  .next {
+    right: 1%;
+  }
+  #expand {
+    right: 1%;
+    top: 1%;
+  }
+  #expand .ico {
+    height: 18px;
+    width: 18px;
+  }
+  .description {
+    padding: 0 var(--inset) 16px;
+  }
+  .description p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 5px 0 13px;
+    font-weight: 550;
+  }
+  .action {
+    display: flex;
+    gap: 8px;
+    padding: 12px var(--inset) 0;
+    align-items: center;
+    border-top: 2px dashed #b7a586;
+    margin: 0 calc(-1 * var(--inset));
+    position: relative;
+  }
+  .action:before,
+  .action:after {
+    position: absolute;
+    content: "";
+    top: -9px;
+    left: -2px;
+    width: 7px;
+    height: 13px;
+    border: 1.5px solid var(--ink);
+    background: var(--cream);
+    border-left: 0;
+    border-radius: 0 9px 9px 0;
+  }
+  .action:after {
+    left: auto;
+    right: -2px;
+    transform: rotate(180deg);
+  }
+
+  .action .primary {
+    flex: 1;
+  }
+  .action .price {
+    font-size: 14px;
+    gap: 4px;
+    padding: 4px 4px 4px 0;
+    color: var(--ink);
+  }
+  .action .price b {
+    font-size: 21px;
+  }
+  .action .coin {
+    width: 24px;
+    height: 24px;
+  }
+  .action .primary:disabled {
+    padding-inline: 5px;
+  }
+  .kind-line > span {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  #prizeNotice:not(:empty) {
+    position: absolute;
+    top: 57px;
+    left: 50%;
+    translate: -50%;
+    width: max-content;
+    max-width: 94%;
+    padding: 10px 16px;
+    font-size: clamp(11px, 3.25cqw, 14px);
+    text-align: center;
+    z-index: 6;
+    pointer-events: none;
+    color: white;
+    background: var(--mint);
+    box-shadow: 0 2px var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+  }
+
+  .badge-actions {
+    gap: 10px;
+  }
+  .badge-actions .primary {
+    min-width: 0;
+    white-space: nowrap;
+    font-size: clamp(13px, 3.6cqw, 16px);
+    padding-inline: 3px;
+  }
+  .badge-actions .primary.move {
+    background: #f7f1e6;
+    box-shadow: 0 2px #625849;
+  }
+  .badge-actions .primary.move:hover {
+    background: #fff8e4;
+  }
+  .badge-actions .primary:active {
+    box-shadow: none;
+  }
+  .badge-actions .primary .ico {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .badge-actions .primary {
+    line-height: 1.18;
+  }
+  @container (max-width:365px) {
+    .detail-head {
+      padding-right: 32px;
+    }
+    .detail-head h2 {
+      font-size: 17px;
+    }
+    .kind-line .owned {
+      font-size: 10px;
+      padding-inline: 4px;
+    }
+    .kind-line {
+      gap: 4px;
+    }
+    .description p {
+      font-size: 13px;
+      margin: 4px 0 9px;
+    }
+    .action {
+      gap: 4px;
+    }
+    .action .price b {
+      font-size: 18px;
+    }
+    .action .primary:disabled {
+      font-size: 12px;
+    }
+  }
+  @container (max-height:625px) {
+    .showcase {
+      max-height: calc(100cqh - 86px);
+    }
+    .theater {
+      height: clamp(105px, 24cqh, 150px);
+    }
+    .detail-head {
+      padding: 13px 39px 6px var(--inset);
+    }
+    .description {
+      padding-bottom: 10px;
+    }
+    .description p {
+      margin: 4px 0 8px;
+      font-size: 13px;
+    }
+    .action {
+      padding-top: 8px;
+    }
+  }
+  @media (hover: hover) {
+    #expand:hover:before,
+    .step:hover:before {
+      background: #fff5ce;
+    }
+  }
+}

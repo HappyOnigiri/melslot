@@ -1,5 +1,9 @@
 import { skillWait, randomSeat, progress } from "./skills/progress.ts";
 import { installSkills, showSkillKey } from "./skills/screen.ts";
+import { installShop } from "./prizes/screen.ts";
+import { unlockShop } from "./prizes/collection.ts";
+import { introduceShop } from "./prizes/introduction.ts";
+import { showDecorations } from "./prizes/art.ts";
 import { introduceSkills } from "./skills/introduction.ts";
 import { SkillAuto } from "./skills/auto.ts";
 import { pauseOnJudge, pauseOnLever } from "./skills/auto-stops.ts";
@@ -238,11 +242,13 @@ function snapshot(): Snapshot {
   return { s: state, sound, levels, quality, debug: debug?.preferences };
 }
 function save() {
-  if (resting) return;
+  if (resting) return false;
   try {
     saves.save(snapshot());
+    return true;
   } catch {
     warn("保存できません。この画面でのみ遊べます。");
+    return false;
   }
 }
 function syncOtherTab(onlyChanged = false) {
@@ -343,6 +349,9 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   clearTimeout(autoTimer);
   spinAuto.show(s, !!debug?.auto.running);
   showSkillKey(s);
+  if (!resting && unlockShop(s)) save();
+  $("shop").hidden = !s.prizes;
+  showDecorations(s.prizes?.equipped);
   if (s.bet || automatic() || $("panel").open || document.hidden)
     clearSceneChange();
   else if (s.spin?.stopped.length) stopSceneChange();
@@ -378,19 +387,22 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   if (!$("cabinet").inert)
     anticipate(s, sound && !!(levels.fx || levels.music));
   updateControls(payout, landing);
-  checkSkillUnlock();
+  checkUnlocks();
   scheduleAuto();
 }
-function checkSkillUnlock() {
+function checkUnlocks() {
   if (
     !resting &&
     !shrine.open &&
     !reveal.active &&
     !cancelRevival &&
-    !blockingMovie() &&
+    !showing() &&
     !broke(s)
-  )
-    introduceSkills(s, dialog, save);
+  ) {
+    if (s.prizes?.tutorial)
+      introduceShop(s, dialog, save, () => syncOtherTab(true));
+    else introduceSkills(s, dialog, save);
+  }
 }
 function updateControls(payout?: Role, landing?: ReelStop & { i: number }) {
   const covered = reelsCovered();
@@ -804,7 +816,8 @@ const dialog = installCabinetPanel({
   afterClose() {
     endMovie();
     resume();
-    if ($("panel").dataset.page === "skills" && broke(s)) credit();
+    const page = $("panel").dataset.page;
+    if ((page === "skills" || page === "shop") && broke(s)) credit();
   },
 });
 installSkills({
@@ -812,6 +825,12 @@ installSkills({
   save,
   show: (html) => dialog("スキル", html, "skills"),
   change: (state) => changeScreen(state),
+  sync: () => syncOtherTab(true),
+});
+installShop({
+  state: () => s,
+  show: (html) => dialog("景品交換所", html, "shop"),
+  save,
   sync: () => syncOtherTab(true),
 });
 function showCredit(state: typeof s, confirm: () => void) {
@@ -960,6 +979,7 @@ prepareMemo();
 void soundsLoaded().then(registerServiceWorker);
 await entered;
 anticipate(s, sound && !!(levels.fx || levels.music));
+shrine.addEventListener("close", checkUnlocks);
 visit(false);
-checkSkillUnlock();
+checkUnlocks();
 if (broke(s)) credit();

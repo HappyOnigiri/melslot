@@ -3,6 +3,7 @@ import { initial, start, stop } from "../src/engine/game.ts";
 import { period, stopCount } from "../src/engine/reels.ts";
 import type { Flag, GameState } from "../src/engine/types.ts";
 import { toggleAuto } from "./debug.ts";
+import { afterShopIntro } from "./save.ts";
 import { expect, test } from "./fixtures.ts";
 
 test.beforeEach(async ({ page }) => {
@@ -336,6 +337,7 @@ test("320幅からPCの最大所持枚数でも、数字とラベル、レール
     await page.setViewportSize({ width, height });
     await ready(page, "common", {
       coins: Number.MAX_SAFE_INTEGER - 12,
+      prizes: afterShopIntro(),
     });
     await holdRail(page);
     await finish(page);

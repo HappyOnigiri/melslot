@@ -210,6 +210,7 @@ test("所持メダルの窓は幅を保ち、6桁からは数字を縮めて収�
     await page.evaluate((value) => {
       const save = JSON.parse(window.testSave.getItem("melslot.v3")!);
       save.s.coins = value;
+      save.s.prizes = { owned: [], equipped: {}, spent: 0 };
       window.testSave.setItem("melslot.v3", JSON.stringify(save));
     }, balance);
     await page.reload();
@@ -249,6 +250,7 @@ test("メダル帯はリール・3灯の下、ボタンの上。大きな枚数�
   await page.evaluate(() => {
     const save = JSON.parse(window.testSave.getItem("melslot.v3")!);
     save.s.coins = Number.MAX_SAFE_INTEGER;
+    save.s.prizes = { owned: [], equipped: {}, spent: 0 };
     window.testSave.setItem("melslot.v3", JSON.stringify(save));
   });
   await page.reload();

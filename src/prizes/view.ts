@@ -1,0 +1,246 @@
+import { asset } from "../files.ts";
+import { product } from "./art.ts";
+import { prizeById, type Prize } from "./catalog.ts";
+import {
+  placed,
+  positions,
+  suggestedSlot,
+  type Display,
+  type Slot,
+} from "./collection.ts";
+import { icon, coin } from "./icons.ts";
+
+export const number = (n: number) => n.toLocaleString("ja-JP");
+const price = (item: Prize) =>
+  `<span class="price">${coin}<b>${number(item.cost)}</b>枚</span>`;
+const place = {
+  book: "持ちものから読める資料",
+  plush: "ボタン奥のぬいぐるみ",
+  badge: "下部パネルの缶バッジ",
+  panel: "下部パネルの絵柄",
+};
+export const side: Record<Slot, string> = {
+  badge: "左",
+  badgeRight: "右",
+  plush: "左",
+  plushRight: "右",
+  panel: "",
+};
+
+export function clerk() {
+  return `<div class="banner">
+        <img src="${asset("assets/prizes/clerk.webp")}" alt="景品を案内するめるちゃも店員">
+        <div class="bubble"><span class="name-tag">${icon("note")}めるちゃも</span><span id="greeting"></span></div>
+      </div>`;
+}
+
+export function layout() {
+  return `<section id="shopScreen" aria-label="景品交換所">
+    <div class="bar">
+      ${icon("store")}<h2>景品交換所</h2>
+      <span class="medal-balance" aria-live="polite" aria-atomic="true"><span>所持メダル</span> <b id="funds"></b> 枚</span>
+      <span id="shopWarning" role="alert" hidden>保存できません。変更はこの画面でのみ有効です。</span>
+    </div>
+    <div id="market">
+      ${clerk()}
+      <div class="shelf">
+        <div class="stock-heading">
+          <h2 id="shelfTitle"></h2><span id="shelfHint"></span><span id="purchaseNews" role="status"></span>
+        </div>
+        <section id="catalog" aria-labelledby="shelfTitle"></section>
+      </div>
+    </div>
+    <nav class="dock" aria-label="景品交換所のメニュー">
+      <button id="storefront">${icon("store")}景品一覧</button>
+      <button id="inventory">${icon("bag")}持ちもの</button>
+    </nav>
+    <section class="showcase" id="showcase" aria-label="景品詳細" inert>
+      <div class="grip"></div>
+      <button id="dismiss" class="x" aria-label="景品詳細を閉じる">${icon("cross")}</button>
+      <div id="prizeDetail"></div>
+    </section>
+    <div id="prizeNotice" role="status"></div>
+    <dialog id="prizePopup" aria-labelledby="prizeTitle"></dialog>
+  </section>`;
+}
+
+export function greeting(
+  mine: boolean,
+  count: number,
+  fresh: boolean,
+  book: boolean,
+) {
+  if (mine) {
+    if (!count) return "交換した景品は<br>ここに並ぶよ！";
+    return book
+      ? "どれにする？<br>資料も読めるよ！"
+      : "どれを飾ろうか？<br>着け替えは無料だよ";
+  }
+  if (!count) return "全部そろったね！<br>ありがとう！";
+  if (count < 3) return `あと${count}点だよ！<br>ゆっくり見てね`;
+  if (fresh) return "ありがとう！<br>新しい景品だよ！";
+  return "いらっしゃい！<br>今日はどれにする？";
+}
+
+export function empty(mine: boolean) {
+  return `<div class="empty-panel">${icon(mine ? "bag" : "done")}
+    <h2>${mine ? "持ちものはまだ空です" : "すべての景品がそろいました"}</h2>
+    <p>${mine ? "交換した景品はここで着け替えられます。" : "「持ちもの」から好きな景品を飾れます。"}</p>
+    <button class="secondary" data-switch>${mine ? "景品を選ぶ" : "持ちものを見る"} ${icon("next")}</button>
+  </div>`;
+}
+
+function status(item: Prize, current?: Slot) {
+  const doll = item.kind === "plush";
+  const label = current
+    ? (side[current] ? side[current] + "に" : "") + (doll ? "設置中" : "装着中")
+    : item.kind === "book"
+      ? "資料を読む"
+      : doll
+        ? "未設置"
+        : "未装着";
+  return `<span class="owned ${current ? "equipped" : ""}">${icon(current ? "done" : item.kind === "book" ? "book" : "hanger")}${label}</span>`;
+}
+
+export function card(
+  item: Prize,
+  mine: boolean,
+  coins: number,
+  equipped: Display,
+  arrived: boolean,
+) {
+  const poor = !mine && coins < item.cost;
+  const action =
+    mine && item.kind === "book"
+      ? 'aria-haspopup="dialog"'
+      : 'aria-expanded="false" aria-controls="showcase"';
+  return `<button class="card ${item.kind}${poor ? " poor" : ""}${arrived ? " arrival" : ""}" data-tone="${item.tint}" data-item="${item.id}" ${action}>
+    <span class="product">${product(item)}</span>
+    <span class="card-caption">
+      <span class="name">${item.name}</span>
+      <span class="card-info">
+        ${mine ? status(item, placed(equipped, item)) : price(item)}
+        ${poor ? '<span class="shortage">不足</span>' : ""}
+        ${arrived ? '<strong class="new">新入荷</strong>' : ""}
+      </span>
+    </span>
+    ${mine ? "" : icon("next")}
+  </button>`;
+}
+
+function sideButton(
+  item: Prize,
+  equipped: Display,
+  slot: Slot,
+  current?: Slot,
+) {
+  const doll = item.kind === "plush";
+  const other = prizeById(equipped[slot]);
+  const remove = current === slot;
+  const label = remove
+    ? doll
+      ? "しまう"
+      : "取り外す"
+    : current
+      ? other
+        ? "左右を入れ替え"
+        : side[slot] + "へ移す"
+      : side[slot] + (doll ? "に置く" : "に装着");
+  const aria =
+    other && !current
+      ? ` aria-label="${label}（${other.name}と入れ替え）"`
+      : "";
+  const name = remove ? "unmount" : current ? "move" : "";
+  return `<button class="primary ${name}" data-slot="${slot}"${aria}>${current || doll ? "" : icon("hanger")}${label}</button>`;
+}
+
+export function arrows(multiple: boolean) {
+  if (!multiple) return "";
+  return `<button class="step before" data-step="-1" aria-label="前の景品">${icon("next")}</button>
+    <button class="step next" data-step="1" aria-label="次の景品">${icon("next")}</button>`;
+}
+
+export function detail(
+  item: Prize,
+  mine: boolean,
+  coins: number,
+  equipped: Display,
+  multiple: boolean,
+) {
+  const current = placed(equipped, item);
+  const sided = mine && positions[item.kind].length === 2;
+  const poor = item.cost > coins;
+  const actions = !mine
+    ? `${price(item)}
+    <button class="primary" id="buy" ${poor ? "disabled" : ""}>${poor ? `あと ${number(item.cost - coins)}枚必要です` : icon("bag") + "交換する"}</button>`
+    : sided
+      ? positions[item.kind]
+          .map((slot) => sideButton(item, equipped, slot, current))
+          .join("")
+      : item.kind === "book"
+        ? `<button class="primary" data-read>${icon("book")}資料を読む</button>`
+        : `<button class="primary ${current ? "unmount" : ""}" data-slot="panel">${icon("hanger")}${current ? "標準パネルに戻す" : "装着する"}</button>`;
+  return `<div class="detail-head">
+      <h2 aria-live="polite">${item.name}</h2>
+      <div class="kind-line"><span>${icon(item.kind === "book" ? "book" : "hanger")}${place[item.kind]}</span>${mine ? status(item, current) : ""}</div>
+    </div>
+    <div class="theater">
+      <div class="big-art ${item.kind}">${product(item)}</div>${arrows(multiple)}
+      <button id="expand" aria-label="景品の画像を拡大" aria-haspopup="dialog">${icon("expand")}</button>
+    </div>
+    <div class="description">
+      <p>${item.desc}</p>
+      <div class="action${sided ? " badge-actions" : ""}">${actions}</div>
+    </div>`;
+}
+
+function mountControl(item: Prize, equipped: Display) {
+  if (item.kind === "book") return "";
+  const options = positions[item.kind];
+  const suggested = suggestedSlot(equipped, item);
+  const choices = options
+    .map(
+      (slot) => `<label>
+    <input type="radio" name="mountAt" value="${slot}" ${slot === suggested ? "checked" : ""}><span>${side[slot]}</span>
+  </label>`,
+    )
+    .join("");
+  return `<div class="mount-line">
+    <label class="check"><input id="wearNow" type="checkbox" checked>交換後すぐに${item.kind === "plush" ? "飾る" : "装着する"}</label>
+    ${options.length === 2 ? `<div class="mount-side" role="radiogroup" aria-label="飾る位置">${choices}</div>` : ""}
+  </div>`;
+}
+
+export function hint(item: Prize, equipped: Display, slot?: Slot) {
+  if (item.kind === "book")
+    return "交換すると設定画が開きます。あとで「持ちもの」から何度でも読めます。";
+  if (!slot) return "持ちものに追加します。あとで好きなときに飾れます。";
+  const prev = prizeById(equipped[slot]);
+  const name = side[slot];
+  if (prev)
+    return `${name ? name + "の" : ""}「${prev.name}」と入れ替えます。外したグッズは持ちものに残ります。`;
+  if (item.kind === "plush") {
+    const other = equipped[slot === "plush" ? "plushRight" : "plush"];
+    const note = other
+      ? (other === "melPlush" ? "める" : "ナギ") + "と並んで飾れます。"
+      : "あとで左右を入れ替えられます。";
+    return `操作パネルの${name}奥に置きます。${note}`;
+  }
+  if (name) return `下部パネルの${name}に付きます。あとで位置を変えられます。`;
+  return "下部パネルの絵を変更します。いつでも標準の絵に戻せます。";
+}
+
+export function order(item: Prize, coins: number, equipped: Display) {
+  const money = (n: number) =>
+    `<span class="money"><strong>${number(n)}</strong> 枚</span>`;
+  return `<div class="order-info" data-tone="${item.tint}">
+      <div class="mini">${product(item)}</div>
+      <div><small>${place[item.kind]}</small><h3>${item.name}</h3>${price(item)}</div>
+    </div>
+    <div class="receipt" ${coins >= 1000000 ? "data-long" : ""}>
+      <span>所持メダル</span><span>${money(coins)} ${icon("arrow")} ${money(coins - item.cost)}</span>
+    </div>
+    ${mountControl(item, equipped)}
+    <p class="order-hint" id="slotText" aria-live="polite"></p>
+    <div class="dialog-actions"><button id="cancel" class="secondary">キャンセル</button><button id="commit" class="primary"></button></div>`;
+}

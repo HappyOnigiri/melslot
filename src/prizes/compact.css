@@ -1,0 +1,143 @@
+/* A short landscape window has room beside the cabinet but very little
+   room below it. Keep the three cards in the scrollable right column. */
+@media (max-height: 550px) and (min-width: 460px) {
+  #panel[data-page="shop"] {
+    position: fixed;
+    inset: env(safe-area-inset-top) var(--gutter) env(safe-area-inset-bottom);
+    width: min(100vw - 2 * var(--gutter), 720px);
+    margin-inline: auto;
+  }
+  #content #shopScreen {
+    --side: 12px;
+    --heading: 32px;
+    --g: 5px;
+    #market {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(335px, 56%);
+      align-items: start;
+      background-color: #fff4d9;
+    }
+    .banner {
+      position: sticky;
+      top: 0;
+      height: max(100cqh - 102px, 208px);
+      border: 0;
+      border-right: 2px solid #8b6545;
+    }
+    .banner img {
+      object-position: 74% 50%;
+    }
+    .bubble {
+      bottom: 6%;
+      top: auto;
+      left: 6%;
+      width: 88%;
+      max-width: 164px;
+      padding: 14px 0 7px;
+      border-radius: 15px;
+      font-size: clamp(10px, 2cqw, 14px);
+      transform: rotate(-2deg);
+    }
+    .bubble:after {
+      display: none;
+    }
+    .name-tag {
+      top: -13px;
+      font-size: 11px;
+      padding: 3px 9px;
+    }
+    .shelf {
+      container-type: inline-size;
+      min-width: 0;
+    }
+    #shelfTitle {
+      font-size: 15px;
+    }
+    #catalog.on-sale .card {
+      height: clamp(65px, (100cqh - 170px) / 3, 120px);
+    }
+    #catalog.on-sale .card-caption {
+      gap: 4px;
+    }
+    .showcase {
+      max-height: calc(100cqh - 68px);
+    }
+    #prizeDetail {
+      display: grid;
+      grid-template-columns: 42% 58%;
+      grid-template-rows: auto 1fr;
+    }
+    .detail-head {
+      grid-column: 1/-1;
+    }
+    .theater {
+      height: auto;
+      min-height: 140px;
+    }
+    .description {
+      align-self: center;
+      padding: 9px 14px 14px;
+    }
+    .action {
+      gap: 7px;
+    }
+    .action .price {
+      font-size: 13px;
+      gap: 3px;
+    }
+    .action .price b {
+      font-size: 17px;
+    }
+    .action .primary {
+      padding-inline: 4px;
+      font-size: 13px;
+    }
+    #prizeNotice:not(:empty) {
+      top: 4px;
+    }
+    #prizePopup.order {
+      max-width: 460px;
+      padding: 11px 16px;
+    }
+    .order-info {
+      margin: 6px 0;
+      padding: 3px;
+    }
+    .order-info .mini {
+      width: 20%;
+      height: 64px;
+    }
+    .order-info h3 {
+      font-size: 17px;
+    }
+    .receipt {
+      padding: 0 0 6px;
+    }
+    .order-hint {
+      min-height: 0;
+      font-size: 12px;
+    }
+    .mount-line {
+      padding: 0;
+    }
+    .dialog-actions {
+      margin-top: 6px;
+    }
+    #popupClose {
+      top: 3px;
+    }
+    #prizePopup.zoomed {
+      padding-block: 9px;
+    }
+    .large-stage {
+      height: max(160px, 100cqh - 160px);
+      margin-top: 4px;
+    }
+  }
+}
+@media (max-height: 550px) and (max-width: 459px) {
+  #panel[data-page="shop"] {
+    position: fixed;
+    inset: env(safe-area-inset-top) var(--gutter) env(safe-area-inset-bottom);
+  }
+}

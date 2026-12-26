@@ -1,5 +1,13 @@
 import { $, element, type Action, type PageBack } from "./dom.ts";
 
+// Drain the modal's close event before setting up the requested page.
+// Give that page priority over a second unlock on the same game.
+let requested: "shop" | "skills" | undefined;
+export function openFromIntro(page: NonNullable<typeof requested>) {
+  requested = page;
+  $("panel").close();
+}
+
 export function installCabinetPanel({
   beforeOpen,
   afterOpen,
@@ -28,9 +36,16 @@ export function installCabinetPanel({
     panel.close();
   });
   panel.onclose = () => {
+    const target = requested;
+    requested = undefined;
     if (panel.open) return;
+    if (target) {
+      $(target).click();
+      if (panel.open) return;
+    }
     if (panel.dataset.page === "menu") $("menu").focus();
     if (panel.dataset.page === "skills") $("skills").focus();
+    if (panel.dataset.page === "shop") $("shop").focus();
     if (panel.dataset.page === "data") $("data").focus();
     afterClose();
   };
@@ -38,7 +53,7 @@ export function installCabinetPanel({
   return (
     title: string,
     html: string,
-    page?: "menu" | "data" | "skills",
+    page?: "menu" | "data" | "skills" | "shop",
     back?: PageBack,
   ) => {
     if (!beforeOpen()) return;

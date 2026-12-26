@@ -28,3 +28,12 @@
 @import "../skills/auto.css";
 @import "../skills/ticket.css";
 @import "../skills/introduction.css";
+@import "../prizes/cabinet.css";
+@import "../prizes/introduction.css";
+@import "../prizes/shop.css";
+@import "../prizes/shelf.css";
+@import "../prizes/product.css";
+@import "../prizes/detail.css";
+@import "../prizes/popup.css";
+@import "../prizes/reader.css";
+@import "../prizes/compact.css";
