@@ -28,7 +28,7 @@ import {
 interface Host {
   state: () => GameState;
   show: (html: string) => void;
-  save: () => boolean;
+  save: () => Promise<boolean>;
   sync: () => boolean;
 }
 
@@ -58,7 +58,10 @@ function openShop(host: Host, panel: HTMLDialogElement) {
 
   function persist() {
     // The cabinet's normal storage warning is behind the shop page.
-    $("shopWarning").hidden = host.save();
+    const warning = $("shopWarning");
+    void host.save().then((saved) => {
+      warning.hidden = saved;
+    });
   }
 
   function visible() {

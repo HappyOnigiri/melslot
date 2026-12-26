@@ -5,7 +5,11 @@ import { challenges } from "../engine/practice.ts";
 
 // A small role, the color of a mark and an omen belong to the next lever of the
 // game in progress. Every other flag names a place, and pressing it goes there.
-const marks: readonly Flag[] = ["practiceBlue", "fullCombo", "excellent"];
+export const marks: readonly Flag[] = [
+  "practiceBlue",
+  "fullCombo",
+  "excellent",
+];
 export const staysInPlay = (flag: Flag) =>
   isRole(flag) ||
   // An omen begins on whatever stage of the normal play is on screen.

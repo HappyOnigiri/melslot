@@ -5,6 +5,7 @@ import { initial, start, stop } from "../src/engine/game.ts";
 import { wager } from "../src/engine/medals.ts";
 import type { Cue } from "../src/sample-bank.ts";
 import { reelWait } from "../src/reel-wait.ts";
+import { playGame } from "../test/support.ts";
 import { enterBonus } from "./bonus-entry.ts";
 import { choose, chosen, forceNext, openDebug, pressScene } from "./debug.ts";
 import { expect, test } from "./fixtures.ts";
@@ -335,5 +336,73 @@ test("本番ではデバッグの設定に関係なく4.1秒のウェイトが�
   await page.clock.runFor(reelWait - 1);
   await expect(spinning(page)).toHaveCount(0);
   await page.clock.runFor(1);
+  await expect(spinning(page)).toHaveCount(3);
+});
+
+async function order(page: Page) {
+  await expect
+    .poll(async () => (await savedGame(page)).spin?.nav)
+    .toHaveLength(3);
+  return (await savedGame(page)).spin!.nav!;
+}
+
+function beforeReturn() {
+  const s = enterBonus(initial(), "bonus");
+  while (s.left > 15) playGame(s, "bell", 0.9);
+  return s;
+}
+
+for (const reduced of [false, true]) {
+  for (const remaining of [false, true]) {
+    test(`ボーナス後の開演から次の始動まで4.1秒（動き抑制 ${reduced}、残りウェイト ${remaining}）`, async ({
+      page,
+    }) => {
+      const s = beforeReturn();
+      await page.emulateMedia({
+        reducedMotion: reduced ? "reduce" : "no-preference",
+      });
+      await seedSave(page, { s, sound: false }, 0.99);
+      await setup(page, reelWait);
+      await forceNext(page, "bell");
+      await pull(page);
+      await expect(spinning(page)).toHaveCount(3);
+      for (const i of await order(page))
+        await page.keyboard.press(String(i + 1));
+      if (!remaining) await page.clock.runFor(reelWait);
+      await forceNext(page, "miss");
+      await page.keyboard.press("b");
+      await pull(page);
+      const card = page.locator("#encoreStart");
+      await expect(card).toBeVisible();
+      const duration = reduced ? 1580 : 2200;
+      const delay = remaining ? reelWait : duration;
+      await page.clock.runFor(delay - 1);
+      await expect(spinning(page)).toHaveCount(0);
+      await page.clock.runFor(1);
+      await expect(spinning(page)).toHaveCount(3);
+      await stopAll(page);
+      await page.clock.runFor(2000);
+      await pull(page);
+      await page.clock.runFor(2099);
+      await expect(spinning(page)).toHaveCount(0);
+      await page.clock.runFor(1);
+      await expect(spinning(page)).toHaveCount(3);
+    });
+  }
+}
+
+test("開演の押し順ナビは見出しを出さずに始動する", async ({ page }) => {
+  const s = beforeReturn();
+  await seedSave(page, { s, sound: false }, 0.99);
+  await setup(page, reelWait);
+  await forceNext(page, "bell");
+  await pull(page);
+  for (const i of await order(page)) await page.keyboard.press(String(i + 1));
+  await page.clock.runFor(reelWait);
+  await forceNext(page, "redBell");
+  await page.keyboard.press("b");
+  await pull(page);
+  await expect(page.locator("#bonusOrder")).toBeVisible();
+  await expect(page.locator("#encoreStart")).toHaveCount(0);
   await expect(spinning(page)).toHaveCount(3);
 });

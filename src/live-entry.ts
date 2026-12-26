@@ -2,6 +2,7 @@ import { spinCard } from "./spin-card.ts";
 import { element } from "./dom.ts";
 import type { GameState } from "./engine/types.ts";
 import { drawTitle, titleCard } from "./title-card.ts";
+import { rareNavigation } from "./play-lines.ts";
 
 const lcd = element(".lcd");
 const words = {
@@ -31,7 +32,8 @@ export function liveStart(
     !s.spin ||
     s.spin.verdict ||
     document.hidden ||
-    lcd.querySelector("#bonusOrder:not([hidden])")
+    s.spin.nav ||
+    rareNavigation(s)
   )
     return;
   const name = s.phase === "st" ? "encore" : upgrade ? "upper" : "live";
@@ -40,5 +42,4 @@ export function liveStart(
   card.setAttribute("role", "status");
   const { ms } = drawTitle(card, name, { elapsed: (now) => now - onset });
   entry.mount(lcd, card, s.spin, ms, redraw);
-  redraw();
 }

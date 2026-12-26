@@ -46,18 +46,66 @@ export function restore(
 export function persist(store: Pick<Storage, "setItem">, data: Snapshot) {
   const raw = sealRecord(JSON.stringify(data), "save", debugBuild);
   // Store the current spin independently so a bad primary entry can't reroll it.
+  writeRecord(store, raw);
+  return raw;
+}
+
+function writeRecord(store: Pick<Storage, "setItem">, raw: string) {
   store.setItem(key, raw);
   try {
     store.setItem(fallback, raw);
   } catch {
     /* The primary write succeeded. */
   }
-  return raw;
+}
+
+// A lone tab keeps the write lock so it can save before the next input or
+// reload. When another tab needs it, both use the ordinary per-write queue.
+export function browserWrites() {
+  const locks = navigator.locks;
+  if (!locks || typeof BroadcastChannel === "undefined") return locks;
+  const channel = new BroadcastChannel(key);
+  let release: (() => void) | undefined;
+  const yieldLock = () => {
+    release?.();
+    release = undefined;
+  };
+  channel.onmessage = yieldLock;
+  window.addEventListener("pagehide", yieldLock);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) yieldLock();
+  });
+  const ready = new Promise<void>((started) => {
+    void locks
+      .request(key, { ifAvailable: true }, (lock) => {
+        started();
+        if (!lock || document.hidden) return Promise.resolve();
+        return new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      })
+      .catch(() => started());
+  });
+  const request = (name: string, write: () => boolean) => {
+    if (release) return write();
+    channel.postMessage(null);
+    return locks.request(name, write);
+  };
+  return {
+    request: (name: string, write: () => boolean) =>
+      release ? write() : ready.then(() => request(name, write)),
+  };
 }
 
 // Each tab tracks the exact primary record it last loaded or wrote.
-export function tabSave(storage: () => Pick<Storage, "getItem" | "setItem">) {
+export function tabSave(
+  storage: () => Pick<Storage, "getItem" | "setItem">,
+  locks?: {
+    request: (name: string, write: () => boolean) => boolean | Promise<boolean>;
+  },
+) {
   let lastRecord: string | null = null;
+  let generation = 0;
   return {
     load(onlyChanged = false) {
       const store = storage();
@@ -66,11 +114,23 @@ export function tabSave(storage: () => Pick<Storage, "getItem" | "setItem">) {
       const saved = restore(store, raw);
       if (!saved || (onlyChanged && saved.recovered)) return null;
       lastRecord = raw;
+      generation++;
       return saved;
     },
-    save(data: Snapshot) {
-      // A failed primary write must leave the last recognized record intact.
-      lastRecord = persist(storage(), data);
+    async save(data: Snapshot) {
+      // Capture this action before another input can mutate its state.
+      const raw = sealRecord(JSON.stringify(data), "save", debugBuild);
+      const current = generation;
+      const write = () => {
+        const store = storage();
+        if (current !== generation || store.getItem(key) !== lastRecord)
+          return false;
+        // Keep the last recognized record on a failed primary write.
+        writeRecord(store, raw);
+        lastRecord = raw;
+        return true;
+      };
+      return locks ? locks.request(key, write) : write();
     },
   };
 }

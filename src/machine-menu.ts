@@ -107,6 +107,7 @@ export function showMachineMenu(
   s: GameState,
   dialog: Dialog,
   save: Action,
+  sync: () => boolean,
   sound: SoundSetting,
 ) {
   const tabs = [
@@ -158,6 +159,16 @@ export function showMachineMenu(
 
   const buttons = tabs.map(({ id }) => element(HTMLButtonElement, "#" + id));
   const panels = tabs.map(({ id }) => $(id + "Panel"));
+  // The settings controls still refer to the state that opened this menu.
+  for (const type of ["input", "change"]) {
+    panels[0].addEventListener(
+      type,
+      (event) => {
+        if (sync()) event.stopImmediatePropagation();
+      },
+      true,
+    );
+  }
   function select(index: number) {
     for (const [i, button] of buttons.entries()) {
       const selected = i === index;

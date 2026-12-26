@@ -20,7 +20,7 @@ interface Host {
   state: () => GameState;
   show: (html: string) => void;
   change: (s: GameState) => void;
-  save: () => boolean;
+  save: () => Promise<boolean>;
   sync: () => boolean;
 }
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
@@ -63,7 +63,10 @@ export function installSkills(host: Host) {
     const panel = $("panel");
     if (!panel.open || panel.dataset.page !== "skills") return;
     const save = () => {
-      $("skillWarning").hidden = host.save();
+      const warning = $("skillWarning");
+      void host.save().then((saved) => {
+        warning.hidden = saved;
+      });
     };
     if (markSkillsSeen(host.state())) {
       showSkillKey(host.state());

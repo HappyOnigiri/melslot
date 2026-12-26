@@ -62,6 +62,9 @@ test("更新通知より先に古い判定レバーを操作しても、別タ�
     "data-action",
     "start",
   );
+  await expect
+    .poll(async () => JSON.parse((await record(other))!).s.bet)
+    .toBe(true);
   const saved = await record(other);
   expect(JSON.parse(saved!).s).toMatchObject({
     coins: ready.s.coins - 3,
@@ -82,7 +85,9 @@ test("更新通知より先に古い判定レバーを操作しても、別タ�
   expect(await record(page)).toBe(saved);
   await panel.click();
   await expect(page.locator(".spinning")).toHaveCount(3);
-  expect(JSON.parse((await record(page))!).s.totalIn).toBe(ready.s.totalIn + 3);
+  await expect
+    .poll(async () => JSON.parse((await record(page))!).s.totalIn)
+    .toBe(ready.s.totalIn + 3);
 });
 
 test("保存に失敗した1タブの未保存の第3停止は取り消さずに判定する", async ({
@@ -118,3 +123,55 @@ test("保存に失敗した1タブの未保存の第3停止は取り消さずに
   await expect(panel).toHaveAttribute("data-action", "start");
   expect(await record(page)).toBe(saved);
 });
+
+for (const stopping of [false, true]) {
+  test(`精算通知前の古い${stopping ? "停止" : "通常レバー"}を破棄する`, async ({
+    page,
+    context,
+  }) => {
+    const s = initial();
+    if (stopping) expect(start(s, "common")).toBe(true);
+    await addSaveInitScript(
+      page,
+      (saved) => {
+        window.testSave.setItem("melslot.v3", JSON.stringify(saved));
+        window.addEventListener(
+          "storage",
+          (e) => e.stopImmediatePropagation(),
+          true,
+        );
+      },
+      {
+        s,
+        sound: false,
+        levels: {},
+        debug: { force: stopping ? "" : "common" },
+      },
+    );
+    await page.goto("/");
+    const other = await context.newPage();
+    await other.goto("/");
+    await other.bringToFront();
+    if (!stopping) {
+      await other.keyboard.press("Space");
+      await expect(other.locator(".spinning")).toHaveCount(3);
+    }
+    for (const i of [1, 2, 3]) await other.keyboard.press(String(i));
+    await expect
+      .poll(async () => JSON.parse((await record(other))!).s.games)
+      .toBe(1);
+    const saved = await record(other);
+    expect(JSON.parse(saved!).s.coins).toBe(512);
+    await page.bringToFront();
+    await page.keyboard.press(stopping ? "1" : "Space");
+    await expect(page.locator(".spinning")).toHaveCount(0);
+    await expect(page.locator("#lowerPanel")).toHaveAttribute(
+      "data-action",
+      "start",
+    );
+    expect(await record(page)).toBe(saved);
+    expect(
+      await page.evaluate(() => window.testSave.getItem("melslot.v3.backup")),
+    ).toBe(saved);
+  });
+}

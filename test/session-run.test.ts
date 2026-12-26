@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { startDebug, stopDebug } from "../src/debug/draw.ts";
+import { debugPreferences } from "../src/debug/preferences.ts";
 import { initial, start, stop } from "../src/engine/game.ts";
 import { prepareCZ } from "../src/engine/session-cz.ts";
 import { revealPositions } from "../src/engine/reels.ts";
@@ -144,4 +146,53 @@ await test("通常・超・和楽器の突入Gは強レア役も精算のみ。�
       drive: false,
     });
   }
+});
+
+await test("セッション突入直後の目盛り予約を保留し、各停止と精算後に復元する", () => {
+  for (const kind of ["cz", "high", "extra"] as const) {
+    for (const force of ["practiceBlue", "fullCombo", "excellent"] as const) {
+      let s = initial();
+      turn(s, kind);
+      turn(s, "miss");
+      const prefs = debugPreferences({ debug: { force } });
+      assert(startDebug(s, prefs, () => 0.99));
+      assert.equal(prefs.force, force);
+      assert.equal(s.run?.part, 0);
+      assert.throws(
+        () => restoreGameState({ ...s, run: undefined }),
+        /missing session progress/,
+      );
+      for (const i of [0, 1, 2]) {
+        s = restoreGameState(structuredClone(s));
+        assert(stopDebug(s, prefs, i));
+      }
+      s = restoreGameState(structuredClone(s));
+      assert.equal(s.left, 7);
+      assert.equal(prefs.force, force);
+    }
+  }
+});
+
+await test("旧デバッグ保存の目盛り付き練習への移行は各停止から精算できる", () => {
+  for (const kind of ["cz", "high", "extra"] as const) {
+    let s = initial();
+    turn(s, kind);
+    turn(s, "miss");
+    assert(start(s, "practiceBlue", () => 0.99));
+    for (const i of [0, 1, 2]) {
+      s = restoreGameState(structuredClone(s));
+      assert(stop(s, i));
+    }
+    s = restoreGameState(structuredClone(s));
+    assert.equal(s.mode, "normal");
+    assert.deepEqual(s.cue?.course?.marks, [1]);
+  }
+});
+
+await test("通常時の目盛り予約は次のレバーで一度だけ使う", () => {
+  const s = initial();
+  const prefs = debugPreferences({ debug: { force: "practiceBlue" } });
+  assert(startDebug(s, prefs, () => 0.99));
+  assert.equal(prefs.force, "");
+  assert.deepEqual(s.spin?.cue?.course?.marks, [1]);
 });

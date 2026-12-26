@@ -89,7 +89,7 @@ import {
   resetReelEffects,
   type ReelStop,
 } from "./reel-view.ts";
-import { tabSave, key } from "./storage.ts";
+import { browserWrites, tabSave, key } from "./storage.ts";
 import { offerShrine, visitingShrine } from "./engine/shrine.ts";
 import { showShrine, shrine, prepareShrine } from "./shrine.ts";
 import { showStats } from "./panels.ts";
@@ -210,7 +210,7 @@ function applySnapshot(saved: Snapshot) {
   drawing.quality = restoreQuality(saved.quality);
   if (offerShrine(s)) save();
 }
-const saves = tabSave(() => localStorage);
+const saves = tabSave(() => localStorage, browserWrites());
 function load(onlyChanged = false, startup = false) {
   try {
     const saved = saves.load(onlyChanged);
@@ -244,14 +244,17 @@ function snapshot(): Snapshot {
   return { s: state, sound, levels, quality, debug: debug?.preferences };
 }
 function save() {
+  void saveResult();
+}
+async function saveResult() {
   if (resting) return false;
   try {
-    saves.save(snapshot());
-    return true;
+    if (await saves.save(snapshot())) return true;
+    syncOtherTab(true);
   } catch {
     warn("保存できません。この画面でのみ遊べます。");
-    return false;
   }
+  return false;
 }
 function syncOtherTab(onlyChanged = false) {
   if (!load(onlyChanged)) return false;
@@ -291,7 +294,7 @@ function replaceState(state: typeof s) {
   syncSound(sound, s);
 }
 window.addEventListener("storage", (e) => {
-  if (e.key === key) syncOtherTab();
+  if (e.key === key) syncOtherTab(true);
 });
 const { stops, reels } = installReels(halt);
 const cabinet = element("main");
@@ -571,7 +574,7 @@ function play() {
     strikeLever();
     return "settled";
   }
-  if (s.resultBet && syncOtherTab(true)) return;
+  if (syncOtherTab(true)) return;
   startPlay();
 }
 function startPlay() {
@@ -718,13 +721,12 @@ function startPlay() {
     playEntrance("training");
   if (movie) playMovie(movie, resume, { rolling: true });
   else if (song) playEntrance(songTracks[song]);
+  if ((entry || upperEntry) && !auto && !finale)
+    liveStart(s, update, { upgrade: upperEntry, onset });
   update();
-
   if (notice && !movie) bonusStart(s, notice, speed() > 1);
   change?.();
   if (song && !movie && !auto) showChallengeIntro(song);
-  if ((entry || upperEntry) && !auto && !finale)
-    liveStart(s, update, { upgrade: upperEntry, onset });
 }
 function resume() {
   syncSound(sound, s);
@@ -741,7 +743,8 @@ function halt(i: number) {
     $("panel").open ||
     reelsHeld() ||
     !s.spin ||
-    s.spin.stopped.includes(i)
+    s.spin.stopped.includes(i) ||
+    syncOtherTab(true)
   )
     return;
   const auto = automatic();
@@ -827,7 +830,7 @@ const dialog = installCabinetPanel({
 });
 installSkills({
   state: () => s,
-  save,
+  save: saveResult,
   show: (html) => dialog("スキル", html, "skills"),
   change: (state) => changeScreen(state),
   sync: () => syncOtherTab(true),
@@ -836,7 +839,7 @@ $("shop").onclick = () =>
   showShop({
     state: () => s,
     show: (html) => dialog("景品交換所", html, "shop"),
-    save,
+    save: saveResult,
     sync: () => syncOtherTab(true),
   });
 function showCredit(state: typeof s, confirm: () => void) {
@@ -852,9 +855,12 @@ function credit() {
     update();
   });
 }
-function importSave(next: Snapshot) {
+async function importSave(next: Snapshot) {
   try {
-    saves.save(next);
+    if (!(await saves.save(next))) {
+      syncOtherTab(true);
+      return false;
+    }
   } catch {
     return false;
   }
@@ -873,18 +879,24 @@ function data() {
 }
 $("data").onclick = data;
 $("menu").onclick = () =>
-  showMachineMenu(s, (title, html) => dialog(title, html, "menu"), save, {
-    enabled: sound,
-    set(enabled) {
-      sound = enabled;
-      if (sound) {
-        unlock(true, s);
-        chime("on");
-      } else syncSound(false, s);
-      save();
-      update();
+  showMachineMenu(
+    s,
+    (title, html) => dialog(title, html, "menu"),
+    save,
+    () => syncOtherTab(true),
+    {
+      enabled: sound,
+      set(enabled) {
+        sound = enabled;
+        if (sound) {
+          unlock(true, s);
+          chime("on");
+        } else syncSound(false, s);
+        save();
+        update();
+      },
     },
-  });
+  );
 function takeControl() {
   if (!automatic()) return;
   spinAuto.stop();

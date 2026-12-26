@@ -26,7 +26,7 @@ export function previewShop(dialog: PreviewDialog) {
   const sample = initial();
   sample.coins = unlockMedals;
   unlockShop(sample);
-  const save = () => true;
+  const save = () => Promise.resolve(true);
   const sync = () => false;
   introduceShop(sample, dialog, save, sync, () => {
     showShop({

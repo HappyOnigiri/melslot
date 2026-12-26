@@ -10,7 +10,7 @@ import type { Flag, GameState, Random } from "../engine/types.ts";
 import { beforeSettlement, holdScene } from "../scene-view.ts";
 import { settleScenery } from "../scenery.ts";
 import { applyPracticeDetails } from "./practice.ts";
-import type { Draft } from "./draw-fields.ts";
+import { marks, type Draft } from "./draw-fields.ts";
 import { describe } from "./draw-plans.ts";
 import type { DebugPreferences } from "./preferences.ts";
 import {
@@ -90,13 +90,14 @@ export function startDebug(
   // queued until the next eligible spin, including across saved sessions.
   const { details } = prefs;
   const waiting =
-    (s.judge ||
+    (s.mode !== "normal" && !!prefs.force && marks.includes(prefs.force)) ||
+    ((s.judge ||
       s.amount ||
       (s.mode === "finale" && (s.left || s.finaleDrive))) &&
-    prefs.force !== "common" &&
-    prefs.force !== "redBell" &&
-    prefs.force !== "blueBell" &&
-    !isRole(prefs.force);
+      prefs.force !== "common" &&
+      prefs.force !== "redBell" &&
+      prefs.force !== "blueBell" &&
+      !isRole(prefs.force));
   const force = waiting ? "" : prefs.force;
   const decided = s.judge?.step === "seven";
   const blue = s.amount || (decided && s.judge?.kind === "blue");

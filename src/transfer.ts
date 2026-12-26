@@ -9,7 +9,7 @@ const fmt = (n: number) => n.toLocaleString("ja-JP");
 export function transferPanel(
   current: () => Snapshot,
   dialog: DataDialog,
-  confirm: (saved: Snapshot) => boolean,
+  confirm: (saved: Snapshot) => Promise<boolean>,
   back: Action,
 ) {
   const old = current();
@@ -70,10 +70,11 @@ export function transferPanel(
       accept.className = "primary";
       accept.id = "confirmImport";
       accept.textContent = "このデータで上書きする";
-      accept.onclick = () => {
+      accept.onclick = async () => {
         if (!active()) return;
         selection++;
-        if (!confirm(next)) {
+        accept.disabled = true;
+        if (!(await confirm(next))) {
           info.textContent =
             "保存領域を利用できないため、引き継げませんでした。";
         }

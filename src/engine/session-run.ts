@@ -1,4 +1,5 @@
 import { driveRate, levelOf } from "../skills/progress.ts";
+import { debugBuild } from "../build.ts";
 import { bonusSetting } from "./settings.ts";
 import { activeCeiling } from "./ceiling.ts";
 import { rareRole } from "./rules.ts";
@@ -105,6 +106,32 @@ export function drawSection(
   return run.clear ? (run.drive ? "legend" : "pass") : "";
 }
 
+// Older debug saves could start a colored practice mark before the first
+// section. This particular spin leaves the session on settlement.
+function departingForPractice(s: GameState) {
+  const spin = s.spin;
+  const cue = spin?.cue;
+  const course = cue?.course;
+  return (
+    debugBuild &&
+    s.left === 8 &&
+    spin?.forced &&
+    spin.role === "miss" &&
+    spin.event === "prelude" &&
+    !spin.verdict &&
+    !spin.sessionOrigin &&
+    !spin.nav &&
+    !s.cue &&
+    cue?.track === "duo" &&
+    cue.prize === "cz" &&
+    cue.left === 7 &&
+    course?.target === 8 &&
+    course.route === "short" &&
+    course.marks.length === 1 &&
+    [1, 2, 3].includes(course.marks[0])
+  );
+}
+
 export function restoreRun(s: GameState, saved: GameState) {
   const r = saved.run;
   if (!r) {
@@ -112,7 +139,8 @@ export function restoreRun(s: GameState, saved: GameState) {
       (s.mode === "extra" || s.mode === "cz") &&
       s.spin &&
       !s.spin.idle &&
-      !sessionEntry(s.spin.verdict)
+      !sessionEntry(s.spin.verdict) &&
+      !departingForPractice(s)
     ) {
       throw Error("missing session progress");
     }
