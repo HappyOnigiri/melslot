@@ -37,6 +37,8 @@ export type Climb = {
   // Failed eligible climbs only, excluding the last turn and EXTRA.
   misses?: number;
   games: number;
+  /** The first comeback has already been awarded in this flight. */
+  revived?: boolean;
   /** Climbs put aside for games that would not climb. A rare role adds one
       when its own game climbs in any case. */
   stock: number;
@@ -152,7 +154,7 @@ const promises = [50, 100, 200, 300];
 const moonPromises = [150, 200, 250, 300];
 
 export function drawClimb(
-  { stage, stock, misses = 0 }: Climb,
+  { stage, stock, misses = 0, revived }: Climb,
   left: number,
   role: Role,
   rng: Random,
@@ -207,7 +209,10 @@ export function drawClimb(
       : showHeat(rng, Math.max(rise ? 2 : 0, best)),
     rise,
     ends,
-    returns: ends && rng() < [comeback, 0.2, 0.35, 0.5][levels.relaunch ?? 0],
+    returns:
+      ends &&
+      !revived &&
+      rng() < [comeback, 0.2, 0.35, 0.5][levels.relaunch ?? 0],
     // A rare role climbs at once. It is put aside only if they climb anyway.
     stock: Number(rare && certain) - Number(spent),
   };
@@ -230,7 +235,11 @@ export function flyOn(
     if (climb.stage === climbTop && levels.moonLanding) left += 3;
   } else if (levels.updraft && left > 1 && climb.stage < climbTop)
     climb.misses = (climb.misses ?? 0) + 1;
-  if (turn.ends) return turn.returns ? comebackGames : 0;
+  if (turn.returns) {
+    climb.revived = true;
+    return comebackGames;
+  }
+  if (turn.ends) return 0;
   return Math.max(0, left - 1);
 }
 
@@ -240,7 +249,16 @@ const count = (value: unknown, limit: number) =>
   value >= 0 &&
   value <= limit;
 /** A saved flight keeps only numbers that the stage can show. */
-export function validClimb({ stage, stay, games, stock, turn, misses }: Climb) {
+export function validClimb({
+  stage,
+  stay,
+  games,
+  stock,
+  turn,
+  misses,
+  revived,
+}: Climb) {
+  if (revived !== undefined && typeof revived !== "boolean") return false;
   if (misses !== undefined && !count(misses, 2)) return false;
   if (!count(stage, climbTop) || !stage || turn === undefined) return false;
   if (![stay, games, stock].every((value) => count(value, 1e5))) return false;

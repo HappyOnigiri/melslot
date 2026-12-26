@@ -260,7 +260,7 @@ function drawnRole(rng: () => number) {
   const common = role === "bell" && rng() < commonBellShare(1);
   return lotteryRole({ role, common });
 }
-await test("1回の飛行は500枚以上で平均1000枚、月に着くのは4回に1回", () => {
+await test("1回の飛行は500枚以上で平均約983枚、月に着くのは4回に1回", () => {
   const rng = dice(1000);
   const flights = 40_000;
   let medals = 0;
@@ -280,10 +280,10 @@ await test("1回の飛行は500枚以上で平均1000枚、月に着くのは4�
     medals += total;
     if (climb.stage === climbTop) moons++;
   }
-  assert(Math.abs(medals / flights - 1000) < 15, String(medals / flights));
+  assert(Math.abs(medals / flights - 983) < 15, String(medals / flights));
   assert(Math.abs(moons / flights - 0.25) < 0.015, String(moons / flights));
 });
-await test("復活は、終わったように見せてから3G続ける", () => {
+await test("復活は1回限りで、終わったように見せてから3G続ける", () => {
   const s = initial();
   round(s, "legend");
   round(s, "miss");
@@ -302,7 +302,12 @@ await test("復活は、終わったように見せてから3G続ける", () => 
     assert(t.legend!.value >= leastGain);
   }
   assert.equal(t.left, 0);
-  round(t, "miss", 0.98);
+  round(t, "bell");
+  const extra = reload(t);
+  round(extra, "miss", 0.01);
+  assert.equal(extra.mode, "bonus");
+  progress(t).levels.relaunch = 3;
+  round(t, "miss", 0.01);
   assert.equal(t.mode, "bonus");
   assert.equal(t.left, t.legend!.total);
 });

@@ -282,7 +282,7 @@ export const live: Skill[] = [
     at: [3.5, 9],
     name: "再離陸",
     needs: { updraft: 1 },
-    about: "DUAL DRIVEの終了時に復活しやすくなります。",
+    about: "DUAL DRIVEの終了時に復活しやすくなります。復活は1回までです。",
     say: ["mel", 1, "もう一回飛びたい！　復活お願い！"],
     levels: [
       { n: 0, cost: 17200, note: "復活確率20%" },
