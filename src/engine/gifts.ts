@@ -180,12 +180,12 @@ export function pointDraw(s: GameState, role: Role, rng: Random): Points {
   return { gain, gifts, accelerate };
 }
 export function awardPoints(s: GameState, points: Points) {
-  // The bonuses of 100 medals fall back to their own steady speed.
-  if (s.accelLeft && !--s.accelLeft)
-    s.accel = s.bonusType === "bonus" || s.bonusType === "opening" ? 1 : 0;
+  // Promote from the speed used for this draw, even on its last game.
   if (points.accelerate) {
     s.accel = s.accel ? 2 : 1;
-    s.accelLeft = Math.max(s.accelLeft, 3);
+    s.accelLeft = Math.max(s.accelLeft - 1, 3);
+  } else if (s.accelLeft && !--s.accelLeft) {
+    s.accel = s.bonusType === "bonus" || s.bonusType === "opening" ? 1 : 0;
   }
   if (s.points >= livePointLimit) return;
   s.points = Math.min(livePointLimit, s.points + points.gain);

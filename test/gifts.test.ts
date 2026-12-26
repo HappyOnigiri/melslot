@@ -347,6 +347,39 @@ await test("赤は全G加速、青は5G。加速中のレア役でも超加速�
   }
 });
 
+await test("青7と赤7ダブルは加速最終Gの当選でも次の3Gが超加速", () => {
+  for (const type of ["blue", "double"] as const) {
+    for (const left of [2, 1]) {
+      for (const roll of [0.12, 0.125]) {
+        const s = initial();
+        bonus(s, type);
+        if (type === "double") play(s, "chance", 0.12);
+        while (s.accelLeft > left) play(s, "miss");
+        assert.equal(s.accel, 1);
+        assert.equal(s.accelLeft, left);
+        const before = s.points;
+        assert(start(s, "chance", () => roll));
+        assert.equal(s.spin?.points?.accelerate, roll < 0.125);
+        assert(stop(s, 0));
+        const restored = save(s);
+        for (const state of [s, restored]) {
+          assert(stop(state, 1));
+          assert(stop(state, 2));
+          assert.equal(state.points - before, 100);
+          const next = save(state);
+          const stages = roll < 0.125 ? [2, 2, 2] : [left - 1, 0, 0];
+          for (const stage of stages) {
+            assert.equal(next.accel, stage);
+            play(next, "miss");
+          }
+          assert.equal(next.accel, 0);
+          assert.equal(next.accelLeft, 0);
+        }
+      }
+    }
+  }
+});
+
 await test("満タンなら前半の残数消化後、後半なら払い出し完了で上位CZ・上位再セットへ", () => {
   for (const phase of ["main", "st"] as const) {
     for (const upper of [false, true]) {
