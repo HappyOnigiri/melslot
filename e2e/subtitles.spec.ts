@@ -1,6 +1,6 @@
 import { finishReveal } from "./award-controls.ts";
 import { forceNext, openDebug } from "./debug.ts";
-import { toggleSound,  expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 test("字幕は初期状態で表示し、音量に影響されずスキップで消える", async ({
   page,
 }, info) => {

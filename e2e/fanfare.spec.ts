@@ -12,7 +12,7 @@ import { titleTime } from "./entry-title.ts";
 import { entryTitle, flowerUnlock } from "./reveal-times.ts";
 import { forceDetails, forceNext } from "./debug.ts";
 import { enterBonus } from "./bonus-entry.ts";
-import { toggleSound,  test, expect } from "./fixtures.ts";
+import { toggleSound, test, expect } from "./fixtures.ts";
 
 type Hit = {
   frames: number;
