@@ -237,6 +237,7 @@ for (const [kind, landing, line] of [
           .evaluateAll((all) =>
             all.map((img) => img.getAttribute("src")!.replace(/.*\//, "")),
           );
+        expect(names).not.toContain("credit.jpg");
         expect(names.slice(-2)).toEqual(["prologue-sing.jpg", "session.jpg"]);
         for (const name of names)
           expect(name).not.toMatch(

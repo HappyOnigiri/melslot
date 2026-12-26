@@ -7,7 +7,7 @@ import "./styles/blue-montage.css";
 const montage = [
   "daily-school",
   "arcade",
-  "credit",
+  "daily-diner",
   "daily-mel-room",
   "daily-walk",
   "training-room",
