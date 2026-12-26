@@ -5,6 +5,14 @@ import { prepareCZ } from "../src/engine/session-cz.ts";
 import { revealPositions } from "../src/engine/reels.ts";
 import type { Flag, GameState } from "../src/engine/types.ts";
 import { restoreGameState } from "../src/save-state.ts";
+import {
+  beforeSettlement,
+  displayedScene,
+  holdScene,
+} from "../src/scene-view.ts";
+import { readTransfer, writeTransfer } from "../src/storage.ts";
+import { summary } from "../src/transfer.ts";
+import { snapshot } from "./support.ts";
 
 function session(left = 8, high = false): GameState {
   return { ...initial(), mode: "cz", left, high };
@@ -13,6 +21,31 @@ function turn(s: GameState, role: Flag, r = 0.99) {
   assert(start(s, role, () => r));
   for (const i of [0, 1, 2]) assert(stop(s, i));
 }
+await test("最終パートの引き継ぎ要約は次のレバーまで当落を伏せ、精算は一度だけ", () => {
+  for (const won of [false, true]) {
+    const s = session(1);
+    prepareCZ(s, { kind: "cz", game: 8, result: won ? "now" : "miss" });
+    if (!won) turn(s, "miss");
+    assert(start(s, "miss", () => 0.99));
+    stop(s, 0);
+    stop(s, 1);
+    const before = beforeSettlement(s);
+    stop(s, 2);
+    holdScene(s, before);
+    assert.equal(s.verdict?.won, won);
+    const saved = readTransfer(writeTransfer(snapshot(s))).s;
+    assert.deepEqual(saved.verdict, s.verdict);
+    for (const state of [s, saved]) {
+      assert.equal(state.at, Number(won));
+      assert.equal(displayedScene(state).at, 0);
+      assert(summary(state).includes("ライブRUSH 0 回"));
+      assert(start(state, "miss", () => 0.99));
+      delete state.scene;
+      assert.equal(displayedScene(state).at, Number(won));
+      assert(summary(state).includes("ライブRUSH " + Number(won) + " 回"));
+    }
+  }
+});
 await test("ハズレでも突破、共通ベルとリプレイは12ポイント優遇。次のレバーで進行", () => {
   for (const high of [true, false]) {
     const rate = high ? 0.56433 : 0.366;

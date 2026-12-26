@@ -3,7 +3,7 @@ import {
   giftInterval,
   livePointLimit,
 } from "./engine/live-points.ts";
-import { giftTone, previewStLamps } from "./engine/gifts.ts";
+import { giftTone } from "./engine/gifts.ts";
 import { chest } from "./gift-chest.ts";
 import { beat, playAdditionSound } from "./audio.ts";
 import { gainResultSound } from "./engine/sound-cues.ts";
@@ -21,7 +21,7 @@ import "./styles/gauge.css";
 import "./styles/gift-chest.css";
 import { $, element } from "./dom.ts";
 import type { GameState, SceneHold, Spin } from "./engine/types.ts";
-import { rewardStep } from "./reward-steps.ts";
+import { giftLamps, rewardStep } from "./reward-steps.ts";
 import "./styles/point-gain.css";
 import { revealGifts, paintStLamps, openingDuration } from "./gift-reveal.ts";
 const presents = $("gifts");
@@ -73,11 +73,7 @@ export function finalGifts(s: GameState) {
 
 export function bonusStLamps(s: GameState) {
   // On the last payout the engine has already applied all the rewards.
-  const before = gain?.closing?.scene.readout;
-  const base = before
-    ? { ...s, stLamps: before.stLamps, doubleNext: before.doubleNext }
-    : s;
-  return previewStLamps(base, gain?.pending ?? 0);
+  return giftLamps(s, gain?.pending ?? 0, gain?.closing?.scene);
 }
 
 function clearGain() {
@@ -129,23 +125,11 @@ export function showPointGain(
     sweep ? arrival + sweep.turns[i] : flying ? arrival + 20 : 470,
   );
   const reveal = gifts.length
-    ? revealGifts(
-        gifts,
-        launches,
-        previewStLamps(
-          {
-            ...s,
-            stLamps: before.readout.stLamps,
-            doubleNext: before.readout.doubleNext,
-          },
-          gifts.length,
-        ),
-        () => {
-          if (!gain) return;
-          gain.pending = 0;
-          paintStLamps(bonusStLamps(s));
-        },
-      )
+    ? revealGifts(gifts, launches, giftLamps(s, gifts.length, before), () => {
+        if (!gain) return;
+        gain.pending = 0;
+        paintStLamps(bonusStLamps(s));
+      })
     : undefined;
   if (!node && !reveal) return;
   const start = performance.now() + arrival;

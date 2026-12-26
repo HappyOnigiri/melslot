@@ -24,6 +24,7 @@ import {
 import { nextSceneCut, sceneStage } from "../src/scene-stage.ts";
 import { readTransfer, writeTransfer } from "../src/storage.ts";
 import { fixTalkDraw, malformed, snapshot } from "./support.ts";
+import { showStats } from "../src/panels.ts";
 
 const reload = (s: GameState) => readTransfer(writeTransfer(snapshot(s))).s;
 const said = (s: GameState) => {
@@ -268,6 +269,63 @@ await test("当選先は7かDUAL DRIVEを告げるレバーまで、告知の絵
     return s.history.slice(1).map(({ label }) => label);
   });
   assert.deepEqual(seen[0], seen[1]);
+});
+
+await test("判定前の遊技データは当選先で変わらず、引き戻しの上位突入は隠さない", (t) => {
+  t.after(fixTalkDraw(0).restore);
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: {
+      getElementById: () => ({ setAttribute() {}, append() {} }),
+      createElement: () => ({ append() {} }),
+    },
+  });
+  t.after(() => Reflect.deleteProperty(globalThis, "document"));
+  function panel(s: GameState) {
+    let html = "";
+    showStats(
+      displayedScene(s),
+      (_, body) => {
+        html = body;
+      },
+      () => {},
+    );
+    return html;
+  }
+  for (const returning of [false, true]) {
+    const views = [0.98, 0.02].map((roll) => {
+      let s = prepareParody(initial(), "rpg")!.state;
+      s.returning = returning;
+      s.top = Number(returning);
+      game(s, "middleCherry", roll);
+      while (s.pledge) game(s, "miss", roll);
+      game(s);
+      const expected = returning ? 2 : 0;
+      const before = panel(s);
+      assert(before.includes("上位ライブ突入</dt><dd>" + expected + " 回"));
+      assert.equal(panel(reload(s)), before);
+      assert(openJudge(s));
+      s = reload(s);
+      assert.equal(panel(s), before);
+      assert(decideJudge(s, () => 0.99));
+      const count = returning ? 2 : Number(roll === 0.02);
+      assert.equal(s.top, count);
+      assert(
+        panel(reload(s)).includes("上位ライブ突入</dt><dd>" + count + " 回"),
+      );
+      return before;
+    });
+    assert.equal(views[0], views[1]);
+  }
+  const upper = initial();
+  game(upper, "top");
+  game(upper);
+  assert(upper.upper);
+  game(upper, "legend");
+  game(upper);
+  assert(upper.judge?.drive);
+  assert.equal(upper.top, 1);
+  assert(panel(reload(upper)).includes("上位ライブ突入</dt><dd>1 回"));
 });
 
 await test("パロディと残りGの不一致を拒否する", () => {

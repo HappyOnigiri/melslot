@@ -43,6 +43,8 @@ export interface LiveJudge extends JudgeRight {
   kind?: JudgeKind;
   setting: Setting;
   drive?: true;
+  /** This award alone added an upper entry, still hidden until the decision. */
+  pendingTop?: true;
 }
 export type Verdict =
   | {

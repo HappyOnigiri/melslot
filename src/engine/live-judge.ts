@@ -191,8 +191,10 @@ export function validJudge(s: GameState) {
       j.middle !== undefined ||
       j.boost !== undefined ||
       !Object.keys(j).every((k) =>
-        ["drive", "floor", "step", "setting"].includes(k),
+        ["drive", "floor", "step", "setting", "pendingTop"].includes(k),
       ) ||
+      (j.pendingTop !== undefined &&
+        (!Object.is(j.pendingTop, true) || !s.top)) ||
       !isSetting(j.setting) ||
       s.mode !== "legend" ||
       s.bonusType !== "legend" ||

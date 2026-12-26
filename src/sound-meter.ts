@@ -15,7 +15,7 @@ export function openMeter(read: () => number | undefined) {
   const timer = setInterval(() => {
     if (performance.now() - born < patience) return;
     const part = read();
-    if (part === undefined) return hide();
+    if (part === undefined || !Number.isFinite(part)) return hide();
     // A file that starts over must not take the figure back.
     shown = Math.max(shown, Math.floor(part * 100));
     if (!meter) {

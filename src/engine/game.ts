@@ -231,6 +231,7 @@ function finishSpin(
   const challenge =
     spin.rush?.final && s.parody?.route !== "st" ? s.hold : null;
   const bonus = activeBonus(s);
+  const { top, returning } = s;
   paySpin(s, spin);
   advanceGame(s, spin);
   s.verdict = settleVerdict(s, contest, stamp);
@@ -252,7 +253,12 @@ function finishSpin(
   settleBonus(s, spin, bonus);
   afterStop(s, result);
   settleSkills(s, spin);
-  if (s.verdict?.kind === "legend") prepareDriveJudge(s, spin.setting);
+  if (s.verdict?.kind === "legend") {
+    prepareDriveJudge(s, spin.setting);
+    // A returning live would have counted an upper entry for either award.
+    if (s.top > top && !(returning && s.at > result.at))
+      s.judge!.pendingTop = true;
+  }
   afterSettlement?.(s);
   if (s.shrine && (s.at || s.hits)) delete s.shrine;
   recordGraph(s);

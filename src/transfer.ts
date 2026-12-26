@@ -3,6 +3,7 @@ import { machineTitle } from "./brand.ts";
 import type { Action, DataDialog } from "./dom.ts";
 import type { GameState, Snapshot } from "./engine/types.ts";
 import { readTransfer, writeTransfer } from "./storage.ts";
+import { displayedScene } from "./scene-view.ts";
 
 const fmt = (n: number) => n.toLocaleString("ja-JP");
 export function transferPanel(
@@ -86,13 +87,13 @@ export function transferPanel(
     }
   };
 }
-function summary(s: GameState) {
+export function summary(s: GameState) {
   return (
     fmt(s.games) +
     " G　所持 " +
     fmt(s.coins) +
     " 枚　ライブRUSH " +
-    fmt(s.at) +
+    fmt(displayedScene(s).at) +
     " 回" +
     (s.spin ? "（回転中）" : s.bet ? "（投入済み）" : "")
   );

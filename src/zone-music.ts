@@ -205,6 +205,14 @@ export const scoreURL = () =>
   globalThis.melslotFiles?.["stage.score"] ??
   new URL("../assets/stage.score", import.meta.url).href;
 let sheet: ReturnType<typeof readScore> | undefined;
+let scoreFailed = false;
+export function retryScore() {
+  if (!scoreFailed) return;
+  window.removeEventListener("online", retryScore);
+  scoreFailed = false;
+  sheet = undefined;
+  decoded.clear();
+}
 /** The songs of the zones, which arrive together. */
 export function score() {
   if (sheet) return sheet;
@@ -213,14 +221,8 @@ export function score() {
     .catch((error) => {
       // A failed transfer should not download the entire score on every reel stop.
       // Retry the package after connectivity returns or the next load.
-      window.addEventListener(
-        "online",
-        () => {
-          sheet = undefined;
-          decoded.clear();
-        },
-        { once: true },
-      );
+      scoreFailed = true;
+      window.addEventListener("online", retryScore);
       throw error;
     });
   return sheet;

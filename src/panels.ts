@@ -60,7 +60,10 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
       stat("大当たり", number(s.hits) + " 回") +
       stat(driveRecordLabel(drives), number(drives) + " 回") +
       stat("和楽器セッション", number(s.extra) + " 回") +
-      stat("上位ライブ突入", number(s.top) + " 回") +
+      stat(
+        "上位ライブ突入",
+        number(s.top - Number(!!judge?.pendingTop)) + " 回",
+      ) +
       stat(s.finales > 0 ? "フィナーレ" : "？？？", number(s.finales) + " 回") +
       (s.live
         ? stat("今回のライブ差枚", signed(liveNet(s) ?? 0) + " 枚") +

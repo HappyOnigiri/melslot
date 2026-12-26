@@ -2,11 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { GameState, Flag, JudgeKind } from "../src/engine/types.ts";
 import { initial, start, stop } from "../src/engine/game.ts";
-import { gainFor, pointDraw, previewStLamps } from "../src/engine/gifts.ts";
+import {
+  applyStLamp,
+  gainFor,
+  pointDraw,
+  previewStLamps,
+} from "../src/engine/gifts.ts";
 import { enterBonus, snapshot, malformed } from "./support.ts";
 import { readTransfer, writeTransfer } from "../src/storage.ts";
 import { playLine } from "../src/play-lines.ts";
 import { storyBeat } from "../src/talk-pool.ts";
+import { beforeSettlement, holdScene } from "../src/scene-view.ts";
+import { giftLamps, rewardStep } from "../src/reward-steps.ts";
+import { chances, level } from "../src/engine/st-trigger.ts";
 
 function save(s: GameState) {
   return readTransfer(writeTransfer(snapshot(s))).s;
@@ -23,6 +31,57 @@ function bonus(s: GameState, kind: JudgeKind) {
     while (s.amount);
 }
 
+await test("前半ST最後の宝箱はアンコールの最低Lvを足さず、開封と着地を精算に合わせる", () => {
+  for (const resume of [0, 1]) {
+    for (const lit of [0, 1]) {
+      for (const multiple of [false, true]) {
+        const s = initial();
+        s.mode = "rush";
+        s.phase = "main";
+        s.left = resume + 1;
+        bonus(s, "double");
+        assert.equal(s.resume, resume);
+        s.stLamps[0] = lit;
+        s.points = 95;
+        if (multiple) {
+          const rolls = [0.99, 0.9, 0.6, 0, 0, 0];
+          assert(start(s, "strong", () => rolls.shift() ?? 0.12));
+          for (const i of [0, 1, 2]) stop(s, i);
+          assert.equal(s.boxes.length, 3);
+        }
+        s.left = 5;
+        assert(start(s, "bell", () => 0.12));
+        const spin = s.spin!;
+        const [a, b, c] = spin.nav ?? [0, 1, 2];
+        stop(s, a);
+        stop(s, b);
+        const before = beforeSettlement(s);
+        stop(s, c);
+        assert(s.bonusResult);
+        assert.equal(s.phase, resume ? "main" : "st");
+        const { gifts } = rewardStep(s, before, spin)!;
+        assert.equal(gifts.length, 1);
+        const preview = giftLamps(s, gifts.length, before);
+        for (const { reward } of gifts) {
+          if (reward && reward !== "max") applyStLamp(preview, reward);
+        }
+        const landed = giftLamps(s, 0, before);
+        for (const view of [preview, landed]) {
+          assert.deepEqual(view.stLamps, s.stLamps);
+          assert.equal(view.doubleNext, s.doubleNext);
+          assert.equal(level(view, 0), s.stLamps[0]);
+        }
+        if (!multiple) assert.equal(s.stLamps[0], lit + 1);
+        holdScene(s, before);
+        const restored = save(s);
+        assert.deepEqual(restored.stLamps, s.stLamps);
+        assert.equal(restored.doubleNext, s.doubleNext);
+        if (!resume && !multiple)
+          assert.equal(chances(restored, "replay").chance, lit ? 1 : 0.25);
+      }
+    }
+  }
+});
 await test("通常・加速・超加速のポイントを1,000等分して検算", () => {
   const values = [0, 5, 10, 20, 30, 50, 100, 150, 200, 300];
   for (const [role, expected] of [

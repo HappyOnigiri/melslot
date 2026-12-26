@@ -1,6 +1,25 @@
 import { giftCount, livePointLimit } from "./engine/live-points.ts";
 import type { GameState, SceneHold, Spin } from "./engine/types.ts";
 import { pointGain } from "./point-gain.ts";
+import { previewStLamps } from "./engine/gifts.ts";
+
+// A final payout may already have moved into encore. Apply the gifts under
+// the same lamp floors as settlement, including the instrument and upper live.
+export function giftLamps(s: GameState, pending: number, before?: SceneHold) {
+  const readout = before?.readout;
+  if (!before || !readout) return previewStLamps(s, pending);
+  return previewStLamps(
+    {
+      ...s,
+      phase: before.phase,
+      upper: before.upper,
+      track: readout.track,
+      stLamps: readout.stLamps,
+      doubleNext: readout.doubleNext,
+    },
+    pending,
+  );
+}
 
 // Plain digits without grouping. The real number is present in the very
 // first frame. Only its relief and the reflection travel in time.

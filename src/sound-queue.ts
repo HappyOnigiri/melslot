@@ -1,7 +1,13 @@
 import { isBonusMusic } from "./bonus-track.ts";
 import { arrived, effectsURL, fetchAhead, loadEffects } from "./sound-files.ts";
 import { openMeter } from "./sound-meter.ts";
-import { loopURL, type Music, score, scoreURL } from "./zone-music.ts";
+import {
+  loopURL,
+  type Music,
+  retryScore,
+  score,
+  scoreURL,
+} from "./zone-music.ts";
 import { isPart } from "./zone-score.ts";
 
 interface Plan {
@@ -64,12 +70,13 @@ function progress() {
     total += size;
     loaded += size * (done.has(name) ? 1 : arrived(url));
   }
-  return loaded / total;
+  return total ? loaded / total : undefined;
 }
 
 function retry() {
   window.removeEventListener("online", retry);
   clearTimeout(timer);
+  retryScore();
   failed.clear();
   loadSounds(plan);
 }
