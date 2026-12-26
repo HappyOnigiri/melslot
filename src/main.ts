@@ -8,32 +8,23 @@ import { introduceSkills } from "./skills/introduction.ts";
 import { SkillAuto } from "./skills/auto.ts";
 import { pauseOnJudge, pauseOnLever } from "./skills/auto-stops.ts";
 import { drawScenery } from "./scenery.ts";
-import { warmOuting } from "./outing-view.ts";
 import { newDaily } from "./daily-stage.ts";
 import { startRevival } from "./st-revival.ts";
 import { hasBetResult } from "./engine/results.ts";
 import { finaleGames } from "./engine/rules.ts";
 import { $, element, type DataDialog } from "./dom.ts";
-import { unpacked } from "./inflate.ts";
 import { anticipate } from "./scene-files.ts";
-import { restoredChallenge, finishChallengeRestore } from "./challenge-view.ts";
-import { firstView } from "./first-view.ts";
-import { parodyPainted, parodyPlaying } from "./parody/view.ts";
-import { soundsLoaded } from "./sound-queue.ts";
+import { openCabinet } from "./first-view.ts";
+import { parodyPlaying } from "./parody/view.ts";
 import { showPointGain } from "./gift-view.ts";
 import { showMedals } from "./payout-counter.ts";
 import { showLoan } from "./loan.ts";
-import { easeLamps } from "./cabinet-lamps.ts";
 import { bindCabinetKeys } from "./cabinet-keys.ts";
 import { installCabinetPanel } from "./cabinet-panel.ts";
-import { registerServiceWorker } from "./service-worker.ts";
-import { leaveStartup, startupSeen } from "./startup.ts";
 import { setupDebug } from "./debug/menu.ts";
 import { cancelAwardView, lightAward } from "./award-view.ts";
 import { holdingReels, liveStart, syncLiveEntry } from "./live-entry.ts";
-import { prepareTitles } from "./titles/player.ts";
 import { drawing, restoreQuality } from "./picture-quality.ts";
-import { prepareMemo } from "./memo-title.ts";
 import { bonusStart, syncBonusStart } from "./bonus-start.ts";
 import { openingAward } from "./engine/bonus-result.ts";
 import { beforeSettlement, displayedScene, holdScene } from "./scene-view.ts";
@@ -47,7 +38,7 @@ import { outgoingCues, type Outgoing } from "./win-cues.ts";
 import { decideJudge, openJudge } from "./engine/live-judge.ts";
 import { judgeGlow } from "./judge-glow.ts";
 import { enteringStory } from "./engine/hold-story.ts";
-import { clearLightGuide, prepareLightGuide } from "./light-guide.ts";
+import { clearLightGuide } from "./light-guide.ts";
 import type {
   GameState,
   Role,
@@ -91,7 +82,7 @@ import {
 } from "./reel-view.ts";
 import { browserWrites, tabSave, key } from "./storage.ts";
 import { offerShrine, visitingShrine } from "./engine/shrine.ts";
-import { showShrine, shrine, prepareShrine } from "./shrine.ts";
+import { showShrine, shrine } from "./shrine.ts";
 import { showStats } from "./panels.ts";
 import { showMachineMenu } from "./machine-menu.ts";
 import { screenPlace } from "./story.ts";
@@ -106,8 +97,6 @@ import {
   syncSound,
   waitForSevens,
   sevensShown,
-  loadGameSounds,
-  prepareAudio,
   unlock,
   levels,
   playSevenLanding,
@@ -123,7 +112,6 @@ import {
   filmVisibility,
   rollingFinale,
 } from "./movie.ts";
-import { prepareGlass } from "./sky/glass.ts";
 import { bindPress } from "./sky/press.ts";
 import { clearSky, settleSky, showSky, skyPlays } from "./sky/stage.ts";
 import { drivePlays, showDrive } from "./drive.ts";
@@ -983,35 +971,7 @@ document.addEventListener("visibilitychange", () => {
     update();
   }
 });
-// Have the basic effects ready for the first press.
-await unpacked().catch(() => undefined);
-easeLamps(cabinet, element(".housing"));
-update();
-await Promise.all([
-  firstView(
-    cabinet,
-    Promise.allSettled([
-      visitingShrine(s) ? prepareShrine() : parodyPainted(),
-      restoredChallenge(),
-    ]),
-  ),
-  startupSeen(),
-]);
-finishChallengeRestore();
-// Everything else can follow while the player is already at the cabinet.
-performance.mark("cabinetReady");
-loadGameSounds(sound, s);
-if (sound) prepareAudio();
-$("cabinet").inert = false;
-const entered = leaveStartup();
-warmOuting();
-prepareLightGuide();
-void prepareTitles().then((drawn) =>
-  drawn ? prepareGlass(element(".lcd")) : undefined,
-);
-prepareMemo();
-void soundsLoaded().then(registerServiceWorker);
-await entered;
+await openCabinet(cabinet, snapshot, update);
 anticipate(s, sound && !!(levels.fx || levels.music));
 shrine.addEventListener("close", checkUnlocks);
 visit(false);

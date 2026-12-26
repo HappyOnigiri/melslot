@@ -1,3 +1,21 @@
+import { warmOuting } from "./outing-view.ts";
+import { unpacked } from "./inflate.ts";
+import { restoredChallenge, finishChallengeRestore } from "./challenge-view.ts";
+import { soundsLoaded } from "./sound-queue.ts";
+import { easeLamps } from "./cabinet-lamps.ts";
+import { registerServiceWorker } from "./service-worker.ts";
+import { leaveStartup, startupSeen } from "./startup.ts";
+import { prepareTitles } from "./titles/player.ts";
+import { prepareMemo } from "./memo-title.ts";
+import { prepareGlass } from "./sky/glass.ts";
+import { parodyPainted } from "./parody/view.ts";
+import { prepareShrine } from "./shrine.ts";
+import { prepareLightGuide } from "./light-guide.ts";
+import { visitingShrine } from "./engine/shrine.ts";
+import { $, element, type Action } from "./dom.ts";
+import { loadGameSounds, prepareAudio } from "./audio.ts";
+import type { Snapshot } from "./engine/types.ts";
+
 /** One lost picture must not lock the player out for longer than this. */
 const patience = 20000;
 
@@ -24,7 +42,7 @@ function picturesIn(root: Element) {
 }
 
 /** Waits until the first view can be painted whole, without an empty glass. */
-export async function firstView(root: Element, canvas?: Promise<unknown>) {
+async function firstView(root: Element, canvas?: Promise<void>) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   await new Promise<void>((resolve) => {
     const wait = () => {
@@ -40,9 +58,46 @@ export async function firstView(root: Element, canvas?: Promise<unknown>) {
       await picture.decode().catch(() => undefined);
       wait();
     });
-    void Promise.allSettled([...pictures, ...fonts, canvas]).then(() =>
-      resolve(),
-    );
+    void Promise.allSettled([
+      ...pictures,
+      ...fonts,
+      canvas,
+      restoredChallenge(),
+    ]).then(() => resolve());
   });
   clearTimeout(timer);
+}
+
+export async function openCabinet(
+  cabinet: HTMLElement,
+  snapshot: () => Snapshot,
+  update: Action,
+) {
+  // Have the basic effects ready for the first press.
+  await unpacked().catch(() => undefined);
+  easeLamps(cabinet, element(".housing"));
+  update();
+  await Promise.all([
+    firstView(
+      cabinet,
+      visitingShrine(snapshot().s) ? prepareShrine() : parodyPainted(),
+    ),
+    startupSeen(),
+  ]);
+  finishChallengeRestore();
+  // Everything else can follow while the player is already at the cabinet.
+  performance.mark("cabinetReady");
+  const { sound, s } = snapshot();
+  loadGameSounds(sound, s);
+  if (sound) prepareAudio();
+  $("cabinet").inert = false;
+  const entered = leaveStartup();
+  warmOuting();
+  prepareLightGuide();
+  void prepareTitles().then((drawn) =>
+    drawn ? prepareGlass(element(".lcd")) : undefined,
+  );
+  prepareMemo();
+  void soundsLoaded().then(registerServiceWorker);
+  await entered;
 }
