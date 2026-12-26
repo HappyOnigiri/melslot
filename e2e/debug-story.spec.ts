@@ -50,6 +50,7 @@ test("本番には最終色の選択欄を出さず、ローカルの未使用�
     page.locator("#debugToggle, #debugPanel, #draw-holdPeak, #draw-move"),
   ).toHaveCount(0);
   await page.click("#lowerPanel");
+  await expect.poll(async () => (await read(page)).s.spin).toBeTruthy();
   const saved = await read(page);
   expect(saved.debug).toBeUndefined();
   expect(saved.s.spin?.forced).toBe(false);
