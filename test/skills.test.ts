@@ -317,6 +317,27 @@ await test("開幕突破は3種類のセッションで演奏1G目だけに適�
   }
 });
 
+await test("STAR MINEの虹玉は最初の9個のどの停止にも入る", () => {
+  for (let position = 0; position < 9; position++) {
+    const a = openSky();
+    const loaded: number[] = [];
+    const roll = 1 / (9.5 - position);
+    for (let game = 0; game < 3; game++) {
+      drawTurn(a, "miss", () => roll, { rainbowShell: 1 });
+      loaded.push(...a.turn!.load!);
+      for (const [i, reel] of [2, 0, 1].entries()) stopTurn(a, reel, i + 1);
+    }
+    assert.equal(loaded.indexOf(200), position);
+    assert.equal(loaded.lastIndexOf(200), position);
+  }
+});
+
+await test("ダブルレインボーはレア役の虹玉を数え、不足分だけを補う", () => {
+  const a = openSky();
+  drawTurn(a, "strong", () => 0, { rainbowShell: 1, doubleRainbow: 1 });
+  assert.deepEqual(a.turn?.load, [200, 10, 200]);
+});
+
 await test("STAR MINEは最初の9個に必要な虹玉を補い、再点火でも復活は1回まで", () => {
   for (const target of [1, 2]) {
     const levels = {

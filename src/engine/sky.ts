@@ -116,14 +116,21 @@ export function drawTurn(
 ) {
   if (a.left > 1) {
     const list = load(role, rng);
-    if (a.games === mineLoads - 1 && levels.rainbowShell) {
+    if (a.games < mineLoads && levels.rainbowShell) {
       const target = levels.doubleRainbow ? 2 : 1;
       let need =
         target - [...a.stock.flat(), ...list].filter((v) => v === 200).length;
-      for (let i = list.length - 1; i >= 0 && need > 0; i--) {
+      // Sample without replacement across this load and the games still to come.
+      let remaining =
+        (mineLoads - a.games - 1) * list.length +
+        list.filter((v) => v !== 200).length;
+      for (let i = 0; i < list.length && need > 0; i++) {
         if (list[i] === 200) continue;
-        list[i] = 200;
-        need--;
+        if (rng() * remaining < need) {
+          list[i] = 200;
+          need--;
+        }
+        remaining--;
       }
     }
     const tier = tierOf(Math.max(...list), [30, 50, 100, 200]);

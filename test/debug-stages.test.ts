@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { startDebug, stopDebug } from "../src/debug/draw.ts";
+import { setSkills } from "../src/debug/skills.ts";
 import {
   debugPreferences,
   type DebugPreferences,
@@ -94,6 +95,14 @@ await test("「復活」と「終了」は打ち上げから始まり、選ん�
       play(zone, rng);
       assert(zone.s.amountResult);
     }
+});
+
+await test("「大量」の再抽選でもダブルレインボーで虹玉が2個以上入る", () => {
+  const rng = dice(5);
+  const zone = open("big", rng);
+  setSkills(zone.s, true);
+  for (let i = 0; i < 3; i++) play(zone, rng);
+  assert(zone.s.amount!.stock.flat().filter((n) => n === 200).length >= 2);
 });
 
 await test("「大量」は、かなり運が良いときの枚数になる", () => {

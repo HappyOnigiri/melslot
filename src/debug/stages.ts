@@ -12,6 +12,7 @@ import {
   type SkyTurn,
 } from "../engine/sky.ts";
 import type { Flag, GameState, Random, Role } from "../engine/types.ts";
+import type { SkillProgress } from "../skills/progress.ts";
 import { resetForScene } from "./scenes.ts";
 
 export const skyLucks = {
@@ -90,6 +91,7 @@ export function steerSky(
   role: Role,
   luck: SkyLuck,
   rng: Random,
+  levels?: SkillProgress["levels"],
 ) {
   const big = luck === "big";
   if (!big) {
@@ -103,7 +105,7 @@ export function steerSky(
       : Number(returns === (luck === "back"));
   let best: SkyTurn | undefined;
   for (let i = 0; i < (big ? 12 : 400); i++) {
-    drawTurn(a, role, rng);
+    drawTurn(a, role, rng, a.left > 1 ? levels : undefined);
     if (a.turn && (!best || worth(a.turn) > worth(best))) best = a.turn;
     if (!big && best && worth(best)) break;
   }

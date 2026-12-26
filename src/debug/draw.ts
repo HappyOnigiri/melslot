@@ -26,7 +26,8 @@ import { startTalk } from "./talk-stage.ts";
 
 function steer(s: GameState, turn: SkyTurn | null, luck: SkyLuck, rng: Random) {
   if (!s.amount || !s.spin) return;
-  if (steerSky(s.amount, turn, s.spin.role, luck, rng)) markForced(s);
+  if (steerSky(s.amount, turn, s.spin.role, luck, rng, s.skills?.levels))
+    markForced(s);
 }
 function steerFlight(s: GameState, climb: Climb, luck: ClimbLuck, rng: Random) {
   if (s.spin && steerClimb(climb, s.left, lotteryRole(s.spin), luck, rng))
