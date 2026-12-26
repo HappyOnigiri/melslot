@@ -130,5 +130,7 @@ export function restorePrizes(s: Wallet, saved?: Collection) {
     (owned.length || (tutorial !== "welcome" && tutorial !== "decorate"))
   )
     throw Error("invalid shop introduction");
-  s.prizes = { owned, equipped, spent, ...(tutorial && { tutorial }) };
+  // Saves from the two-page introduction can be on either page.
+  s.prizes = { owned, equipped, spent };
+  if (tutorial) s.prizes.tutorial = "welcome";
 }

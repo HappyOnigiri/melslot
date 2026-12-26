@@ -42,7 +42,7 @@ await test("所持2,000枚以上で一度だけ解放し、案内の途中でも
   assert.equal(transfer(s).prizes?.tutorial, "welcome");
   assert(!exchange(s, "nagi"));
   s.prizes!.tutorial = "decorate";
-  assert.equal(transfer(s).prizes?.tutorial, "decorate");
+  assert.equal(transfer(s).prizes?.tutorial, "welcome");
   delete s.prizes!.tutorial;
   assert(exchange(s, "nagi"));
   assert(!unlockShop(s));

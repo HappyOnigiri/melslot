@@ -45,7 +45,10 @@ test("第3停止で初めて2,000枚に到達。案内中は遊技を止め、�
   await expect(page.locator("#shopIntro")).toHaveCount(0);
   await page.keyboard.press("3");
   const intro = page.getByRole("dialog", { name: "景品交換所オープン！" });
-  await expect(intro).toContainText("2,000枚達成");
+  await expect(intro).toContainText("メダルで景品を交換しよう");
+  await expect(intro).not.toContainText(/2,?000|達成|次へ/);
+  await expect(intro.getByRole("button", { name: "交換所へ" })).toBeVisible();
+  await expect(intro.getByRole("button", { name: "遊技に戻る" })).toBeVisible();
   await expect(key).toBeVisible();
   for (const k of ["Escape", "b"]) await page.keyboard.press(k);
   await expect(intro).toBeVisible();
@@ -55,10 +58,7 @@ test("第3停止で初めて2,000枚に到達。案内中は遊技を止め、�
     prizes: { tutorial: "welcome" },
   });
   await page.reload();
-  await expect(intro).toContainText("2,000枚達成");
-  await page.click("#shopNext");
-  await page.reload();
-  await expect(intro).toContainText("景品を飾ろう");
+  await expect(intro).toContainText("メダルで景品を交換しよう");
   await page.click("#shopLater");
   await expect(intro).toHaveCount(0);
   await page.reload();
@@ -88,8 +88,7 @@ test("従来のセーブから交換所へ進む。確認と取り消し、今�
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page, wallet(2250, 500));
-  await page.click("#shopNext");
-  await page.click("#shopNext");
+  await page.click("#shopEnter");
   await expect(page.locator("#funds")).toHaveText("2,250");
   await choose(page, "nagi");
   await expect(page.locator(".receipt")).toContainText("1,250");
@@ -181,8 +180,7 @@ test("景品とスキルが同時に解放されても案内は重ならず、�
   s.games = 200;
   s.at = 1;
   await open(page, s);
-  await page.click("#shopNext");
-  await page.click("#shopNext");
+  await page.click("#shopEnter");
   await expect(page.locator("#shopScreen")).toBeVisible();
   await page.click("#ok");
   await expect(page.locator("#skillIntro")).toBeVisible();
@@ -251,7 +249,6 @@ test("フィナーレ中に2,000枚を超えても映像は中断せず、未完
   await expect(film).toBeVisible();
   await page.reload();
   await expect(page.locator("#shopIntro")).toBeVisible();
-  await page.click("#shopNext");
   await page.click("#shopLater");
   await openDebug(page, "films");
   await expect(page.locator("#previewShop")).toBeEnabled();
@@ -351,11 +348,10 @@ test("試写タブから交換所の解放を繰り返し、回転途中で景�
       .filter({ hasText: "そのほかの試写" });
     await expect(section.getByRole("button")).toHaveCount(5);
     await section.getByRole("button", { name: "景品交換所の解放" }).click();
-    await expect(intro).toContainText("2,000枚達成");
-    await page.click("#shopNext");
-    await expect(intro).toContainText("景品を飾ろう");
+    await expect(intro).toContainText("持ちもの");
+    await expect(intro).not.toContainText(/2,?000|達成|次へ/);
     if (enter) {
-      await page.click("#shopNext");
+      await page.click("#shopEnter");
       await expect(page.locator("#shopScreen .bar")).toContainText("試写中");
       await expect(page.locator("#funds")).toHaveText("2,000");
       await choose(page, "walk");
@@ -382,8 +378,7 @@ test("解放済みでも試写は初期の品ぞろえで始まり、実際の�
   const before = await savedGame(page);
   await openDebug(page, "films");
   await page.click("#previewShop");
-  await page.click("#shopNext");
-  await page.click("#shopNext");
+  await page.click("#shopEnter");
   await expect(page.locator("#funds")).toHaveText("2,000");
   expect(await shelf(page)).toEqual(["nagi", "walk", "melPlush"]);
   await page.click("#ok");
@@ -393,4 +388,32 @@ test("解放済みでも試写は初期の品ぞろえで始まり、実際の�
   await page.click("#ok");
   await expect(page.locator('#decorations [data-slot="badge"]')).toBeVisible();
   expect(await savedGame(page)).toEqual(before);
+});
+
+test("旧版の案内2ページ目からも解放条件を出さず、縦横どちらも1画面に収める", async ({
+  page,
+}) => {
+  const s = wallet(2000);
+  s.prizes = { ...afterShopIntro(), tutorial: "decorate" };
+  await open(page, s);
+  const intro = page.getByRole("dialog", { name: "景品交換所オープン！" });
+  await expect(intro).toContainText("持ちもの");
+  await expect(intro).not.toContainText(/2,?000|達成|次へ/);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [375, 480],
+    [320, 320],
+    [844, 390],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const bounds = await intro.evaluate((el) => [
+      el.scrollHeight - el.clientHeight,
+      el.scrollWidth - el.clientWidth,
+    ]);
+    expect(Math.max(...bounds), width + "x" + height).toBeLessThanOrEqual(1);
+  }
+  await page.click("#shopEnter");
+  await expect(page.locator("#funds")).toHaveText("2,000");
 });
