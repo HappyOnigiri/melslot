@@ -243,7 +243,7 @@ for (const [phase, upper, left] of [
   );
 }
 
-test("上位前半STの途中に戻るレバーでも開演。見出しはライブRUSH", async ({
+test("ボーナスから上位前半STの途中に戻るレバーで超ライブRUSHを表示", async ({
   page,
 }) => {
   const epoch = Date.UTC(2026, 0, 1);
@@ -284,6 +284,7 @@ test("上位前半STの途中に戻るレバーでも開演。見出しはライ
   expect(saved).toMatchObject({
     mode: "rush",
     left: 30,
+    upper: true,
     message: "ライブRUSH！",
   });
   await expect(page.locator("html")).not.toHaveAttribute("data-cuts");
@@ -295,7 +296,7 @@ test("上位前半STの途中に戻るレバーでも開演。見出しはライ
     const card = document.querySelector<HTMLElement>("#encoreStart");
     return { title: card?.dataset.title, words: card?.textContent };
   });
-  expect(entry).toEqual({ title: "live", words: "ライブRUSH！" });
+  expect(entry).toEqual({ title: "upper", words: "超ライブRUSH！" });
   const title = page.locator("#encoreStart > strong");
   const subtitle = page.locator(".lyric");
   await expect(title).toHaveCSS("flex-direction", "column");

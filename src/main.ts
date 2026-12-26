@@ -64,7 +64,7 @@ import { reelReveal } from "./reel-reveal.ts";
 import { reelStart } from "./reel-start.ts";
 import { leverReveal, leverRevealTiming } from "./lever-reveal.ts";
 import { revealGuard } from "./reveal-guard.ts";
-import { leverAccent, startsSet } from "./reveal-timing.ts";
+import { leverAccent } from "./reveal-timing.ts";
 import { transferPanel } from "./transfer.ts";
 import {
   bindCabinetControl,
@@ -670,17 +670,14 @@ function startPlay() {
     update();
     return;
   }
-  const entry =
-    accent === "stEntry" ? (startsSet(s) ? "start" : "resume") : undefined;
-  // The session win owns its reveal lever. Open the upper title on the
-  // following lever, or on the first ST lever after the prologue or finale.
+  const entry = accent === "stEntry";
+  // The session win owns its reveal lever. Show the title on the next lever.
   const upperEntry =
     s.upper &&
     !s.spin?.idle &&
     s.mode === "rush" &&
     s.phase === "main" &&
-    (priorUpperAward ||
-      (entry === "start" && (!priorBonus || priorBonus.kind === "opening")));
+    (priorUpperAward || entry);
   // The title lands on the beats of the fanfare that starts here.
   const onset = performance.now();
   if (
