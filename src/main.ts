@@ -12,7 +12,7 @@ import { newDaily } from "./daily-stage.ts";
 import { startRevival } from "./st-revival.ts";
 import { hasBetResult } from "./engine/results.ts";
 import { finaleGames } from "./engine/rules.ts";
-import { $, element, type DataDialog } from "./dom.ts";
+import { $, element } from "./dom.ts";
 import { anticipate } from "./scene-files.ts";
 import { openCabinet } from "./first-view.ts";
 import { parodyPlaying } from "./parody/view.ts";
@@ -61,7 +61,6 @@ import { reelStart } from "./reel-start.ts";
 import { leverReveal, leverRevealTiming } from "./lever-reveal.ts";
 import { revealGuard } from "./reveal-guard.ts";
 import { leverAccent } from "./reveal-timing.ts";
-import { transferPanel } from "./transfer.ts";
 import {
   bindCabinetControl,
   panelInput,
@@ -83,8 +82,8 @@ import {
 import { browserWrites, tabSave, key } from "./storage.ts";
 import { offerShrine, visitingShrine } from "./engine/shrine.ts";
 import { showShrine, shrine } from "./shrine.ts";
-import { showStats } from "./panels.ts";
-import { showMachineMenu } from "./machine-menu.ts";
+import { installData } from "./panels.ts";
+import { installMachineMenu } from "./machine-menu.ts";
 import { screenPlace } from "./story.ts";
 import { songTracks } from "./tracks.ts";
 import {
@@ -102,7 +101,6 @@ import {
   playSevenLanding,
   playSample,
   playEntrance,
-  chime,
 } from "./audio.ts";
 import {
   showing,
@@ -146,7 +144,7 @@ const debug = SLOT_LOCAL_DEBUG
       play,
       update,
       credit,
-      showCredit,
+      showCredit: (state, confirm) => showLoan(dialog, state, confirm),
       unlock: () => unlock(sound, s),
       resume: () => syncSound(sound, s),
     })
@@ -234,18 +232,18 @@ function snapshot(): Snapshot {
 function save() {
   void saveResult();
 }
-async function saveResult() {
+async function saveResult(data = snapshot()) {
   if (resting) return false;
   try {
-    if (await saves.save(snapshot())) return true;
-    syncOtherTab(true);
+    if (await saves.save(data)) return true;
+    syncOtherTab();
   } catch {
     warn("保存できません。この画面でのみ遊べます。");
   }
   return false;
 }
-function syncOtherTab(onlyChanged = false) {
-  if (!load(onlyChanged)) return false;
+function syncOtherTab() {
+  if (!load(true)) return false;
   refreshSnapshot();
   return true;
 }
@@ -282,7 +280,7 @@ function replaceState(state: typeof s) {
   syncSound(sound, s);
 }
 window.addEventListener("storage", (e) => {
-  if (e.key === key) syncOtherTab(true);
+  if (e.key === key) syncOtherTab();
 });
 const { stops, reels } = installReels(halt);
 const cabinet = element("main");
@@ -328,7 +326,7 @@ function visit(animate: boolean) {
   showShrine(
     s.shrine?.step === "gift",
     (step) => {
-      if (syncOtherTab(true) || !s.shrine) return false;
+      if (syncOtherTab() || !s.shrine) return false;
       s.shrine.step = step;
       save();
       if (step === "blessed" && broke(s)) credit();
@@ -392,8 +390,7 @@ function checkUnlocks() {
     !showing() &&
     !broke(s)
   ) {
-    if (s.prizes?.tutorial)
-      introduceShop(s, dialog, save, () => syncOtherTab(true));
+    if (s.prizes?.tutorial) introduceShop(s, dialog, save, syncOtherTab);
     else introduceSkills(s, dialog, save);
   }
 }
@@ -448,7 +445,7 @@ function skipSpin() {
     $("panel").open ||
     shrine.open ||
     reelsHeld() ||
-    syncOtherTab(true)
+    syncOtherTab()
   )
     return;
   // A finale started at normal speed can still own the LCD. Closing the
@@ -492,7 +489,7 @@ function settleSkippedSpin() {
 }
 // LIVE JUDGE opens on a lever of its own, which spends no medals and no game.
 function openStage() {
-  if (debug?.leaves() || syncOtherTab(true) || !openJudge(s)) return;
+  if (debug?.leaves() || syncOtherTab() || !openJudge(s)) return;
   delete s.reply;
   delete s.scene;
   delete cabinet.dataset.payout;
@@ -515,7 +512,7 @@ function openStage() {
 function revealJudge() {
   // Another tab may have decided before its storage event arrives.
   // Adopt that save and discard this stale gesture, even if play is ready.
-  if (syncOtherTab(true)) return;
+  if (syncOtherTab()) return;
   const from = s.positions.slice();
   if (!decideJudge(s, Math.random, debug?.judgeKind())) return;
   if (spinAuto.running && pauseOnJudge(s)) spinAuto.stop();
@@ -562,7 +559,7 @@ function play() {
     strikeLever();
     return "settled";
   }
-  if (syncOtherTab(true)) return;
+  if (syncOtherTab()) return;
   startPlay();
 }
 function startPlay() {
@@ -732,7 +729,7 @@ function halt(i: number) {
     reelsHeld() ||
     !s.spin ||
     s.spin.stopped.includes(i) ||
-    syncOtherTab(true)
+    syncOtherTab()
   )
     return;
   const auto = automatic();
@@ -821,21 +818,18 @@ installSkills({
   save: saveResult,
   show: (html) => dialog("スキル", html, "skills"),
   change: (state) => changeScreen(state),
-  sync: () => syncOtherTab(true),
+  sync: syncOtherTab,
 });
 $("shop").onclick = () =>
   showShop({
     state: () => s,
     show: (html) => dialog("景品交換所", html, "shop"),
     save: saveResult,
-    sync: () => syncOtherTab(true),
+    sync: syncOtherTab,
   });
-function showCredit(state: typeof s, confirm: () => void) {
-  showLoan(dialog, state, confirm);
-}
 function credit() {
   if (visitingShrine(s)) return;
-  showCredit(s, () => {
+  showLoan(dialog, s, () => {
     borrow(s);
     unlock(sound, s);
     save();
@@ -844,47 +838,31 @@ function credit() {
   });
 }
 async function importSave(next: Snapshot) {
-  try {
-    if (!(await saves.save(next))) {
-      syncOtherTab(true);
-      return false;
-    }
-  } catch {
-    return false;
-  }
+  if (!(await saveResult(next))) return false;
   applySnapshot(next);
   clearTimeout(warningTimer);
   $("warning").hidden = true;
   refreshSnapshot();
   return true;
 }
-const dataDialog: DataDialog = (title, html, back) =>
-  dialog(title, html, "data", back);
-function data() {
-  showStats(displayedScene(s), dataDialog, () =>
-    transferPanel(snapshot, dataDialog, importSave, data),
-  );
-}
-$("data").onclick = data;
-$("menu").onclick = () =>
-  showMachineMenu(
-    s,
-    (title, html) => dialog(title, html, "menu"),
-    save,
-    () => syncOtherTab(true),
-    {
-      enabled: sound,
-      set(enabled) {
-        sound = enabled;
-        if (sound) {
-          unlock(true, s);
-          chime("on");
-        } else syncSound(false, s);
-        save();
-        update();
-      },
-    },
-  );
+installData({
+  state: () => displayedScene(s),
+  dialog: (title, html, back) => dialog(title, html, "data", back),
+  snapshot,
+  confirm: importSave,
+});
+installMachineMenu({
+  state: () => s,
+  dialog: (title, html) => dialog(title, html, "menu"),
+  save,
+  sync: syncOtherTab,
+  sound: () => sound,
+  setSound: (enabled) => {
+    sound = enabled;
+    save();
+    update();
+  },
+});
 function takeControl() {
   if (!automatic()) return;
   spinAuto.stop();
@@ -919,7 +897,7 @@ function bet() {
     shrine.open ||
     reelsHeld() ||
     (waitingForParody() && hasBetResult(s)) ||
-    syncOtherTab(true) ||
+    syncOtherTab() ||
     !maxBet(s)
   )
     return;

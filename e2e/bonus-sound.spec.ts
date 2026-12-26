@@ -543,7 +543,9 @@ test("同じ確定画面を別タブの保存で置き換えたら、先の大�
   const interrupted = await page.evaluate(() => {
     const take = window.takes.played.find(({ key }) => key === "jackpot");
     const before = take?.stop;
-    window.dispatchEvent(new StorageEvent("storage", { key: "melslot.v3" }));
+    const key = "melslot.v3";
+    window.testSave.setItem(key, window.testSave.getItem(key)!);
+    window.dispatchEvent(new StorageEvent("storage", { key }));
     return before === undefined && take?.stop !== undefined;
   });
   expect(interrupted).toBe(true);

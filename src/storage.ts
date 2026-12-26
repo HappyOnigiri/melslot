@@ -72,19 +72,23 @@ export function browserWrites() {
   };
   channel.onmessage = yieldLock;
   window.addEventListener("pagehide", yieldLock);
+  function acquire() {
+    return new Promise<void>((started) => {
+      void locks
+        .request(key, { ifAvailable: true }, (lock) => {
+          started();
+          if (!lock || document.hidden) return Promise.resolve();
+          return new Promise<void>((resolve) => {
+            release = resolve;
+          });
+        })
+        .catch(() => started());
+    });
+  }
+  let ready = acquire();
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) yieldLock();
-  });
-  const ready = new Promise<void>((started) => {
-    void locks
-      .request(key, { ifAvailable: true }, (lock) => {
-        started();
-        if (!lock || document.hidden) return Promise.resolve();
-        return new Promise<void>((resolve) => {
-          release = resolve;
-        });
-      })
-      .catch(() => started());
+    else ready = acquire();
   });
   const request = (name: string, write: () => boolean) => {
     if (release) return write();
@@ -111,6 +115,9 @@ export function tabSave(
       const store = storage();
       const raw = store.getItem(key);
       if (onlyChanged && (!raw || raw === lastRecord)) return null;
+      // A rejected startup record still identifies the data this tab saw.
+      // A subsequent new game may replace it if no other tab has written.
+      if (!onlyChanged) lastRecord = raw;
       const saved = restore(store, raw);
       if (!saved || (onlyChanged && saved.recovered)) return null;
       lastRecord = raw;

@@ -1,11 +1,12 @@
 import { $ } from "./dom.ts";
 import type { Action, DataDialog } from "./dom.ts";
-import type { GameState } from "./engine/types.ts";
+import type { GameState, Snapshot } from "./engine/types.ts";
 import { driveRecordLabel, revealedDrives } from "./engine/bonus-names.ts";
 import { liveNet } from "./engine/results.ts";
 import { picturePanel } from "./picture-panel.ts";
 import { resultsPanel } from "./analysis-panel.ts";
 import { trend } from "./trend.ts";
+import { transferPanel } from "./transfer.ts";
 
 const number = (n: number) => n.toLocaleString("ja-JP");
 const signed = (n: number) => (n > 0 ? "+" : "") + number(n);
@@ -41,6 +42,20 @@ function runList(s: GameState) {
     "</details>"
   );
 }
+export function installData(host: {
+  state: () => GameState;
+  dialog: DataDialog;
+  snapshot: () => Snapshot;
+  confirm: (next: Snapshot) => Promise<boolean>;
+}) {
+  function data() {
+    showStats(host.state(), host.dialog, () =>
+      transferPanel(host.snapshot, host.dialog, host.confirm, data),
+    );
+  }
+  $("data").onclick = data;
+}
+
 export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
   const plot = trend(s);
   // An outgoing scene already carries the counters and history from

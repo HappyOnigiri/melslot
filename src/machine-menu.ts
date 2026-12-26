@@ -1,5 +1,5 @@
 import { $, element } from "./dom.ts";
-import { levels, unlock, pad } from "./audio.ts";
+import { chime, levels, unlock, pad, syncSound } from "./audio.ts";
 import { credits } from "./credits.ts";
 import { drawing, restoreQuality, type Quality } from "./picture-quality.ts";
 import { repaintTitle } from "./titles/player.ts";
@@ -103,7 +103,30 @@ function bindSettings(s: GameState, save: Action, sound: SoundSetting) {
   }
 }
 
-export function showMachineMenu(
+export function installMachineMenu(host: {
+  state: () => GameState;
+  dialog: Dialog;
+  save: Action;
+  sync: () => boolean;
+  sound: () => boolean;
+  setSound: (enabled: boolean) => void;
+}) {
+  $("menu").onclick = () => {
+    const s = host.state();
+    showMachineMenu(s, host.dialog, host.save, host.sync, {
+      enabled: host.sound(),
+      set(enabled) {
+        if (enabled) {
+          unlock(true, s);
+          chime("on");
+        } else syncSound(false, s);
+        host.setSound(enabled);
+      },
+    });
+  };
+}
+
+function showMachineMenu(
   s: GameState,
   dialog: Dialog,
   save: Action,

@@ -152,6 +152,7 @@ for (const stopping of [false, true]) {
     const other = await context.newPage();
     await other.goto("/");
     await other.bringToFront();
+    await other.locator("#startupLoading").waitFor({ state: "detached" });
     if (!stopping) {
       await other.keyboard.press("Space");
       await expect(other.locator(".spinning")).toHaveCount(3);
