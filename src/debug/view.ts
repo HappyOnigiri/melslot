@@ -121,14 +121,14 @@ function filmPane() {
         .join(""),
     ) +
     "</section>" +
-    "<section><h3>そのほかの試写</h3>" +
+    '<section class="other-previews"><h3>そのほかの試写</h3>' +
     tileGrid(
-      2,
+      6,
       filmTile('id="previewGuide"', "擬似導光板") +
         filmTile('id="previewCredit"', "追加貸し出し") +
+        filmTile('id="showWhole"', "筐体全体") +
         filmTile('id="previewShrine"', "めるちゃも神社") +
-        filmTile('id="previewShop"', "景品交換所の解放") +
-        filmTile('id="showWhole"', "筐体全体"),
+        filmTile('id="previewShop"', "景品交換所の解放"),
     ) +
     '<p id="shopPreviewWait" hidden>景品交換所の試写は解放案内のあとにできます。</p></section>'
   );
