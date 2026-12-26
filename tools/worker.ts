@@ -25,8 +25,30 @@ export function install(scope: ServiceWorkerGlobalScope) {
     );
   }
   let newest: Files | undefined;
-  /** Whether the page on screen belongs to an older version. */
-  let older = false;
+  // A navigation pins its own manifest before the page can request assets.
+  // Cache Storage also keeps that choice across idle worker restarts.
+  const clients = new Map<string, Promise<Files | undefined>>();
+  const clientKey = (id: string) => list + "?client=" + encodeURIComponent(id);
+  async function pinned(id: string) {
+    if (!id) return undefined;
+    let version = clients.get(id);
+    if (!version) {
+      version = (await store)
+        .match(clientKey(id))
+        .then((copy) => (copy ? parse(copy) : undefined));
+      clients.set(id, version);
+    }
+    return version;
+  }
+  async function pin(id: string, files: Files) {
+    if (!id || !files.size) return;
+    clients.set(id, Promise.resolve(files));
+    await (
+      await store
+    )
+      .put(clientKey(id), new Response(JSON.stringify([...files])))
+      .catch(() => {});
+  }
   /** The files of the newest version that this device knows. */
   async function known() {
     const copy = newest ? undefined : await (await store).match(list);
@@ -44,9 +66,23 @@ export function install(scope: ServiceWorkerGlobalScope) {
     const files = await parse(response.clone());
     if (hash && files.get(page) !== hash)
       throw Error("Another version is being served");
+    // Keep the previous list available if an interrupted update still
+    // leaves its page as the only complete offline version.
+    const previous = await known();
+    if (previous.has(page) && previous.get(page) !== files.get(page)) {
+      await (
+        await store
+      )
+        .put(
+          list + "?page=" + previous.get(page),
+          new Response(JSON.stringify([...previous])),
+        )
+        .catch(() => {});
+    }
     newest = files;
     // A full device must not keep the player from the newest version.
     await (await store).put(list, response).catch(() => {});
+    return files;
   }
 
   /** A copy to keep, with the hash of its content. */
@@ -93,26 +129,44 @@ export function install(scope: ServiceWorkerGlobalScope) {
   }
 
   /** Once the newest version is whole and on screen, nothing needs the others. */
-  async function tidy(files: Files) {
+  async function tidy(files: Files, program: string) {
     // An older page that is still open may need more of its own files.
     const pages = await scope.clients.matchAll({ type: "window" });
-    if (older || files !== newest || pages.length > 1) return;
+    const active = new Set(pages.map(({ id }) => clientKey(id)));
+    for (const id of clients.keys())
+      if (!active.has(clientKey(id))) clients.delete(id);
+    for (const request of await (await store).keys())
+      if (request.url.startsWith(list + "?client=") && !active.has(request.url))
+        await (await store).delete(request);
+    if (!files.has(program) || files !== newest || pages.length > 1) return;
+    for (const { id } of pages) {
+      const version = await pinned(id);
+      if (version && version.get(page) !== files.get(page)) return;
+    }
     for (const name of await caches.keys())
       if (name.startsWith(prefix) && name !== storeName)
         await caches.delete(name);
     const keys = new Set(Array.from(files, ([url, hash]) => url + "?" + hash));
     for (const request of await (await store).keys())
-      if (request.url !== list && !keys.has(request.url))
+      if (
+        request.url !== list &&
+        !active.has(request.url) &&
+        !keys.has(request.url)
+      )
         await (await store).delete(request);
   }
 
   /** Saves files for a while and counts those that are left. */
-  async function save(program: string, loaded: string[]) {
+  async function save(program: string, loaded: string[], id: string) {
     const until = Date.now() + roundMs;
+    // A page that registered the worker itself had no controlled navigation.
+    // Establish its version before checking for an update.
+    const previous = await known();
+    if (previous.has(program) && !(await pinned(id))) await pin(id, previous);
     await learn().catch(() => {});
     const files = await known();
     if (!files.size) return null;
-    older = !files.has(program);
+    if (files.has(program) && !(await pinned(id))) await pin(id, files);
     const kept = new Set((await (await store).keys()).map(({ url }) => url));
     // What the page has loaded costs nothing until the browser drops it.
     const turn = (url: string) =>
@@ -126,14 +180,15 @@ export function install(scope: ServiceWorkerGlobalScope) {
       await (await store).put(url + "?" + hash, await obtain(url, hash));
       left--;
     }
-    await tidy(files);
+    await tidy(files, program);
     return left;
   }
 
   let saving: Promise<number | null> | undefined;
   scope.addEventListener("message", (event) => {
     // Two pages share one round.
-    saving ??= save(event.data.program, event.data.loaded)
+    const id = event.source && "id" in event.source ? event.source.id : "";
+    saving ??= save(event.data.program, event.data.loaded, id)
       .catch(() => null)
       .finally(() => (saving = undefined));
     const [port] = event.ports;
@@ -175,16 +230,24 @@ export function install(scope: ServiceWorkerGlobalScope) {
       },
     });
   }
-  async function respond(request: Request, url: string) {
+  async function respond(request: Request, url: string, id: string) {
     const range = request.headers.get("Range");
     const answer = (copy: Response) => (range ? part(copy, range) : copy);
-    const files = await known();
-    // An older page also asks for files that the newest version has not.
-    const own = !older && files.has(url);
+    const version = await pinned(id);
+    const files = version ?? (await known());
+    const own = files.has(url);
     const copy = await (own ? copyOf(url, files) : earlier(url));
     if (copy) return answer(copy);
-    const response = await fetch(request).catch((error: unknown) => error);
-    if (response instanceof Response && response.ok) return response;
+    // A range cannot be checked against the hash of the whole file.
+    const response = await fetch(version && own && range ? url : request).catch(
+      (error: unknown) => error,
+    );
+    if (response instanceof Response && response.ok) {
+      if (!version || !own) return response;
+      const fresh = await verified(response, files.get(url)!);
+      if (fresh) return answer(fresh);
+    }
+    if (version && own) return new Response(null, { status: 503 });
     const other = await earlier(url);
     if (other) return answer(other);
     if (response instanceof Response) return response;
@@ -196,20 +259,28 @@ export function install(scope: ServiceWorkerGlobalScope) {
     const response = await fetch(page, { cache: "no-cache", signal });
     if (!response.ok) throw Error("No page: " + response.status);
     const { copy, hash } = await hashed(response);
-    if (hash !== (await known()).get(page)) await learn(hash, signal);
-    return copy;
+    const current = await known();
+    const files =
+      hash === current.get(page) ? current : await learn(hash, signal);
+    return { copy, files };
   }
   /** The newest page there is. Without a connection, that is a saved one. */
-  async function open(request: Request) {
-    const own = await copyOf(page, await known());
+  async function open(request: Request, id: string) {
+    const current = await known();
+    const own = await copyOf(page, current);
     const copy = own ?? (await earlier(page));
     try {
-      const response = await latest(copy && AbortSignal.timeout(pageMs));
-      older = false;
-      return response;
+      const latestPage = await latest(copy && AbortSignal.timeout(pageMs));
+      await pin(id, latestPage.files);
+      return latestPage.copy;
     } catch {
       if (!copy) return fetch(request);
-      older = !own;
+      if (own) await pin(id, current);
+      else if (id) {
+        const { hash } = await hashed(copy.clone());
+        const previous = await (await store).match(list + "?page=" + hash);
+        if (previous) await pin(id, await parse(previous));
+      }
       return copy;
     }
   }
@@ -220,8 +291,8 @@ export function install(scope: ServiceWorkerGlobalScope) {
     if (!url.href.startsWith(base)) return;
     event.respondWith(
       url.href === base || url.href === page
-        ? open(event.request)
-        : respond(event.request, url.href),
+        ? open(event.request, event.resultingClientId)
+        : respond(event.request, url.href, event.clientId),
     );
   });
 }

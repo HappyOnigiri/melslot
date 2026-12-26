@@ -3,6 +3,10 @@ import { inflate } from "./inflate.ts";
 
 // One performance combines a zone, its beat grid, the full stereo loop and
 // a playback gain. The original scores remain available in the music room.
+export function sessionMusic(festival: boolean) {
+  return festival ? "festival" : "session";
+}
+
 export const parts = {
   rehearsal: { beats: 96, bpm: 175, gain: 0.74 },
   session: { beats: 128, bpm: 180, gain: 0.82 },

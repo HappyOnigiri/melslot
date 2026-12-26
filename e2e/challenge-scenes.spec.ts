@@ -20,7 +20,9 @@ async function load(page: Page, state: GameState) {
     );
   }, state);
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.locator(".spinning")).toHaveCount(3);
+  await expect(page.locator(".spinning")).toHaveCount(
+    3 - (state.spin?.stopped.length ?? 0),
+  );
 }
 function song(track: Track, hint?: Hint) {
   const s = initial();
@@ -121,6 +123,48 @@ test("各曲は3Gの停止に合わせて寄りと2人の切り返し。履歴�
     expect(lamps).toEqual(["0", "0", "0"]);
   }
 });
+for (const side of ["drum", "guitar"] as const)
+  for (const fail of [false, true])
+    test(
+      "分割の復元で " +
+        side +
+        (fail ? " が失敗" : " が遅延") +
+        " しても登場を再演しない",
+      async ({ page }) => {
+        const s = song("guitar");
+        for (const i of [0, 1]) expect(stop(s, i)).toBe(true);
+        let release!: () => void;
+        const held = new Promise<void>((resolve) => (release = resolve));
+        const file = "**/assets/challenge-" + side + ".jpg";
+        await page.route(file, async (route) => {
+          await held;
+          if (fail) await route.abort();
+          else await route.continue();
+        });
+        const requested = page.waitForRequest(file);
+        const loading = load(page, s);
+        try {
+          await requested;
+          await expect(page.locator("#cabinet")).toHaveAttribute("inert", "");
+          await expect(page.locator(".challenge-stage")).toHaveCount(0);
+        } finally {
+          release();
+          await loading;
+        }
+        const frame = page.locator(".challenge-stage");
+        if (fail && side === "guitar") {
+          await expect(frame).toHaveCount(0);
+          return;
+        }
+        await expect(frame).toHaveAttribute(
+          "data-cut",
+          fail ? "guitar" : "split",
+        );
+        await expect(frame).toHaveCSS("animation-name", "none");
+        await expect(frame.locator(".challenge-sparks > i")).toHaveCount(0);
+      },
+    );
+
 test("応答用の画像が遅れても停止可能。次のカットで前の分割を再生しない", async ({
   page,
 }) => {

@@ -100,7 +100,7 @@ function frameStill(s: GameState, busy: boolean, prologue: boolean) {
       ? s.daily.place
       : undefined,
     cabinet.hasAttribute("data-scenery"),
-    s.daily.outing?.art,
+    s.daily,
     s.games + "/" + (s.spin ? s.spin.stopped.length : "idle"),
     outingLever(s),
   );

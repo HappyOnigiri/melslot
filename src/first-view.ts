@@ -24,7 +24,7 @@ function picturesIn(root: Element) {
 }
 
 /** Waits until the first view can be painted whole, without an empty glass. */
-export async function firstView(root: Element, canvas?: Promise<void>) {
+export async function firstView(root: Element, canvas?: Promise<unknown>) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   await new Promise<void>((resolve) => {
     const wait = () => {

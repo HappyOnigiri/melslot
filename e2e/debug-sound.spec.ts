@@ -305,35 +305,42 @@ test("演奏背景は音量0・全体消音で曲のロードを待たず、曲�
   }
 });
 
-test("セッションは実曲＋予告、導光板に同期して一度だけ昇格音。試写終了で双方を片付ける", async ({
-  page,
-}) => {
-  await ready(page);
-  await setting(page, 43, 24);
-  const before = await tones(page);
-  await preview(page, "session");
-  await song(page, duration("session"), 24);
-  await expect.poll(() => keys(page)).toEqual(["reveal", "rise"]);
-  const effects = await page.evaluate(() =>
-    window.demo.effects.filter((e) => e.key !== "dialogue"),
+for (const [clip, track] of [
+  ["session", "session"],
+  ["high-session", "session"],
+  ["wa-session", "festival"],
+] as const)
+  test(
+    clip +
+      " は実曲＋予告、導光板に同期して一度だけ昇格音。試写終了で双方を片付ける",
+    async ({ page }) => {
+      await ready(page);
+      await setting(page, 43, 24);
+      const before = await tones(page);
+      await preview(page, clip);
+      await song(page, duration(track), 24);
+      await expect.poll(() => keys(page)).toEqual(["reveal", "rise"]);
+      const effects = await page.evaluate(() =>
+        window.demo.effects.filter((e) => e.key !== "dialogue"),
+      );
+      for (const effect of effects) expect(effect.level).toBeCloseTo(0.43, 5);
+      expect(await tones(page)).toBe(before);
+      await page.click("#endPreview");
+      await expect(page.locator("#awardArt")).toBeHidden();
+      // The longer guide-to-card preview can naturally finish the reverse sound
+      // before closing. Any still-playing sound must be explicitly stopped.
+      const retired = await page.evaluate(() =>
+        window.demo.effects.filter((e) => e.key !== "dialogue"),
+      );
+      const stopped = await sounds(page);
+      expect(retired).toHaveLength(stopped.length);
+      for (const [i, effect] of retired.entries())
+        expect(effect.ended || stopped[i].stop !== undefined, effect.key).toBe(
+          true,
+        );
+      await song(page, loopSeconds("normal"), 24);
+    },
   );
-  for (const effect of effects) expect(effect.level).toBeCloseTo(0.43, 5);
-  expect(await tones(page)).toBe(before);
-  await page.click("#endPreview");
-  await expect(page.locator("#awardArt")).toBeHidden();
-  // The longer guide-to-card preview can naturally finish the reverse sound
-  // before closing. Any still-playing sound must be explicitly stopped.
-  const retired = await page.evaluate(() =>
-    window.demo.effects.filter((e) => e.key !== "dialogue"),
-  );
-  const stopped = await sounds(page);
-  expect(retired).toHaveLength(stopped.length);
-  for (const [i, effect] of retired.entries())
-    expect(effect.ended || stopped[i].stop !== undefined, effect.key).toBe(
-      true,
-    );
-  await song(page, loopSeconds("normal"), 24);
-});
 
 test("ライブ開幕は実機の開演音。再生し直し・タブ離脱・中断で前の音を止める", async ({
   page,

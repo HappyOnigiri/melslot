@@ -16,6 +16,7 @@ import { finaleGames } from "./engine/rules.ts";
 import { $, element, type DataDialog } from "./dom.ts";
 import { unpacked } from "./inflate.ts";
 import { anticipate } from "./scene-files.ts";
+import { restoredChallenge, finishChallengeRestore } from "./challenge-view.ts";
 import { firstView } from "./first-view.ts";
 import { parodyPainted, parodyPlaying } from "./parody/view.ts";
 import { soundsLoaded } from "./sound-queue.ts";
@@ -975,9 +976,16 @@ await unpacked().catch(() => undefined);
 easeLamps(cabinet, element(".housing"));
 update();
 await Promise.all([
-  firstView(cabinet, visitingShrine(s) ? prepareShrine() : parodyPainted()),
+  firstView(
+    cabinet,
+    Promise.allSettled([
+      visitingShrine(s) ? prepareShrine() : parodyPainted(),
+      restoredChallenge(),
+    ]),
+  ),
   startupSeen(),
 ]);
+finishChallengeRestore();
 // Everything else can follow while the player is already at the cabinet.
 performance.mark("cabinetReady");
 loadGameSounds(sound, s);

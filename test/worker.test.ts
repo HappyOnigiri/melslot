@@ -74,7 +74,7 @@ function browser(caches = storage()) {
   function start() {
     const handlers = new Map<string, (event: object) => void>();
     const calls: string[] = [];
-    const pages = [{}];
+    const pages = [{ id: "A" }];
     const scope = {
       registration: { scope: home },
       clients: {
@@ -102,9 +102,13 @@ function browser(caches = storage()) {
       activate: () => wait("activate", {}),
       /** Asked by a page that runs a program and has loaded some files. */
       async save(program: string, ...loaded: string[]) {
+        return this.saveFor("", program, ...loaded);
+      },
+      async saveFor(id: string, program: string, ...loaded: string[]) {
         let left: unknown;
         const ports = [{ postMessage: (value: unknown) => (left = value) }];
         await wait("message", {
+          source: { id },
           data: {
             program: home + program,
             loaded: loaded.map((path) => home + path),
@@ -113,11 +117,15 @@ function browser(caches = storage()) {
         });
         return left;
       },
-      async read(path: string, range?: string) {
+      async read(path: string, range?: string, id = "") {
         const request = new Request(home + path, {
           headers: range ? { Range: range } : {},
         });
-        const [response] = await wait("fetch", { request });
+        const [response] = await wait("fetch", {
+          request,
+          clientId: id,
+          resultingClientId: id,
+        });
         assert.ok(response instanceof Response);
         return response.text();
       },
@@ -254,24 +262,45 @@ await test("前の版のページが開いている間は、前の版のファ�
   const { start, serve } = browser();
   serve(first);
   const worker = start();
-  await worker.save("one.js");
+  await worker.saveFor("A", "one.js");
   serve(second);
-  // The page on screen does not change until it is loaded again.
-  assert.equal(await worker.save("one.js"), 0);
-  assert.equal(await worker.read("room.jpg"), "room");
-  assert.equal(await worker.read("one.js"), "first program");
-  // One of two pages has been loaded again.
-  worker.pages.push({});
-  assert.equal(await worker.read(""), "two");
-  assert.equal(await worker.save("two.js"), 0);
-  assert.equal(await worker.read("room.jpg"), "new room");
-  assert.equal(await worker.read("one.js"), "first program");
-  worker.pages.pop();
-  assert.equal(await worker.save("two.js"), 0);
+  assert.equal(await worker.saveFor("A", "one.js"), 0);
+  assert.equal(await worker.read("room.jpg", undefined, "A"), "room");
+  worker.pages.push({ id: "B" });
+  assert.equal(await worker.read("", undefined, "B"), "two");
+  const check = async (tab: typeof worker) => {
+    for (const [id, expected] of [
+      ["A", "room"],
+      ["B", "new room"],
+      ["A", "room"],
+    ])
+      assert.equal(await tab.read("room.jpg", undefined, id), expected);
+  };
+  await check(worker);
+  assert.equal(await worker.saveFor("B", "two.js"), 0);
+  serve(undefined);
+  await check(start());
+  assert.equal(await worker.read("room.jpg", "bytes=0-2", "A"), "roo");
+  worker.pages.shift();
+  assert.equal(await worker.saveFor("B", "two.js"), 0);
+  assert.equal(await worker.read("", undefined, "C"), "two");
+  assert.equal(await worker.read("room.jpg", undefined, "C"), "new room");
   await assert.rejects(async () => {
     serve(undefined);
     await worker.read("one.js");
   });
+});
+
+await test("未保存の素材は要求元の版とハッシュが一致する場合だけ返す", async () => {
+  const { start, serve } = browser();
+  const worker = start();
+  serve(first);
+  assert.equal(await worker.read("", undefined, "A"), "one");
+  assert.equal(await worker.read("room.jpg", "bytes=0-2", "A"), "roo");
+  serve(second);
+  assert.equal(await worker.read("", undefined, "B"), "two");
+  assert.equal(await worker.read("room.jpg", undefined, "A"), "");
+  assert.equal(await worker.read("room.jpg", undefined, "B"), "new room");
 });
 
 await test("ページが3秒届かなければ、保存済みの版をそろえて返す", async () => {
@@ -301,9 +330,9 @@ await test("新しい版の保存が終わる前に通信が切れても、前�
   assert.equal(await worker.save("two.js", "room.jpg"), null);
   globalThis.fetch = network;
   serve(undefined);
-  assert.equal(await worker.read(""), "one");
+  assert.equal(await worker.read("", undefined, "A"), "one");
   assert.equal(await worker.read("one.js"), "first program");
-  assert.equal(await worker.read("room.jpg"), "room");
+  assert.equal(await worker.read("room.jpg", undefined, "A"), "room");
 });
 
 await test("配信が切り替わる途中でページと一覧が食い違えば、保存済みの版を使う", async () => {

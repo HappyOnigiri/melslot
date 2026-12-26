@@ -18,6 +18,7 @@ import {
   tracks,
 } from "./tracks.ts";
 import {
+  sessionMusic,
   isPart,
   type Part,
   parts,
@@ -169,7 +170,7 @@ export function sceneMusic(s: MusicScene) {
   // Only the painted room has its own song. The calls before it do not.
   else if (track === "normal" && boostPhase(s) === "stage") mode = "training";
   else if (track === "chance") mode = "rehearsal";
-  else if (track === "cz") mode = s.mode === "extra" ? "festival" : "session";
+  else if (track === "cz") mode = sessionMusic(s.mode === "extra");
   else if (
     s.mode === "rush" &&
     !s.legend &&

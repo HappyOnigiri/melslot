@@ -5,7 +5,7 @@ import type { Outing } from "../src/outing.ts";
 import { forceNext, moveTo, openDebug, openTalk } from "./debug.ts";
 import { expect, test } from "./fixtures.ts";
 import { pictureLoaded } from "./pictures.ts";
-import { fixTalks } from "./talks.ts";
+import { fixTalks, talkRolls } from "./talks.ts";
 
 const layer = "#backdrop > .outing-view";
 const waiting = { art: "street", next: ["window", "bench"], remaining: 0 };
@@ -14,7 +14,11 @@ async function stop(page: Page, keys = "123") {
   for (const key of keys) await page.keyboard.press(key);
 }
 const saved = (page: Page): Promise<GameState> =>
-  page.evaluate(() => JSON.parse(window.testSave.getItem("melslot.v3")!).s);
+  page.evaluate(() => {
+    const data = window.testSave.getItem("melslot.v3");
+    if (!data) throw Error("保存データがありません");
+    return JSON.parse(data).s;
+  });
 
 async function load(
   page: Page,
@@ -279,6 +283,41 @@ test("メニューの間は転換も止まり、閉じた続きから終わる",
   await expect(view).toHaveCSS("animation-play-state", "running");
   await expectSettled(page, "window", "daily-outing-window");
 });
+
+for (const failure of [false, true])
+  test(
+    "雑貨屋の絵が" +
+      (failure ? "読めない" : "遅い") +
+      "間は専用の台詞を出さない",
+    async ({ page }) => {
+      let release!: () => void;
+      const held = new Promise<void>((resolve) => (release = resolve));
+      await page.route("**/daily-outing-window.jpg", async (route) => {
+        if (failure) await route.abort();
+        else {
+          await held;
+          await route.continue();
+        }
+      });
+      await fixTalks(page, [
+        0.99,
+        ...talkRolls("outing.third-lap", 0, "window"),
+      ]);
+      try {
+        await load(page, waiting, { talks: { recent: [], last: 157 } });
+        await lever(page);
+        expect((await saved(page)).daily.outing?.art).toBe("window");
+        await stop(page);
+        await lever(page);
+        const state = await saved(page);
+        expect(state.spin?.talk?.id).toBeDefined();
+        expect(state.spin?.talk?.id).not.toBe("outing.third-lap");
+        await expectSettled(page, "street", "daily-outing");
+      } finally {
+        release();
+      }
+    },
+  );
 
 test("画像の遅れで停止後に割り込まず、次の静かなレバーで替える", async ({
   page,

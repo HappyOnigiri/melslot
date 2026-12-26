@@ -90,16 +90,31 @@ export function instrumentFrame(
   );
   screen.querySelector(".session-answer")?.remove();
   if (picture?.dataset.cut !== cut || step === 0) {
-    const old = picture;
+    // A later stop supersedes any picture still waiting for its decoder.
+    if (picture?.hidden) picture.remove();
+    const old = screen.querySelector<HTMLImageElement>(
+      ":scope > img:last-of-type",
+    );
     const img = photo(kind, cut);
     picture = img;
     screen.append(img);
-    if (live) {
-      img.setAttribute("data-enter", "");
-      if (previous !== undefined) img.setAttribute("data-delay", "");
-      const fade = img.animate([{ opacity: 0 }, { opacity: 1 }], 190);
-      fade.onfinish = () => old?.remove();
-    } else old?.remove();
+    if (live && old) {
+      img.hidden = true;
+      void img.decode().then(
+        () => {
+          if (img.parentElement !== screen) return;
+          img.hidden = false;
+          img.setAttribute("data-enter", "");
+          if (previous !== undefined) img.setAttribute("data-delay", "");
+          const fade = img.animate([{ opacity: 0 }, { opacity: 1 }], 190);
+          fade.onfinish = () => old.remove();
+        },
+        () => img.remove(),
+      );
+    } else {
+      if (live) img.setAttribute("data-enter", "");
+      old?.remove();
+    }
   }
   if (step < 2) new Image().src = art(kind, cuts[part][step + 1]);
   if (step === 2 && part < cuts.length - 1) new Image().src = art(kind, "twin");

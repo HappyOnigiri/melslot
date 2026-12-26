@@ -81,10 +81,33 @@ test("新しい版を配信すると、1回の再読み込みで切り替わり�
       .poll(versions, { timeout: 40_000 })
       .toEqual({ saved: ["初版", "初版"], shown: "初版" });
 
+    const old = await page.context().newPage();
+    await old.goto(page.url());
+    await expect(old).toHaveTitle(/^初版/);
     current = release("改訂版");
     await page.reload();
     await expect(page).toHaveTitle(/^改訂版/, { timeout: 1 });
     expect((await versions()).shown).toBe("改訂版");
+    // The two pages must keep their own copy of the same URL, even when
+    // the new one has finished saving and the network is gone.
+    await expect
+      .poll(async () => (await versions()).saved.length, { timeout: 40_000 })
+      .toBe(4);
+    const readLogo = (tab: typeof page) =>
+      tab.evaluate(async (path) => {
+        const text = await (await fetch(path)).text();
+        return /初版|改訂版/.exec(text)?.[0];
+      }, logo);
+    await page.context().setOffline(true);
+    try {
+      expect(await readLogo(old)).toBe("初版");
+      expect(await readLogo(page)).toBe("改訂版");
+      expect(await readLogo(old)).toBe("初版");
+    } finally {
+      await page.context().setOffline(false);
+      await old.close();
+    }
+    await page.reload();
     // Once the new version is whole, nothing is left of the old one.
     await expect
       .poll(versions, { timeout: 40_000 })

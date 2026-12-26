@@ -19,9 +19,27 @@ const sparks = document.createElement("div");
 sparks.className = "challenge-sparks";
 let frame: ChallengeFrame | undefined;
 let quiet = false;
+const portraits = new Map<Track, Promise<void>>();
+let restoring = false;
+
+// Only the saved composition belongs to the first view. Other portraits
+// remain low-priority preloads for the next stop.
+export async function restoredChallenge() {
+  if (!frame || frame.index === 11) return;
+  const cut = quiet ? frame.track : frame.cut;
+  const required: Track[] = cut === "split" ? ["drum", "guitar"] : [cut];
+  await Promise.allSettled(required.map((track) => portraits.get(track)!));
+}
+
+export function finishChallengeRestore() {
+  restoring = false;
+  render();
+}
 
 function render() {
-  const shot = frame && readyCut(frame, ready, quiet);
+  if (restoring) return;
+  const shot =
+    frame && readyCut(frame, ready, quiet, stage.hasAttribute("data-restored"));
   if (!frame || !shot) {
     if (!frame || !stage.isConnected) {
       stage.remove();
@@ -55,12 +73,14 @@ function prepare() {
     picture.alt = "";
     picture.decoding = "async";
     picture.fetchPriority = "low";
-    picture.onload = () => {
+    picture.src = challengeArt(track);
+    const decoded = picture.decode().then(() => {
       ready.add(track);
       panel.append(picture);
       if (frame) render();
-    };
-    picture.src = challengeArt(track);
+    });
+    portraits.set(track, decoded);
+    void decoded.catch(() => {});
     stage.append(panel);
   }
   stage.append(edge, sparks);
@@ -75,6 +95,10 @@ export function stageChallenge(
   if (!frame && !next) return;
   const changed = next?.index !== frame?.index || next?.track !== frame?.track;
   if (frame?.track !== next?.track) stage.remove();
+  if (changed) {
+    restoring = !!next && $("cabinet").inert;
+    stage.toggleAttribute("data-restored", restoring);
+  }
   frame = next;
   quiet = calm;
   render();

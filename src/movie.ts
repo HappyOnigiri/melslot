@@ -8,6 +8,7 @@ export type { Film } from "./film-titles.ts";
 import { songTracks, type Track } from "./tracks.ts";
 import { challengePreview, isChallenge } from "./challenge-intro.ts";
 import { clearCard } from "./title-card.ts";
+import { sessionMusic } from "./zone-score.ts";
 import type { Music } from "./zone-music.ts";
 import type { Action } from "./dom.ts";
 import { isCaption, captions } from "./dialogue.ts";
@@ -282,7 +283,7 @@ export function playSessionPreview(
 ) {
   prepareMovie();
   const dispose = previewSessionAward(kind, landing, endMovie);
-  playCard(dispose, "session", 10000, done);
+  playCard(dispose, sessionMusic(kind === "extra"), 10000, done);
 }
 function prepareMovie() {
   endMovie();

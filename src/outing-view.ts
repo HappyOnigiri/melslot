@@ -1,7 +1,8 @@
 import { $, element } from "./dom.ts";
 import { asset } from "./files.ts";
 import { cameraPath } from "./daily-camera.ts";
-import type { DailyPlace } from "./daily-stage.ts";
+import { showTalkPicture } from "./talk-picture.ts";
+import type { DailyStage, DailyPlace } from "./daily-stage.ts";
 import { showAtmosphere } from "./normal-atmosphere.ts";
 import { pictures, type OutingArt } from "./outing.ts";
 import "./styles/outing.css";
@@ -190,18 +191,20 @@ function leave() {
 export function showOuting(
   place: DailyPlace | undefined,
   alt: boolean,
-  selected: OutingArt | undefined,
+  daily: DailyStage,
   moment: string,
   lever: boolean,
 ) {
   if (!place) return leave();
-  const art = selected ?? pictures[place][0][0];
+  const art = daily.outing?.art ?? pictures[place][0][0];
   now = { moment, lever };
   if (!visit || visit.place !== place || visit.alt !== alt) {
     leave();
-    return enter(place, alt, art);
+    enter(place, alt, art);
   }
-  if (art === visit.shown) visit.request = undefined;
-  else if (visit.request?.art !== art) visit.request = ask(visit, art);
-  present(visit);
+  const here = visit!;
+  showTalkPicture(daily, () => here.shown);
+  if (art === here.shown) here.request = undefined;
+  else if (here.request?.art !== art) here.request = ask(here, art);
+  present(here);
 }

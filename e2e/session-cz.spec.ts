@@ -25,6 +25,61 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
+for (const result of ["ready", "failed", "late"] as const)
+  test(
+    "第2停止の絵が " + result + " でも直前の演奏を保つ",
+    async ({ page }) => {
+      let release!: () => void;
+      const held = new Promise<void>((resolve) => (release = resolve));
+      const file = "**/assets/cz-strike.webp";
+      await page.route(file, async (route) => {
+        await held;
+        if (result === "failed") await route.abort();
+        else await route.continue();
+      });
+      try {
+        await forceNext(page, "cz");
+        await pullLever(page);
+        await press(page);
+        await forceNext(page, "strong");
+        await pullLever(page);
+        await finishReveal(page);
+        await press(page);
+        await forceNext(page, "miss");
+        await pullLever(page);
+        await press(page, "1");
+        const part = page.locator(".performance");
+        const beat = part.locator(':scope > img[data-cut="beat"]');
+        await expect(beat).toBeVisible();
+        await press(page, "2");
+        const strike = part.locator(':scope > img[data-cut="strike"]');
+        await expect(strike).toHaveAttribute("hidden", "");
+        await beat.evaluate(async (node) => {
+          await Promise.all(node.getAnimations().map((a) => a.finished));
+        });
+        await expect(beat).toBeVisible();
+        if (result === "late") {
+          await press(page, "3");
+          await forceNext(page, "strong");
+          await pullLever(page);
+          await expect(
+            part.locator(':scope > img[data-cut="intro"]'),
+          ).toBeVisible();
+        }
+        release();
+        if (result === "ready") {
+          await expect(strike).toBeVisible();
+          await expect(beat).toHaveCount(0);
+        } else {
+          await expect(strike).toHaveCount(0);
+          if (result === "failed") await expect(beat).toBeVisible();
+        }
+      } finally {
+        release();
+      }
+    },
+  );
+
 for (const [kind, prefix, lines] of [
   [
     "cz",

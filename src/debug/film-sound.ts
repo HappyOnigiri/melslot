@@ -2,6 +2,7 @@ import { bonusTracks, isBonusMusic, performanceRate } from "../bonus-track.ts";
 import { songTracks, type Song } from "../tracks.ts";
 import type { Action } from "../dom.ts";
 import type { Preview } from "./view.ts";
+import { sessionMusic } from "../zone-score.ts";
 import type { Music } from "../zone-music.ts";
 
 interface Playback {
@@ -46,7 +47,7 @@ export function filmScore(clip: Preview, audio: Playback) {
     case "session":
     case "high-session":
     case "wa-session":
-      track = clip === "wa-session" ? "festival" : "session";
+      track = sessionMusic(clip === "wa-session");
       pending.push(audio.previewSample("reveal"));
       landing = () => pending.push(audio.previewSample("rise"));
       break;

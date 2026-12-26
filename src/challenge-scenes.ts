@@ -81,13 +81,16 @@ export function readyCut(
   frame: ChallengeFrame,
   loaded: ReadonlySet<Track>,
   calm: boolean,
+  restored = false,
 ) {
-  if (frame.index === 11 || !loaded.has(frame.track)) return undefined;
-  if (calm) return frame.track;
+  if (frame.index === 11 || (!restored && !loaded.has(frame.track)))
+    return undefined;
+  const fallback = loaded.has(frame.track) ? frame.track : undefined;
+  if (calm) return fallback;
   const cut = frame.cut;
   const complete =
     cut === "split"
       ? loaded.has("drum") && loaded.has("guitar")
       : loaded.has(cut);
-  return complete ? cut : frame.track;
+  return complete ? cut : fallback;
 }

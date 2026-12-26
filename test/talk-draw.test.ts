@@ -30,6 +30,7 @@ import {
 } from "../src/scene-view.ts";
 import { screenPlace } from "../src/story.ts";
 import { chooseTalk, pickTalk, talkRates } from "../src/talk-draw.ts";
+import { showTalkPicture } from "../src/talk-picture.ts";
 import { talkPool } from "../src/talk-pool.ts";
 import {
   practiceBeat,
@@ -284,6 +285,27 @@ await test("履歴は出した会話だけを残し、場所を離れても同�
   }
   assert.equal(s.talks?.recent.at(-1), seen.at(-1));
   assert.deepEqual(reload(s).talks, s.talks);
+});
+
+await test("雑貨屋の絵が遅れている間は街歩きと共通の会話だけを選ぶ", () => {
+  const s = daily({ daily: enterDaily("outing", "window") });
+  assert(start(s, "miss", () => 0.98));
+  s.spin!.forced = false;
+  let shown: "street" | "window" = "street";
+  showTalkPicture(s.daily, () => shown);
+  const rng = sequence(11);
+  for (const art of ["street", "window"] as const) {
+    shown = art;
+    const seen = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      s.games += 20;
+      chooseTalk(s, rng);
+      const talk = talks.get(s.spin!.talk!.id)!;
+      assert.ok(!talk.pictures || talk.pictures.includes(art));
+      seen.add(talk.id);
+    }
+    assert.equal(seen.has("outing.third-lap"), art === "window");
+  }
 });
 
 await test("日常の会話は表示中の絵に合うものだけを選び、合う会話はすべて出る", () => {
