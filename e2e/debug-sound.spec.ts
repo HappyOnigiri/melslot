@@ -3,7 +3,7 @@ import { loopSeconds, songTracks } from "../src/tracks.ts";
 import { parts } from "../src/zone-score.ts";
 import { bonusTracks } from "../src/bonus-track.ts";
 import { forceDetails, openDebug, pressScene, toggleAuto } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 import { diagnose } from "./diagnostics.ts";
 import { stageReady } from "./sky-stage.ts";
 import { observeTakes, playLog, readyTakes, strikeLog } from "./takes.ts";
@@ -292,9 +292,9 @@ test("演奏背景は音量0・全体消音で曲のロードを待たず、曲�
   ].entries()) {
     if (i === 1) {
       await setting(page, 38, 25);
-      await page.click("#sound");
+      await toggleSound(page);
     }
-    if (i === 2) await page.click("#sound");
+    if (i === 2) await toggleSound(page);
     await preview(page, clip);
     const film = page.locator(movie);
     await expect(film).not.toHaveAttribute("data-waiting-frame", "");
@@ -447,9 +447,9 @@ test("SE 0で開演曲のみ。BGM 0・消音と復帰には試写を引き継�
   await page.click('[data-preview="session"]');
   await page.clock.runFor(1000);
   expect(await keys(page)).toEqual(["reveal"]);
-  await page.click("#sound");
-  await page.click("#sound");
   await page.click("#menu");
+  await page.locator("#sound").click();
+  await page.locator("#sound").click();
   const stopped = await sounds(page);
   expect(stopped.map((t) => t.key)).toEqual(["reveal"]);
   expect(stopped[0].stop).toBeDefined();

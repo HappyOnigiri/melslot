@@ -3,7 +3,7 @@ import { acceptAward } from "./award-controls.ts";
 import { observeChimes, readyChimes } from "./chimes.ts";
 import type { Page } from "@playwright/test";
 import { forceDetails, forceNext, openDebug } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 import { fixTalks, talkRolls } from "./talks.ts";
 
 declare global {
@@ -103,8 +103,8 @@ test("吹き出しが現れた時と話者の交代で各1回。メニュー、�
   await page.reload();
   await readyChimes(page);
   await expect(line.locator("img")).toBeVisible();
-  await page.click("#sound");
-  await page.click("#sound");
+  await toggleSound(page);
+  await toggleSound(page);
   await page.keyboard.press("3");
   await expect(line).toHaveText(reply);
   await expect(line.locator("img")).toBeVisible();
@@ -159,10 +159,10 @@ test("吹き出しの声は全体ミュートとSEゼロで停止する", async 
   await expect(page.locator(".lyric img")).toBeVisible();
   await played(page, 1);
   await page.keyboard.press("1");
-  await page.click("#sound");
+  await toggleSound(page);
   await page.keyboard.press("2");
   await page.keyboard.press("3");
-  await page.click("#sound");
+  await toggleSound(page);
   await page.click("#menu");
   await page.locator("#fx").press("Home");
   await expect(page.locator("#fx")).toHaveValue("0");

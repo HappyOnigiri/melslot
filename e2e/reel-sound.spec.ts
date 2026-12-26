@@ -8,7 +8,7 @@ import {
 } from "./reveal-times.ts";
 import { initial } from "../src/engine/game.ts";
 import { forceNext } from "./debug.ts";
-import { test, expect } from "./fixtures.ts";
+import { toggleSound, test, expect } from "./fixtures.ts";
 
 type Clip = "strike" | "jackpot" | "encore";
 interface Fade {
@@ -261,13 +261,13 @@ test("アンコール初回を消音したら停止も無音。解除後は次�
   page,
 }) => {
   await beforeEncore(page, false);
-  await page.click("#sound");
+  await toggleSound(page);
   await lever(page);
   await expect(page.locator("#stage")).toHaveText("アンコールRUSH");
   // The reels wait for the encore title.
   await expect(page.locator(".spinning")).toHaveCount(3);
   await stop(page, "1");
-  await page.click("#sound");
+  await toggleSound(page);
   await tally(page).toEqual(["strike", "strike", "strike"]);
   await stop(page, "23");
   await page.keyboard.press("b");

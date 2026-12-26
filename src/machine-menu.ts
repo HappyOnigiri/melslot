@@ -10,6 +10,11 @@ import type { Action, Dialog } from "./dom.ts";
 import type { GameState } from "./engine/types.ts";
 import { symbolSource, symbolNames } from "./symbols.ts";
 import { strips, position } from "./engine/reels.ts";
+type SoundSetting = {
+  enabled: boolean;
+  set: (enabled: boolean) => void;
+};
+
 const audioKeys = ["music", "fx"] as const;
 const soundNames = { music: "BGM", fx: "効果音" };
 const qualities: Record<Quality, string> = {
@@ -33,6 +38,7 @@ function settingsOptions() {
       ? '<label class="switch">タップ時に振動<input id="vibrate" type="checkbox"></label>'
       : "") +
     '<h3 id="volumeTitle">音量</h3>' +
+    '<label class="switch">サウンド<input id="sound" type="checkbox"></label>' +
     audioKeys
       .map(
         (key) =>
@@ -53,7 +59,7 @@ function settingsOptions() {
   );
 }
 
-function bindSettings(s: GameState, save: Action, sound: boolean) {
+function bindSettings(s: GameState, save: Action, sound: SoundSetting) {
   bindDisplayMenu();
   const skipParody = element(HTMLInputElement, "#skipParody");
   skipParody.checked = s.skipParody;
@@ -76,13 +82,19 @@ function bindSettings(s: GameState, save: Action, sound: boolean) {
     repaintTitle();
     save();
   };
+  const toggle = $("sound");
+  toggle.checked = sound.enabled;
+  toggle.onchange = () => {
+    sound.enabled = toggle.checked;
+    sound.set(toggle.checked);
+  };
   for (const key of audioKeys) {
     const input = $(key);
     input.oninput = () => {
       levels[key] = input.valueAsNumber;
       if (input.nextElementSibling instanceof HTMLOutputElement)
         input.nextElementSibling.value = String(levels[key]);
-      unlock(sound, s);
+      unlock(sound.enabled, s);
       save();
     };
     $(key).onchange = () => {
@@ -95,7 +107,7 @@ export function showMachineMenu(
   s: GameState,
   dialog: Dialog,
   save: Action,
-  sound: boolean,
+  sound: SoundSetting,
 ) {
   const tabs = [
     {

@@ -6,7 +6,7 @@ import {
   registerBufferStartObserver,
   type OnBufferStart,
 } from "./buffer-start.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 import { checkSong, listen, played as music } from "./music-loop.ts";
 import { savedGame, seedSave } from "./save.ts";
 import {
@@ -125,13 +125,13 @@ test("消音中の打音は後から鳴らさず、戻した次の操作から�
   await open(page, blueSevens());
   await pull(page);
   await stageSong(page);
-  await page.click("#sound");
+  await toggleSound(page);
   const before = await strikes(page);
   for (const key of "123") await page.keyboard.press(key);
   await page.waitForTimeout(600);
   expect(await strikes(page)).toEqual(before);
   await pull(page);
-  await page.click("#sound");
+  await toggleSound(page);
   await page.waitForTimeout(400);
   expect(await strikes(page)).toEqual(before);
   await page.keyboard.press("1");

@@ -5,7 +5,7 @@ import { initial, start, stop as land } from "../src/engine/game.ts";
 import { passEntryTitle } from "./entry-title.ts";
 import { enterBonus } from "./bonus-entry.ts";
 import { forceDetails, forceNext } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 import { observeTakes, playLog, readyTakes } from "./takes.ts";
 
 interface SessionLog {
@@ -219,10 +219,10 @@ test("ボーナス残り枚数が少なくても第3停止で入賞音が鳴り�
 test("ミュート・効果音ゼロを解除しても入賞音をあとから鳴らさない", async ({
   page,
 }) => {
-  await page.click("#sound");
+  await toggleSound(page);
   await draw(page, "chance");
   await stop(page);
-  await page.click("#sound");
+  await toggleSound(page);
   await count(page, 0);
   await page.click("#menu");
   await page.fill("#fx", "0");

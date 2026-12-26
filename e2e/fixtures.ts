@@ -165,9 +165,14 @@ export async function pullLever(page: Page) {
   await panel.click();
 }
 
+export async function toggleSound(page: Page) {
+  await page.click("#menu");
+  await page.click("#sound");
+  await page.click("#ok");
+}
+
 // Create an untouched game through the UI before editing a test fixture.
-// Both clicks are muted by the context fixture and restore the initial setting.
 export async function createSave(page: Page) {
-  await page.click("#sound");
-  await page.click("#sound");
+  await toggleSound(page);
+  await toggleSound(page);
 }

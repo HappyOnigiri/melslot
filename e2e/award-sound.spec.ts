@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { observeTakes, playLog, readyTakes } from "./takes.ts";
 import { forceDetails, forceNext, openDebug } from "./debug.ts";
 import { pauseAwardClock } from "./award-controls.ts";
-import { test, expect } from "./fixtures.ts";
+import { toggleSound, test, expect } from "./fixtures.ts";
 
 declare global {
   interface Window {
@@ -167,15 +167,11 @@ test("イントロで音を切り替え、停止・メニュー・復元で当�
   await expect(card).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("data-music", "cz");
   await page.keyboard.press("3");
-  for (const enabled of [false, true]) {
-    await page.click("#sound");
-    await expect(page.locator("#sound")).toHaveAttribute(
-      "aria-pressed",
-      String(enabled),
-    );
-    await expect(card).toBeVisible();
-  }
   await page.click("#menu");
+  for (const enabled of [false, true]) {
+    await page.locator("#sound").click();
+    await expect(page.locator("#sound")).toBeChecked({ checked: enabled });
+  }
   await page.click("#ok");
   for (const key of "21") await page.keyboard.press(key);
   await expect(card).toBeVisible();
@@ -232,7 +228,7 @@ test("セッション試写と当選演出はミュート・SE 0を守る", asyn
   const take = (await playLog(page)).find((t) => t.key === "reveal");
   expect(take?.stop).toBeDefined();
   expect((await timing(page)).jackpot ?? []).toHaveLength(0);
-  await page.click("#sound");
+  await toggleSound(page);
   await openDebug(page, "films");
   await page.click('[data-preview="session"]');
   await page.click("#lowerPanel");

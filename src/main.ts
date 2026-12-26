@@ -115,7 +115,6 @@ import {
   playMovie,
   endMovie,
   filmVisibility,
-  resumeFilmScore,
   rollingFinale,
 } from "./movie.ts";
 import { prepareGlass } from "./sky/glass.ts";
@@ -359,7 +358,6 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   // Other films own the speakers, but the finale shares them with its reels.
   if ($("panel").open || document.hidden || (showing() && !rollingFinale()))
     stopCabinetSamples();
-  $("sound").setAttribute("aria-pressed", String(sound));
   if (cancelRevival) {
     updateControls();
     return;
@@ -853,7 +851,18 @@ function data() {
 }
 $("data").onclick = data;
 $("menu").onclick = () =>
-  showMachineMenu(s, (title, html) => dialog(title, html, "menu"), save, sound);
+  showMachineMenu(s, (title, html) => dialog(title, html, "menu"), save, {
+    enabled: sound,
+    set(enabled) {
+      sound = enabled;
+      if (sound) {
+        unlock(true, s);
+        chime("on");
+      } else syncSound(false, s);
+      save();
+      update();
+    },
+  });
 function takeControl() {
   if (!automatic()) return;
   spinAuto.stop();
@@ -877,16 +886,6 @@ for (const type of ["pointerdown", "click"] as const)
   );
 for (const id of ["lever", "lowerPanel"] as const)
   bindCabinetControl($(id), play);
-$("sound").onclick = () => {
-  sound = !sound;
-  if (sound) {
-    unlock(true, s);
-    resumeFilmScore();
-    chime("on");
-  } else syncSound(false, s);
-  save();
-  update();
-};
 function bet() {
   if (
     document.hidden ||

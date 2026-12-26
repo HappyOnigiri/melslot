@@ -160,15 +160,6 @@ for (const [key, tone, width] of [
       expect((await page.evaluate(probe, "rest" as const)).landed).toBe(3);
       await expect(page.locator(".frame")).toHaveAttribute("data-glow", tone);
       await tryControls(page);
-      const sound = page.locator("#sound");
-      const muted = await sound.getAttribute("aria-pressed");
-      await sound.click();
-      await expect(sound).toHaveAttribute(
-        "aria-pressed",
-        String(muted !== "true"),
-      );
-      await sound.click();
-      await expect(sound).toHaveAttribute("aria-pressed", muted ?? "false");
       await page.clock.runFor(plateEnd - align - 1);
       const frame = page.locator(".frame");
       await expect(frame).toHaveAttribute("data-reveal", "session");

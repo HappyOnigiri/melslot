@@ -10,7 +10,7 @@ import {
 import { finishReveal } from "./award-controls.ts";
 import type { Page } from "@playwright/test";
 import { forceDetails, forceNext } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 
 type Cue = "power" | "reveal" | "freeze" | "jackpot";
 declare global {
@@ -315,16 +315,16 @@ test("予告中のメニュー・連打は無効。終了後のメニューで�
 
 test("予告音の途中で消音し、音をオンに戻しても再開しない", async ({ page }) => {
   await pendingReveal(page, "cz");
-  await page.click("#sound");
-  const stops = (await read(page)).revealStops;
-  expect(stops).toEqual([0]);
-  await page.click("#sound");
+  await page.clock.runFor(flowerUnlock);
+  await toggleSound(page);
+  await stopped(page, ["reveal"]);
+  await toggleSound(page);
   await stopped(page, ["reveal"]);
 });
 
 for (const setting of ["ミュート", "SEゼロ"]) {
   test(setting + "ではレバー停止の効果音を予約しない", async ({ page }) => {
-    if (setting === "ミュート") await page.click("#sound");
+    if (setting === "ミュート") await toggleSound(page);
     else {
       await page.click("#menu");
       await page.fill("#fx", "0");
@@ -336,7 +336,7 @@ for (const setting of ["ミュート", "SEゼロ"]) {
     await page.click("#lowerPanel");
     await expect(page.locator(".spinning")).toHaveCount(3);
     await stopped(page, []);
-    if (setting === "ミュート") await page.click("#sound");
+    if (setting === "ミュート") await toggleSound(page);
     await stopped(page, []);
   });
 }

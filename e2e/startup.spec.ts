@@ -7,7 +7,7 @@ import { seedSave } from "./save.ts";
 import { key } from "../src/storage.ts";
 import type { Page } from "@playwright/test";
 import { forceNext, openDebug } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 import { observeTakes, playLog, readyTakes } from "./takes.ts";
 
 for (const hasSave of [false, true]) {
@@ -345,9 +345,9 @@ test("効果音のパックが届く前から基本の音で遊べ、残りの�
   expect(zones).toEqual([]);
 
   // Without sound there is nothing to wait for.
-  await page.locator("#sound").click();
+  await toggleSound(page);
   await expect(meter).toHaveCount(0);
-  await page.locator("#sound").click();
+  await toggleSound(page);
   await expect(meter).toHaveCount(1);
   effects.release();
   await expect(meter).toHaveCount(0);

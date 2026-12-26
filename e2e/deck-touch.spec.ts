@@ -203,41 +203,22 @@ for (const id of ["lowerPanel", "lever"]) {
   );
 }
 
-test("音量タップ直後のSpaceは1停止だけ。音の切替と設定画面のキー操作を維持", async ({
+test("設定でサウンドを切り替え、閉じた後のSpaceで1停止する", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await setup(page, spinning());
-  const sound = page.locator("#sound");
-  await expect(sound).toHaveAttribute("aria-pressed", "false");
-  await sound.evaluate((node) => {
-    node.addEventListener("click", () => {
-      node.dataset.clicks = String(Number(node.dataset.clicks ?? 0) + 1);
-    });
-  });
-  const saved = () =>
-    page.evaluate(() => {
-      const save: { sound: boolean; s: GameState } = JSON.parse(
-        window.testSave.getItem("melslot.v3")!,
-      );
-      return { sound: save.sound, stopped: save.s.spin?.stopped };
-    });
-  for (const [n, enabled] of [true, false].entries()) {
-    await sound.tap();
-    await sound.focus();
-    await page.keyboard.press("Space");
-    await expect(sound).toHaveAttribute("aria-pressed", String(enabled));
-    await expect(sound).toHaveAttribute("data-clicks", String(n + 1));
-    expect(await saved()).toEqual({
-      sound: enabled,
-      stopped: n ? [0, 1] : [0],
-    });
-  }
-  await page.keyboard.press("Enter");
-  await expect(sound).toHaveAttribute("aria-pressed", "true");
-  await expect(sound).toHaveAttribute("data-clicks", "3");
+  await expect(page.locator("header #sound")).toHaveCount(0);
   await page.click("#menu");
-  expect(await saved()).toEqual({ sound: true, stopped: [0, 1] });
+  const sound = page.locator("#sound");
+  await expect(sound).not.toBeChecked();
+  await sound.tap();
+  await expect(sound).toBeChecked();
+  await sound.press("Space");
+  await expect(sound).not.toBeChecked();
+  await page.click("#ok");
+  await page.keyboard.press("Space");
+  await expect(page.locator(".spinning")).toHaveCount(2);
 });
 
 test("オートでもナビ順の3個に同じクリック感を残す", async ({ page }) => {

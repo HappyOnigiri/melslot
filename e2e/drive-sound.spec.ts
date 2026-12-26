@@ -382,11 +382,9 @@ for (const mute of ["SEゼロ", "全体消音"] as const) {
       expect(openJudge(s)).toBe(true);
       await enter(page, s, mute === "SEゼロ" ? 0 : 55);
       if (mute === "全体消音") {
-        await page.click("#sound");
-        await expect(page.locator("#sound")).toHaveAttribute(
-          "aria-pressed",
-          "false",
-        );
+        await page.click("#menu");
+        await page.locator("#sound").setChecked(false);
+        await page.click("#ok");
       }
       await lever(page);
       await expect(page.locator("#driveEntry")).toBeVisible();
@@ -409,11 +407,9 @@ for (const mute of ["SEゼロ", "全体消音"] as const) {
         await page.click("#ok");
         await readyTakes(page);
       } else {
-        await page.click("#sound");
-        await expect(page.locator("#sound")).toHaveAttribute(
-          "aria-pressed",
-          "true",
-        );
+        await page.click("#menu");
+        await page.locator("#sound").setChecked(true);
+        await page.click("#ok");
       }
       await sound(page);
       expect(await strikes(page)).toEqual([]);

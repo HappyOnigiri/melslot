@@ -1,12 +1,12 @@
 import { finishReveal } from "./award-controls.ts";
 import { forceNext, openDebug } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound,  expect, test } from "./fixtures.ts";
 test("字幕は初期状態で表示し、音量に影響されずスキップで消える", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/");
-  await page.click("#sound");
+  await toggleSound(page);
   await openDebug(page, "films");
   await page.click('[data-preview="live"]');
   const line = page.locator("#filmLine");
@@ -22,10 +22,6 @@ test("字幕は初期状態で表示し、音量に影響されずスキップ�
   expect(await line.evaluate((el) => el.scrollWidth === el.clientWidth)).toBe(
     true,
   );
-  await page.click("#sound");
-  await expect(line).toBeVisible();
-  await page.click("#sound");
-  await expect(line).toBeVisible();
   await page.click("#lowerPanel");
   await expect(line).toBeEmpty();
   await expect(page.locator("#games")).toHaveText("0");

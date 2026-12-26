@@ -133,6 +133,7 @@ async function shoot(origin: string) {
             );
           });
           // Unlock with deterministic noise, then restore the fixed draw.
+          await page.click("#menu");
           await page.locator("#sound").evaluate((button: HTMLElement) => {
             const draw = Math.random;
             let random = 1;
@@ -146,7 +147,7 @@ async function shoot(origin: string) {
               Math.random = draw;
             }
           });
-          await page.locator("#sound").evaluate((button) => button.blur());
+          await page.click("#ok");
           await page.waitForFunction(() => !!window.introductionAudio);
           await page.waitForTimeout(950);
         } finally {

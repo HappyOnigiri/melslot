@@ -1,6 +1,6 @@
 import { expectChimes, observeChimes, readyChimes } from "./chimes.ts";
 import { forceNext } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 
 declare global {
   interface Window {
@@ -50,9 +50,9 @@ test("リプレイは第3停止だけで高い3音が上り、ベル・消音・
   await expectChimes(page);
   expect(await spin("common")).toEqual([]);
   await expectChimes(page, "bell");
-  await page.click("#sound");
+  await toggleSound(page);
   expect(await spin("replay")).toEqual([]);
-  await page.click("#sound");
+  await toggleSound(page);
   await page.click("#menu");
   await page.fill("#fx", "0");
   await page.click("#ok");

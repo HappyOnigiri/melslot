@@ -17,7 +17,7 @@ import { visibility } from "./visibility.ts";
 import { initial, start, stop } from "../src/engine/game.ts";
 import { aimReel } from "./aim-reel.ts";
 import { forceNext, forceDetails } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 
 const watched = [
   "reveal",
@@ -358,7 +358,7 @@ for (const mute of ["sound", "fx"] as const) {
       await finish(page);
       await sounds(page, "jackpot");
       async function toggle(enabled: boolean) {
-        if (mute === "sound") await page.click("#sound");
+        if (mute === "sound") await toggleSound(page);
         else {
           await page.click("#menu");
           await page.fill("#fx", enabled ? "65" : "0");
@@ -420,18 +420,17 @@ test("通常の強セッション目は実入賞音だけ", async ({ page }) => 
   await sounds(page, "strongSession");
 });
 
-test("逆回転中に消音しても、着地後に音を戻した際の後追い再生はない", async ({
+test("逆回転中は設定を開けず、着地後に音を切り替えても後追い再生はない", async ({
   page,
 }) => {
   await prepare(page, "cz");
   await pull(page);
   await page.clock.runFor(700);
-  await page.click("#sound");
-  await page.clock.runFor(flowerLanding - 700);
-  await expect(page.locator(".frame")).toHaveAttribute("data-glow", "cyan");
-  await page.click("#sound");
-  await page.clock.runFor(flowerUnlock - flowerLanding);
-  await sounds(page, "reveal");
+  await expect(page.locator("#menu")).toBeDisabled();
+  await page.clock.runFor(flowerUnlock - 700);
+  await toggleSound(page);
+  await toggleSound(page);
+  await sounds(page, "reveal", "rise");
 });
 
 test("SEゼロでも白青の光とセッション柄揃いは残り、音量を戻しても昇格と青の音は後から鳴らない", async ({
@@ -556,12 +555,12 @@ for (const muted of [false, true]) {
         move: "6",
         holdV: "on",
       });
-      if (muted) await page.click("#sound");
+      if (muted) await toggleSound(page);
       await pull(page);
       await finish(page);
       await expect(page.locator("#stStory[data-step=v] .st-v")).toBeVisible();
       if (muted) {
-        await page.click("#sound");
+        await toggleSound(page);
         await sounds(page);
       } else await sounds(page, "victory");
     },

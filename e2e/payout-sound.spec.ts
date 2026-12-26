@@ -8,7 +8,7 @@ import { expectChimes, observeChimes, readyChimes } from "./chimes.ts";
 import { initial } from "../src/engine/game.ts";
 import { enterBonus } from "./bonus-entry.ts";
 import { forceNext } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 
 const game = (page: Page): Promise<GameState> =>
   page.evaluate(() => JSON.parse(window.testSave.getItem("melslot.v3")!).s);
@@ -204,11 +204,11 @@ test("青・緑・赤は新しいマスが灯る第3停止だけ。白、前半�
 test("消音とSEゼロでは実入賞も練習の点灯も無音で、解除時に後追いしない", async ({
   page,
 }) => {
-  await page.click("#sound");
+  await toggleSound(page);
   await pull(page, "melon");
   for (const reel of [0, 1, 2]) await aimReel(page, reel);
   expect((await game(page)).pay).toBe(5);
-  await page.click("#sound");
+  await toggleSound(page);
   await page.click("#menu");
   await page.fill("#fx", "0");
   await page.click("#ok");

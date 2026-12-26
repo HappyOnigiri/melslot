@@ -33,10 +33,6 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#sound[aria-pressed="true"] .cross,
-#sound[aria-pressed="false"] .waves {
-  display: none;
-}
 button:active:enabled {
   filter: brightness(0.84);
 }
@@ -138,9 +134,6 @@ main:has(> .housing[data-lamp-off]) .inner-key {
 }
 #data {
   --x: 6.03;
-}
-#sound {
-  --x: 82.42;
 }
 #menu {
   --x: 93.97;

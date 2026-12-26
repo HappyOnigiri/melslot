@@ -12,7 +12,7 @@ import { titleTime } from "./entry-title.ts";
 import { entryTitle, flowerUnlock } from "./reveal-times.ts";
 import { forceDetails, forceNext } from "./debug.ts";
 import { enterBonus } from "./bonus-entry.ts";
-import { test, expect } from "./fixtures.ts";
+import { toggleSound,  test, expect } from "./fixtures.ts";
 
 type Hit = {
   frames: number;
@@ -369,10 +369,10 @@ test("途中で消音したら待機も解除し、復帰直後と途中復元�
   await prepare(page);
   const t = await entry(page);
   await page.clock.runFor(200);
-  await page.click("#sound");
+  await toggleSound(page);
   await page.clock.runFor(1100);
   await heard(page, 1, 0);
-  await page.click("#sound");
+  await toggleSound(page);
   expect(await playing(page, 1)).toMatchObject({
     frames: live,
     at: t + held + 1300,
@@ -418,7 +418,7 @@ test("消音のまま開演した場合は、音を戻した時点でST曲だけ
   await page.clock.runFor(450);
   await heard(page, 0, 0);
   const t = await page.evaluate(() => performance.now());
-  await page.click("#sound");
+  await toggleSound(page);
   expect(await playing(page, 1)).toMatchObject({
     frames: live,
     at: t,

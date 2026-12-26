@@ -117,7 +117,6 @@ test("動画の字幕は1回だけフェード。スキップで話者ごと消�
     id: "filmLine",
     duration: 215,
   });
-  await page.click("#sound");
   await page.click("#lowerPanel");
   await expect(page.locator("#filmLine")).toBeEmpty();
   expect(await count(page)).toBe(1);

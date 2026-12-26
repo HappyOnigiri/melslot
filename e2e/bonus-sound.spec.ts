@@ -8,7 +8,7 @@ import { openLive } from "../src/engine/results.ts";
 import type { GameState } from "../src/engine/types.ts";
 import { enterBonus } from "./bonus-entry.ts";
 import { forceNext } from "./debug.ts";
-import { expect, test } from "./fixtures.ts";
+import { toggleSound, expect, test } from "./fixtures.ts";
 
 interface Snapshot {
   starts: string[];
@@ -465,7 +465,7 @@ for (const mode of ["ミュート", "効果音ゼロ"]) {
     mode + "で確定・終了してもジングルを予約せず、再有効化しても無音",
     async ({ page }) => {
       const silence = async (on: boolean) => {
-        if (mode === "ミュート") await page.click("#sound");
+        if (mode === "ミュート") await toggleSound(page);
         else {
           await page.click("#menu");
           await page.fill("#fx", on ? "0" : "100");

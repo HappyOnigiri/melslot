@@ -56,11 +56,12 @@ test("音量とミュートを復元し5曲すべてデコードできる", asyn
   await page.goto("/");
   await page.click("#menu");
   await page.locator("#music").fill("70");
+  await page.uncheck("#sound");
   await page.click("#ok");
-  await page.click("#sound");
   await page.reload();
-  await expect(page.locator("#sound")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("header #sound")).toHaveCount(0);
   await page.click("#menu");
+  await expect(page.locator("#sound")).not.toBeChecked();
   await expect(page.locator("#music")).toHaveValue("70");
   const durations = await page.evaluate(async (ids) => {
     const ctx = new AudioContext();

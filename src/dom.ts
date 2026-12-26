@@ -16,10 +16,9 @@ type Controls = {
     | "spinRate"
     | "spinSettings"
     | "spinFold"
-    | "sound"
     | "ok"
     | "back";
-  input: "music" | "fx" | "saveFile" | "talkSearch";
+  input: "sound" | "music" | "fx" | "saveFile" | "talkSearch";
   select: "autoPause" | "talkGroup";
   dialog: "panel";
 };

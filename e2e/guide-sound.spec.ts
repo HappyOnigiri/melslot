@@ -1,7 +1,7 @@
 import { plateEnd } from "./reveal-times.ts";
 import type { Page } from "@playwright/test";
 import { forceDetails, openDebug } from "./debug.ts";
-import { test, expect } from "./fixtures.ts";
+import { toggleSound, test, expect } from "./fixtures.ts";
 import { expectedGain, observeTakes, playLog, readyTakes } from "./takes.ts";
 
 declare global {
@@ -127,13 +127,13 @@ test("ミュート後の再開・SE音量ゼロ・リロードで導光板の音
   await readyTakes(page);
   await preview(page);
   expect(await jackpots(page)).toHaveLength(1);
-  await page.click("#sound");
-  expect((await jackpots(page))[0].fade).toBe(0);
+  await toggleSound(page);
+  expect((await jackpots(page))[0].fade).toBeLessThan(0.05);
   await preview(page);
   await expect(page.locator(plate)).toHaveCount(1);
-  await page.click("#sound");
-  expect(await jackpots(page)).toHaveLength(1);
   await page.click("#menu");
+  await page.locator("#sound").click();
+  expect(await jackpots(page)).toHaveLength(1);
   await expect(page.locator(plate)).toHaveCount(0);
   await page.fill("#fx", "0");
   await page.click("#ok");

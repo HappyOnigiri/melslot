@@ -119,7 +119,9 @@ test("本番は予備セーブを復元し、ローカルのセーブは読み�
   );
   await page.reload();
   await expect(page.locator("#coins")).toHaveText("243");
-  await expect(page.locator("#sound")).toHaveAttribute("aria-pressed", "false");
+  await page.click("#menu");
+  await expect(page.locator("#sound")).not.toBeChecked();
+  await page.click("#ok");
   await expect(page.locator("#warning")).toContainText("予備データ");
   await page.click("#lowerPanel");
   expect((await read(page)).s.spin).toMatchObject({

@@ -8,13 +8,10 @@ test("テスト中は新規タブとリロード先でも最終出力をミュ�
     await view.bringToFront();
     await view.goto("/");
     await view.reload();
-    await expect(view.locator("#sound")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
     // A newly created second tab can leave the first one in the background.
     // Give each document a trusted activation without a wager or a sound.
     await view.click("#menu");
+    await expect(view.locator("#sound")).toBeChecked();
     await expect(view.locator("#panel")).toBeVisible();
     const result = await view.evaluate(async () => {
       const audio = new AudioContext({ sampleRate: 44100 });
