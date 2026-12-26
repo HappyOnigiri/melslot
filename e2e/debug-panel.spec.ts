@@ -25,7 +25,7 @@ test("PCは右側に11タブを常設し、全フラグをタイルに並べる�
   expect(values.sort()).toEqual(Object.keys(flags).sort());
   const scenes = await page
     .locator('[data-draw^="scene:"]')
-    .evaluateAll((nodes) => nodes.map((el) => el.getAttribute("data-draw")));
+    .evaluateAll((nodes) => nodes.map((el) => el.getAttribute("data-draw")!));
   expect(scenes.sort()).toEqual(
     [...tiles.keys()].filter((key) => key.startsWith("scene:")).sort(),
   );
