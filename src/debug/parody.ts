@@ -12,7 +12,7 @@ export const choices = {
   shop: titles.shop + "（ポイント）",
   mai: titles.shop + "（枚数）",
 };
-function isChoice(key: string): key is keyof typeof choices {
+export function isChoice(key: string): key is keyof typeof choices {
   return Object.hasOwn(choices, key);
 }
 export function prepareParody(own: GameState, key: string) {

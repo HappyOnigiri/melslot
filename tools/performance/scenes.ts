@@ -7,7 +7,7 @@ import {
   type DebugPreferences,
 } from "../../src/debug/preferences.ts";
 import { prepareStage, type StageId } from "../../src/debug/stages.ts";
-import { choices, prepareParody } from "../../src/debug/parody.ts";
+import { choices, isChoice, prepareParody } from "../../src/debug/parody.ts";
 import { byPlace } from "../../src/engine/parody.ts";
 import { lengths } from "../../src/engine/parody-lengths.ts";
 import { progress, unlockGames } from "../../src/skills/progress.ts";
@@ -320,7 +320,8 @@ export const scenes: Scene[] = [
     seed: autoSpin,
     buttons: ["#spinRate", "#spinRun", "#spinRun"],
   },
-  ...(Object.keys(choices) as (keyof typeof choices)[])
+  ...Object.keys(choices)
+    .filter(isChoice)
     .filter((key) => key !== "rpg")
     .map(parody),
 ];
