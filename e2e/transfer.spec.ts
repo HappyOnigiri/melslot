@@ -34,6 +34,27 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
         text: info.textContent,
       });
       const states = [];
+      await select(async () => older);
+      const olderButton =
+        info.querySelector<HTMLButtonElement>("#confirmImport")!;
+      const original = Object.getOwnPropertyDescriptor(
+        Storage.prototype,
+        "setItem",
+      )!;
+      Storage.prototype.setItem = () => {
+        throw new DOMException("Storage full", "QuotaExceededError");
+      };
+      try {
+        const saving = olderButton.onclick!.call(
+          olderButton,
+          new PointerEvent("click"),
+        );
+        await select(async () => latest);
+        await saving;
+        states.push(read());
+      } finally {
+        Object.defineProperty(Storage.prototype, "setItem", original);
+      }
       for (const end of ["success", "failure", "cancel", "close"]) {
         let resolve!: (value: string) => void;
         let reject!: (error: Error) => void;
@@ -60,12 +81,12 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
     },
     { first, second },
   );
-  for (const result of results.slice(0, 2)) {
+  for (const result of results.slice(0, 3)) {
     expect(result.buttons).toBe(1);
     expect(result.text).toContain("512 枚");
   }
-  expect(results[2]).toEqual({ buttons: 0, text: "" });
   expect(results[3]).toEqual({ buttons: 0, text: "" });
+  expect(results[4]).toEqual({ buttons: 0, text: "" });
   await expect(page.locator("#coins")).toHaveText("500");
   await page.click("#data");
   await page.click("#transfer");

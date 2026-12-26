@@ -71,10 +71,10 @@ export function transferPanel(
       accept.id = "confirmImport";
       accept.textContent = "このデータで上書きする";
       accept.onclick = async () => {
-        if (!active()) return;
-        selection++;
+        if (!active() || accept.disabled) return;
         accept.disabled = true;
-        if (!(await confirm(next))) {
+        cancel.disabled = true;
+        if (!(await confirm(next)) && active()) {
           info.textContent =
             "保存領域を利用できないため、引き継げませんでした。";
         }
