@@ -62,13 +62,7 @@ export const substitutes: Substitute[] = [
   {
     scene: "daily",
     why: "通常時の小役。揃う絵柄と掛け合いの言葉だけが替わる",
-    keys: [
-      "flag:melon",
-      "flag:bell",
-      "flag:common",
-      "flag:chance",
-      "flag:miss",
-    ],
+    keys: ["flag:melon", "flag:bell", "flag:chance", "flag:miss"],
   },
   {
     scene: "gifts",

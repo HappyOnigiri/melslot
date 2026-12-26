@@ -7,7 +7,7 @@ import { nextReel } from "../src/stop-order.ts";
 import { play } from "../tools/performance/page.ts";
 import { dice } from "./support.ts";
 import { offerShrine } from "../src/engine/shrine.ts";
-import { unlockShop } from "../src/prizes/collection.ts";
+import { unlockMedals, unlockShop } from "../src/prizes/collection.ts";
 import { restoreGameState } from "../src/save-state.ts";
 import {
   judge,
@@ -53,6 +53,19 @@ await test("計測用のセーブを復元しても景品交換所の初回案�
     unlockShop(s);
     assert.equal(s.prizes?.tutorial, undefined, id);
   }
+});
+
+await test("景品交換所は計測中の第3停止で初めて開く", () => {
+  const { s, debug } = scenes.find(({ id }) => id === "prizes")!.seed();
+  const state = restoreGameState(s);
+  assert(startDebug(state, debug, () => 0.93));
+  for (const reel of [0, 1, 2]) {
+    assert.equal(unlockShop(state), false);
+    assert(stopDebug(state, debug, reel));
+  }
+  assert.equal(state.coins, unlockMedals);
+  assert(unlockShop(state));
+  assert.equal(state.prizes?.tutorial, "welcome");
 });
 
 await test("入力の印を付けた処理は、前の操作でなく今の操作の区間に入る", () => {

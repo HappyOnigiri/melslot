@@ -12,6 +12,8 @@ import { byPlace } from "../../src/engine/parody.ts";
 import { lengths } from "../../src/engine/parody-lengths.ts";
 import { progress, unlockGames } from "../../src/skills/progress.ts";
 import { initial, roles } from "../../src/engine/game.ts";
+import { wager } from "../../src/engine/medals.ts";
+import { unlockMedals } from "../../src/prizes/collection.ts";
 import type { Flag, GameState } from "../../src/engine/types.ts";
 import { enterBonus } from "../../e2e/bonus-entry.ts";
 
@@ -331,6 +333,26 @@ export const scenes: Scene[] = [
       '#skillFloor [data-id="waitCut"]',
       '#skillDetail [data-do="buy"]',
       "#skillShut",
+      "#ok",
+    ],
+  },
+  {
+    id: "prizes",
+    label: "景品交換所の開店とバッジの交換",
+    levers: 1,
+    seed: () =>
+      queue(
+        game({
+          coins: unlockMedals + wager - roles.bell[1],
+          prizes: undefined,
+        }),
+        "common",
+      ),
+    buttons: [
+      "#shopEnter",
+      '#catalog [data-item="nagi"]',
+      "#buy",
+      "#commit",
       "#ok",
     ],
   },
