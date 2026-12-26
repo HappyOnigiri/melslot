@@ -358,7 +358,7 @@ test("追加貸し出しを確認またはキャンセルしても実際の残�
   await forceNext(page, "judge");
   const before = await read(page);
   for (const button of ["#cancelCreditPreview", "#borrow"]) {
-    await openDebug(page, "run");
+    await openDebug(page, "films");
     await page.click("#previewCredit");
     await expect(page.locator("#panel")).toContainText(
       "安心めるちゃもクレジット",
@@ -384,7 +384,7 @@ test("擬似導光板は遊技記録に影響せず単独で一度だけ点灯�
   const before = await read(page);
   const plate = page.locator(".lcd > .light-guide");
   const preview = async () => {
-    await openDebug(page, "run");
+    await openDebug(page, "films");
     await page.click("#previewGuide");
     await expect(plate).toHaveCount(1);
   };

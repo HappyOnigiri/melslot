@@ -12,7 +12,7 @@ const files = distributionFiles("dist")
 const debugUI = new RegExp(
   [
     "debugPanel|debugToggle|autoLimit|autoPause|autoSpeed|reelWait|data-demo|data-preview|data-startup|オート開始|元に戻す|debugMain",
-    "data-draw=|data-edit=|data-visit=|data-talk|drawFields|queueFlag|undoReset|drawSummary|previewCredit|previewGuide|cancelCreditPreview",
+    "data-draw=|data-edit=|data-visit=|data-talk|drawFields|queueFlag|undoReset|drawSummary|previewCredit|previewShop|previewGuide|cancelCreditPreview",
   ].join("|"),
 );
 const publicTracks = new Set(

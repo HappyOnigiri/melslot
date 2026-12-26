@@ -4,7 +4,7 @@ import { productionSetting } from "../src/engine/rules.ts";
 import type { GameState } from "../src/engine/types.ts";
 import { prizes, type PrizeId } from "../src/prizes/catalog.ts";
 import { exchange, suggestedSlot } from "../src/prizes/collection.ts";
-import { forceNext } from "./debug.ts";
+import { forceNext, openDebug } from "./debug.ts";
 import { expect, test } from "./fixtures.ts";
 import { productionURL } from "./ports.ts";
 import { afterShopIntro, savedGame, seedSave } from "./save.ts";
@@ -245,8 +245,17 @@ test("フィナーレ中に2,000枚を超えても映像は中断せず、未完
     coins: 2008,
     prizes: { tutorial: "welcome" },
   });
+  await openDebug(page, "films");
+  await expect(page.locator("#previewShop")).toBeDisabled();
+  await expect(page.locator("#shopPreviewWait")).toBeVisible();
+  await expect(film).toBeVisible();
   await page.reload();
   await expect(page.locator("#shopIntro")).toBeVisible();
+  await page.click("#shopNext");
+  await page.click("#shopLater");
+  await openDebug(page, "films");
+  await expect(page.locator("#previewShop")).toBeEnabled();
+  await expect(page.locator("#shopPreviewWait")).toBeHidden();
 });
 
 test("最後の入荷後も交換所を閉じるまで新入荷を残し、8万枚のパネルで全18点がそろう", async ({
@@ -320,4 +329,68 @@ test("横向きのノッチとホームバーを避けて公式設定資料の�
       )
       .toBe(true);
   }
+});
+
+test("試写タブから交換所の解放を繰り返し、回転途中で景品を交換しても元の台に戻る", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, wallet(500), "/");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("1");
+  const before = await savedGame(page);
+  expect(before.spin?.stopped).toEqual([0]);
+  const intro = page.getByRole("dialog", { name: "景品交換所オープン！" });
+  for (const enter of [false, true]) {
+    await openDebug(page, "films");
+    await expect(page.locator("#debug-run")).not.toContainText(
+      "そのほかの試写",
+    );
+    const section = page
+      .locator("#debug-films section")
+      .filter({ hasText: "そのほかの試写" });
+    await expect(section.getByRole("button")).toHaveCount(5);
+    await section.getByRole("button", { name: "景品交換所の解放" }).click();
+    await expect(intro).toContainText("2,000枚達成");
+    await page.click("#shopNext");
+    await expect(intro).toContainText("景品を飾ろう");
+    if (enter) {
+      await page.click("#shopNext");
+      await expect(page.locator("#shopScreen .bar")).toContainText("試写中");
+      await expect(page.locator("#funds")).toHaveText("2,000");
+      await choose(page, "walk");
+      await page.click("#commit");
+      await expect(page.locator("#funds")).toHaveText("0");
+      await page.click("#ok");
+    } else await page.click("#shopLater");
+    await expect(page.locator("#panel")).toBeHidden();
+    await expect(page.locator("#shop")).toBeHidden();
+    await expect(page.locator("#coins")).toHaveText(String(before.coins));
+    expect(await savedGame(page)).toEqual(before);
+  }
+  for (const key of "23") await page.keyboard.press(key);
+  expect((await savedGame(page)).games).toBe(1);
+});
+
+test("解放済みでも試写は初期の品ぞろえで始まり、実際の景品と残高を保つ", async ({
+  page,
+}) => {
+  const s = wallet(2600);
+  s.prizes = afterShopIntro();
+  expect(exchange(s, "nagi", "badge")).toBe(true);
+  await open(page, s, "/");
+  const before = await savedGame(page);
+  await openDebug(page, "films");
+  await page.click("#previewShop");
+  await page.click("#shopNext");
+  await page.click("#shopNext");
+  await expect(page.locator("#funds")).toHaveText("2,000");
+  expect(await shelf(page)).toEqual(["nagi", "walk", "melPlush"]);
+  await page.click("#ok");
+  await page.click("#shop");
+  await expect(page.locator("#funds")).toHaveText("1,600");
+  expect(await shelf(page)).toEqual(["walk", "melPlush", "mel"]);
+  await page.click("#ok");
+  await expect(page.locator('#decorations [data-slot="badge"]')).toBeVisible();
+  expect(await savedGame(page)).toEqual(before);
 });

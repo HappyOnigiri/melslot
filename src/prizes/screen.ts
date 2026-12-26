@@ -32,15 +32,13 @@ interface Host {
   sync: () => boolean;
 }
 
-export function installShop(host: Host) {
-  $("shop").onclick = () => {
-    if (host.sync()) return;
-    const collection = host.state().prizes;
-    if (!collection || collection.tutorial) return;
-    host.show(layout());
-    const panel = $("panel");
-    if (panel.open && panel.dataset.page === "shop") openShop(host, panel);
-  };
+export function showShop(host: Host) {
+  if (host.sync()) return;
+  const collection = host.state().prizes;
+  if (!collection || collection.tutorial) return;
+  host.show(layout());
+  const panel = $("panel");
+  if (panel.open && panel.dataset.page === "shop") openShop(host, panel);
 }
 
 // Selection and the most recent arrival only live until the shop closes.

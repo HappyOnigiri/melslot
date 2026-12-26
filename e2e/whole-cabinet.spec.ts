@@ -6,7 +6,7 @@ test("デバッグメニューから筐体全体を表示し、そのまま遊�
   page,
 }, info) => {
   await page.goto("/");
-  await openDebug(page, "run");
+  await openDebug(page, "films");
   await page.click("#showWhole");
   const main = page.locator("main");
   const crest = page.locator(".housing .crest");

@@ -120,7 +120,17 @@ function filmPane() {
         .map(([seconds, title]) => filmTile(`data-startup="${seconds}"`, title))
         .join(""),
     ) +
-    "</section>"
+    "</section>" +
+    "<section><h3>そのほかの試写</h3>" +
+    tileGrid(
+      2,
+      filmTile('id="previewGuide"', "擬似導光板") +
+        filmTile('id="previewCredit"', "追加貸し出し") +
+        filmTile('id="previewShrine"', "めるちゃも神社") +
+        filmTile('id="previewShop"', "景品交換所の解放") +
+        filmTile('id="showWhole"', "筐体全体"),
+    ) +
+    '<p id="shopPreviewWait" hidden>景品交換所の試写は解放案内のあとにできます。</p></section>'
   );
 }
 function runPane() {
@@ -162,16 +172,7 @@ function runPane() {
     '<button type="button" class="debug-key debug-wide" id="resetState" aria-describedby="resetStateNote">通常時0Gにリセット</button>' +
     '<p id="resetStateNote">累計・メダル・履歴を残し、ボーナスと予約を解除。</p></section>' +
     '<div class="debug-data"><button type="button" class="debug-key" id="addGames">総回転数を追加</button>' +
-    '<button type="button" class="debug-key" id="resetData">データの完全リセット</button></div>' +
-    "<section><h3>そのほかの試写</h3>" +
-    tileGrid(
-      2,
-      filmTile('id="previewGuide"', "擬似導光板") +
-        filmTile('id="previewCredit"', "追加貸し出し") +
-        filmTile('id="previewShrine"', "めるちゃも神社") +
-        filmTile('id="showWhole"', "筐体全体"),
-    ) +
-    "</section>"
+    '<button type="button" class="debug-key" id="resetData">データの完全リセット</button></div>'
   );
 }
 

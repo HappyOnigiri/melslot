@@ -4,7 +4,7 @@ import { prepareParody } from "./parody.ts";
 import { beforeSettlement, holdScene } from "../scene-view.ts";
 import { settings } from "../engine/settings.ts";
 import { $, element } from "../dom.ts";
-import type { Action, Dialog } from "../dom.ts";
+import type { Action } from "../dom.ts";
 import type { GameState } from "../engine/types.ts";
 import { defaultSetting } from "../engine/rules.ts";
 import { initial, borrow, broke, maxBet } from "../engine/game.ts";
@@ -53,6 +53,7 @@ import type { DebugPreferences } from "./preferences.ts";
 import { keepScreen, setupScreen } from "./screen.ts";
 import { keepSelection } from "./selection.ts";
 import { replayStartup } from "./startup.ts";
+import { previewShop, refreshShopPreview, type PreviewDialog } from "./shop.ts";
 import { showShrine } from "../shrine.ts";
 import { setupWait } from "./wait.ts";
 import { wholeCabinet } from "./whole.ts";
@@ -60,7 +61,7 @@ import styles from "./menu.css?inline";
 
 interface Cabinet {
   state: () => GameState;
-  dialog: Dialog;
+  dialog: PreviewDialog;
   save: Action;
   replaceState: (state: GameState) => void;
   changeScreen: (state: GameState, jump?: boolean) => void;
@@ -369,6 +370,7 @@ export function setupDebug(host: Cabinet) {
   };
   const toggleWhole = wholeCabinet();
   $("showWhole").onclick = () => {
+    leavePreview();
     toggleWhole();
     toCabinet();
   };
@@ -379,7 +381,14 @@ export function setupDebug(host: Cabinet) {
     toCabinet();
     showShrine();
   };
+  $("previewShop").onclick = () => {
+    auto.stop("プレビューで停止");
+    endPreview();
+    toCabinet();
+    previewShop(host.dialog);
+  };
   $("previewCredit").onclick = () => {
+    leavePreview();
     const sample = initial();
     sample.coins = 0;
     sample.loan = host.state().loan;
@@ -517,6 +526,7 @@ export function setupDebug(host: Cabinet) {
     $("debug-parody").inert = pace.reveal;
     const s = host.state();
     refreshSkills();
+    refreshShopPreview(s);
     syncChoice(setting, s.setting);
     displayDraw(s, preview?.title);
     displayPlaces();

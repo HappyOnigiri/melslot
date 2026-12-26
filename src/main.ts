@@ -1,6 +1,6 @@
 import { skillWait, randomSeat, progress } from "./skills/progress.ts";
 import { installSkills, showSkillKey } from "./skills/screen.ts";
-import { installShop } from "./prizes/screen.ts";
+import { showShop } from "./prizes/screen.ts";
 import { unlockShop } from "./prizes/collection.ts";
 import { introduceShop } from "./prizes/introduction.ts";
 import { showDecorations } from "./prizes/art.ts";
@@ -139,7 +139,7 @@ let s = initial({ place: "night", remaining: 40, pending: false }),
 const debug = SLOT_LOCAL_DEBUG
   ? setupDebug({
       state: () => s,
-      dialog: (title, html) => dialog(title, html),
+      dialog: (title, html, page) => dialog(title, html, page),
       save,
       replaceState,
       changeScreen: (state, jump) => changeScreen(state, save, jump),
@@ -367,11 +367,11 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   // Other films own the speakers, but the finale shares them with its reels.
   if ($("panel").open || document.hidden || (showing() && !rollingFinale()))
     stopCabinetSamples();
-  if (cancelRevival) {
-    updateControls();
+  if (cancelRevival || reveal.darkening) {
+    debug?.refresh({ reveal: true });
+    if (cancelRevival) updateControls();
     return;
   }
-  if (reveal.darkening) return;
   if (
     renderPlayScreen(s, {
       auto: automatic(),
@@ -827,12 +827,13 @@ installSkills({
   change: (state) => changeScreen(state),
   sync: () => syncOtherTab(true),
 });
-installShop({
-  state: () => s,
-  show: (html) => dialog("景品交換所", html, "shop"),
-  save,
-  sync: () => syncOtherTab(true),
-});
+$("shop").onclick = () =>
+  showShop({
+    state: () => s,
+    show: (html) => dialog("景品交換所", html, "shop"),
+    save,
+    sync: () => syncOtherTab(true),
+  });
 function showCredit(state: typeof s, confirm: () => void) {
   showLoan(dialog, state, confirm);
 }

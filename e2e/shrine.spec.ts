@@ -76,7 +76,7 @@ test("100Gの第3停止で一度だけ参拝し、両画面を復元。次のレ
   });
 });
 
-test("台の試写は回転途中でも繰り返せ、保存中の遊技は変えない", async ({
+test("めるちゃも神社の試写は回転途中でも繰り返せ、保存中の遊技は変えない", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -86,7 +86,7 @@ test("台の試写は回転途中でも繰り返せ、保存中の遊技は変�
   const before = await savedGame(page);
   expect(before.spin?.stopped).toEqual([0]);
   for (let i = 0; i < 2; i++) {
-    await openDebug(page, "run");
+    await openDebug(page, "films");
     await page.click("#previewShrine");
     await page.click("#shrine-pray");
     await page.click("#shrine-back");

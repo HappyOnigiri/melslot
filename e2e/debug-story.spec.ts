@@ -292,9 +292,11 @@ for (const [initialMove, total] of [
       await page.clock.pauseAt(now + 60000);
       await pull();
       await expect(page.locator(".st-revival")).toBeVisible();
+      await expect(page.locator("#debug-films")).toHaveAttribute("inert");
       await stop(page, "1");
       await page.clock.runFor(1200);
       await expect(page.locator(".st-revival")).toHaveCount(0);
+      await expect(page.locator("#debug-films")).not.toHaveAttribute("inert");
       await expect(page.locator("#stStory[data-pursuit] > b")).toBeEmpty();
       await page.clock.runFor(480);
       await expect(page.locator("#stStory .st-last-cut")).toHaveCount(0);

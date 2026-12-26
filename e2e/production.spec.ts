@@ -25,7 +25,8 @@ test("本番は台だけを中央に表示し、URLやメニューからデバ�
   const missing = page.locator(
     "#debugPanel,#debugToggle,#queued,#auto,#autoSpeedStep,#setting,#autoSpeed,#autoLimit,#autoPause,#reelWait,#keepAwake," +
       "#addGames,#resetData,#unlockSkills,#resetSkills,[data-demo],[data-preview],[data-startup],[data-setting]," +
-      "[data-draw],[data-edit],[data-visit],[data-talk],#drawFields,#queueFlag,#undoReset,#drawSummary,#previewCredit,#previewGuide,#cancelCreditPreview",
+      "[data-draw],[data-edit],[data-visit],[data-talk],#drawFields,#queueFlag,#undoReset,#drawSummary," +
+      "#previewCredit,#previewShop,#previewGuide,#cancelCreditPreview",
   );
   await expect(missing).toHaveCount(0);
   const cabinet = await page.locator("main").boundingBox();

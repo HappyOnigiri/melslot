@@ -11,6 +11,7 @@ export function introduceShop(
   dialog: Dialog,
   save: Action,
   sync: () => boolean,
+  enter: Action = () => $("shop").click(),
 ) {
   const collection = s.prizes;
   const panel = $("panel");
@@ -39,6 +40,7 @@ export function introduceShop(
     </div>
   </div>`,
   );
+  if (!panel.open) return;
   function display() {
     const first = collection?.tutorial === "welcome";
     $("greeting").innerHTML = first
@@ -66,7 +68,7 @@ export function introduceShop(
     if (sync() || !collection?.tutorial) return;
     delete collection.tutorial;
     save();
-    if (open) openFromIntro("shop");
+    if (open) openFromIntro(enter);
     else panel.close();
   }
   $("shopLater").onclick = () => finish(false);

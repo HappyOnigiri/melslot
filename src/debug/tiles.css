@@ -251,12 +251,12 @@
 #debug-films .tile {
   --height: clamp(44px, 10cqh - 40px, 54px);
 }
+#previewShop:disabled {
+  opacity: 0.55;
+}
 #debug-films .tile-grid[style*="4"] .tile-main {
   font-size: 10px;
   padding-inline: 2px;
-}
-#debug-run .tile {
-  --height: 42px;
 }
 @media (hover: hover) {
   .tile:hover:not(:has([aria-pressed="true"])) {

@@ -41,6 +41,6 @@ export function introduceSkills(
   </div>`,
   );
   $("skillLater").onclick = () => $("panel").close();
-  $("skillOpen").onclick = () => openFromIntro("skills");
+  $("skillOpen").onclick = () => openFromIntro(() => $("skills").click());
   $("skillOpen").focus({ preventScroll: true });
 }

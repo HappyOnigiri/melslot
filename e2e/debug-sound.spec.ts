@@ -415,7 +415,7 @@ test("終映で開演音を切り、貸し出しプレビューへの切替で�
   await preview(page, "live");
   await expect.poll(() => keys(page)).toEqual(["stEntry", "stEntry"]);
   await expect(page.locator(movie)).toHaveJSProperty("playbackRate", 1);
-  await openDebug(page, "run");
+  await openDebug(page, "films");
   await page.click("#previewCredit");
   await expect(page.locator("#creditPreviewNote")).toBeVisible();
   await expect(page.locator(movie)).toBeHidden();
