@@ -27,8 +27,10 @@ export function transferPanel(
       '<p class="hint">データは端末内で処理されます。引き継ぎ後は回転予約が解除されます。</p>',
     { id: "transferBack", action: back },
   );
-  const file = $("saveFile"),
+  const panel = $("panel"),
+    file = $("saveFile"),
     info = $("importInfo");
+  let selection = 0;
   $("exportSave").onclick = () => {
     const data = writeTransfer(old);
     const path = URL.createObjectURL(
@@ -51,12 +53,16 @@ export function transferPanel(
   file.onchange = async () => {
     const input = file.files?.[0];
     if (!input) return;
+    const request = ++selection;
+    const active = () =>
+      request === selection && panel.open && info.isConnected;
     file.value = "";
     info.replaceChildren();
     try {
       if (input.size > 524544) throw Error("too large");
-      const next = readTransfer(await input.text());
-      if (!info.isConnected) return;
+      const text = await input.text();
+      if (!active()) return;
+      const next = readTransfer(text);
       const p = document.createElement("p");
       p.textContent =
         "読込先　" + summary(next.s) + "。今のデータを上書きします。";
@@ -65,6 +71,8 @@ export function transferPanel(
       accept.id = "confirmImport";
       accept.textContent = "このデータで上書きする";
       accept.onclick = () => {
+        if (!active()) return;
+        selection++;
         if (!confirm(next)) {
           info.textContent =
             "保存領域を利用できないため、引き継げませんでした。";
@@ -74,12 +82,15 @@ export function transferPanel(
       cancel.id = "cancelImport";
       cancel.textContent = "やめる";
       cancel.onclick = () => {
+        if (!active()) return;
+        selection++;
         info.replaceChildren();
         $("importSave").focus();
       };
       info.append(p, accept, cancel);
       cancel.focus();
     } catch {
+      if (!active()) return;
       info.textContent =
         "ファイルを読み込めません。旧形式・改ざん・破損の可能性があります。「" +
         machineTitle +

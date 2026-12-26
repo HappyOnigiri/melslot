@@ -8,6 +8,66 @@ import {
 } from "./save.ts";
 import { openDebug } from "./debug.ts";
 import { productionURL } from "./ports.ts";
+import { key as primaryKey } from "../src/storage.ts";
+
+test("スキルの購入・台移動・使用で保存失敗を知らせ、次の保存成功で解除する", async ({
+  page,
+}) => {
+  const s = initial();
+  s.games = 900;
+  s.coins = 3500;
+  s.totalOut = 3000;
+  s.prizes = afterShopIntro();
+  s.skills = afterSkillIntro();
+  s.skills.levels.moveSeat = 1;
+  await seedSave(page, { s, sound: false }, 0.98);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(productionURL);
+  await page.click("#skills");
+  await page.evaluate((key) => {
+    const original = Object.getOwnPropertyDescriptor(
+      Storage.prototype,
+      "setItem",
+    )!;
+    const write = Storage.prototype.setItem.bind(localStorage);
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key)
+        throw new DOMException("Storage full", "QuotaExceededError");
+      write(name, value);
+    };
+    document.addEventListener("restoreWrite", () => {
+      Object.defineProperty(Storage.prototype, "setItem", original);
+    });
+  }, primaryKey);
+  const warning = page.locator("#skillWarning");
+  await page.click('[data-id="flagBell"]');
+  await page.click('[data-do="buy"]');
+  await expect(warning).toBeInViewport();
+  await expect(page.locator("#skillCoins")).toHaveText("1,700");
+  await expect(page.locator('[data-do="buy"]')).toHaveCount(0);
+  await page.click('[data-id="moveSeat"]');
+  await page.click('[data-do="move"]');
+  await expect(warning).toBeVisible();
+  await page.click('[data-id="flagBell"]');
+  await page.click('[data-do="use"]');
+  await expect(page.locator("#warning")).toHaveAttribute("hidden", "", {
+    timeout: 8000,
+  });
+  await expect(warning).toBeVisible();
+  expect((await savedGame(page)).coins).toBe(3500);
+  await page.evaluate(() => document.dispatchEvent(new Event("restoreWrite")));
+  await page.click('[data-id="waitCut"]');
+  await page.click('[data-do="buy"]');
+  await expect(warning).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#coins")).toHaveText("1700");
+  expect((await savedGame(page)).skills).toMatchObject({
+    levels: { flagBell: 1, moveSeat: 1, waitCut: 1 },
+    spent: 1800,
+    seatFrom: 900,
+    flag: "flagBell",
+  });
+});
 
 test("200Gでスキルを解放し、購入とフラグを本番セーブに記録する", async ({
   page,

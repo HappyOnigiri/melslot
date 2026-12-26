@@ -55,6 +55,17 @@
   --quiet: #596074;
   --stock: #e9e1d4;
 
+  .bar:has(#skillWarning:not([hidden])) {
+    padding-bottom: 15px;
+  }
+  #skillWarning {
+    position: absolute;
+    inset: auto 44px 2px 0;
+    text-align: center;
+    color: #ffdb8c;
+    font-size: clamp(10px, 3.2cqw, 13px);
+    font-weight: 750;
+  }
   .bar h2 {
     padding: 0;
   }
@@ -80,6 +91,7 @@
     outline-color: #166898;
   }
   .bar {
+    position: relative;
     display: flex;
     align-items: center;
     padding: 0 48px 0 14px;

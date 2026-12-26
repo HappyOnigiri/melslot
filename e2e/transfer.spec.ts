@@ -1,7 +1,77 @@
-import { openRecord } from "../src/save-codec.ts";
+import { openRecord, sealRecord } from "../src/save-codec.ts";
+import { initial } from "../src/engine/game.ts";
 import { forceNext } from "./debug.ts";
 import { test, expect } from "./fixtures.ts";
 import fs from "node:fs/promises";
+
+test("引き継ぎは最新の選択だけを表示し、取消・閉じる操作の後は復活しない", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.click("#data");
+  await page.click("#transfer");
+  const s = initial();
+  const transfer = () =>
+    sealRecord(JSON.stringify({ s, sound: false }), "transfer", true);
+  const first = transfer();
+  s.coins += 12;
+  s.totalOut += 12;
+  const second = transfer();
+  const results = await page.evaluate(
+    async ({ first: older, second: latest }) => {
+      const input = document.querySelector<HTMLInputElement>("#saveFile")!;
+      const info = document.querySelector<HTMLElement>("#importInfo")!;
+      const select = (text: () => Promise<string>) => {
+        const file = new File([], "save.melslot");
+        file.text = text;
+        const data = new DataTransfer();
+        data.items.add(file);
+        input.files = data.files;
+        return input.onchange!.call(input, new Event("change"));
+      };
+      const read = () => ({
+        buttons: info.querySelectorAll("#confirmImport").length,
+        text: info.textContent,
+      });
+      const states = [];
+      for (const end of ["success", "failure", "cancel", "close"]) {
+        const deferred = Promise.withResolvers<string>();
+        const pending = select(() => deferred.promise);
+        if (end !== "close") await select(async () => latest);
+        if (end === "cancel") {
+          const accept =
+            info.querySelector<HTMLButtonElement>("#confirmImport")!;
+          info.querySelector<HTMLButtonElement>("#cancelImport")!.click();
+          accept.click();
+        }
+        if (end === "close")
+          document.querySelector<HTMLDialogElement>("#panel")!.close();
+        if (end === "failure") deferred.reject(new Error("read failed"));
+        else deferred.resolve(older);
+        await pending;
+        states.push(read());
+      }
+      return states;
+    },
+    { first, second },
+  );
+  for (const result of results.slice(0, 2)) {
+    expect(result.buttons).toBe(1);
+    expect(result.text).toContain("512 枚");
+  }
+  expect(results[2]).toEqual({ buttons: 0, text: "" });
+  expect(results[3]).toEqual({ buttons: 0, text: "" });
+  await expect(page.locator("#coins")).toHaveText("500");
+  await page.click("#data");
+  await page.click("#transfer");
+  await page.setInputFiles("#saveFile", {
+    name: "save.melslot",
+    mimeType: "application/json",
+    buffer: Buffer.from(second),
+  });
+  await page.click("#confirmImport");
+  await expect(page.locator("#coins")).toHaveText("512");
+});
 test("途中データを書き出し、読込取消後も元の記録を保持、確認後に復元", async ({
   page,
 }, testInfo) => {

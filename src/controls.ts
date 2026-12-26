@@ -80,20 +80,20 @@ export function feedback(s: GameState, mode: "stop" | "lever" | "bet" | "win") {
 }
 
 // Use pointer capture for a lever pull even when the finger leaves the key.
-// The same gesture can dispatch a click after pointerup. Suppress only that
-// click so it cannot also stop the first reel.
+// A pull or a press during the wait must not stop a reel on release.
 export function bindCabinetControl(button: HTMLButtonElement, play: Action) {
   const canPull = () =>
     ["start", "replay", "open", "judge"].includes(button.dataset.action ?? "");
   let press: { id: number; y: number } | null = null,
-    dragged = false;
+    suppressedPointer: number | null = null;
   const reset = () => {
     press = null;
     button.style.removeProperty("--throw");
   };
   button.onpointerdown = (event) => {
     if (!event.isPrimary || event.button !== 0) return;
-    dragged = false;
+    suppressedPointer =
+      button.dataset.action === "wait" ? event.pointerId : null;
     if (!canPull()) return;
     press = { id: event.pointerId, y: event.clientY };
     button.setPointerCapture(event.pointerId);
@@ -105,15 +105,25 @@ export function bindCabinetControl(button: HTMLButtonElement, play: Action) {
   };
   button.onpointerup = (event) => {
     if (press?.id !== event.pointerId) return;
-    dragged = event.clientY - press.y >= 20;
+    const dragged = event.clientY - press.y >= 20;
     reset();
-    if (dragged && canPull()) play();
+    if (!dragged) return;
+    suppressedPointer = event.pointerId;
+    if (canPull()) play();
   };
-  button.onpointercancel = reset;
+  button.onpointercancel = (event) => {
+    if (!event.isPrimary) return;
+    suppressedPointer = null;
+    reset();
+  };
   button.onlostpointercapture = reset;
   button.onclick = (event) => {
-    if (event.detail && dragged) {
-      dragged = false;
+    if (
+      event.detail &&
+      suppressedPointer !== null &&
+      (!("pointerId" in event) || event.pointerId === suppressedPointer)
+    ) {
+      suppressedPointer = null;
       return;
     }
     play();

@@ -20,7 +20,7 @@ interface Host {
   state: () => GameState;
   show: (html: string) => void;
   change: (s: GameState) => void;
-  save: () => void;
+  save: () => boolean;
   sync: () => boolean;
 }
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
@@ -32,6 +32,7 @@ const markup = () => `<section id="skillScreen" aria-label="スキルツリー">
     </svg>
     <h2>スキル</h2><small id="skillTally" aria-label="入手した数"></small>
     <p class="purse">所持メダル<b id="skillCoins"></b>枚</p>
+    <span id="skillWarning" role="alert" hidden>保存できません。変更はこの画面でのみ有効です。</span>
   </div>
   <div class="tree" id="skillTree"><div class="floor" id="skillFloor"></div></div>
   <section class="sheet" id="skillSheet" aria-labelledby="sheet-title" inert>
@@ -61,9 +62,12 @@ export function installSkills(host: Host) {
     host.show(markup());
     const panel = $("panel");
     if (!panel.open || panel.dataset.page !== "skills") return;
+    const save = () => {
+      $("skillWarning").hidden = host.save();
+    };
     if (markSkillsSeen(host.state())) {
       showSkillKey(host.state());
-      host.save();
+      save();
     }
     const tree = $("skillTree"),
       floor = $("skillFloor"),
@@ -138,7 +142,7 @@ export function installSkills(host: Host) {
       )
         return;
       s.skills.destination = place;
-      host.save();
+      save();
       draw();
       $("stageDestination").focus({ preventScroll: true });
     };
@@ -168,7 +172,7 @@ export function installSkills(host: Host) {
       else if (action === "toggle") toggle(s, open);
       else if (action === "use") useFlag(s, open);
       else return;
-      host.save();
+      save();
       select(open, action === "buy" ? open : null);
     };
     $("skillShut").onclick = () => select(null);

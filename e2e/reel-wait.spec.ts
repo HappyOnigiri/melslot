@@ -60,6 +60,46 @@ const starts = async (page: Page) =>
 const takes = async (page: Page, cue: Cue) =>
   (await playLog(page)).filter(({ key }) => key === cue);
 
+test.describe("ウェイトをまたぐ操作", () => {
+  test.use({ hasTouch: true });
+  for (const id of ["lowerPanel", "lever"]) {
+    test(
+      "ウェイト中の押下を始動後に離しても停止しない " + id,
+      async ({ page }) => {
+        await setup(page, reelWait);
+        await pull(page);
+        await stopAll(page);
+        await pull(page);
+        const button = page.locator("#" + id);
+        await expect(button).toHaveAttribute("data-action", "wait");
+        const box = await button.boundingBox();
+        await page.mouse.move(
+          box!.x + box!.width / 2,
+          box!.y + box!.height / 2,
+        );
+        await page.mouse.down();
+        await page.clock.runFor(reelWait);
+        await expect(button).toHaveAttribute("data-action", "stop");
+        await page.mouse.up();
+        expect((await savedGame(page)).spin?.stopped).toEqual([]);
+        await button.click();
+        await expect(free(page)).toHaveCount(2);
+        await pull(page);
+        await expect(free(page)).toHaveCount(1);
+        await pull(page);
+        await pull(page);
+        await expect(button).toHaveAttribute("data-action", "wait");
+        const pointer = { isPrimary: true, pointerId: 1, button: 0 };
+        await button.dispatchEvent("pointerdown", pointer);
+        await button.dispatchEvent("pointercancel", pointer);
+        await page.clock.runFor(reelWait);
+        await button.tap();
+        await expect(free(page)).toHaveCount(2);
+      },
+    );
+  }
+});
+
 test("レバーは1回で受け付けて抽選し、前の回転開始から4.1秒でリールが回る", async ({
   page,
 }) => {
