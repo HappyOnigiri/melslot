@@ -187,7 +187,7 @@ export const tabs = [
   ["bonus", "ボーナス", page("bonus")],
   ["gain", "上乗せ", stagePanes],
   ["films", "試写", filmPane],
-  ["parody", "パロディ", parodyPane],
+  ["parody", "プレミア", parodyPane],
   ["run", "台", runPane],
 ] as const;
 export type TabId = (typeof tabs)[number][0];
