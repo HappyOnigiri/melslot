@@ -2,6 +2,7 @@ import { $, element } from "../dom.ts";
 import type { GameState } from "../engine/types.ts";
 import { illustration, product } from "./art.ts";
 import {
+  isFigureOrPlush,
   isReadable,
   prizes,
   prizeById,
@@ -12,6 +13,7 @@ import {
   decorate,
   exchange,
   placed,
+  positions,
   slots,
   stock,
   type Slot,
@@ -284,7 +286,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
     const commit = element(HTMLButtonElement, "#commit");
     function destination() {
       if (!wear?.checked) return undefined;
-      if (!choices) return "panel";
+      if (!choices) return positions[item.kind][0];
       const radio = choices.querySelector<HTMLInputElement>("input:checked");
       return slots.find((slot) => slot === radio?.value);
     }
@@ -299,7 +301,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
             ? "交換して読む"
             : !slot
               ? "交換する"
-              : item.kind === "plush"
+              : isFigureOrPlush(item)
                 ? "交換して飾る"
                 : "交換して装着";
     }
@@ -327,7 +329,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
       entry.focus({ preventScroll: true });
       const verb = !slot
         ? "持ちものに追加しました"
-        : item.kind === "plush"
+        : isFigureOrPlush(item)
           ? side[slot] + "に飾りました"
           : "交換して装着しました";
       announce(`「${item.name}」を${verb}`);
@@ -345,7 +347,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
     draw();
     select(item);
     element(`[data-slot="${slot}"]`, sheet).focus({ preventScroll: true });
-    const doll = item.kind === "plush";
+    const doll = isFigureOrPlush(item);
     const verb =
       from === slot
         ? doll

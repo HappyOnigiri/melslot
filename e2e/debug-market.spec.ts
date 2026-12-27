@@ -49,7 +49,7 @@ test("入荷の1点前から実際の購入と店主の案内、全取得、リ�
   await page.click("#ok");
   await openDebug(page, "market");
   await page.click("#stock-all");
-  await expect(page.locator("#catalog [data-item]")).toHaveCount(35);
+  await expect(page.locator("#catalog [data-item]")).toHaveCount(36);
   expect((await savedGame(page)).album?.unlocked).toEqual(
     expect.arrayContaining([18, 46]),
   );
@@ -57,14 +57,14 @@ test("入荷の1点前から実際の購入と店主の案内、全取得、リ�
   await openDebug(page, "market");
   await page.click("#stock-reset");
   await page.click("#keepStock");
-  await expect(page.locator("#stockCount")).toHaveText("取得済み 35／35");
+  await expect(page.locator("#stockCount")).toHaveText("取得済み 36／36");
   await page.click("#stock-reset");
   await page.click("#applyStock");
   await expect(page.locator("[data-item=nagi]")).toBeVisible();
   await page.click("#ok");
   await page.reload();
   await openDebug(page, "market");
-  await expect(page.locator("#stockCount")).toHaveText("取得済み 0／35");
+  await expect(page.locator("#stockCount")).toHaveText("取得済み 0／36");
   expect((await savedGame(page)).casino).toBeUndefined();
   await page.click("#stock-ready");
   await expect(page.locator("[data-item=ticket]")).toBeVisible();

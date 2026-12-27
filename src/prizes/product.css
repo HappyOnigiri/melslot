@@ -56,6 +56,11 @@
     position: absolute;
     inset: 0;
   }
+  .figure-art {
+    width: 92%;
+    height: 92%;
+    object-fit: contain;
+  }
   .envelope-art {
     width: min(100cqw, 136cqh);
     filter: drop-shadow(0 4px 4px #45332626);

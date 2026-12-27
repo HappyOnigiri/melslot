@@ -92,3 +92,18 @@
   width: 10.4cqw;
   top: 1.4cqw;
 }
+
+#frontDecoration {
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+#frontDecoration img {
+  position: absolute;
+  height: 103%;
+  width: auto;
+  bottom: -4%;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0.8cqw 1.2cqw #12112388);
+}

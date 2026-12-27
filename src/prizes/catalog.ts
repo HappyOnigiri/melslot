@@ -302,6 +302,14 @@ export const prizes = [
     tint: "sun",
     desc: "ツインテールから靴底まで金色に輝く、めるちゃもの笑顔の記念像。",
   },
+  {
+    id: "rainbowDuo",
+    kind: "figure",
+    name: "レインボーめる＆ナギ像",
+    cost: 10000000,
+    tint: "violet",
+    desc: "ナギに肩車された、めるが両手を振っています。足元には虹色に輝く台座。",
+  },
 ] as const;
 
 export type Prize = (typeof prizes)[number];
@@ -309,6 +317,10 @@ export type PrizeId = Prize["id"];
 export type Kind = Prize["kind"];
 
 export type Readable = Extract<Prize, { kind: "book" | "photo" }>;
+
+export function isFigureOrPlush(item: Prize) {
+  return item.kind === "figure" || item.kind === "plush";
+}
 
 export function isReadable(item: Prize): item is Readable {
   return item.kind === "book" || item.kind === "photo";

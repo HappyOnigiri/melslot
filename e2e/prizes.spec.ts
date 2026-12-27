@@ -262,10 +262,10 @@ test("フィナーレ中に1,000枚を超えても映像は中断せず、未完
   await expect(page.locator("#shopPreviewWait")).toBeHidden();
 });
 
-test("最後の入荷後も交換所を閉じるまで新入荷を残し、金のめるちゃも像で全35点がそろう。再読もできる", async ({
+test("最後の入荷後も交換所を閉じるまで新入荷を残し、レインボーめる＆ナギ像で全36点がそろう。再読もできる", async ({
   page,
 }) => {
-  const s = wallet(5313650);
+  const s = wallet(15313650);
   s.prizes = afterShopIntro();
   for (const p of prizes.slice(0, 27)) expect(exchange(s, p.id)).toBe(true);
   await open(page, s);
@@ -318,11 +318,23 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、金�
     if (id === "nagiStatue") await page.click("input[value=plushRight]");
     await page.click("#commit");
   }
+  await choose(page, "rainbowDuo");
+  await expect(page.locator("#prizePopup .price")).toContainText("10,000,000");
+  await page.click("#commit");
   await expect(page.locator("#catalog")).toContainText(
     "すべての景品がそろいました",
   );
   await expect(page.locator("#funds")).toHaveText("14,500");
   await page.reload();
+  await expect(page.locator("#frontDecoration img")).toHaveJSProperty(
+    "naturalWidth",
+    675,
+  );
+  await page.click("#lowerPanel");
+  await expect(page.locator(".spinning")).toHaveCount(3);
+  for (const stop of await page.locator(".stops button").all())
+    await stop.click();
+  await expect(page.locator(".spinning")).toHaveCount(0);
   for (const id of ["nagiStatue", "melStatue"]) {
     await expect(
       page.locator(`#decorations [data-placed=${id}] img`),
@@ -330,7 +342,11 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、金�
   }
   await page.click("#shop");
   await page.click("#inventory");
-  await expect(page.locator("#catalog button")).toHaveCount(35);
+  await expect(page.locator("#catalog button")).toHaveCount(36);
+  await page.click("[data-item=rainbowDuo]");
+  await page.click("#prizeDetail [data-slot=front]");
+  await expect(page.locator("#frontDecoration img")).toHaveCount(0);
+  await page.click("#dismiss");
   await page.setViewportSize({ width: 320, height: 568 });
   await page.click("[data-item=strategy]");
   const book = page.locator("#prizePopup article");

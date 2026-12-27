@@ -57,9 +57,9 @@ await test("所持1,000枚以上で一度だけ解放し、案内の途中でも
   assert.equal(restored.prizes?.tutorial, undefined);
 });
 
-await test("35点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
-  const s = openShop(5313650);
-  assert.equal(prizes.length, 35);
+await test("36点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
+  const s = openShop(15313650);
+  assert.equal(prizes.length, 36);
   assert.equal(new Set(prizes.map((p) => p.id)).size, prizes.length);
   assert.deepEqual(lineup(s), ["nagi", "walk", "melPlush"]);
   assert.deepEqual(
@@ -85,8 +85,9 @@ await test("35点は価格が異なる昇順で同ジャンルの3連続なし�
     assert(exchange(s, item.id, suggestedSlot(s.prizes!.equipped, item)));
   }
   assert.equal(s.coins, 14500);
-  assert.equal(s.prizes?.spent, 5299150);
-  assert.equal(prizes.at(-1)?.cost, 3000000);
+  assert.equal(s.prizes?.spent, 15299150);
+  assert.equal(prizes.at(-1)?.cost, 10000000);
+  assert.equal(s.prizes?.equipped.front, "rainbowDuo");
   assert.equal(s.prizes?.paid.nagiStatue, 1000000);
   assert.equal(s.prizes?.equipped.plush, "melStatue");
   assert.equal(s.prizes?.equipped.plushRight, "nagiStatue");
@@ -240,7 +241,7 @@ await test("先頭31点の所持者は1枚不足なら交換できず、借入�
 });
 
 await test("従来の全景品を所持していても写真は順不同で交換でき、筐体には装着できない", () => {
-  const s = openShop(5299150);
+  const s = openShop(15299150);
   for (const item of prizes)
     if (item.kind !== "photo") assert(exchange(s, item.id));
   const restored = transfer(s);

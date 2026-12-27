@@ -9,6 +9,7 @@ import {
 
 export const positions = {
   panel: ["panel"],
+  figure: ["front"],
   badge: ["badge", "badgeRight"],
   plush: ["plush", "plushRight"],
   book: [],

@@ -39,7 +39,10 @@ let displayed: Display | undefined;
 export function showDecorations(equipped?: Display) {
   if (equipped === displayed) return;
   displayed = equipped;
+  const figure = prizeById(equipped?.front);
+  $("frontDecoration").innerHTML = figure ? illustration(figure) : "";
   $("decorations").innerHTML = slots
+    .filter((slot) => slot !== "front")
     .map((slot) => {
       const item = prizeById(equipped?.[slot]);
       return item

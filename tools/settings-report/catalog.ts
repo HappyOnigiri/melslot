@@ -22,6 +22,7 @@ export const shop: Table[] = [
       {
         panel: "パネル",
         badge: "缶バッジ",
+        figure: "フィギュア",
         plush: "ぬいぐるみ",
         ticket: "チケット",
         book: "冊子",

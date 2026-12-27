@@ -1,6 +1,11 @@
 import { asset } from "../files.ts";
 import { product } from "./art.ts";
-import { isReadable, prizeById, type Prize } from "./catalog.ts";
+import {
+  isFigureOrPlush,
+  isReadable,
+  prizeById,
+  type Prize,
+} from "./catalog.ts";
 import {
   placed,
   positions,
@@ -14,6 +19,7 @@ export const number = (n: number) => n.toLocaleString("ja-JP");
 const price = (item: Prize) =>
   `<span class="price">${coin}<b>${number(item.cost)}</b>枚</span>`;
 const place = {
+  figure: "筐体に飾るフィギュア",
   ticket: "ふしぎな品",
   photo: "持ちものから見られる写真",
   book: "持ちものから読める資料",
@@ -26,6 +32,7 @@ export const side: Record<Slot, string> = {
   badgeRight: "右",
   plush: "左",
   plushRight: "右",
+  front: "筐体の前面",
   panel: "",
 };
 
@@ -100,7 +107,7 @@ function status(item: Prize, current?: Slot, guided = false) {
     return `<span class="owned">${guided ? "入場する" : "店主に見せる"}${icon("next")}</span>`;
   if (item.kind === "photo")
     return `<span class="owned">${icon("expand")}写真を見る</span>`;
-  const doll = item.kind === "plush";
+  const doll = isFigureOrPlush(item);
   const label = current
     ? (side[current] ? side[current] + "に" : "") + (doll ? "設置中" : "装着中")
     : item.kind === "book"
@@ -199,7 +206,9 @@ export function detail(
             .join("")
         : isReadable(item)
           ? `<button class="primary" data-read>${icon(symbol)}${item.kind === "photo" ? "写真を見る" : "資料を読む"}</button>`
-          : `<button class="primary ${current ? "unmount" : ""}" data-slot="panel">${icon("hanger")}${current ? "標準パネルに戻す" : "装着する"}</button>`;
+          : item.kind === "figure"
+            ? `<button class="primary ${current ? "unmount" : ""}" data-slot="front">${current ? "しまう" : "飾る"}</button>`
+            : `<button class="primary ${current ? "unmount" : ""}" data-slot="panel">${icon("hanger")}${current ? "標準パネルに戻す" : "装着する"}</button>`;
   return `<div class="detail-head">
       <h2 aria-live="polite">${item.name}</h2>
       <div class="kind-line"><span>${icon(symbol)}${place[item.kind]}</span>${mine ? status(item, current, guided) : ""}</div>
@@ -226,7 +235,7 @@ function mountControl(item: Prize, equipped: Display) {
     )
     .join("");
   return `<div class="mount-line">
-    <label class="check"><input id="wearNow" type="checkbox" checked>交換後すぐに${item.kind === "plush" ? "飾る" : "装着する"}</label>
+    <label class="check"><input id="wearNow" type="checkbox" checked>交換後すぐに${isFigureOrPlush(item) ? "飾る" : "装着する"}</label>
     ${options.length === 2 ? `<div class="mount-side" role="radiogroup" aria-label="飾る位置">${choices}</div>` : ""}
   </div>`;
 }
@@ -252,6 +261,8 @@ export function hint(item: Prize, equipped: Display, slot?: Slot) {
       : "あとで左右を入れ替えられます。";
     return `操作パネルの${name}奥に置きます。${note}`;
   }
+  if (item.kind === "figure")
+    return "筐体の前面に飾ります。ぬいぐるみと一緒に飾れます。";
   if (name) return `下部パネルの${name}に付きます。あとで位置を変えられます。`;
   return "下部パネルの絵を変更します。いつでも標準の絵に戻せます。";
 }
