@@ -60,6 +60,11 @@ const quiet = (page: Page) =>
 const heldAt = (deck: Locator) =>
   deck.evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((a) => a.ready));
+    // Firefox can settle the paused animation before the compositor has
+    // presented that position. Read the bounds on the following frame.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve()),
+    );
     const { x, y } = el.getBoundingClientRect();
     const lcd = el.parentElement!.getBoundingClientRect();
     return [x - lcd.x, y - lcd.y];
