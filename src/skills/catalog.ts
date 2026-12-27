@@ -13,6 +13,8 @@ export type SkillId =
   | "settingKey"
   | "goldKey"
   | "darkKey"
+  | "zeroCeiling"
+  | "zeroEclipse"
   | "flagBell"
   | "flagReplay"
   | "flagWeak"

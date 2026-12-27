@@ -51,6 +51,7 @@ export function rollLegend(s: GameState, spin: Spin, rng: Random) {
       lotteryRole(spin),
       rng,
       s.skills?.levels,
+      s.setting,
     );
   else {
     // A saved cherry and a fruit on this lever both pay.

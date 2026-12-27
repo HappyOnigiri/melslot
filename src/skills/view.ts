@@ -350,7 +350,13 @@ export function presentation(s: GameState) {
         const line = locked
           ? 'stroke="#aa9883" stroke-dasharray="4 6" opacity=".6"'
           : `stroke="${paper[skill.branch]}"`;
-        const route = a.y === b.y ? `H${b.x}` : `V${b.y - BEND}H${b.x}V${b.y}`;
+        // 闇の鍵から直撃への線は、零ノ天井・零ノ月蝕の右を通す。
+        const route =
+          from === "darkKey" && skill.id === "flagDual"
+            ? `V${a.y + ROW - BEND}H${(a.x + b.x) / 2}V${b.y - BEND}H${b.x}V${b.y}`
+            : a.y === b.y
+              ? `H${b.x}`
+              : `V${b.y - BEND}H${b.x}V${b.y}`;
         glow += `<path class="${fresh === skill.id ? "now" : ""}" d="M${a.x} ${a.y}${route}" ${line} stroke-width="2.5"/>`;
       }
     return `<svg class="wires" width="${width}" height="${height}" fill="none" stroke-linecap="round" aria-hidden="true">${glow}</svg>`;

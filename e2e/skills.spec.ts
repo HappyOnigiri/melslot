@@ -126,7 +126,7 @@ test("200Gでスキルを解放し、購入とフラグを本番セーブに記�
   await expect(intro).toContainText("4.1秒から3.5秒");
   await expect(intro).toContainText("累計200G");
   await intro.getByRole("button", { name: "スキルを見る" }).click();
-  await expect(page.locator("#skillFloor button")).toHaveCount(44);
+  await expect(page.locator("#skillFloor button")).toHaveCount(46);
   const aim = page.locator('[data-id="autoAim"]');
   await expect(aim).toHaveAccessibleName(/？？？/);
   const waitCut = page.locator('[data-id="waitCut"]');
@@ -247,8 +247,14 @@ for (const width of [320, 1440]) {
     await openDebug(page, "run");
     await page.click("#unlockSkills");
     await page.click("#skills");
-    await expect(page.locator("#skillTally")).toHaveText("44／44");
+    await expect(page.locator("#skillTally")).toHaveText("46／46");
     await expect(page.locator("#skillFloor .mystery")).toHaveCount(0);
+    await expect(page.locator('[data-id="zeroCeiling"]')).toHaveAccessibleName(
+      /零ノ天井/,
+    );
+    await expect(page.locator('[data-id="zeroEclipse"]')).toHaveAccessibleName(
+      /零ノ月蝕/,
+    );
     const [wait, auto, aim, stage] = await page
       .locator("#skillFloor")
       .evaluate((tree) =>
@@ -316,7 +322,7 @@ test("200Gを過ぎて未案内なら一度だけ案内し、あとで筐体か�
   await page.reload();
   await expect(page.locator("#skills")).toBeVisible();
   await page.click("#skills");
-  await expect(page.locator("#skillTally")).toHaveText("0／44");
+  await expect(page.locator("#skillTally")).toHaveText("0／46");
 });
 
 test("RUSH中も200Gの第3停止で案内し、遊技を保って閉じられる", async ({

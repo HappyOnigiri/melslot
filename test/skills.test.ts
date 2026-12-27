@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setSkills } from "../src/debug/skills.ts";
+import { activeCeiling } from "../src/engine/ceiling.ts";
+import { settings } from "../src/engine/settings.ts";
 import { emptyMeter } from "../src/engine/counters.ts";
 import { drawClimb, flyOn } from "../src/engine/climb.ts";
 import { initial, borrow, start, stop } from "../src/engine/game.ts";
@@ -233,7 +235,7 @@ await test("取得条件を満たす順に全スキルを買える。短縮中�
     }
     if (!changed) break;
   }
-  assert.equal(new Set(skills.map((skill) => skill.id)).size, 44);
+  assert.equal(new Set(skills.map((skill) => skill.id)).size, 46);
   const saved = restore(s);
   for (const skill of skills)
     assert.equal(
@@ -430,4 +432,60 @@ await test("ステージ移動は他スキルなしで累計6,000Gから無料�
   assert.equal(s.skills?.destination, undefined);
   progress(s).destination = "river";
   assert.throws(() => restore(s));
+});
+
+await test("闇の鍵から零ノ天井、零ノ月蝕の順で購入し、設定0でだけ有効になる", () => {
+  const s = initial();
+  setSkills(s, true);
+  const { levels } = progress(s);
+  delete levels.zeroCeiling;
+  delete levels.zeroEclipse;
+  delete levels.darkKey;
+  s.coins = 100000;
+  assert(!buy(s, "zeroCeiling"));
+  assert(buy(s, "darkKey"));
+  assert(!buy(s, "zeroEclipse"));
+  s.setting = 0;
+  assert.equal(activeCeiling(s), 850);
+  assert(buy(s, "zeroCeiling"));
+  assert.equal(activeCeiling(s), 100);
+  assert(buy(s, "zeroEclipse"));
+  for (const setting of settings) {
+    s.setting = setting;
+    s.ceiling = 250;
+    assert.equal(activeCeiling(s), setting === 0 ? 100 : 250);
+    const climb = { stage: 2, games: 1, stay: 0, stock: 0, turn: null };
+    assert.equal(
+      drawClimb(climb, 9, "miss", highRoll, levels, setting).rise,
+      setting === 0,
+    );
+  }
+});
+
+await test("零ノ天井で通常時とCZの100G目に当選し、復元しても零ノ月蝕で5G目に月へ昇る", () => {
+  for (const mode of ["normal", "cz"] as const) {
+    let s = initial();
+    setSkills(s, true);
+    s.setting = 0;
+    s.mode = mode;
+    s.since = mode === "cz" ? 99 : 96;
+    s.left = mode === "cz" ? 3 : 0;
+    if (mode === "normal") for (let n = 0; n < 3; n++) spinOnce(s);
+    assert.equal(s.since, 99);
+    assert.equal(s.at, 0);
+    spinOnce(s);
+    assert.equal(s.verdict?.kind, "legend");
+    spinOnce(s);
+    assert(openJudge(s));
+    assert(decideJudge(s, highRoll));
+    for (let game = 1; game <= 5; game++) {
+      assert(start(s, "miss", highRoll));
+      assert(stop(s, 0));
+      s = restore(s);
+      assert(stop(s, 1));
+      assert(stop(s, 2));
+      assert.equal(s.legend?.climb?.stage, game + 1);
+    }
+    assert.equal(s.left, 8);
+  }
 });

@@ -134,6 +134,7 @@ export function steerClimb(
   role: Role,
   luck: ClimbLuck,
   rng: Random,
+  setting: GameState["setting"],
   levels?: SkillProgress["levels"],
 ) {
   const { turn } = climb;
@@ -142,7 +143,7 @@ export function steerClimb(
   // Only the first game is chosen. The rest of the flight is real.
   if (luck !== "moon" && climb.games !== 10) return false;
   for (let i = 0; i < 600; i++) {
-    const next = drawClimb(climb, left, role, rng, levels);
+    const next = drawClimb(climb, left, role, rng, levels, setting);
     if (luck === "moon" ? next.rise : next.returns === (luck === "back")) {
       climb.turn = next;
       return true;

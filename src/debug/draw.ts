@@ -32,7 +32,15 @@ function steer(s: GameState, turn: SkyTurn | null, luck: SkyLuck, rng: Random) {
 function steerFlight(s: GameState, climb: Climb, luck: ClimbLuck, rng: Random) {
   if (
     s.spin &&
-    steerClimb(climb, s.left, lotteryRole(s.spin), luck, rng, s.skills?.levels)
+    steerClimb(
+      climb,
+      s.left,
+      lotteryRole(s.spin),
+      luck,
+      rng,
+      s.setting,
+      s.skills?.levels,
+    )
   )
     markForced(s);
 }

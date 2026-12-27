@@ -271,4 +271,25 @@ export const base: Skill[] = [
     say: ["mel", 6, "設定0！？　ナギ、先に試して！"],
     levels: [{ n: 0, cost: 18900 }],
   },
+  {
+    id: "zeroCeiling",
+    branch: "base",
+    at: [0.5, 8],
+    name: "零ノ天井",
+    needs: { darkKey: 1 },
+    about: "設定0専用。天井が100Gに短縮されます。",
+    say: ["mel", 6, "えっ、もう天井！？"],
+    levels: [{ n: 0, cost: 24000 }],
+  },
+  {
+    id: "zeroEclipse",
+    branch: "base",
+    at: [0.5, 9],
+    name: "零ノ月蝕",
+    needs: { zeroCeiling: 1 },
+    about:
+      "設定0専用。DUAL DRIVEで毎ゲーム1段ずつ昇り、5G目に必ず月に到達します。",
+    say: ["nagi", 9, "月までノンストップで行くよ、める！"],
+    levels: [{ n: 0, cost: 30000 }],
+  },
 ];

@@ -459,6 +459,15 @@ const icons: Record<import("./catalog.ts").SkillId, string> = {
   settingKey: key("normal"),
   goldKey: key("gold"),
   darkKey: key("night"),
+  zeroCeiling:
+    path("M4 5H44V14H4Z", violet) +
+    path("M17 14H31V26H42L24 44L6 26H17Z", violet) +
+    shine("M8 9H38M21 19V29"),
+  zeroEclipse:
+    circle(23, 25, 20, violet, 3) +
+    circle(23, 25, 16, gold) +
+    circle(25, 23, 15, ink) +
+    spark(36, 11, 9, lemon, 2),
   flagBell: rotate(-10, 24, 24, bell),
   flagReplay: replay,
   flagWeak: note(pink) + spark(39, 33, 6, blue, 2.3),

@@ -24,6 +24,14 @@ await test("スキルの有無にかかわらず音符は8種ほぼ均等で、�
     {},
     { updraft: 1, relaunch: 2 },
     { updraft: 1, relaunch: 3, moonLanding: 1, moonBlessing: 3 },
+    { zeroEclipse: 1 },
+    {
+      zeroEclipse: 1,
+      updraft: 1,
+      relaunch: 3,
+      moonLanding: 1,
+      moonBlessing: 3,
+    },
   ]) {
     const counts = Array<number>(8).fill(0),
       high = counts.slice();
@@ -36,7 +44,14 @@ await test("スキルの有無にかかわらず音符は8種ほぼ均等で、�
           role: drawRole(rng()),
           common: rng() < commonBellShare(1),
         });
-        const turn = (climb.turn = drawClimb(climb, left, role, rng, levels));
+        const turn = (climb.turn = drawClimb(
+          climb,
+          left,
+          role,
+          rng,
+          levels,
+          0,
+        ));
         const { pattern } = turn;
         if (turn.ends) assert.equal(pattern, undefined);
         else {

@@ -18,7 +18,7 @@ export {
   leastMoonGain,
 } from "./parameters/drive.ts";
 import { type SkillProgress } from "../skills/progress.ts";
-import type { Random, Role } from "./types.ts";
+import type { Random, Role, Setting } from "./types.ts";
 import {
   drawPattern,
   patternCount,
@@ -86,6 +86,7 @@ export function drawClimb(
   role: Role,
   rng: Random,
   levels: SkillProgress["levels"] = {},
+  setting?: Setting,
 ): ClimbTurn {
   const extra = !left;
   const ends = extra && role === "miss";
@@ -93,9 +94,11 @@ export function drawClimb(
   // A climb pays nothing by itself. It opens the better table of the next
   // layer, so the flight never climbs where it may end right after.
   const open = left > 1 && stage < climbTop;
+  const eclipse = setting === 0 && !!levels.zeroEclipse;
   const own =
     open &&
     (stage === 1 ||
+      eclipse ||
       (levels.updraft && misses >= 2) ||
       rng() < rises[stage - 2]);
   const spent = open && !own && stock > 0;
@@ -135,7 +138,13 @@ export function drawClimb(
   return {
     gains,
     ...(!ends && {
-      pattern: drawPattern(sum(gains), (hint * 1000) % 1, patterns, levels),
+      pattern: drawPattern(
+        sum(gains),
+        (hint * 1000) % 1,
+        patterns,
+        levels,
+        eclipse,
+      ),
     }),
     heat: ends
       ? Number(hint < 0.2)
