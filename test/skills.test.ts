@@ -434,6 +434,25 @@ await test("ステージ移動は他スキルなしで累計6,000Gから無料�
   assert.throws(() => restore(s));
 });
 
+await test("直撃・DUAL DRIVEの取得には直撃・青7、月面着陸、零ノ月蝕がすべて必要", () => {
+  for (const id of ["flagBlue7", "moonLanding", "zeroEclipse"] as const) {
+    const s = initial();
+    setSkills(s, true);
+    const { levels } = progress(s);
+    delete levels[id];
+    if (id === "zeroEclipse")
+      assert.throws(() => restore(s), /invalid skill progress/);
+    delete levels.flagDual;
+    s.coins = 100000;
+    s.totalOut = s.coins - 500;
+    assert.equal(status(s, byId.flagDual), "pre");
+    assert(!buy(s, "flagDual"));
+    levels[id] = 1;
+    assert(buy(s, "flagDual"));
+    assert.equal(restore(s).skills?.levels.flagDual, 1);
+  }
+});
+
 await test("闇の鍵から零ノ天井、零ノ月蝕の順で購入し、設定0でだけ有効になる", () => {
   const s = initial();
   setSkills(s, true);

@@ -123,7 +123,7 @@ export const role: Skill[] = [
     branch: "role",
     at: [1.5, 10],
     name: "直撃・DUAL DRIVE",
-    needs: { flagBlue7: 1, moonLanding: 1, darkKey: 1 },
+    needs: { flagBlue7: 1, moonLanding: 1, zeroEclipse: 1 },
     about:
       "使うと、次のゲームで必ずDUAL DRIVEに当選します。通常時のみ使えます。",
     charge: 50000,
