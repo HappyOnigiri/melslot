@@ -134,6 +134,14 @@ function filmPane() {
     '<p id="shopPreviewWait" hidden>景品交換所の試写は解放案内のあとにできます。</p></section>'
   );
 }
+function skillPane() {
+  return (
+    '<section><div class="debug-heading"><h3>スキル</h3><span id="skillStatus"></span></div>' +
+    '<div class="skill-debug"><button type="button" class="debug-key" id="unlockSkills">スキル全開放</button>' +
+    '<button type="button" class="debug-key" id="resetSkills" aria-label="スキル取得状態をリセット">取得状態をリセット</button></div>' +
+    "<p>リセットしても購入分のメダルは戻りません。</p></section>"
+  );
+}
 function runPane() {
   return (
     '<section class="debug-inline"><h3>台設定</h3>' +
@@ -144,10 +152,6 @@ function runPane() {
     ) +
     "</section>" +
     waitSection() +
-    '<section><div class="debug-heading"><h3>スキル</h3><span id="skillStatus"></span></div>' +
-    '<div class="skill-debug"><button type="button" class="debug-key" id="unlockSkills">スキル全開放</button>' +
-    '<button type="button" class="debug-key" id="resetSkills" aria-label="スキル取得状態をリセット">取得状態をリセット</button></div>' +
-    "<p>リセットしても購入分のメダルは戻りません。</p></section>" +
     '<section><div class="debug-heading"><h3>オート</h3><span id="autoStatus"></span></div>' +
     '<div class="debug-options"><span>速度</span>' +
     segments(
@@ -191,6 +195,7 @@ export const tabs = [
   ["films", "試写", filmPane],
   ["parody", "プレミア", parodyPane],
   ["market", "交換所", marketPane],
+  ["skills", "スキル", skillPane],
   ["run", "台", runPane],
 ] as const;
 export type TabId = (typeof tabs)[number][0];

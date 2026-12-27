@@ -244,7 +244,7 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
     await seedSave(page, { s: initial(), sound: false }, 0.98);
     await page.goto("/");
-    await openDebug(page, "run");
+    await openDebug(page, "skills");
     await page.click("#unlockSkills");
     await page.click("#skills");
     await expect(page.locator("#skillTally")).toHaveText("46／46");
@@ -298,7 +298,7 @@ for (const width of [320, 1440]) {
       }
       expect((await savedGame(page)).spin).toBeNull();
     }
-    await openDebug(page, "run");
+    await openDebug(page, "skills");
     await page.click("#resetSkills");
     await expect(page.locator("#spinControls")).toBeHidden();
     await expect(page.locator("#skills")).toBeHidden();
@@ -359,7 +359,7 @@ test("等速オートでもレバーから3停止まで繰り返し、フラグ�
 }) => {
   await seedSave(page, { s: initial(), sound: false }, 0.98);
   await page.goto("/");
-  await openDebug(page, "run");
+  await openDebug(page, "skills");
   await page.click("#unlockSkills");
   await page.click("#spinRun");
   await expect

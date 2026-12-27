@@ -65,7 +65,7 @@ test("完全リセットは確認後に本体と予備セーブを初期化し�
     0.98,
   );
   await page.goto("/");
-  await openDebug(page, "run");
+  await openDebug(page, "skills");
   await page.click("#unlockSkills");
   await openDebug(page, "run");
   await choose(page, "reelWait", 1000);

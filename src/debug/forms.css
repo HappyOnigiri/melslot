@@ -87,6 +87,16 @@
 .debug-wide {
   width: 100%;
 }
+.skill-debug,
+.debug-data {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 6px;
+}
+.skill-debug button,
+.debug-data button {
+  padding-inline: 3px;
+}
 #debug-run {
   gap: 8px;
   .debug-inline {
@@ -101,21 +111,12 @@
   .debug-inline p {
     grid-column: 1 / -1;
   }
-  .skill-debug,
-  .debug-data {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: 6px;
-  }
-  .skill-debug button,
-  .debug-data button {
-    padding-inline: 3px;
-  }
   #resetData {
     color: #ffb8bf;
     border-color: #a05e76;
   }
 }
+#debugPanel #debug-skills p,
 #debugPanel #debug-run p {
   margin-top: 4px;
   line-height: 1.35;

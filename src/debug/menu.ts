@@ -522,6 +522,7 @@ export function setupDebug(host: Cabinet) {
 
   let lastFilm: Playing | null | undefined;
   function refresh(pace: { reveal: boolean; auto?: boolean }) {
+    $("debug-skills").inert = pace.reveal;
     $("debug-run").inert = pace.reveal;
     $("debug-films").inert = pace.reveal;
     $("debug-parody").inert = pace.reveal;

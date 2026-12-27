@@ -21,6 +21,7 @@ const paths = {
   films: "M7 4v16l13-8z",
   market:
     "M4 10v11h16V10M2 10l3-7h14l3 7M2 10q2 5 5 0 2 5 5 0 2 5 5 0 2 5 5 0M9 21v-6h6v6",
+  skills: "M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z",
   run: "M4 3v6m0 4v8M12 3v10m0 4v4M20 3v3m0 4v11M1 10h6m2 5h6m2-7h6",
   close: "m5 5 14 14M19 5 5 19",
   back: "M15 5l-7 7 7 7",
