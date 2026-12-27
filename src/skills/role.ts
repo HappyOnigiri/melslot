@@ -70,7 +70,7 @@ export const role: Skill[] = [
     id: "middleChance",
     branch: "role",
     at: [1.5, 6],
-    name: "中段チェリーブースト",
+    name: "ブースト",
     needs: { flagStrong: 1 },
     about:
       "次のゲームから最大10G、中段チェリー当選確率がLv.1で100倍、Lv.2で250倍、Lv.3で466倍になります。中段チェリーに当選すると終了します。",
@@ -137,8 +137,7 @@ export const role: Skill[] = [
     at: [2.5, 1],
     name: "クイックチャージ",
     needs: { flagBell: 1 },
-    about:
-      "「必中」「直撃」と「中段チェリーブースト」のチャージが短くなります。",
+    about: "「必中」「直撃」と「ブースト」のチャージが短くなります。",
     levels: [
       {
         n: 0,
