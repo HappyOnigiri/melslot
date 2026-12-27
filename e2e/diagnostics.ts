@@ -80,7 +80,7 @@ export function watchPage({
       },
       true,
     );
-  every(() => {
+  function beat(event = "interval") {
     const media = [...document.querySelectorAll("audio, video")]
       .filter((m) => m instanceof HTMLMediaElement)
       .slice(0, 4)
@@ -88,10 +88,21 @@ export function watchPage({
     const audio = contexts.map((c) => [c.state, time(c.currentTime)]);
     debug(
       tag +
-        JSON.stringify({ t: Math.round(now()), audio, media, latencyReads }),
+        JSON.stringify({
+          t: Math.round(now()),
+          event,
+          audio,
+          media,
+          latencyReads,
+        }),
     );
-  }, 1000);
+  }
   let latencyReads = 0;
+  every(beat, 1000);
+  document.addEventListener("visibilitychange", () =>
+    beat(document.visibilityState),
+  );
+  window.addEventListener("pagehide", () => beat("pagehide"));
   const Base = window.AudioContext;
   if (!Base) return;
   // Firefox before 164 can deadlock on Linux with PulseAudio while the page
@@ -357,6 +368,9 @@ type PageLog = {
   closed?: number;
 };
 
+// Keep the last heartbeat through teardown for the next context in this worker.
+let previousPages: PageLog[] = [];
+
 // The context fixture cannot collect anything if browser.newContext hangs.
 // Run from an automatic fixture before the worker closes the browser.
 export function recordContextTimeout(info: TestInfo, browserName: string) {
@@ -380,6 +394,11 @@ export function recordContextTimeout(info: TestInfo, browserName: string) {
     browserName,
     browser: stuckBrowser(),
     browserLog,
+    previousPages: previousPages.map(({ beat, closed, crashed }) => ({
+      beat,
+      closed,
+      crashed,
+    })),
     pages: [],
   };
   writeFileSync(join(dir, "diagnostics.json"), JSON.stringify(report, null, 2));
@@ -488,6 +507,7 @@ export function watchContext(context: BrowserContext) {
 
   return async function record(info: TestInfo) {
     clearInterval(sampler);
+    previousPages = [...pages.values()];
     const added = [...probes];
     probes.clear();
     if (info.status === info.expectedStatus) return;
