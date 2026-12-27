@@ -52,6 +52,10 @@ test("入荷の1点前から実際の購入と店主の案内、全取得、リ�
   await openDebug(page, "market");
   await page.click("#stock-all");
   await expect(page.locator("#catalog [data-item]")).toHaveCount(36);
+  await page.click("#storefront");
+  await page.click("[data-item=backstage]");
+  await expect(page.locator("#buy")).toBeDisabled();
+  await page.click("#dismiss");
   expect((await savedGame(page)).album?.unlocked).toEqual(
     expect.arrayContaining([18, 46]),
   );

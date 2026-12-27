@@ -298,6 +298,7 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、め�
   await page.click("#commit");
   await page.reload();
   await page.click("#shop");
+  expect(await shelf(page)).toEqual(["nagiStatue", "melStatue", "rainbowDuo"]);
   for (const [id, price] of [
     ["nagiStatue", "1,000,000"],
     ["melStatue", "3,000,000"],
@@ -318,13 +319,25 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、め�
     await page.click("#buy");
     if (id === "nagiStatue") await page.click("input[value=plushRight]");
     await page.click("#commit");
+    if (id === "nagiStatue") {
+      expect(await shelf(page)).toEqual([
+        "melStatue",
+        "rainbowDuo",
+        "backstage",
+      ]);
+      await expect(page.locator("[data-item=backstage] .new")).toBeVisible();
+      await page.click("[data-item=backstage]");
+      await expect(page.locator("#buy")).toBeDisabled();
+      await expect(page.locator("#prizeDetail")).toContainText("全実績解放");
+      await page.click("#dismiss");
+    }
   }
   await choose(page, "rainbowDuo");
   await expect(page.locator("#prizePopup .price")).toContainText("10,000,000");
   await page.click("#commit");
-  await expect(page.locator("#catalog")).toContainText(
-    "すべての景品がそろいました",
-  );
+  expect(await shelf(page)).toEqual(["backstage"]);
+  await page.click("[data-item=backstage]");
+  await expect(page.locator("#buy")).toBeDisabled();
   await expect(page.locator("#funds")).toHaveText("14,500");
   await page.reload();
   await expect(page.locator("#frontDecoration img")).toHaveJSProperty(

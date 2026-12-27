@@ -194,6 +194,7 @@ export function detail(
   multiple: boolean,
   guided = false,
   busy = false,
+  locked = false,
 ) {
   const current = placed(equipped, item);
   const sided = mine && positions[item.kind].length === 2;
@@ -206,9 +207,14 @@ export function detail(
         : item.kind === "pass"
           ? "note"
           : "hanger";
+  const buyLabel = locked
+    ? "交換する（条件未達）"
+    : poor
+      ? `あと ${number(item.cost - coins)}枚必要です`
+      : icon("bag") + "交換する";
   const actions = !mine
     ? `${price(item)}
-    <button class="primary" id="buy" ${poor ? "disabled" : ""}>${poor ? `あと ${number(item.cost - coins)}枚必要です` : icon("bag") + "交換する"}</button>`
+    <button class="primary" id="buy" ${poor || locked ? "disabled" : ""}>${buyLabel}</button>`
     : item.kind === "pass"
       ? ""
       : item.kind === "ticket"

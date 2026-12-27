@@ -18,6 +18,7 @@ import {
   placed,
   positions,
   slots,
+  shelfSize,
   stock,
   type Slot,
 } from "./collection.ts";
@@ -72,19 +73,23 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
   let selected: Prize | undefined, fresh: Prize | undefined;
   let timer: number | undefined;
 
+  const passPending = () => !!host.claim && !backstage;
+  const locked = (item: Prize) => item.kind === "pass" && !canClaimPass(s);
   function visible(): Prize[] {
     const items: Prize[] = mine
       ? (s.prizes?.owned ?? []).map((id) => prizeById(id)!).reverse()
       : stock(s);
-    if (host.claim && (mine ? backstage : !backstage && canClaimPass(s)))
-      items.unshift(pass);
+    if (mine) {
+      if (host.claim && backstage) items.unshift(pass);
+    } else if (passPending() && items.length < shelfSize) items.push(pass);
     return items;
   }
   function draw() {
     const items = visible();
     const hasNonWearable =
       mine && items.some((p) => p.kind === "pass" || isReadable(p));
-    const remaining = prizes.length - (s.prizes?.owned.length ?? 0);
+    const remaining =
+      prizes.length - (s.prizes?.owned.length ?? 0) + Number(passPending());
     const funds = $("funds");
     const digits = number(s.coins);
     funds.textContent = digits;
@@ -105,7 +110,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
       ? items.length && !hasNonWearable
         ? "選んで着け替えられます"
         : ""
-      : remaining && remaining <= 3
+      : remaining && remaining <= shelfSize
         ? `あと${remaining}点で全部そろいます`
         : "";
     catalog.className = !items.length
@@ -210,6 +215,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
       visible().length > 1,
       !!s.casino,
       !!s.casino?.normal || !!s.spin,
+      !mine && locked(item),
     );
     sheet.inert = false;
     dock.inert = true;
@@ -292,7 +298,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
 
   function confirm(item: Prize) {
     const offered = visible();
-    if (!offered.includes(item) || s.coins < item.cost) return;
+    if (!offered.includes(item) || s.coins < item.cost || locked(item)) return;
     modal("order", "交換の確認", order(item, s.coins, equipped()));
     const wear = popup.querySelector<HTMLInputElement>("#wearNow");
     const choices = popup.querySelector<HTMLElement>(".mount-side");
