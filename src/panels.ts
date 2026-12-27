@@ -2,7 +2,7 @@ import { $ } from "./dom.ts";
 import type { Action, DataDialog } from "./dom.ts";
 import type { GameState, Snapshot } from "./engine/types.ts";
 import { driveRecordLabel, revealedDrives } from "./engine/bonus-names.ts";
-import { liveNet } from "./engine/results.ts";
+import { liveNet, remainingForFinale } from "./engine/results.ts";
 import { picturePanel } from "./picture-panel.ts";
 import { resultsPanel } from "./analysis-panel.ts";
 import { trend } from "./trend.ts";
@@ -82,11 +82,7 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
       stat(s.finales > 0 ? "フィナーレ" : "？？？", number(s.finales) + " 回") +
       (s.live
         ? stat("今回のライブ差枚", signed(liveNet(s) ?? 0) + " 枚") +
-          stat(
-            "次の完走まで",
-            number(Math.max(0, 2400 + s.live.anchor - (liveNet(s) ?? 0))) +
-              " 枚",
-          )
+          stat("次の完走まで", number(remainingForFinale(s)) + " 枚")
         : "") +
       stat("ライブ最大払い出し", number(s.best) + " 枚") +
       stat("累計借入", number(s.loan) + " 枚") +

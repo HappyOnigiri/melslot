@@ -1,4 +1,4 @@
-import { skillWait, randomSeat, progress } from "./skills/progress.ts";
+import { skillWait } from "./skills/progress.ts";
 import { installSkills, showSkillKey } from "./skills/screen.ts";
 import { showShop } from "./prizes/screen.ts";
 import { unlockShop } from "./prizes/collection.ts";
@@ -7,8 +7,7 @@ import { showDecorations } from "./prizes/art.ts";
 import { introduceSkills } from "./skills/introduction.ts";
 import { SkillAuto } from "./skills/auto.ts";
 import { pauseOnJudge, pauseOnLever } from "./skills/auto-stops.ts";
-import { drawScenery } from "./scenery.ts";
-import { newDaily } from "./daily-stage.ts";
+import { loadFirstSeat } from "./initial-seat.ts";
 import { startRevival } from "./st-revival.ts";
 import { hasBetResult } from "./engine/results.ts";
 import { finaleGames } from "./engine/rules.ts";
@@ -197,31 +196,22 @@ function applySnapshot(saved: Snapshot) {
   if (offerShrine(s)) save();
 }
 const saves = tabSave(() => localStorage, browserWrites());
-function load(onlyChanged = false, startup = false) {
+function load(onlyChanged = false) {
   try {
-    const saved = saves.load(onlyChanged);
+    const saved = onlyChanged ? saves.load(true) : loadFirstSeat(s, saves);
     if (!saved) {
-      if (startup) {
-        if (!debug) {
-          progress(s);
-          s.setting = randomSeat();
-        }
-        s.daily = newDaily();
-        s.scenery = drawScenery(s.daily.place);
-        save();
-      }
+      if (!onlyChanged) save();
       return false;
     }
     applySnapshot(saved);
     if (saved.recovered) warn("予備データから復元しました");
     return true;
   } catch {
-    if (startup) s.daily = newDaily();
     warn("保存データを読み込めませんでした");
     return false;
   }
 }
-load(false, true);
+load();
 function snapshot(): Snapshot {
   // A resumed spin starts at the real reels. The transient alignment and
   // the outgoing artwork do not replay after a reload or transfer.

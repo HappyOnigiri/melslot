@@ -6,6 +6,7 @@ import { decideJudge, openJudge } from "../src/engine/live-judge.ts";
 import { start, stop, initial, borrow } from "../src/engine/game.ts";
 import { liveNet, readyForFinale } from "../src/engine/results.ts";
 import { readTransfer, writeTransfer } from "../src/storage.ts";
+import { showStats } from "../src/panels.ts";
 
 function run(s: GameState, flag: Flag | "", r = 0.997) {
   borrow(s);
@@ -21,6 +22,72 @@ function longBonus(s: GameState, left = 3015) {
 function restore(s: GameState) {
   return readTransfer(writeTransfer(snapshot(s))).s;
 }
+await test("遊技データの完走までの残数は取りこぼしを補い、ライブ差枚は実払いで表示する", (t) => {
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: {
+      getElementById: () => ({ setAttribute() {}, append() {} }),
+      createElement: () => ({ append() {} }),
+    },
+  });
+  t.after(() => Reflect.deleteProperty(globalThis, "document"));
+  let s = initial();
+  enterBonus(s, "double");
+  assert.equal(s.left, 200);
+  function check(remaining: number, net: number) {
+    for (const state of [s, restore(s)]) {
+      let html = "";
+      showStats(
+        state,
+        (_, body) => {
+          html = body;
+        },
+        () => {},
+      );
+      assert.ok(
+        html.includes(
+          "次の完走まで</dt><dd>" + remaining.toLocaleString("ja-JP") + " 枚",
+        ),
+      );
+      assert.ok(
+        html.includes(
+          "今回のライブ差枚</dt><dd>" +
+            (net > 0 ? "+" : "") +
+            net.toLocaleString("ja-JP") +
+            " 枚",
+        ),
+      );
+      assert.equal(
+        state.coins - state.loan,
+        500 + state.totalOut - state.totalIn,
+      );
+    }
+  }
+  function missBell() {
+    assert(start(s, "bell", () => 0.52));
+    assert.deepEqual(s.spin!.nav, [2, 0, 1]);
+    for (const i of [0, 1, 2]) stop(s, i);
+    assert.equal(s.pay, 1);
+  }
+  missBell();
+  check(2391, -5);
+  s = initial();
+  longBonus(s, 3030);
+  missBell();
+  missBell();
+  check(2379, -7);
+  run(s, "bell");
+  check(2367, 5);
+  for (let i = 3; i < 200; i++) run(s, "bell");
+  check(3, 2369);
+  assert(!readyForFinale(s));
+  missBell();
+  assert(readyForFinale(s));
+  check(0, 2367);
+  run(s, "bell");
+  assert.equal(s.mode, "finale");
+  check(2400, 2379);
+});
 await test("差枚2400枚到達時は全額を消化してから再スタート、次の完走は新しい起点で計算", () => {
   let s = initial();
   s.coins = 3;

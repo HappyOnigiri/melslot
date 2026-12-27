@@ -17,8 +17,11 @@ export function liveNet(s: GameState) {
 export function qualifyingNet(s: GameState) {
   return (liveNet(s) ?? 0) + (s.live?.missed ?? 0);
 }
+export function remainingForFinale(s: GameState) {
+  return Math.max(0, 2400 + (s.live?.anchor ?? 0) - qualifyingNet(s));
+}
 export function readyForFinale(s: GameState, potential = 0) {
-  return !!s.live && qualifyingNet(s) + potential - s.live.anchor >= 2400;
+  return !!s.live && remainingForFinale(s) <= potential;
 }
 export function closeLive(s: GameState) {
   const live = s.live;
