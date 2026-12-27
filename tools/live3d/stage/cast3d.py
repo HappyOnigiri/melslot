@@ -306,9 +306,9 @@ def pads(local):
     parent(ring((0, 0, 0.063), 0.269, 0.013, trim), snare)
     parent(ring((0, 0, -0.039), 0.274, 0.01, steelClip), snare)
     hat = group("Quarter hat", (0.411, -0.72, 0.83), local)
-    # Seat the pad against the hair, then turn its opening toward the temple.
+    # Keep the pad flush with the hair, with the pin above the inward curve.
     hat.rotation_euler = (0.7, 0.51, 0)
-    hat.rotation_euler.rotate_axis("Z", radians(-82))
+    hat.rotation_euler.rotate_axis("Z", radians(-128))
     quarter((-0.21, -0.21, -0.066), 0.51, 0.099, 0.078, trim, hat)
     quarter((-0.184, -0.184, 0.034), 0.441, 0.024, 0.067, gum, hat)
     parent(cylinder((-0.114, -0.114, 0.114), 0.041, 0.024, trim), hat)
