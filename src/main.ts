@@ -13,7 +13,7 @@ import { loadFirstSeat } from "./initial-seat.ts";
 import { startRevival } from "./st-revival.ts";
 import { hasBetResult } from "./engine/results.ts";
 import { finaleGames } from "./engine/rules.ts";
-import { $, element, type DataDialog } from "./dom.ts";
+import { $, element } from "./dom.ts";
 import { anticipate } from "./scene-files.ts";
 import { openCabinet } from "./first-view.ts";
 import { parodyPlaying } from "./parody/view.ts";
@@ -22,7 +22,6 @@ import { showMedals } from "./payout-counter.ts";
 import { showLoan } from "./loan.ts";
 import { bindCabinetKeys } from "./cabinet-keys.ts";
 import { liveResultShare, settleShare } from "./share/score.ts";
-import { installShare } from "./share/view.ts";
 import { installCabinetPanel, warn, clearWarning } from "./cabinet-panel.ts";
 import { setupDebug } from "./debug/menu.ts";
 import { cancelAwardView, lightAward } from "./award-view.ts";
@@ -84,7 +83,7 @@ import {
 import { browserWrites, tabSave, key } from "./storage.ts";
 import { offerShrine, visitingShrine } from "./engine/shrine.ts";
 import { showShrine, shrine } from "./shrine.ts";
-import { installData } from "./panels.ts";
+import { installDataPanels } from "./panels.ts";
 import { installMachineMenu } from "./machine-menu.ts";
 import { screenPlace } from "./story.ts";
 import { songTracks } from "./tracks.ts";
@@ -901,22 +900,17 @@ async function importSave(next: Snapshot) {
   refreshSnapshot(true);
   return true;
 }
-const dataDialog: DataDialog = (title, html, back) =>
-  dialog(title, html, "data", back);
-const share = installShare(
-  () => s,
-  dataDialog,
-  syncOtherTab,
+const { data, share } = installDataPanels({
+  state: () => s,
+  dialog,
+  snapshot,
+  confirm: importSave,
   save,
-  () => debug?.preferences.postText,
-);
+  sync: syncOtherTab,
+  postText: () => debug?.preferences.postText,
+});
 installMachineMenu({
-  data: installData({
-    state: () => displayedScene(s),
-    dialog: dataDialog,
-    snapshot,
-    confirm: importSave,
-  }),
+  data,
   share: share.fromSettings,
   state: () => s,
   dialog: (title, html) => dialog(title, html, "menu"),

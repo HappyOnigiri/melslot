@@ -7,6 +7,9 @@ import { liveNet, remainingForFinale } from "./engine/results.ts";
 import { picturePanel } from "./picture-panel.ts";
 import { resultsPanel } from "./analysis-panel.ts";
 import { trend } from "./trend.ts";
+import { installShare } from "./share/view.ts";
+import { displayedScene } from "./scene-view.ts";
+import type { installCabinetPanel } from "./cabinet-panel.ts";
 import { transferPanel } from "./transfer.ts";
 
 const number = (n: number) => n.toLocaleString("ja-JP");
@@ -43,18 +46,30 @@ function runList(s: GameState) {
     "</details>"
   );
 }
-export function installData(host: {
+export function installDataPanels(host: {
   state: () => GameState;
-  dialog: DataDialog;
+  dialog: ReturnType<typeof installCabinetPanel>;
+  save: Action;
+  sync: () => boolean;
+  postText: () => string | undefined;
   snapshot: () => Snapshot;
   confirm: (next: Snapshot) => Promise<boolean>;
 }) {
+  const dialog: DataDialog = (title, html, back) =>
+    host.dialog(title, html, "data", back);
   function data() {
-    showStats(host.state(), host.dialog, () =>
-      transferPanel(host.snapshot, host.dialog, host.confirm, data),
+    showStats(displayedScene(host.state()), dialog, () =>
+      transferPanel(host.snapshot, dialog, host.confirm, data),
     );
   }
-  return data;
+  const share = installShare(
+    host.state,
+    dialog,
+    host.sync,
+    host.save,
+    host.postText,
+  );
+  return { data, share };
 }
 
 export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
