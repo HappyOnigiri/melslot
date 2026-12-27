@@ -124,7 +124,9 @@ export function readStrategy(popup: HTMLDialogElement) {
     if (hero)
       hero.onclick = () => {
         zoom.querySelector("img")?.remove();
-        zoom.prepend(element("img", hero).cloneNode());
+        const image = element("img", hero);
+        zoom.style.setProperty("--picture-limit", image.clientWidth * 2 + "px");
+        zoom.prepend(image.cloneNode());
         zoom.showModal();
       };
     article.focus({ preventScroll: true });

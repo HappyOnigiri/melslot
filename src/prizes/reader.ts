@@ -6,6 +6,7 @@ import type { Readable } from "./catalog.ts";
 type Point = [number, number];
 const clamp = (v: number, low: number, high: number) =>
   Math.min(high, Math.max(low, v));
+const maxZoom = 2;
 const arrows: Record<string, Point> = {
   ArrowRight: [-72, 0],
   ArrowLeft: [72, 0],
@@ -19,7 +20,6 @@ export function readImage(
   item: Exclude<Readable, { id: "strategy" }>,
 ) {
   const photo = item.kind === "photo";
-  const maxZoom = photo ? 2 : 12;
   const ratio = photo ? 9 / 16 : 1940 / 3000;
   const file = photo ? item.id + "-full.webp" : "official.webp";
   const alt = photo
@@ -159,7 +159,7 @@ export function readImage(
   };
   view.onpointerup = (e) => {
     if (!points.delete(e.pointerId)) return;
-    if (tap && z === 1) zoom(clamp(1200 / fit, 2, 5), ...tap);
+    if (tap && z === 1) zoom(maxZoom, ...tap);
     tap = undefined;
   };
   view.onpointercancel = view.onlostpointercapture = (e) => {

@@ -158,7 +158,8 @@ test("両方のぬいぐるみを置き、左右を交換。公式設定資料�
   await page.click("[data-focus=nagi]");
   await expect(page.locator("#scaleText")).toHaveText("2倍");
   await page.keyboard.press("+");
-  await expect(page.locator("#scaleText")).toHaveText("3倍");
+  await expect(page.locator("#scaleText")).toHaveText("2倍");
+  await expect(page.locator("#more")).toBeDisabled();
   await page.click("#readClose");
   await page.click("#inventory");
   await page.click("[data-item=guide]");
@@ -363,7 +364,11 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、め�
     "3%",
     "4%",
   ]);
-  await book.getByRole("button", { name: "拡大" }).click();
+  const illustration = book.getByRole("button", { name: "拡大" });
+  const originalWidth = await illustration
+    .locator("img")
+    .evaluate((img) => img.clientWidth);
+  await illustration.click();
   await expect(page.locator(".full-picture img")).not.toHaveJSProperty(
     "naturalWidth",
     0,
@@ -374,6 +379,9 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、め�
     { width: 1024, height: 768 },
   ]) {
     await page.setViewportSize(size);
+    expect(
+      await picture.locator("img").evaluate((img) => img.clientWidth),
+    ).toBeLessThanOrEqual(originalWidth * 2);
     await expect
       .poll(() =>
         picture.evaluate(
