@@ -9,6 +9,7 @@ import {
   localDay,
   pending,
   played,
+  seatGames,
   settings,
   type Casino,
   type Floor,
@@ -109,6 +110,7 @@ export function checkFloor(c: Casino, k: number, day = localDay()) {
   f.reason = reason;
   if (f.seats.some((seat) => pending(seat.game))) return changed;
   c.retired += floorNet(f, k);
+  c.retiredGames = (c.retiredGames ?? 0) + seatGames(f);
   f.seats = [];
   return true;
 }

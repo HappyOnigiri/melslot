@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { score } from "../src/share/score.ts";
 import { beforeSettlement, holdScene } from "../src/scene-view.ts";
 import {
   admit,
@@ -129,6 +130,27 @@ await test("通常の予約・進行を保ち、裏ではウェイトなし。�
   const again = sit(back, 5)!;
   assert.equal(again.games, 2);
   assert.equal(again.coins, 3024000);
+});
+
+await test("X投稿は実遊技だけを全台で集計し、台移動・入れ替え・復元で二重計上しない", () => {
+  const s = shop();
+  s.games = 999;
+  const before = score(s);
+  assert(before.moon);
+  assert(admit(s, 1));
+  const seat = sit(s, 3)!;
+  playGame(seat, "miss", 0.98);
+  const during = score(seat);
+  assert.equal(during.net, before.net - 1500);
+  assert.equal(during.games, 1000);
+  const back = leave(seat)!;
+  assert.deepEqual(score(back), during);
+  const c = back.casino!;
+  c.floors[1]!.day = 20200101;
+  assert(checkFloor(c, 1));
+  assert.deepEqual(score(restoreGameState(back)), during);
+  delete c.retiredGames;
+  assert.equal(score(restoreGameState(back)).games, 999);
 });
 
 await test("回転前の投入は離席時に返し、残高不足でも裏では追加貸出をしない", () => {

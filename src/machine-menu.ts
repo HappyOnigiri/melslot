@@ -1,3 +1,4 @@
+import { ticket } from "./share/view.ts";
 import { rateOf } from "./casino/rules.ts";
 import { $, element } from "./dom.ts";
 import { chime, levels, unlock, pad, syncSound } from "./audio.ts";
@@ -100,6 +101,7 @@ function bindSettings(s: GameState, save: Action, sound: SoundSetting) {
 
 export function installMachineMenu(host: {
   data: Action;
+  share: Action;
   state: () => GameState;
   dialog: Dialog;
   save: Action;
@@ -109,22 +111,31 @@ export function installMachineMenu(host: {
 }) {
   $("menu").onclick = () => {
     const s = host.state();
-    showMachineMenu(s, host.data, host.dialog, host.save, host.sync, {
-      enabled: host.sound(),
-      set(enabled) {
-        if (enabled) {
-          unlock(true, s);
-          chime("on");
-        } else syncSound(false, s);
-        host.setSound(enabled);
+    showMachineMenu(
+      s,
+      host.data,
+      host.share,
+      host.dialog,
+      host.save,
+      host.sync,
+      {
+        enabled: host.sound(),
+        set(enabled) {
+          if (enabled) {
+            unlock(true, s);
+            chime("on");
+          } else syncSound(false, s);
+          host.setSound(enabled);
+        },
       },
-    });
+    );
   };
 }
 
 function showMachineMenu(
   s: GameState,
   data: Action,
+  share: Action,
   dialog: Dialog,
   save: Action,
   sync: () => boolean,
@@ -134,8 +145,9 @@ function showMachineMenu(
     {
       id: "settingsTab",
       label: "設定",
-      render: settingsOptions,
+      render: () => ticket(s) + settingsOptions(),
       bind: () => {
+        $("shareTicket").onclick = share;
         $("data").onclick = data;
         bindSettings(s, save, sound);
       },

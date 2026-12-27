@@ -13,7 +13,7 @@ import { loadFirstSeat } from "./initial-seat.ts";
 import { startRevival } from "./st-revival.ts";
 import { hasBetResult } from "./engine/results.ts";
 import { finaleGames } from "./engine/rules.ts";
-import { $, element } from "./dom.ts";
+import { $, element, type DataDialog } from "./dom.ts";
 import { anticipate } from "./scene-files.ts";
 import { openCabinet } from "./first-view.ts";
 import { parodyPlaying } from "./parody/view.ts";
@@ -21,7 +21,9 @@ import { showPointGain } from "./gift-view.ts";
 import { showMedals } from "./payout-counter.ts";
 import { showLoan } from "./loan.ts";
 import { bindCabinetKeys } from "./cabinet-keys.ts";
-import { installCabinetPanel } from "./cabinet-panel.ts";
+import { queueMilestone } from "./share/milestones.ts";
+import { installShare } from "./share/view.ts";
+import { installCabinetPanel, warn, clearWarning } from "./cabinet-panel.ts";
 import { setupDebug } from "./debug/menu.ts";
 import { cancelAwardView, lightAward } from "./award-view.ts";
 import { holdingReels, liveStart, syncLiveEntry } from "./live-entry.ts";
@@ -128,8 +130,7 @@ let resting: GameState | undefined;
 let s = initial({ place: "night", remaining: 40, pending: false }),
   sound = true,
   liveVerdict: Verdict | undefined,
-  autoTimer: ReturnType<typeof setTimeout>,
-  warningTimer: ReturnType<typeof setTimeout>;
+  autoTimer: ReturnType<typeof setTimeout>;
 const debug = SLOT_LOCAL_DEBUG
   ? setupDebug({
       state: () => s,
@@ -190,15 +191,6 @@ function changeScreen(state: GameState, commit?: () => void, jump = false) {
   commit?.();
   update();
   change?.();
-}
-
-function warn(text: string) {
-  clearTimeout(warningTimer);
-  $("warning").textContent = text;
-  $("warning").hidden = false;
-  warningTimer = setTimeout(() => {
-    $("warning").hidden = true;
-  }, 5000);
 }
 function applySnapshot(saved: Snapshot) {
   resting = undefined;
@@ -421,6 +413,9 @@ function checkUnlocks() {
     if (s.prizes?.tutorial) introduceShop(s, dialog, save, syncOtherTab);
     else introduceSkills(s, dialog, save);
   }
+  share.paint(
+    !!resting || automatic() || reelsCovered() || shrine.open || broke(s),
+  );
 }
 function updateControls(payout?: Role, landing?: ReelStop & { i: number }) {
   const covered = reelsCovered();
@@ -475,8 +470,7 @@ function skipSpin() {
     syncOtherTab()
   )
     return;
-  // A finale started at normal speed can still own the LCD. Closing the
-  // film resumes play and schedules this same game again.
+  // Closing a running finale reschedules this game.
   if (rollingFinale()) return endMovie();
   if (broke(s)) return credit();
   if (!s.spin) {
@@ -515,8 +509,11 @@ function settleSkippedSpin() {
   }
   if (!s.spin) {
     holdScene(s, before);
-    if (!resting && skipped) album.settled(skipped, undefined, false);
-    if (!resting) offerShrine(s);
+    if (!resting && skipped) {
+      queueMilestone(s);
+      album.settled(skipped, undefined, false);
+      offerShrine(s);
+    }
   }
   save();
   update();
@@ -642,8 +639,7 @@ function startPlay() {
   const chance =
     !verdict && !!story && s.hold?.story === story && s.mode === "rush";
   const { align } = leverRevealTiming(s.spin, chance, effects);
-  // A settled result stays visible through BET and credit. Only an
-  // accepted lever may dissolve it into the next playable frame.
+  // BET and credit hold the result until the next accepted lever.
   const { song, movie, transition } = leverScene(
     s,
     previous,
@@ -793,7 +789,10 @@ function halt(i: number) {
   const outgoing = outgoingCues(s);
   const strike = stopCue(s);
   if (!(debug ? debug.stopReel(i, elapsed) : stop(s, i, elapsed))) return;
-  if (thirdStop && !resting) album.settled(spin, scenes, parodyPlaying());
+  if (thirdStop && !resting) {
+    queueMilestone(s);
+    album.settled(spin, scenes, parodyPlaying());
+  }
   // The SKY stage answers first. Its strike belongs to this very press.
   showSky(s);
   if (spin.value) showDrive(s);
@@ -898,19 +897,21 @@ function credit() {
 async function importSave(next: Snapshot) {
   if (!(await saveResult(next))) return false;
   applySnapshot(next);
-  clearTimeout(warningTimer);
-  $("warning").hidden = true;
+  clearWarning();
   refreshSnapshot(true);
   return true;
 }
-const showData = installData({
-  state: () => displayedScene(s),
-  dialog: (title, html, back) => dialog(title, html, "data", back),
-  snapshot,
-  confirm: importSave,
-});
+const dataDialog: DataDialog = (title, html, back) =>
+  dialog(title, html, "data", back);
+const share = installShare(() => s, dataDialog, syncOtherTab, save);
 installMachineMenu({
-  data: showData,
+  data: installData({
+    state: () => displayedScene(s),
+    dialog: dataDialog,
+    snapshot,
+    confirm: importSave,
+  }),
+  share: share.fromSettings,
   state: () => s,
   dialog: (title, html) => dialog(title, html, "menu"),
   save,

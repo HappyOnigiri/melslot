@@ -33,6 +33,7 @@ export interface Casino {
   floors: (Floor | null)[];
   // Net of retired cabinets only. The remaining balances come from each game's meters.
   retired: number;
+  retiredGames?: number;
   inside?: number;
   seat?: number;
   normal?: GameState;
@@ -49,9 +50,13 @@ export function rateOf({ casino }: Pick<GameState, "casino">) {
 }
 
 export function played(floor: Floor) {
+  return seatGames(floor) + (debugBuild ? (floor.debugGames ?? 0) : 0);
+}
+
+export function seatGames(floor: Floor) {
   return floor.seats.reduce(
     (total, seat) => total + (seat.game?.games ?? 0),
-    debugBuild ? (floor.debugGames ?? 0) : 0,
+    0,
   );
 }
 

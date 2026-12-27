@@ -1,0 +1,139 @@
+import { $, element, type Action, type DataDialog } from "../dom.ts";
+import type { GameState } from "../engine/types.ts";
+import { finished } from "../casino/rules.ts";
+import { faceIcon } from "../portrait-art.ts";
+import { card } from "./card.ts";
+import { greeting } from "./milestones.ts";
+import { playNet, score, signed } from "./score.ts";
+
+const x = `<svg viewBox="0 0 24 24" aria-hidden="true">
+<path fill-rule="evenodd" d="M2.02 2H8.6l5.15 6.89L19.72 2h2.16l-7.15 8.22L23.35 22h-6.61l-5.62-7.55L4.55 22H2.38l7.75-8.9L2.02 2Z
+m3.21 1.59L17.55 20.4h2.58L7.8 3.59Z"/></svg>`;
+
+export function ticket(s: GameState) {
+  const amount = signed(playNet(s)) + "枚";
+  return `<button type="button" id="shareTicket" aria-label="累計収支 ${amount} 結果をXに投稿">
+ <span><small>${amount.length > 10 ? "" : "累計収支　"}${amount}</small>結果を投稿</span><i>${x}</i></button>`;
+}
+
+function preview(s: GameState, dialog: DataDialog, settings: boolean) {
+  const result = score(s);
+  dialog(
+    "投稿プレビュー",
+    `<div id="sharePreview">
+ <div id="shareText" tabindex="0"></div>
+ <img id="shareImage" alt="遊技成績の投稿用画像" hidden>
+ <p id="shareHint" role="status">画像を作成中…</p>
+ <div><button type="button" id="shareCopy">本文をコピー</button>
+ <a id="shareSave" download="melslot-${result.games}G.png" hidden>画像を保存</a></div>
+ <a id="shareX" href="https://x.com/intent/tweet?text=${encodeURIComponent(result.text)}"
+ target="_blank" rel="noopener noreferrer">${x}で投稿</a>
+ <p>本文を入れた状態でXを開きます。自動投稿はしません。</p>
+ <button type="button" id="shareClose">ゲーム画面に戻る</button></div>`,
+    settings
+      ? {
+          id: "shareBack",
+          label: "設定に戻る",
+          action: () => {
+            $("menu").click();
+            $("shareTicket").focus();
+          },
+        }
+      : undefined,
+  );
+  if (!$("panel").open || !document.getElementById("sharePreview")) return;
+  const text = $("shareText"),
+    hint = $("shareHint");
+  text.textContent = result.text;
+  $("shareClose").onclick = () => $("panel").close();
+  const copy = $("shareCopy");
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(result.text);
+      copy.textContent = "コピーしました";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      copy.textContent = "本文を選択してコピー";
+    }
+  };
+  const image = element(HTMLImageElement, "#shareImage"),
+    link = element(HTMLAnchorElement, "#shareSave");
+  void card(result)
+    .then((url) => {
+      if (!image.isConnected) return;
+      image.src = url;
+      link.href = url;
+      image.hidden = link.hidden = false;
+      hint.textContent = "画像は保存してからXで添付できます。";
+    })
+    .catch(() => {
+      hint.textContent = "画像を作成できませんでした。本文だけで投稿できます。";
+    });
+}
+
+export function installShare(
+  state: () => GameState,
+  dialog: DataDialog,
+  sync: () => boolean,
+  save: Action,
+) {
+  const prompt = $("sharePrompt");
+  function open(settings: boolean) {
+    if (!sync()) preview(state(), dialog, settings);
+  }
+  prompt.onclick = () => open(false);
+  let visible: GameState | undefined;
+  let at = 0;
+  function paint(blocked: boolean) {
+    const s = state(),
+      home = s.casino?.normal ?? s;
+    if (visible && (visible !== s || s.spin || at !== s.games)) {
+      visible = undefined;
+      prompt.hidden = true;
+    }
+    if (
+      !home.pendingShare ||
+      blocked ||
+      s.spin ||
+      document.hidden ||
+      $("panel").open ||
+      $("cabinet").inert ||
+      finished(s) ||
+      (s.casino?.inside !== undefined && !s.casino.normal) ||
+      s.mode !== "normal" ||
+      s.scene ||
+      s.verdict ||
+      s.cue ||
+      s.parody ||
+      s.pledge ||
+      s.judge ||
+      s.resultNotice ||
+      s.bonusResult ||
+      element(".lyric").textContent ||
+      $("aside").textContent ||
+      $("event").textContent ||
+      !$("leftFirst").hidden ||
+      !$("bonusOrder").hidden
+    )
+      return;
+    const { mood, text } = greeting(home.pendingShare);
+    prompt.innerHTML = `<b>${text}</b><span>${x}投稿</span>`;
+    const { frame } = faceIcon("M", mood);
+    frame.setAttribute("aria-hidden", "true");
+    prompt.prepend(frame);
+    prompt.hidden = false;
+    const line = element("b", prompt);
+    if (line.scrollWidth > line.clientWidth)
+      line.style.fontSize =
+        (4.55 * line.clientWidth) / line.scrollWidth + "cqw";
+    visible = s;
+    at = s.games;
+    delete home.pendingShare;
+    save();
+  }
+  return { paint, fromSettings: () => open(true) };
+}

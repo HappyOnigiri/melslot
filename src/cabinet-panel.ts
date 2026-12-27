@@ -88,3 +88,17 @@ export function installCabinetPanel({
     afterOpen();
   };
 }
+
+let warningTimer: ReturnType<typeof setTimeout>;
+export function clearWarning() {
+  clearTimeout(warningTimer);
+  $("warning").hidden = true;
+}
+export function warn(text: string) {
+  clearTimeout(warningTimer);
+  $("warning").textContent = text;
+  $("warning").hidden = false;
+  warningTimer = setTimeout(() => {
+    $("warning").hidden = true;
+  }, 5000);
+}

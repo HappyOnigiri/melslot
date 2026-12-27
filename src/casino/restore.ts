@@ -103,5 +103,9 @@ export function restoreCasino(s: GameState, raw: Casino, restore: Restore) {
   });
   if (normal) difference += BigInt(net(s)) * BigInt(floors[inside!].rate);
   s.casino = { inside, seat, normal, retired, floors: restored };
+  if (raw.retiredGames !== undefined) {
+    check(count(raw.retiredGames));
+    s.casino.retiredGames = raw.retiredGames;
+  }
   return difference;
 }

@@ -1,4 +1,5 @@
 import { $, element, type Action, type Dialog } from "../dom.ts";
+import { queueMilestone } from "../share/milestones.ts";
 import { initial } from "../engine/game.ts";
 import {
   graphInterval,
@@ -45,6 +46,7 @@ export function addGames(s: GameState, amount: number) {
     for (const run of s.lives) if (run.end === s.games) run.end = total;
   }
   s.games = total;
+  queueMilestone(s);
   return true;
 }
 

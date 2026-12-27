@@ -1,3 +1,4 @@
+import { isMilestone, totalGames } from "./share/milestones.ts";
 import { restoreCasino } from "./casino/restore.ts";
 import { restoreAlbum } from "./album/progress.ts";
 import { restoreSkills } from "./skills/restore.ts";
@@ -395,6 +396,9 @@ export function restoreGameState(saved: GameState | undefined) {
       ? 0n
       : restoreCasino(state, saved.casino, restoreSingle);
   const s = state.casino?.normal ?? state;
+  const pending = (saved?.casino?.normal ?? saved)?.pendingShare;
+  if (uint(pending) && isMilestone(pending) && pending <= totalGames(state))
+    s.pendingShare = pending;
   if (
     !debugBuild &&
     BigInt(state.coins) !==

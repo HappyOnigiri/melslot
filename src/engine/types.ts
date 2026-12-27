@@ -251,6 +251,7 @@ export interface SceneHold {
   legend?: NonNullable<GameState["legend"]>;
 }
 export interface GameState {
+  pendingShare?: number;
   casino?: import("../casino/rules.ts").Casino;
   album?: import("../album/progress.ts").Album;
   skills?: import("../skills/progress.ts").SkillProgress;
