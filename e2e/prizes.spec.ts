@@ -262,7 +262,7 @@ test("フィナーレ中に1,000枚を超えても映像は中断せず、未完
   await expect(page.locator("#shopPreviewWait")).toBeHidden();
 });
 
-test("最後の入荷後も交換所を閉じるまで新入荷を残し、レインボーめる＆ナギ像で全36点がそろう。再読もできる", async ({
+test("最後の入荷後も交換所を閉じるまで新入荷を残し、める＆ナギのフィギュアで全36点がそろう。再読もできる", async ({
   page,
 }) => {
   const s = wallet(15313650);

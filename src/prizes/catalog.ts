@@ -305,7 +305,7 @@ export const prizes = [
   {
     id: "rainbowDuo",
     kind: "figure",
-    name: "レインボーめる＆ナギ像",
+    name: "める＆ナギのフィギュア",
     cost: 10000000,
     tint: "violet",
     desc: "ナギに肩車された、めるが両手を振っています。足元には虹色に輝く台座。",
