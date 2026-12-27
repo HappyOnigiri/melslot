@@ -375,15 +375,27 @@ export default function install(kit) {
   // 縁取りの太さ（ドット）。濃い縁 thick の外に、明るい縁 rim を1ドット足す
   const thickOf = (ch, z, h, o2) =>
     h > 30 && /[A-Z0-9.]/.test(ch) ? 3 : z > 1 || o2 ? 2 : 1;
+  // 一つの字を縁取りと影のたびに走査しない。元の点を行ごとに
+  // まとめ、上下の行へ同じ幅だけ広げた版を字と太さごとに作る。
+  function outline(g, r) {
+    const width = g.w + 2 * PAD;
+    const mask = new Uint8Array(width * (g.h + 2 * PAD));
+    for (let y = 0; y < g.h; y++)
+      for (let x = 0; x < g.w; x++) {
+        if (!on(g, x, y)) continue;
+        const left = x;
+        while (on(g, x + 1, y)) x++;
+        for (let j = -r; j <= r; j++) {
+          const at = (y + PAD + j) * width + PAD;
+          const reach = Math.min(r, r + (r > 1 ? 1 : 0) - Math.abs(j));
+          mask.fill(1, at + left - reach, at + x + reach + 1);
+        }
+      }
+    return { w: width, h: g.h + 2 * PAD, b: mask };
+  }
   const near = (g, a, b, r) => {
-    for (let j = -r; j <= r; j++)
-      for (let i = -r; i <= r; i++)
-        if (
-          Math.abs(i) + Math.abs(j) <= r + (r > 1 ? 1 : 0) &&
-          on(g, a - i, b - j)
-        )
-          return true;
-    return false;
+    const edges = (g.edges ??= []);
+    return on((edges[r] ??= outline(g, r)), a + PAD, b + PAD);
   };
   // 行ごとの左端と右端。右端は縁取りと影まで、左端は縁取りまで（明るい縁がない小さい字は、濃い縁を隣と共有するので塗りまで）
   const EDGE = {};
@@ -396,11 +408,10 @@ export default function install(kit) {
         r = {};
       for (let b = -PAD; b < g.h + PAD; b++)
         for (let a = -PAD; a < g.w + PAD; a++) {
-          const o = near(g, a, b, out);
-          if (rim ? o || (k > 1 && near(g, a - 1, b - 2, out)) : on(g, a, b))
+          const o = near(g, a, b, out) || (k > 1 && near(g, a - 1, b - 2, out));
+          if (rim ? o : on(g, a, b))
             l[b - y] = Math.min(l[b - y] ?? 1e9, a - x);
-          if (o || (k > 1 && near(g, a - 1, b - 2, out)))
-            r[b - y] = Math.max(r[b - y] ?? -1e9, a - x);
+          if (o) r[b - y] = Math.max(r[b - y] ?? -1e9, a - x);
         }
       return {
         l,

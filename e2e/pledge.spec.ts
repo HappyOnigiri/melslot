@@ -360,6 +360,31 @@ test("セッション失敗告知のレバーで中段チェリーを引いた�
   await expect(page.locator("#failure")).toHaveCount(0);
 });
 
+test("RPGのドット文字は格子に合わせるとき1文字につき1回だけ描く", async ({
+  page,
+}) => {
+  await pauseAwardClock(page);
+  await open(page);
+  await openDebug(page, "parody");
+  await page.click('[data-parody="rpg"]');
+  const reads = await page.evaluateHandle(() => {
+    const letters: string[] = [];
+    const context = CanvasRenderingContext2D.prototype;
+    const draw = context.fillText;
+    context.fillText = function (...args) {
+      if (this.font.includes("KitDot")) letters.push(args[0]);
+      draw.apply(this, args);
+    };
+    return letters;
+  });
+  await page.click("#lowerPanel");
+  await expect(page.locator("#parody")).toHaveAttribute("data-id", "rpg");
+  await page.clock.fastForward(1800);
+  const letters = await reads.jsonValue();
+  expect(letters.length).toBeGreaterThan(0);
+  expect(new Set(letters).size).toBe(letters.length);
+});
+
 test("デバッグで選んだ甘党神拳を再生", async ({ page }) => {
   await pauseAwardClock(page);
   await open(page);

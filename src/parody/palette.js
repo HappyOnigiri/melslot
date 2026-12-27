@@ -95,28 +95,32 @@ function glyph(ch) {
     const K = 10,
       N = 24,
       P = 4,
-      e = document.createElement("canvas");
-    e.width = e.height = N * K;
+      pad = K / 2,
+      side = N * K + 2 * pad,
+      e = mk(side, side);
     const x = e.getContext("2d", {
       willReadFrequently: true,
     });
     x.font = "160px " + FAMILY.dot;
     const adv = Math.max(1, Math.round(x.measureText(ch).width / K));
+    // 字は一度だけ描く。半ドットの余白を取り、読む位置を逆向きにずらす。
+    x.fillText(ch, P * K + pad, (P + 14) * K + pad);
+    const d = x.getImageData(0, 0, side, side).data;
+    const shifts = [0, pad, -pad, 3, -3];
     let best = null;
     // 字によって格子が半ドットずれているので、境目がいちばんはっきりする位置を探す
-    for (const dy of [0, 5, -5, 3, -3])
-      for (const dx of [0, 5, -5, 3, -3]) {
-        x.clearRect(0, 0, N * K, N * K);
-        x.fillText(ch, P * K + dx, (P + 14) * K + dy);
-        const d = x.getImageData(0, 0, N * K, N * K).data,
-          b = new Uint8Array(N * N);
+    for (const dy of shifts) {
+      for (const dx of shifts) {
+        const b = new Uint8Array(N * N);
         let worst = 0;
         for (let r = 0; r < N; r++)
           for (let q = 0; q < N; q++) {
+            const left = q * K + pad - dx;
+            const top = r * K + pad - dy;
             let v = 0;
             for (let i = 3; i < 7; i++)
               for (let j = 3; j < 7; j++)
-                v += d[((r * K + i) * N * K + q * K + j) * 4 + 3];
+                v += d[((top + i) * side + left + j) * 4 + 3];
             v /= 16 * 255;
             worst = Math.max(worst, Math.min(v, 1 - v));
             b[r * N + q] = v > 0.5 ? 1 : 0;
@@ -130,6 +134,8 @@ function glyph(ch) {
           };
         if (worst < 0.02) break;
       }
+      if (best.s === 0) break;
+    }
     return {
       b: best.b,
       adv,
