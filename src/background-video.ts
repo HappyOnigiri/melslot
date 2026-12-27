@@ -16,8 +16,14 @@ export function releaseVideo(video: HTMLVideoElement) {
 export function backgroundLoop(name: string, path: string) {
   let loop: HTMLVideoElement | null = null;
   let broken = false;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  function stopWatching() {
+    clearInterval(timer);
+    timer = undefined;
+  }
   return (visible: boolean, paused: boolean) => {
     if (!visible) {
+      stopWatching();
       if (loop) releaseVideo(loop);
       loop = null;
       broken = false;
@@ -35,6 +41,7 @@ export function backgroundLoop(name: string, path: string) {
       video.className = name;
       video.onerror = () => {
         if (loop !== video) return;
+        stopWatching();
         releaseVideo(video);
         loop = null;
         broken = true;
@@ -43,8 +50,29 @@ export function backgroundLoop(name: string, path: string) {
       $("backdrop").append(video);
       loop = video;
     }
-    if (paused) loop.pause();
-    else if (loop.paused) loop.play().catch(() => {});
+    if (paused) {
+      stopWatching();
+      loop.pause();
+    } else {
+      const video = loop;
+      if (video.paused) video.play().catch(() => {});
+      if (!timer) {
+        // WebKit can report playing after a loop seek while its clock
+        // stays at the first frame, even with the whole clip buffered.
+        let previous: number | undefined;
+        timer = setInterval(() => {
+          if (video.paused || video.readyState < 2 || video.seeking) {
+            previous = undefined;
+            return;
+          }
+          if (video.currentTime === previous) {
+            previous = undefined;
+            video.load();
+            video.play().catch(() => {});
+          } else previous = video.currentTime;
+        }, 1200);
+      }
+    }
     return loop;
   };
 }

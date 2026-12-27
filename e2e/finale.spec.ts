@@ -2,6 +2,50 @@ import { visibility } from "./visibility.ts";
 import { openDebug, forceNext, toggleAuto } from "./debug.ts";
 import { listenForAudio } from "./observe.ts";
 import { test, expect } from "./fixtures.ts";
+import { initial, start, stop } from "../src/engine/game.ts";
+import { addSaveInitScript } from "./save-script.ts";
+
+test("完走後の背景がループ先頭で止まっても同じ動画で再生を再開する", async ({
+  page,
+}) => {
+  const s = initial();
+  expect(start(s, "finale", () => 0.98)).toBe(true);
+  for (const i of s.spin!.nav ?? [0, 1, 2]) stop(s, i);
+  expect(s.mode).toBe("finale");
+  expect(start(s, "redBell", () => 0.98)).toBe(true);
+  for (const i of s.spin!.nav!) stop(s, i);
+  expect(s.left).toBe(9);
+  await addSaveInitScript(
+    page,
+    (state) => {
+      window.testSave.setItem(
+        "melslot.v3",
+        JSON.stringify({ s: state, levels: {}, sound: false }),
+      );
+    },
+    s,
+  );
+  await page.goto("/");
+  const loop = page.locator("#backdrop > video.finaleLoop");
+  const video = await loop.elementHandle();
+  const time = () => video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  await expect.poll(time).toBeGreaterThan(0);
+  await video.evaluate((v: HTMLVideoElement) => {
+    const load = v.load.bind(v);
+    Object.defineProperties(v, {
+      currentTime: { configurable: true, value: 0 },
+      load: {
+        value() {
+          Reflect.deleteProperty(v, "currentTime");
+          load();
+        },
+      },
+    });
+  });
+  await expect.poll(time).toBeGreaterThan(0);
+  expect(await video.evaluate((v) => v.isConnected)).toBe(true);
+});
+
 test("完走は動画の終了前に保存。離席で一時停止し、字幕付き映像の後に上位50Gへ戻る", async ({
   page,
 }, info) => {
