@@ -1,3 +1,4 @@
+import { isRole } from "../../src/engine/rules.ts";
 import * as drive from "../../src/engine/parameters/drive.ts";
 import * as sky from "../../src/engine/parameters/sky.ts";
 import * as gift from "../../src/engine/parameters/gifts.ts";
@@ -72,15 +73,18 @@ export const bonus: Table[] = [
     source: "src/engine/parameters/drive.ts",
     note: "対象役1回ごとの加算。",
     columns: ["役", "枚数と確率"],
-    rows: Object.entries(drive.extraNotes).map(([role, list]) => [
-      roles[role as keyof typeof roles][0],
-      list
-        .map(
-          ([end, v], i) =>
-            v + "枚 " + pct(Math.min(end, 1) - (list[i - 1]?.[0] ?? 0)),
-        )
-        .join("　"),
-    ]),
+    rows: Object.entries(drive.extraNotes).map(([role, list]) => {
+      if (!isRole(role)) throw Error("未知の役 " + role);
+      return [
+        roles[role][0],
+        list
+          .map(
+            ([end, v], i) =>
+              v + "枚 " + pct(Math.min(end, 1) - (list[i - 1]?.[0] ?? 0)),
+          )
+          .join("　"),
+      ];
+    }),
   },
   matrix(
     "ギフト",

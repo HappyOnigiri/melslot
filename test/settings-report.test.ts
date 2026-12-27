@@ -18,7 +18,7 @@ import { bonus } from "../tools/settings-report/bonus.ts";
 import { estimates, fmt } from "../tools/settings-report/tables.ts";
 import { sample } from "../tools/settings-report/sample.ts";
 
-test("景品の入荷順と価格、全スキルの各レベルをカタログから取得する", () => {
+await test("景品の入荷順と価格、全スキルの各レベルをカタログから取得する", () => {
   assert.deepEqual(
     shop[0].rows.map((r) => [r[0], r[1]]),
     prizes.map((p) => [p.name, fmt(p.cost)]),
@@ -30,7 +30,7 @@ test("景品の入荷順と価格、全スキルの各レベルをカタログ�
     skills.flatMap((s) => s.levels.map((l, i) => [s.name, i + 1, fmt(l.cost)])),
   );
 });
-test("全設定の比較表と公開定数を欠落なく表示し、未観測を0%にしない", async () => {
+await test("全設定の比較表と公開定数を欠落なく表示し、未観測を0%にしない", async () => {
   const raw = await definitions();
   assert.equal(
     raw
@@ -64,7 +64,7 @@ test("全設定の比較表と公開定数を欠落なく表示し、未観測�
     }
   }
 });
-test("高確の長さと振り分けの境界は対応し、各設定の集計が成立する", () => {
+await test("高確の長さと振り分けの境界は対応し、各設定の集計が成立する", () => {
   assert.equal(stageLengths.length, durationLimits.length);
   assert.equal(durationLimits.at(-1), 1);
   assert.throws(() => sample(1, -1));

@@ -20,7 +20,7 @@ import { sectionRate, sections } from "../../src/engine/session-run.ts";
 import { blueRate, doubleRate } from "../../src/engine/judge-right.ts";
 import { chances, isTrigger } from "../../src/engine/st-trigger.ts";
 import { initial } from "../../src/engine/game.ts";
-import { symbols } from "../../src/engine/rules.ts";
+import { symbols, isRole } from "../../src/engine/rules.ts";
 import { strips, stopCount, period } from "../../src/engine/reels.ts";
 import { matrix, row, pct, odds, type Table } from "./tables.ts";
 
@@ -40,7 +40,8 @@ export const basic: Table[] = [
     note: `初期 ${r.startingMedals}枚、貸出 ${r.loanMedals}枚、BET ${r.wager}枚。ベルは共通と押し順の合計。押し順を外すと ${r.spilledBell}枚。`,
     columns: ["成立役", "成立率", "分数表示", "入賞時の枚数"],
     rows: Object.entries(rates).map(([key, rate]) => {
-      const [name, pay] = r.roles[key as keyof typeof rates];
+      if (!isRole(key)) throw Error("未知の役 " + key);
+      const [name, pay] = r.roles[key];
       return [name, pct(rate), odds(rate), pay];
     }),
   },
@@ -105,10 +106,8 @@ export const ordinary: Table[] = [
         pct(p.weakPractice * scale(s)),
       ),
       row("強セッション目 → 当選", (s) => pct(s === 0 ? 0 : p.strongWin)),
-      ...hintNames.map((name, i) =>
-        row("練習マス・" + name, (s) =>
-          pct(practiceRate(i as 0 | 1 | 2 | 3, s)),
-        ),
+      ...([0, 1, 2, 3] as const).map((i) =>
+        row("練習マス・" + hintNames[i], (s) => pct(practiceRate(i, s))),
       ),
       row("当選時の超セッション振り分け", (s) =>
         s === 0 ? "—" : pct(normal(s).high),
