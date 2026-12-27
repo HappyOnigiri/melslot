@@ -461,18 +461,23 @@ for (const [roll, ending, photo] of [
         .locator("img")
         .evaluate((el, a) => el.getAnimations().includes(a), push),
     ).toBe(true);
-    await frame.locator("img").evaluate((el) => {
-      for (const a of el.getAnimations()) a.pause();
+    await frame.locator("img").evaluate(async (el) => {
+      const moves = el.getAnimations();
+      for (const a of moves) a.pause();
+      await Promise.all(moves.map((a) => a.ready));
     });
     const reached = await closeness(frame.locator("img"));
     await page.keyboard.press("2");
     await expect(frame).toHaveAttribute("data-art", "outing-selfie-2");
     // No second push. It takes over at the same distance and leans on.
     await expect(frame.locator("img")).toHaveCSS("animation-name", "lean-on");
-    const [from, to] = await frame.locator("img").evaluate((el) => {
+    const [from, to] = await frame.locator("img").evaluate(async (el) => {
       const [lean] = el.getAnimations();
-      const time = lean.currentTime;
       lean.pause();
+      // WebKit can apply a pending pause after a seek and advance the
+      // sampled scale past the first frame of the new picture.
+      await lean.ready;
+      const time = lean.currentTime;
       const scales = [0, 12600].map((t) => {
         lean.currentTime = t;
         const { transform, scale } = getComputedStyle(el);
