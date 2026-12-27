@@ -22,7 +22,7 @@ export const commonBellGames = {
   6: 79.1,
 } as const;
 
-export const finaleGames = 10;
+export const finaleGames = 5;
 export const defaultSetting = 1;
 export const productionSetting = 6;
 
@@ -38,6 +38,9 @@ export const roles = {
   premium: ["プレミア", 0, 0],
 } as const;
 
+export const maxPayout = Math.max(
+  ...Object.values(roles).map(([, pay]) => pay),
+);
 export const wager = 3;
 export const startingMedals = 500;
 export const loanMedals = 500;

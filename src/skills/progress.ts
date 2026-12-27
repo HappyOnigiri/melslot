@@ -186,6 +186,7 @@ export function canChangeSeat(s: GameState) {
 }
 export function canStrike(s: GameState) {
   return (
+    s.intervalNet !== null &&
     s.mode === "normal" &&
     !s.pledge &&
     !s.parody &&

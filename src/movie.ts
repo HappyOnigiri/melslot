@@ -110,8 +110,7 @@ export function showing() {
 export function blockingMovie() {
   return !!active && (active.kind === "card" || !active.rolling);
 }
-// The finale film rolls through its ten bonus games. Their reels keep the
-// same navigation, payout and stop cues as any other bonus.
+// The film shares the five games with stop, payout and rare-role cues.
 export function rollingFinale() {
   return active?.kind === "video" && active.rolling && active.clip === "finale";
 }

@@ -1,4 +1,3 @@
-import { followOrder } from "./aim-reel.ts";
 import type { Page } from "@playwright/test";
 import { forceNext, openDebug, toggleAuto } from "./debug.ts";
 import { expect, test } from "./fixtures.ts";
@@ -10,7 +9,7 @@ const game = (page: Page) =>
 const takes = async (page: Page, key: string) =>
   (await playLog(page)).filter((take) => take.key === key);
 
-// The finale film rolls through its ten games. Like any other bonus, each
+// The finale film rolls through its five games. Each
 // lever and payout keeps its cue instead of being cut by the next repaint.
 async function lasting(page: Page, key: string, count: number) {
   await expect.poll(async () => (await takes(page, key)).length).toBe(count);
@@ -18,7 +17,7 @@ async function lasting(page: Page, key: string, count: number) {
   expect((await takes(page, key)).at(-1)!.stop).toBeUndefined();
 }
 
-test("フィナーレ中も通常ボーナスと同じくナビ・入賞の効果音とリールフラッシュを出す", async ({
+test("フィナーレ中は押し順とナビ音を出さず、レア小役のびっくりナビと入賞演出を残す", async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -32,18 +31,19 @@ test("フィナーレ中も通常ボーナスと同じくナビ・入賞の効�
   const film = page.locator(".lcd>video");
   const order = page.locator("#bonusOrder");
   await expect(page.locator("#auto")).toHaveAttribute("aria-pressed", "false");
-  for (let round = 1; round <= 2; round++) {
-    await forceNext(page, "redBell");
+  for (const role of ["redBell", "blueBell"]) {
+    await forceNext(page, role);
     await page.click("#lowerPanel");
     await expect(film).toBeVisible({ timeout: 6000 });
-    await expect(order).toBeVisible();
-    await expect(order).toHaveAttribute("data-motion", "enter");
-    const live = await game(page);
-    expect(live.mode).toBe("finale");
-    await lasting(page, "navLever", round);
-    await followOrder(page);
-    await expect(page.locator("#reels [data-flashing]")).toHaveCount(3);
-    await lasting(page, "orderBell", round);
+    await expect(order).toBeHidden();
+    await expect(page.locator(".stops button[data-nav]")).toHaveCount(0);
+    await expect.poll(async () => (await game(page)).spin?.nav).toBeNull();
+    expect((await game(page)).mode).toBe("finale");
+    for (const key of "123") await page.keyboard.press(key);
+    await expect.poll(async () => (await game(page)).spin).toBeNull();
+    expect((await game(page)).pay).toBe(1);
+    expect(await takes(page, "navLever")).toHaveLength(0);
+    expect(await takes(page, "orderBell")).toHaveLength(0);
   }
 
   await forceNext(page, "chance");

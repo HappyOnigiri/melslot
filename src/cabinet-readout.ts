@@ -1,4 +1,5 @@
 import { $ } from "./dom.ts";
+import { remainingForFinale } from "./engine/results.ts";
 import { bonusNames } from "./engine/bonus-names.ts";
 import type { GameState } from "./engine/types.ts";
 import { shownOmen } from "./engine/pledge.ts";
@@ -57,6 +58,8 @@ export function cabinetReadout(
   if (view.mode === "finale")
     count.textContent =
       "LAST " + Math.max(0, view.left - Number(!!view.spin)) + "G";
+  else if (view.mode === "normal" && view.intervalNet === null)
+    count.textContent = "非有利区間";
   else if (step === "ready" || (step === "seven" && turning)) {
     $("stage").textContent = "LIVE JUDGE";
     count.textContent = "";
@@ -71,6 +74,11 @@ export function cabinetReadout(
     // looks over must not differ from one that is.
     count.textContent = "枚数決定";
   } else if (view.mode === "bonus") {
+    const remaining = remainingForFinale(view);
+    if (view.intervalNet !== null && remaining <= view.left) {
+      count.textContent = "完走まで " + remaining + " 枚";
+      return;
+    }
     ({ left } = view);
     paintLeft();
     if (countAmount.parentNode !== count)

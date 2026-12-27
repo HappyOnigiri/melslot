@@ -191,7 +191,6 @@ export interface Spin {
   points: Points | null;
   // The first game that pays a bonus. Its start title covers the words.
   opens?: true;
-  afterFinale?: boolean;
   // A V ticket skips the festival challenge. Store its 1/32 at the lever.
   ticketDrive?: boolean;
   signal?: SessionSignal;
@@ -216,8 +215,6 @@ export interface Spin {
 
 interface Live {
   game: number;
-  anchor: number;
-  missed?: number;
   spent: number;
   best: number;
 }
@@ -358,7 +355,8 @@ export interface GameState {
   graph: number[];
   lastClip: Clip | "";
   finales: number;
-  finaleDrive: boolean;
+  /** Settled payouts minus actual bets. Null while playing outside an interval. */
+  intervalNet: number | null;
   stamps: number | null;
   cue: Cue | null;
   bet: boolean;

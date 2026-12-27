@@ -23,6 +23,10 @@ for (const setting of sample) {
     seed ^= seed << 5;
     return (seed >>> 0) / 4294967296;
   }
+  let lossCuts = 0,
+    maxInterval = 0,
+    closedNet = 0,
+    outsideNet = 0;
   let sets = 0,
     notes = 0,
     length = 0;
@@ -68,9 +72,12 @@ for (const setting of sample) {
     assert(start(s, "", random));
     assert(s.spin, "spin did not start");
     const { mode, phase, upper } = s;
-    const { nav, verdict } = s.spin;
+    const { nav, verdict, betCost } = s.spin;
+    const before = s.intervalNet;
     if (mode === "legend") length++;
-    if ((mode === "normal" || mode === "cz") && s.spin.common) slope++;
+    const ordinary =
+      s.intervalNet !== null && (mode === "normal" || mode === "cz");
+    if (ordinary && s.spin.common) slope++;
     if (s.boost > 0) boosted++;
     // A middle cherry reaches its award by the same path, without an omen.
     const omen = mode === "normal" && !!s.pledge?.omen && !!s.spin.event;
@@ -78,7 +85,21 @@ for (const setting of sample) {
     else if (omen) direct++;
     const returning = s.returning;
     for (const index of nav || [0, 1, 2]) stop(s, index);
-    if (mode === "normal" || mode === "cz") {
+    // Check the interval ledger against independently observed wagers,
+    // including the last stop before a cut and all games outside an interval.
+    const change = s.pay - betCost;
+    if (before === null) {
+      assert(!nav);
+      outsideNet += change;
+    } else {
+      const net = before + change;
+      maxInterval = Math.max(maxInterval, net);
+      if (s.intervalNet === null) {
+        closedNet += net;
+        if (s.mode === "normal") lossCuts++;
+      } else assert.equal(s.intervalNet, net);
+    }
+    if (ordinary) {
       normal++;
       if (alignsReels(s.verdict)) reverse++;
       if (returning && s.upper) rematch++;
@@ -94,7 +115,7 @@ for (const setting of sample) {
       sets++;
       notes += s.left;
     }
-    if (mode === "bonus" || mode === "finale") {
+    if (mode === "bonus") {
       bonus++;
       gain += s.coins - coins;
     }
@@ -123,6 +144,11 @@ for (const setting of sample) {
   }
   assert.equal(s.coins, 500 + s.loan + s.totalOut - s.totalIn);
   assert.equal(s.games, games);
+  assert(maxInterval <= 2400);
+  assert.equal(
+    closedNet + outsideNet + (s.intervalNet ?? 0),
+    s.totalOut - s.totalIn,
+  );
   const recorded = s.meters[setting];
   assert.equal(recorded.spent, s.totalIn);
   assert.equal(recorded.paid, s.totalOut);
@@ -165,6 +191,8 @@ for (const setting of sample) {
       rtp: fmt(100 * (1 + (s.totalOut - s.totalIn) / (games * 3))),
       top: s.top,
       endings: s.finales,
+      lossCuts,
+      maxInterval,
       legends: s.legends,
       legendAverage: fmt(notes / sets),
       length: fmt(length / sets),

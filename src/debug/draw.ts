@@ -94,9 +94,7 @@ export function startDebug(
   const { details } = prefs;
   const waiting =
     (s.mode !== "normal" && !!prefs.force && marks.includes(prefs.force)) ||
-    ((s.judge ||
-      s.amount ||
-      (s.mode === "finale" && (s.left || s.finaleDrive))) &&
+    ((s.judge || s.amount || s.intervalNet === null) &&
       prefs.force !== "common" &&
       prefs.force !== "redBell" &&
       prefs.force !== "blueBell" &&

@@ -8,7 +8,7 @@ import { prizes } from "../prizes/catalog.ts";
 export interface Album {
   unlocked: number[];
   unread: number[];
-  // A repeat can cross a finale before the next LIVE JUDGE.
+  // A repeat waits for the next LIVE JUDGE.
   repeat?: true;
   // The player stopped all reels before the last parody cut arrived.
   finishing?: true;
@@ -33,11 +33,7 @@ export function restoreAlbum(s: GameState, saved?: Album) {
   s.album = { unlocked: saved.unlocked, unread: saved.unread };
   if (saved.finishing && !s.spin && s.parody && lastTurn(s.parody))
     s.album.finishing = true;
-  if (
-    saved.repeat &&
-    (s.judge?.drive || (s.mode === "finale" && s.finaleDrive))
-  )
-    s.album.repeat = true;
+  if (saved.repeat && s.judge?.drive) s.album.repeat = true;
 }
 export function albumOf(s: GameState): Album {
   return (s.album ??= { unlocked: [], unread: [] });

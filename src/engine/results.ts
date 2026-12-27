@@ -1,3 +1,4 @@
+import { maxPayout } from "./parameters/roles.ts";
 import type { LiveSummary, GameState } from "./types.ts";
 import { curtainPicture, recordPicture } from "../premiere.ts";
 // The opening spin is settled before the live starts. The closing spin is
@@ -5,7 +6,6 @@ import { curtainPicture, recordPicture } from "../premiere.ts";
 export function openLive(s: GameState) {
   s.live = {
     game: s.games,
-    anchor: 0,
     spent: s.totalIn,
     best: s.best,
   };
@@ -13,15 +13,12 @@ export function openLive(s: GameState) {
 export function liveNet(s: GameState) {
   return s.live ? s.earned - (s.totalIn - s.live.spent) : null;
 }
-// Misses only affect the wallet and the displayed net.
-export function qualifyingNet(s: GameState) {
-  return (liveNet(s) ?? 0) + (s.live?.missed ?? 0);
-}
+// Even after a replay the next stop can add at most 15. Cut immediately at
+// 2,386 or above, so the last possible starting balance is 2,385.
+export const finaleThreshold = 2400 - maxPayout + 1;
+export const lossThreshold = -1000;
 export function remainingForFinale(s: GameState) {
-  return Math.max(0, 2400 + (s.live?.anchor ?? 0) - qualifyingNet(s));
-}
-export function readyForFinale(s: GameState, potential = 0) {
-  return !!s.live && remainingForFinale(s) <= potential;
+  return Math.max(0, finaleThreshold - (s.intervalNet ?? 0));
 }
 export function closeLive(s: GameState) {
   const live = s.live;
@@ -74,9 +71,7 @@ export function validLive(s: GameState) {
     !r ||
     ((["game", "spent", "best"] as const).every((k) => uint(r[k])) &&
       r.game <= s.games &&
-      r.spent <= s.totalIn &&
-      (r.missed === undefined || uint(r.missed)) &&
-      Number.isSafeInteger(r.anchor))
+      r.spent <= s.totalIn)
   );
 }
 export function validSummary(r: LiveSummary) {

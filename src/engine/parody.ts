@@ -44,13 +44,9 @@ function destination(
   verdict: Verdict | null,
   consumes: boolean,
 ): Parody["route"] | "stock" | "existing" | "off" {
+  if (s.mode === "finale" || s.intervalNet === null) return "off";
   if (!s.setting && (s.mode === "normal" || s.mode === "cz")) return "off";
-  if (
-    s.pledge ||
-    sessionEntry(verdict) ||
-    verdict?.kind === "upper" ||
-    s.mode === "finale"
-  )
+  if (s.pledge || sessionEntry(verdict) || verdict?.kind === "upper")
     return "stock";
   if (s.judge || s.amount || s.mode === "legend" || verdict?.kind === "opening")
     return "existing";

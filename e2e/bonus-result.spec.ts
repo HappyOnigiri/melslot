@@ -189,14 +189,16 @@ test("ボーナス中の連続当選は前回の結果だけを表示し、次�
     page.locator("#awardArt[data-confirmed][data-kind=judge]"),
   ).toContainText("ボーナス確定");
 });
-test("ボーナス終了のフィナーレは結果画面の次レバーまで保留し、そこで一度だけ再生", async ({
+test("ボーナス途中の共通ベルで完走し、結果画面の次レバーで映像を一度だけ再生", async ({
   page,
 }) => {
   const s = initial();
   enterBonus(s, "bonus");
   settle(s, "bell");
-  start(s, "finale", () => 0.99);
+  s.intervalNet = 2374;
+  start(s, "common", () => 0.99);
   await load(page, s);
+  await expect(page.locator("#count")).toHaveText("完走まで 12 枚");
   const stage = page.locator("#backdrop .stageFilm");
   await expect(stage).toHaveJSProperty("paused", false);
   await finish(page, [0, 1, 2]);

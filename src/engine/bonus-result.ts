@@ -1,9 +1,9 @@
-import { isBonus, roles } from "./rules.ts";
+import { maxPayout } from "./parameters/roles.ts";
+import { isBonus } from "./rules.ts";
 import type { BonusNotice, BonusResult, GameState, Spin } from "./types.ts";
 import { checkedAward, isBonusNotice } from "./verdict.ts";
 
 type Zone = Pick<GameState, "mode" | "bonusType">;
-const mostPaid = Math.max(...Object.values(roles).map(([, pay]) => pay));
 
 function bonusKind({ mode, bonusType }: Zone) {
   if (mode === "legend") return "legend";
@@ -66,7 +66,7 @@ export function settleBonus(
   s.bonusProgress = null;
   if (current) {
     // Missed symbols and a wrong stop order reduce actual pay, not the
-    // nominal amount which advances the bonus or its entry threshold.
+    // nominal amount which advances the bonus.
     current.games++;
     current.paid += s.pay;
     if (!isBonusNotice(s.verdict) && bonusKind(s) === current.kind) {
@@ -99,7 +99,7 @@ function readResult(s: GameState, raw: BonusResult | null) {
     !Number.isSafeInteger(raw.paid) ||
     raw.paid < 0 ||
     raw.paid > s.totalOut ||
-    raw.paid > raw.games * mostPaid
+    raw.paid > raw.games * maxPayout
   )
     return null;
   const win = checkedAward(raw.kind, raw.clip);

@@ -123,7 +123,7 @@ export function initial(daily = newDaily()): GameState {
     graph: [0],
     lastClip: "",
     finales: 0,
-    finaleDrive: false,
+    intervalNet: 0,
     stamps: null,
     cue: null,
     bet: false,
@@ -169,7 +169,7 @@ export function start(
   recordRecap(s);
   const award = openingAward(s);
   prepareDaily(s);
-  leaveFinale(s);
+  leaveFinale(s, rng);
   const draw = prepareSpinDraw(s, requested, parkPreset, skipParkGate);
   const betCost = s.replay ? 0 : wager;
   if (!s.replay && !s.bet) {
@@ -241,7 +241,7 @@ function finishSpin(
   const { top, returning } = s;
   paySpin(s, spin);
   advanceGame(s, spin);
-  s.verdict = settleVerdict(s, contest, stamp);
+  s.verdict = s.mode === "finale" ? null : settleVerdict(s, contest, stamp);
   if (s.verdict?.won && spin.signal) {
     s.verdict.session = spin.signal;
   }

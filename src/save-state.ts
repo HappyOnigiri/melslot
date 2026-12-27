@@ -48,7 +48,12 @@ import { sanitizeMeters } from "./engine/counters.ts";
 import { validLegend, validLegendRoll } from "./engine/legend.ts";
 import { isInstrument } from "./engine/instruments.ts";
 import { ceilings } from "./engine/ceiling.ts";
-import { hasBetResult, validLive, validSummary } from "./engine/results.ts";
+import {
+  finaleThreshold,
+  hasBetResult,
+  validLive,
+  validSummary,
+} from "./engine/results.ts";
 import { initial, roles, symbols } from "./engine/game.ts";
 import { restoreBonus } from "./engine/bonus-result.ts";
 import { restoreVerdict } from "./engine/verdict.ts";
@@ -163,7 +168,6 @@ function validRoll(roll: Spin) {
     typeof roll.forced === "boolean" &&
     (roll.betCost === 0 || roll.betCost === wager) &&
     isSetting(roll.setting) &&
-    (roll.afterFinale == null || typeof roll.afterFinale === "boolean") &&
     (roll.boostView === undefined || validBoostPhase(roll.boostView)) &&
     (roll.boost == null ||
       (roll.boostView !== undefined &&
@@ -207,15 +211,44 @@ function restoreLiveHistory(s: GameState) {
 function restoreProgress(s: GameState, saved: GameState) {
   if (
     s.mode === "finale" &&
-    (typeof s.finaleDrive !== "boolean" ||
+    (s.intervalNet !== null ||
       !small(s.left, finaleGames + 1) ||
       !small(s.resume, rushGames.main + 1) ||
       !s.resume ||
       s.judge ||
       s.amount ||
-      (s.spin && (!s.left || s.spin.event || s.spin.rush || s.spin.points)))
+      (s.spin && !s.left))
   )
     throw Error("invalid finale");
+  if (s.intervalNet === null) {
+    if (
+      (s.mode !== "finale" &&
+        (s.mode !== "normal" || s.left || s.since || s.ceiling !== null)) ||
+      s.upper ||
+      s.returning ||
+      s.judge ||
+      s.amount ||
+      s.points ||
+      s.upperTicket ||
+      s.doubleNext ||
+      s.hold ||
+      s.rematch ||
+      saved.cherryStock ||
+      saved.pledge ||
+      saved.parody ||
+      saved.penalty ||
+      s.spin?.nav ||
+      s.spin?.event ||
+      s.spin?.stocked ||
+      s.spin?.rush ||
+      s.spin?.points
+    )
+      throw Error("invalid interval break");
+  } else if (
+    !Number.isSafeInteger(s.intervalNet) ||
+    s.intervalNet >= finaleThreshold
+  )
+    throw Error("invalid interval balance");
   if (!validLegend(s)) throw Error("invalid legend");
   restoreLiveHistory(s);
   s.upperTicket = enabled(s.upperTicket);
@@ -360,10 +393,53 @@ function restoreDisplay(s: GameState, saved: GameState) {
   keepReply(s, saved.reply);
 }
 
+// Older saves never recorded an interval across lives. Start from zero
+// without treating lifetime losses or the current wallet as a new balance.
+function migrateInterval(saved: GameState) {
+  if (
+    Object.hasOwn(saved, "intervalNet") ||
+    typeof Reflect.get(saved, "finaleDrive") !== "boolean"
+  )
+    return saved;
+  const next = { ...saved, intervalNet: saved.mode === "finale" ? null : 0 };
+  if (next.live) {
+    const { game, spent, best } = next.live;
+    next.live = { game, spent, best };
+  }
+  if (next.spin) {
+    next.spin = { ...next.spin };
+    Reflect.deleteProperty(next.spin, "afterFinale");
+  }
+  if (next.mode === "finale") {
+    if (!small(next.left, 11)) throw Error("invalid old finale");
+    next.left = Math.min(finaleGames, next.left);
+    next.upper = next.returning = false;
+    next.phase = "";
+    delete next.cherryStock;
+    delete next.parody;
+    delete next.penalty;
+    if (next.spin) {
+      next.spin.nav = null;
+      delete next.spin.stocked;
+      // Preserve a first reel that was already stopped with auto-aim.
+      if (next.spin.assistedBell && next.spin.answer) {
+        const answer = next.spin.answer;
+        next.spin.answer = {
+          ...answer,
+          seven: answer.seven === "red" ? "blue" : "red",
+        };
+        delete next.spin.assistedBell;
+      }
+    }
+  }
+  return next;
+}
+
 function restoreSingle(saved: GameState | undefined, underground: boolean) {
   if (!saved || !uint(saved.coins) || !uint(saved.games))
     throw Error("missing state");
   if (!validDaily(saved.daily)) throw Error("invalid daily stage");
+  saved = migrateInterval(saved);
   const s = initial(saved.daily);
   // Only restore state fields the game actually understands. User text stays
   // out of markup, including event labels from other devices.

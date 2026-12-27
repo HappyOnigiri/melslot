@@ -81,12 +81,20 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
         number(s.top - Number(!!judge?.pendingTop)) + " 回",
       ) +
       stat(s.finales > 0 ? "フィナーレ" : "？？？", number(s.finales) + " 回") +
+      stat(
+        "有利区間差枚",
+        s.intervalNet === null
+          ? "非有利区間"
+          : signed(s.intervalNet * rateOf(s)) + " 枚",
+      ) +
       (s.live
         ? stat(
             "今回のライブ差枚",
             signed((liveNet(s) ?? 0) * rateOf(s)) + " 枚",
-          ) +
-          stat(
+          )
+        : "") +
+      (s.intervalNet !== null
+        ? stat(
             "次の完走まで",
             number(remainingForFinale(s) * rateOf(s)) + " 枚",
           )

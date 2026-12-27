@@ -127,9 +127,10 @@ await test("再演・フィナーレ経由も、それぞれリザルト→確�
   for (const finale of [false, true]) {
     let s = initial();
     if (finale) {
-      // A long W payout covers the JUDGE levers and reaches the finale.
+      // The next bell ends this interval during the W payout.
       enterBonus(s, "double");
-      s.left = 3030;
+      s.left = 15;
+      s.intervalNet = 2385;
     } else {
       assert.equal(lever(s, "legend", 0.01), undefined);
       land(s);
@@ -149,7 +150,7 @@ await test("再演・フィナーレ経由も、それぞれリザルト→確�
     assert(s.bonusResult);
     assert.equal(s.lastClip, finale ? "finale" : "legend");
     if (finale) {
-      for (let i = 0; i < 10; i++) {
+      while (s.left) {
         assert.equal(lever(s, "miss"), undefined);
         land(s);
       }

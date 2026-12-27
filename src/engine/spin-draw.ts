@@ -26,7 +26,6 @@ import {
 } from "./pledge.ts";
 import { finalSong, isPracticeFlag, presetCue } from "./practice.ts";
 import { stopCount, strips } from "./reels.ts";
-import { readyForFinale } from "./results.ts";
 import {
   bonusConsumption,
   isFlag,
@@ -71,6 +70,7 @@ function drawAnswer(rng: Random, seven: Seven | ""): BellAnswer {
 // invite any order, so they are left alone.
 export function leftFirst(s: GameState) {
   return (
+    s.intervalNet !== null &&
     !s.judge &&
     !s.amount &&
     !s.spin?.nav &&
@@ -111,17 +111,17 @@ export function prepareSpinDraw(
   parkPreset?: ParkPreset,
   skipParkGate = false,
 ) {
-  const ending = s.mode === "finale";
+  const ending = s.mode === "finale" || s.intervalNet === null;
   const reserved = ending || !!s.judge || !!s.amount;
   const czPreset = debugBuild && !reserved ? takeCZ(s) : undefined;
-  // These two show the navigation in any zone.
+  // A colour preset never enables guidance outside an interval.
   const guided: Seven | "" =
     requested === "redBell" ? "red" : requested === "blueBell" ? "blue" : "";
   const draw =
     requested === "redBell" || requested === "blueBell" ? "bell" : requested;
   const allowed =
     draw === "omen"
-      ? s.mode === "normal"
+      ? !reserved && s.mode === "normal"
       : !reserved || draw === "common" || isRole(draw);
   const force: Flag | "" = debugBuild && allowed && isFlag(draw) ? draw : "";
   const origin = force === "park" ? enterParkPreview(s, parkPreset) : undefined;
@@ -156,10 +156,11 @@ export function drawSpin(
   },
   rng: Random,
 ) {
-  if (s.ceiling === null) s.ceiling = nextCeiling(s.setting, rng());
+  if (!ending && s.ceiling === null) s.ceiling = nextCeiling(s.setting, rng());
   if (force || czPreset) s.forced++;
   const queued = s.skills?.flag;
   const skillFlag =
+    !ending &&
     !force &&
     !czPreset &&
     isFlagSkill(queued) &&
@@ -288,7 +289,7 @@ export function drawSpin(
   const told =
     s.mode === "bonus"
       ? !blueTurn && verdict?.kind !== "opening"
-      : ending || (debugBuild && !!guided && s.mode !== "legend");
+      : !ending && debugBuild && !!guided && s.mode !== "legend";
   // A bonus within a live keeps the part that is playing.
   const opens =
     ["at", "pass", "top"].includes(event) ||
@@ -358,14 +359,6 @@ export function drawSpin(
   }
   rollLegend(s, s.spin, rng);
   const consumption = bonusConsumption(s.spin);
-  if (
-    !event &&
-    s.mode === "bonus" &&
-    !currentLegend(s) &&
-    s.left <= consumption &&
-    readyForFinale(s, consumption)
-  )
-    s.spin.afterFinale = rng() < driveRate(s, false);
   // Only a guaranteed transfer at this stop needs its own upgrade draw.
   if (
     !force &&
@@ -377,8 +370,7 @@ export function drawSpin(
       (s.mode === "bonus" &&
         (s.phase === "st" || !s.resume) &&
         s.left <= consumption &&
-        !currentLegend(s) &&
-        !readyForFinale(s, consumption)))
+        !currentLegend(s)))
   )
     s.spin.ticketDrive = rng() < driveRate(s, false);
 }

@@ -684,7 +684,7 @@ function startPlay() {
   // Playback and reload both lead to the same saved reel positions.
   if (notice?.kind === "opening" && !verdict) restartPrologue();
   liveVerdict = verdict;
-  // Keep the finale playing across its ten games.
+  // Keep the finale playing across its five games.
   if (showing() && !continuingFinale) endMovie();
   const accent = leverAccent(s, priorBonus);
   cancelAwardView(verdict);

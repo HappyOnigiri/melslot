@@ -103,8 +103,7 @@ export function installAlbum(host: {
     playing: boolean,
   ) {
     const s = host.state();
-    if (spin.repeat && (s.finaleDrive || s.judge?.drive))
-      albumOf(s).repeat = true;
+    if (spin.repeat && s.judge?.drive) albumOf(s).repeat = true;
     if (!manualScenes) return;
     const photo = finalPhoto(s);
     if (photo) {

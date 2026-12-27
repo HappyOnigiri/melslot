@@ -1,28 +1,75 @@
-import { enterBonus, finishDriveJudge, flyDrive, snapshot } from "./support.ts";
-import type { GameState, Flag } from "../src/engine/types.ts";
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decideJudge, openJudge } from "../src/engine/live-judge.ts";
-import { start, stop, initial, borrow } from "../src/engine/game.ts";
-import { liveNet, readyForFinale } from "../src/engine/results.ts";
-import { readTransfer, writeTransfer } from "../src/storage.ts";
+import { test } from "node:test";
+import { startDebug, stopDebug } from "../src/debug/draw.ts";
+import { debugPreferences } from "../src/debug/preferences.ts";
+import { totalMeter } from "../src/engine/counters.ts";
+import { borrow, initial, maxBet, start, stop } from "../src/engine/game.ts";
+import { liveNet, remainingForFinale } from "../src/engine/results.ts";
+import { roles } from "../src/engine/rules.ts";
+import type { GameState } from "../src/engine/types.ts";
 import { showStats } from "../src/panels.ts";
+import { readTransfer, writeTransfer } from "../src/storage.ts";
+import {
+  enterBonus,
+  finishDriveJudge,
+  flyDrive,
+  malformed,
+  playGame,
+  snapshot,
+} from "./support.ts";
 
-function run(s: GameState, flag: Flag | "", r = 0.997) {
-  borrow(s);
-  assert(start(s, flag, () => r));
-  for (const i of s.spin!.nav || [0, 1, 2]) stop(s, i);
-}
-// A long W from LIVE JUDGE. The game of its card costs 3 medals of the live,
-// so 200 bells end 15 medals short of the remaining balance.
-function longBonus(s: GameState, left = 3015) {
-  enterBonus(s, "double");
-  s.left = left;
-}
 function restore(s: GameState) {
   return readTransfer(writeTransfer(snapshot(s))).s;
 }
-await test("遊技データの完走までの残数は取りこぼしを補い、ライブ差枚は実払いで表示する", (t) => {
+function finish(s: GameState, order = s.spin!.nav ?? [0, 1, 2]) {
+  for (const i of order) if (!s.spin!.stopped.includes(i)) assert(stop(s, i));
+}
+function lastST(net: number) {
+  const s = initial();
+  playGame(s, "at", 0.98);
+  Object.assign(s, {
+    mode: "rush",
+    phase: "st",
+    left: 1,
+    bonusType: "",
+    verdict: null,
+    intervalNet: net,
+  });
+  return s;
+}
+
+await test("MAX BET、借入、リプレイ、CZ、初当たりと次のATをまたいで第3停止の実差枚だけを数える", () => {
+  let s = initial();
+  assert(maxBet(s));
+  assert.equal(s.intervalNet, 0);
+  assert(start(s, "replay", () => 0.9));
+  stop(s, 0);
+  stop(s, 1);
+  s = restore(s);
+  assert.equal(s.intervalNet, 0);
+  stop(s, 2);
+  assert.equal(s.intervalNet, -3);
+  playGame(s, "common", 0.98);
+  assert.equal(s.intervalNet, 12);
+  for (const flag of ["cz", "miss", "common", "judge"] as const) {
+    playGame(s, flag, 0.98);
+    assert.equal(s.intervalNet, s.totalOut - s.totalIn);
+  }
+  s = lastST(-996);
+  playGame(s, "miss", 0.98);
+  assert.equal(s.mode, "normal");
+  assert.equal(s.intervalNet, -999);
+  playGame(s, "at", 0.98);
+  assert.equal(s.intervalNet, -1002);
+  assert.equal(s.at, 2);
+  s = initial();
+  for (let i = 0; i < 166; i++) playGame(s, "miss", 0.98);
+  borrow(s);
+  assert.equal(s.intervalNet, -498);
+  assert.equal(s.loan, 500);
+});
+
+await test("ナビ無視の1枚を補填しない。遊技データは区間と今回のライブを別々に表示する", (t) => {
   Object.defineProperty(globalThis, "document", {
     configurable: true,
     value: {
@@ -31,246 +78,292 @@ await test("遊技データの完走までの残数は取りこぼしを補い�
     },
   });
   t.after(() => Reflect.deleteProperty(globalThis, "document"));
-  let s = initial();
+  const s = initial();
   enterBonus(s, "double");
-  assert.equal(s.left, 200);
-  function check(remaining: number, net: number) {
-    for (const state of [s, restore(s)]) {
-      let html = "";
-      showStats(
-        state,
-        (_, body) => {
-          html = body;
-        },
-        () => {},
-      );
-      assert.ok(
-        html.includes(
-          "次の完走まで</dt><dd>" + remaining.toLocaleString("ja-JP") + " 枚",
-        ),
-      );
-      assert.ok(
-        html.includes(
-          "今回のライブ差枚</dt><dd>" +
-            (net > 0 ? "+" : "") +
-            net.toLocaleString("ja-JP") +
-            " 枚",
-        ),
-      );
-      assert.equal(
-        state.coins - state.loan,
-        500 + state.totalOut - state.totalIn,
-      );
-    }
+  assert(start(s, "bell", () => 0.52));
+  assert(s.spin?.nav);
+  finish(s, [0, 1, 2]);
+  assert.equal(s.pay, 1);
+  assert.equal(s.intervalNet, -8);
+  assert.equal(liveNet(s), -5);
+  assert.equal(remainingForFinale(s), 2394);
+  for (const state of [s, restore(s)]) {
+    let html = "";
+    showStats(
+      state,
+      (_, body) => {
+        html = body;
+      },
+      () => {},
+    );
+    assert(html.includes("有利区間差枚</dt><dd>-8 枚"));
+    assert(html.includes("次の完走まで</dt><dd>2,394 枚"));
+    assert(html.includes("今回のライブ差枚</dt><dd>-5 枚"));
   }
-  function missBell() {
-    assert(start(s, "bell", () => 0.52));
-    assert.deepEqual(s.spin!.nav, [2, 0, 1]);
-    for (const i of [0, 1, 2]) stop(s, i);
-    assert.equal(s.pay, 1);
-  }
-  missBell();
-  check(2391, -5);
-  s = initial();
-  longBonus(s, 3030);
-  missBell();
-  missBell();
-  check(2379, -7);
-  run(s, "bell");
-  check(2367, 5);
-  for (let i = 3; i < 200; i++) run(s, "bell");
-  check(3, 2369);
-  assert(!readyForFinale(s));
-  missBell();
-  assert(readyForFinale(s));
-  check(0, 2367);
-  run(s, "bell");
-  assert.equal(s.mode, "finale");
-  check(2400, 2379);
 });
-await test("差枚2400枚到達時は全額を消化してから再スタート、次の完走は新しい起点で計算", () => {
+
+await test("2,385枚からリプレイと共通ベルを引いても2,400枚以内。ボーナスの途中で即切断し残りや特典を消す", () => {
+  const s = initial();
+  enterBonus(s, "double");
+  s.intervalNet = 2373;
+  playGame(s, "bell", 0.98);
+  assert.equal(s.intervalNet, 2385);
+  assert.equal(s.finales, 0);
+  assert.equal(Math.max(...Object.values(roles).map(([, pay]) => pay)), 15);
+  playGame(s, "replay", 0.98);
+  assert.equal(s.intervalNet, 2382);
+  s.points = 1000;
+  s.stLamps = [1, 2, 2, 2];
+  s.doubleNext = s.upperTicket = true;
+  s.cherryStock = 2;
+  s.penalty = 1;
+  s.boxes = [{ tone: "max", reward: "max" }];
+  const chain = s.chain;
+  assert(start(s, "common", () => 0.98));
+  assert.equal(s.spin?.betCost, 0);
+  stop(s, 0);
+  stop(s, 1);
+  const next = restore(s);
+  assert.equal(next.intervalNet, 2382);
+  stop(next, 2);
+  assert.equal(next.pay, 15);
+  assert.equal(next.mode, "finale");
+  assert.equal(next.intervalNet, null);
+  assert.equal(next.bonusResult?.paid, 30);
+  assert.equal(next.left, 5);
+  assert.equal(next.chain, chain);
+  assert.equal(next.finales, 1);
+  assert.equal(next.points, 0);
+  assert.equal(next.doubleNext, false);
+  assert.equal(next.upperTicket, false);
+  assert.deepEqual(next.stLamps, [0, 0, 0, 0]);
+  assert.deepEqual(next.boxes, []);
+  assert(!next.cherryStock && !next.parody && !next.penalty);
+  assert.equal(restore(next).lastClip, "finale");
+});
+
+await test("2,386枚ちょうどで通常・CZ・ST・DUAL DRIVE・DUAL BONUSのいずれでも切断する", () => {
+  for (const mode of ["normal", "cz", "rush", "legend", "bonus"] as const) {
+    const s = mode === "rush" ? lastST(0) : initial();
+    if (mode === "cz") playGame(s, "cz", 0.98);
+    if (mode === "legend" || mode === "bonus") {
+      playGame(s, "legend", 0.98);
+      playGame(s, "miss", 0.98);
+      finishDriveJudge(s);
+      if (mode === "bonus") flyDrive(s, 0.4);
+    }
+    assert.equal(s.mode, mode);
+    s.intervalNet = 2374;
+    playGame(s, "common", 0.01);
+    const t = restore(s);
+    assert.equal(t.mode, "finale", mode);
+    assert.equal(t.intervalNet, null);
+    assert.equal(t.verdict, null);
+    assert.equal(t.legend, null);
+    assert.equal(t.judge, null);
+    assert.equal(t.left, 5);
+  }
+});
+
+await test("5Gはナビも中段チェリーの持ち越しもなし。実払出はライブと機械割に含め、次の有利区間とボーナス集計には含めない", () => {
   let s = initial();
-  s.coins = 3;
-  longBonus(s);
-  for (let i = 0; i < 200; i++) run(s, "bell");
-  assert.equal(s.loan, 500);
-  assert.equal(liveNet(s), 2397);
-  assert(!readyForFinale(s));
-  assert.equal(s.left, 15);
-  start(s, "bell", () => 0.52);
-  const [a, b, c] = s.spin!.nav!;
-  stop(s, a);
-  stop(s, b);
-  s = restore(s);
-  assert.equal(s.spin!.afterFinale, false);
-  stop(s, c);
-  assert.equal(liveNet(s), 2409);
-  assert.equal(s.live!.anchor, 2409);
-  assert.equal(s.mode, "finale");
-  assert.equal(s.left, 10);
-  assert(!s.upper);
-  assert.equal(s.hits, 1);
-  assert.equal(s.at, 1);
-  assert.equal(s.top, 0);
-  assert.equal(s.points, 0);
-  assert.equal(s.lastClip, "finale");
-  assert.equal(s.finales, 1);
-  assert(!readyForFinale(s));
-  const games = s.games;
-  assert(start(s, "redBell", () => 0.52));
-  const order = s.spin!.nav!;
-  assert.equal(order.length, 3);
-  assert.equal(s.spin!.rush, null);
-  assert.equal(s.spin!.points, null);
-  stop(s, order[0]);
-  s = restore(s);
-  assert.deepEqual(s.spin!.nav, order);
-  stop(s, order[1]);
-  stop(s, order[2]);
-  assert.equal(s.pay, 15);
-  assert.equal(s.left, 9);
-  for (let i = 9; i > 0; i--) {
-    run(s, "middleCherry");
-    assert.equal(s.cherryStock, 10 - i);
-    assert.equal(s.parody, undefined);
-    assert.equal(s.left, i - 1);
-    assert.equal(s.points, 0);
-    assert.equal(s.hits, 1);
-    assert.equal(s.judge, null);
+  playGame(s, "finale", 0.01);
+  const live = s.live;
+  const meter = totalMeter(s.meters);
+  const prefs = debugPreferences();
+  for (const [i, role] of (
+    ["redBell", "blueBell", "common", "middleCherry", "replay"] as const
+  ).entries()) {
+    prefs.force = role;
+    assert(startDebug(s, prefs, () => 0.01));
+    assert.equal(s.spin?.nav, null);
+    assert.equal(s.spin?.event, "");
+    assert.equal(s.spin?.points, null);
+    assert.equal(s.left, 5 - i);
+    assert(stopDebug(s, prefs, 0));
+    s = restore(s);
+    assert.equal(s.spin?.nav, null);
+    assert(stopDebug(s, prefs, 1));
+    assert(stopDebug(s, prefs, 2));
+    assert.equal(s.pay, [1, 1, 15, 15, 0][i]);
+    assert(!s.cherryStock && !s.parody && !s.penalty);
+    assert.equal(s.intervalNet, null);
+    assert.equal(s.upper, false);
     assert.equal(s.mode, "finale");
+    assert.equal(s.left, 4 - i);
     s = restore(s);
   }
-  assert.equal(s.games, games + 10);
-  assert.equal(s.mode, "finale");
-  assert.equal(s.left, 0);
+  const now = totalMeter(s.meters);
+  assert.equal(now.games - meter.games, 5);
+  assert.equal(now.spent - meter.spent, 15);
+  assert.equal(now.paid - meter.paid, 32);
+  assert.equal(now.bonusGames, meter.bonusGames);
+  assert.equal(now.nav, meter.nav);
+  assert.equal(liveNet(s), 17);
+  assert.deepEqual(s.live, live);
   assert.equal(s.top, 0);
-  s = restore(s);
-  assert(start(s, "miss"));
-  assert.equal(s.cherryStock, 8);
-  assert.equal(s.parody?.id, "shinken");
+  assert(start(s, "common", () => 0.98));
   assert.equal(s.mode, "rush");
-  assert.equal(s.left, 50);
   assert(s.upper);
-  for (const i of [0, 1, 2]) stop(s, i);
-  // An upper RUSH floors the seven at W.
-  enterBonus(s, "double");
-  for (let i = 0; i < 14; i++) run(s, "bell");
-  assert.equal(s.lastClip, "encore");
-  assert.equal(s.finales, 1);
-  assert.equal(s.top, 1);
-  longBonus(s, 3000);
-  while (!readyForFinale(s)) run(s, "bell");
-  assert.equal(s.mode, "bonus");
-  assert(s.left > 0);
-  assert.equal(s.finales, 1);
-  while (s.mode === "bonus") run(s, "bell");
-  assert.equal(s.finales, 2);
-  assert.equal(s.top, 1);
-  assert.equal(s.live!.anchor, liveNet(s));
-  assert.equal(s.coins - s.loan, 3 + s.totalOut - s.totalIn);
-});
-await test("押し順を外してもフィナーレとその後の抽選を維持し、差枚は実払いで集計", () => {
-  const s = initial();
-  longBonus(s);
-  for (let i = 0; i < 200; i++) run(s, "bell");
-  start(s, "bell", () => 0.003);
-  assert(s.spin!.afterFinale);
-  for (const i of [0, 1, 2]) stop(s, i);
-  assert.equal(liveNet(s), 2395);
-  assert.equal(s.live!.anchor, 2409);
-  assert.equal(s.pay, 1);
-  assert.equal(s.mode, "finale");
-  assert(s.finaleDrive);
-  assert.equal(s.lastClip, "finale");
-  assert.equal(s.finales, 1);
-});
-await test("フィナーレの特化ゾーン抽選をレバーで決定し、再読込でも維持", () => {
-  let s = initial();
-  longBonus(s);
-  for (let i = 0; i < 200; i++) run(s, "bell");
-  start(s, "bell", () => 0.025);
-  assert(s.spin!.afterFinale);
-  s = restore(s);
-  for (const i of s.spin!.nav!) stop(s, i);
-  assert.equal(s.mode, "finale");
-  assert.equal(s.hits, 1);
-  assert.equal(s.legends, 0);
-  assert.equal(s.lastClip, "finale");
-  s = restore(s);
-  for (let i = 0; i < 10; i++) run(s, "middleCherry");
-  assert.equal(s.mode, "finale");
-  assert.equal(s.legends, 0);
-  assert.equal(s.judge, null);
-  s = restore(s);
-  assert(start(s, "bell", () => 0.2));
-  assert.equal(s.mode, "legend");
-  assert.equal(s.hits, 2);
-  assert.equal(s.at, 1);
-  assert.equal(s.left, 10);
-  assert.equal(s.legends, 1);
-  assert.equal(s.meters[s.setting].legend, 1);
-  assert.equal(s.finales, 1);
-  assert.deepEqual(restore(s).meters, s.meters);
-  s = restore(s);
-  for (const i of [0, 1, 2]) stop(s, i);
-  assert.deepEqual(s.bonusNotice, {
-    won: true,
-    kind: "legend",
-    clip: "finale",
-  });
-  assert.equal(s.left, 10);
-  assert.equal(s.legend?.total, 0);
-  s = restore(s);
-  assert(openJudge(s));
-  assert.equal(s.bonusNotice, null);
-  assert.equal(s.judge?.step, "ready");
-  assert(decideJudge(s));
-  run(s, "bell", 0.02);
-  assert.equal(s.judge, null);
-  assert.equal(s.left, 9);
-  assert.equal(s.legend?.gains, 1);
-  assert.equal(s.finales, 1);
-  assert.equal(s.bonusProgress?.clip, "finale");
-});
-await test("特化ボーナスは上乗せ区間と全支払いを済ませてから完走扱い", () => {
-  const s = initial();
-  run(s, "legend");
-  run(s, "miss");
-  finishDriveJudge(s);
-  flyDrive(s);
-  s.left = s.legend!.total = 7000;
-  for (let i = 0; i < 300; i++) run(s, "bell");
-  assert.equal(s.finales, 0);
-  run(s, "strong");
-  assert.equal(s.left, 2800);
-  while (s.mode === "bonus") run(s, "bell");
-  assert.equal(s.lastClip, "finale");
-  assert.equal(restore(s).live!.anchor, liveNet(s));
-  for (let i = 0; i < 10; i++) run(s, "miss");
-  assert(start(s, "miss"));
   assert.equal(s.left, 50);
   assert.equal(s.top, 1);
-  assert.equal(s.mode, "rush");
-  assert.equal(s.legend, null);
+  assert.equal(s.intervalNet, 0);
+  assert.equal(s.spin?.betCost, 0);
+  s = restore(s);
+  finish(s);
+  assert.equal(s.intervalNet, 15);
+  assert.equal(liveNet(s), 32);
+  assert.equal(s.left, 49);
+  s.intervalNet = 2374;
+  playGame(s, "common", 0.98);
+  assert.equal(s.finales, 2);
+  assert.deepEqual(s.live, live);
 });
-await test("試聴用の強制フラグも中断可能で、その時点の差枚から集計を始める", () => {
-  let s = initial();
-  start(s, "finale");
-  stop(s, 2);
-  s = restore(s);
-  stop(s, 1);
-  stop(s, 0);
+
+await test("最終停止後、BETや復元では抽選せず、次の有効なレバーでだけ1/32のDUAL DRIVEを判定する", () => {
+  const s = initial();
+  playGame(s, "finale", 0.98);
+  for (let i = 0; i < 5; i++) playGame(s, "miss", 0.98);
+  assert(maxBet(s));
   assert.equal(s.mode, "finale");
-  s = restore(s);
-  assert.equal(s.left, 10);
-  for (let i = 0; i < 10; i++) run(s, "", 0.2);
-  assert.equal(s.mode, "finale");
-  assert(start(s));
-  assert.equal(s.mode, "rush");
-  assert.equal(s.at, 1);
-  assert.equal(s.top, 1);
-  assert.equal(s.live!.anchor, 0);
-  assert.equal(s.hits, 0);
-  assert.equal(s.finales, 1);
-  assert.equal(s.forced, 1);
+  for (const roll of [0.03125, 0.03124]) {
+    let t = restore(s);
+    assert.equal(t.legends, 0);
+    assert(start(t, "miss", () => roll));
+    assert(!start(t, "miss", () => assert.fail("accepted twice")));
+    assert.equal(t.mode, roll === 0.03125 ? "rush" : "legend");
+    t = restore(t);
+    finish(t);
+    if (t.mode === "legend") {
+      assert.equal(t.bonusNotice?.clip, "finale");
+      assert.equal(t.legends, 1);
+      assert.equal(t.meters[1].legend, 1);
+      finishDriveJudge(t);
+      assert.equal(t.left, 10);
+    }
+    assert.equal(t.intervalNet, -3);
+  }
+});
+
+await test("−1,000枚以下の通常AT終了時は非有利1Gを挟む。次の通常1G目から天井と区間差枚を数える", () => {
+  for (const net of [-997, -2000]) {
+    let s = lastST(net);
+    playGame(s, "miss", 0.98);
+    s = restore(s);
+    assert.equal(s.mode, "normal");
+    assert.equal(s.intervalNet, null);
+    assert.equal(s.ceiling, null);
+    assert.equal(s.finales, 0);
+    assert(start(s, "middleCherry", () => 0.2));
+    s = restore(s);
+    assert.equal(s.ceiling, null);
+    assert.equal(s.spin?.event, "");
+    finish(s);
+    assert.equal(s.pay, 15);
+    assert(!s.cherryStock && !s.pledge && !s.parody);
+    assert.equal(s.intervalNet, 0);
+    assert.equal(s.since, 0);
+    assert.equal(s.ceiling, null);
+    playGame(s, "miss", 0.98);
+    assert.equal(s.since, 1);
+    assert.equal(s.ceiling, 850);
+    assert.equal(s.intervalNet, -3);
+  }
+});
+
+await test("大幅マイナスでも初回ST失敗・和楽器失敗の短縮天井と上位引き戻しを保護する", () => {
+  for (const path of ["intro", "extra", "upper"]) {
+    const s = lastST(-1500);
+    if (path === "intro") s.phase = "intro";
+    if (path === "extra") {
+      s.mode = "extra";
+      s.phase = "";
+      s.left = 0;
+    }
+    if (path === "upper") s.upper = true;
+    playGame(s, "miss", 0.98);
+    const t = restore(s);
+    assert.equal(t.mode, "normal", path);
+    assert.equal(t.intervalNet, -1503, path);
+    assert.equal(
+      t.ceiling,
+      path === "extra" ? 250 : path === "intro" ? 600 : 850,
+    );
+    assert.equal(t.returning, path === "upper");
+  }
+});
+
+await test("旧セーブでは残高を保って差枚を開始し、旧10G中の押し順と先決めの行き先を引き継がない", () => {
+  const s = initial();
+  playGame(s, "miss", 0.98);
+  function legacy() {
+    const saved = { ...s, finaleDrive: true };
+    Reflect.deleteProperty(saved, "intervalNet");
+    return readTransfer(malformed({ s: saved })).s;
+  }
+  assert.equal(legacy().coins, s.coins);
+  assert.equal(legacy().intervalNet, 0);
+  playGame(s, "finale", 0.98);
+  assert(start(s, "redBell", () => 0.98));
+  s.left = 9;
+  s.spin!.nav = s.spin!.answer!.order;
+  const t = legacy();
+  assert.equal(t.left, 5);
+  assert.equal(t.spin?.nav, null);
+  assert.equal(t.intervalNet, null);
+  finish(t);
+  while (t.left) playGame(t, "miss", 0.98);
+  playGame(t, "miss", 0.98);
+  assert.equal(t.mode, "rush");
+  assert(!Object.hasOwn(t, "finaleDrive"));
+});
+
+await test("区間差枚の不正な値や非有利区間へのナビ混入を拒否する", () => {
+  const s = initial();
+  for (const intervalNet of [2386, 0.5, "0", null])
+    assert.throws(() => readTransfer(malformed({ s: { ...s, intervalNet } })));
+  playGame(s, "finale", 0.98);
+  assert(start(s, "blueBell", () => 0.98));
+  s.spin!.nav = s.spin!.answer!.order;
+  assert.throws(() => readTransfer(malformed({ s })));
+});
+
+await test("確定画面と青7の枚数決定中も払出後に切断し、次の区間に未決のJUDGEや上乗せを残さない", () => {
+  for (const path of ["judge", "blue"] as const) {
+    const s = initial();
+    if (path === "judge") playGame(s, "judge", 0.98);
+    else enterBonus(s, "blue");
+    s.intervalNet = 2374;
+    playGame(s, "common", 0.98);
+    const t = restore(s);
+    assert.equal(t.mode, "finale");
+    assert.equal(t.bonusNotice, null);
+    assert.equal(t.amount, null);
+    assert.equal(t.amountResult, null);
+    assert.equal(t.judge, null);
+    assert.equal(totalMeter(t.meters).judging, 0);
+    assert.equal(totalMeter(t.meters).hits, t.hits);
+    assert.equal(t.hits, path === "judge" ? 0 : 1);
+    assert.equal(t.pay, 15);
+  }
+});
+
+await test("初回STで見送ったマイナス切断は予約せず、次回のAT終了時の差枚で判定する", () => {
+  for (const recovered of [false, true]) {
+    const s = lastST(-1100);
+    s.phase = "intro";
+    playGame(s, "miss", 0.98);
+    assert.equal(s.intervalNet, -1103);
+    enterBonus(s, "double");
+    for (let i = 0; i < 11; i++) playGame(s, "common", 0.98);
+    while (s.mode === "bonus") {
+      assert(start(s, "bell", () => 0.98));
+      finish(s, recovered ? s.spin!.nav! : [0, 1, 2]);
+    }
+    for (let i = 0; i < 60 && s.mode === "rush"; i++) playGame(s, "miss", 0.98);
+    assert.equal(s.mode, "normal");
+    if (recovered)
+      assert.equal(s.intervalNet, -1103 - 6 + (11 + 14) * 12 - 60 * 3);
+    else assert.equal(s.intervalNet, null);
+  }
 });

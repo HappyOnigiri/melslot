@@ -13,8 +13,9 @@ test("完走後の背景がループ先頭で止まっても同じ動画で再�
   for (const i of s.spin!.nav ?? [0, 1, 2]) stop(s, i);
   expect(s.mode).toBe("finale");
   expect(start(s, "redBell", () => 0.98)).toBe(true);
-  for (const i of s.spin!.nav!) stop(s, i);
-  expect(s.left).toBe(9);
+  expect(s.spin!.nav).toBeNull();
+  for (const i of [0, 1, 2]) stop(s, i);
+  expect(s.left).toBe(4);
   await addSaveInitScript(
     page,
     (state) => {
@@ -52,6 +53,9 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
   test.setTimeout(90000);
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
+  await page.addInitScript(() => {
+    Math.random = () => 0.98;
+  });
   await listenForAudio(page);
   await page.goto("/");
   await forceNext(page, "finale");
@@ -68,18 +72,18 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
     page.evaluate(() => JSON.parse(window.testSave.getItem("melslot.v3")!).s);
   // The display can advance while the save is still waiting for its write lock.
   const spinning = async () => {
-    await expect.poll(async () => (await game()).spin?.nav).toHaveLength(3);
+    await expect.poll(async () => (await game()).spin?.nav).toBeNull();
     return game();
   };
   const live = await spinning();
   expect(live.finales).toBe(1);
   expect(live.mode).toBe("finale");
-  expect(live.left).toBe(10);
-  expect(live.spin.nav).toHaveLength(3);
-  await expect(page.locator(".stops button[data-nav]")).toHaveCount(3);
-  await expect(page.locator("#bonusOrder")).toBeVisible();
+  expect(live.left).toBe(5);
+  expect(live.spin.nav).toBeNull();
+  await expect(page.locator(".stops button[data-nav]")).toHaveCount(0);
+  await expect(page.locator("#bonusOrder")).toBeHidden();
   await expect(page.locator("#stage")).toHaveText("ENDING");
-  await expect(page.locator("#count")).toHaveText("LAST 9G");
+  await expect(page.locator("#count")).toHaveText("LAST 4G");
   await page.waitForFunction(
     () =>
       document.querySelector<HTMLVideoElement>(".lcd>video")!.currentTime >
@@ -105,21 +109,19 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
   await page.screenshot({
     path: "test-results/" + info.project.name + "/fireworks.png",
   });
-  for (const i of live.spin.nav)
-    await page.locator(".stops button").nth(i).click();
-  await expect(page.locator("#count")).toHaveText("LAST 9G");
+  for (const i of [0, 1, 2]) await page.locator(".stops button").nth(i).click();
+  await expect(page.locator("#count")).toHaveText("LAST 4G");
   await expect(page.locator("#bonusOrder")).toBeHidden();
   await expect(dialogue).toHaveCSS("bottom", subtitleBottom);
   const before = await film.evaluate((v: HTMLVideoElement) => v.currentTime);
   await forceNext(page, "redBell");
   await page.click("#lowerPanel");
-  await expect(page.locator("#count")).toHaveText("LAST 8G");
+  await expect(page.locator("#count")).toHaveText("LAST 3G");
   expect(
     await film.evaluate((v: HTMLVideoElement) => v.currentTime),
   ).toBeGreaterThan(before);
-  const second = await spinning();
-  for (const i of second.spin.nav)
-    await page.locator(".stops button").nth(i).click();
+  await spinning();
+  for (const i of [0, 1, 2]) await page.locator(".stops button").nth(i).click();
   const titleBox = page.locator('.filmTitle[data-film="finale"]');
   const title = titleBox.locator("b");
   const loop = page.locator("#backdrop > video.finaleLoop");
@@ -180,38 +182,37 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
   );
   await forceNext(page, "redBell");
   await page.click("#lowerPanel");
-  await expect(page.locator("#count")).toHaveText("LAST 7G");
+  await expect(page.locator("#count")).toHaveText("LAST 2G");
   await expect(film).toBeVisible();
   await expect(film).toHaveJSProperty("ended", true);
-  await expect(page.locator("#bonusOrder")).toBeVisible();
+  await expect(page.locator("#bonusOrder")).toBeHidden();
   await checkStill();
-  const third = await spinning();
-  for (const i of third.spin.nav)
-    await page.locator(".stops button").nth(i).click();
+  await spinning();
+  for (const i of [0, 1, 2]) await page.locator(".stops button").nth(i).click();
   await checkStill();
   await page.reload();
   await checkStill();
   expect((await game()).games).toBe(4);
   await page.click("#menu");
   await page.click("#data");
-  await expect(page.locator("#panel")).toContainText("次の完走まで");
+  await expect(page.locator("#panel")).toContainText("非有利区間");
   await expect(
     page.getByText("フィナーレ", { exact: true }).locator("..").locator("dd"),
   ).toHaveText("1 回");
   await page.keyboard.press("Escape");
   await expect(film).toBeHidden();
-  for (let left = 6; left >= 0; left--) {
+  for (let left = 1; left >= 0; left--) {
     await forceNext(page, "redBell");
     await page.click("#lowerPanel");
     await expect(page.locator("#count")).toHaveText("LAST " + left + "G");
-    const current = await spinning();
-    for (const i of current.spin.nav)
+    await spinning();
+    for (const i of [0, 1, 2])
       await page.locator(".stops button").nth(i).click();
     await expect(page.locator("#count")).toHaveText("LAST " + left + "G");
     await checkStill();
   }
   expect(await game()).toMatchObject({
-    games: 11,
+    games: 6,
     mode: "finale",
     left: 0,
   });

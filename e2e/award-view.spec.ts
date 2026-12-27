@@ -435,9 +435,8 @@ for (const reload of [false, true]) {
     async ({ page }) => {
       const s = initial();
       playGame(s, "finale", 0.2);
-      s.finaleDrive = true;
       while (s.left > 1) playGame(s, "miss", 0.2);
-      await seedSave(page, { s, sound: false }, 0.2);
+      await seedSave(page, { s, sound: false }, 0.01);
       await page.addInitScript(observeAwardVideo);
       await pauseAwardClock(page);
       await page.goto("/");

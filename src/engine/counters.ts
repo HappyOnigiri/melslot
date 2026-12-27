@@ -1,3 +1,4 @@
+import { maxPayout } from "./parameters/roles.ts";
 import { settings } from "./settings.ts";
 import { wager } from "./medals.ts";
 import { alignsReels } from "./verdict.ts";
@@ -55,7 +56,8 @@ export function beforeStop(s: GameState, spin: Spin) {
     r.nav++;
     if (s.lastRole !== spin.role) r.mistakes++;
   }
-  const ordinary = s.mode === "normal" || s.mode === "cz";
+  const ordinary =
+    s.intervalNet !== null && (s.mode === "normal" || s.mode === "cz");
   if (ordinary) {
     r.normal++;
     r.normalSpent += spin.betCost;
@@ -63,7 +65,7 @@ export function beforeStop(s: GameState, spin: Spin) {
     const role = spin.role;
     r[role === "premium" ? "gold" : role]++;
   }
-  if (s.mode === "bonus" || s.mode === "finale") {
+  if (s.mode === "bonus") {
     r.bonusGames++;
     r.bonusSpent += spin.betCost;
   }
@@ -88,7 +90,7 @@ export function afterStop(
     r.normalPaid += s.pay;
     if (alignsReels(s.verdict)) r.reverse++;
   }
-  if (mode === "bonus" || mode === "finale") r.bonusPaid += s.pay;
+  if (mode === "bonus") r.bonusPaid += s.pay;
   if (s.cz > cz) {
     r.cz++;
     if (s.high) r.high++;
@@ -113,7 +115,7 @@ export function afterStop(
     // A forced switch to another mode interrupts the attempt.
     if (s.mode === "cz" || s.mode === "extra") return;
     const extra = mode === "extra";
-    const clear = s.mode !== "normal";
+    const clear = s.mode !== "normal" && s.mode !== "finale";
     r[extra ? "extraAttempts" : high ? "highAttempts" : "attempts"]++;
     if (clear) r[extra ? "extraClear" : high ? "highClear" : "clearance"]++;
   }
@@ -138,7 +140,7 @@ export function sanitizeMeters(source: Meters | undefined) {
       continue;
     if (
       item.spent > item.games * wager ||
-      item.paid > item.games * 15 ||
+      item.paid > item.games * maxPayout ||
       item.forced > item.games ||
       item.normal + item.bonusGames > item.games
     )

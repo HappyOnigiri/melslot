@@ -148,7 +148,6 @@ test("ライブリザルトの表示と復元、履歴", async ({ page }, testIn
             game: games - 99,
             spent: games * 3 - 270,
             best: 120,
-            anchor: 0,
           },
         });
         window.testSave.setItem("melslot.v3", JSON.stringify(data));

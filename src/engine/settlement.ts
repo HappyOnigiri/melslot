@@ -8,6 +8,7 @@ import { emptyMeter } from "./counters.ts";
 import { beginJudge } from "./live-judge.ts";
 import { rightFor } from "./judge-right.ts";
 import type {
+  Random,
   Instrument,
   Clip,
   Party,
@@ -24,8 +25,8 @@ import { settleNormal } from "./normal.ts";
 import {
   openLive,
   closeLive,
-  qualifyingNet,
-  readyForFinale,
+  finaleThreshold,
+  lossThreshold,
 } from "./results.ts";
 import { baseStLamps, rushGames, settleHold } from "./rush.ts";
 import { beginRewards, openGifts, awardPoints, resetGifts } from "./gifts.ts";
@@ -36,6 +37,8 @@ import {
   roles,
   spilledBell,
 } from "./rules.ts";
+import { driveRate } from "../skills/progress.ts";
+import { clearZone } from "./zone.ts";
 import { sessionGames } from "./session-cz.ts";
 import { beginReels, leftVictory, leftVictoryRole } from "./reels.ts";
 import { showVerdict } from "./verdict.ts";
@@ -169,6 +172,17 @@ function finishAT(s: GameState) {
   s.phase = "";
   s.upper = false;
   s.points = 0;
+  // Keep a promised shorter ceiling, upper return or pending award intact.
+  // Re-evaluate at the next AT end instead of scheduling a deferred cut.
+  if (
+    s.intervalNet !== null &&
+    s.intervalNet <= lossThreshold &&
+    s.ceiling === null &&
+    !s.returning &&
+    !s.cherryStock &&
+    !s.pledge
+  )
+    cutInterval(s);
   s.message = "ライブ終了　" + s.earned * rateOf(s) + "枚";
   log(
     s,
@@ -190,44 +204,58 @@ function advanceRush(s: GameState, drive?: boolean) {
     s.message = "アンコール！";
   } else finishAT(s);
 }
-// Charge subsequent thresholds from the same nominal balance as the first.
-function playFinale(
-  s: GameState,
-  track: Instrument,
-  special: boolean | undefined,
-) {
-  if (!s.live || s.mode === "normal" || s.mode === "cz") beginAT(s, track);
-  if (!s.live) throw new Error("Missing live at finale");
-  s.live.anchor = qualifyingNet(s);
-  resetGifts(s);
-  s.upperTicket = false;
-  s.stLamps = baseStLamps();
-  s.hold = s.rematch = null;
+// A cut cancels everything that could affect the next award. The wallet,
+// cumulative counters and the live shown to the player span the boundary.
+function cutInterval(s: GameState) {
+  clearZone(s);
+  s.intervalNet = null;
   s.doubleNext = false;
-  s.legend = null;
-  s.bonusType = "";
+  s.stLamps = baseStLamps();
+  s.returning = false;
+  s.since = 0;
+  s.resume = 0;
+  s.amount = s.amountResult = null;
+  delete s.penalty;
+  delete s.cherryStock;
+  if (s.judge && !s.judge.drive && !s.judge.kind) {
+    // The card was counted, but the seven has not been classified yet.
+    const meter = s.meters[s.judge.setting];
+    if (meter?.judging) {
+      meter.judging--;
+      meter.hits--;
+      s.hits--;
+      s.chain--;
+    }
+  }
+  s.judge = null;
+  s.bonusNotice = s.resultNotice = null;
+  if (s.album) delete s.album.repeat;
+}
+function playFinale(s: GameState, track: Instrument) {
+  if (!s.live) beginAT(s, track);
+  cutInterval(s);
+  s.ceiling = normalCeiling;
   s.mode = "finale";
-  s.phase = "main";
   s.left = finaleGames;
-  s.points = 0;
   s.resume = rushGames.main;
-  s.finaleDrive = !!special;
   s.finales++;
   announce(s, "finale", "グランドフィナーレ");
 }
 
-// Only the accepted lever after all three stops reveals the saved route.
-export function leaveFinale(s: GameState) {
+// There is no saved win from the old interval. Draw the new upper route
+// once, on the first accepted lever after the fifth game.
+export function leaveFinale(s: GameState, rng: Random) {
   if (s.mode !== "finale" || s.left) return;
-  if (!s.finaleDrive) {
-    if (!s.upper) s.top++;
+  s.intervalNet = 0;
+  s.phase = "main";
+  if (rng() >= driveRate(s, false)) {
+    s.top++;
     s.upper = true;
     s.mode = "rush";
     s.left = s.resume;
     log(s, "フィナーレ → 上位ライブ！");
     return;
   }
-  s.finaleDrive = false;
   startLegend(s);
   log(s, "フィナーレ → DUAL DRIVE！");
   // This award occurs outside the usual third-stop accounting.
@@ -250,20 +278,17 @@ export function paySpin(s: GameState, spin: Spin) {
     s.boostView = spin.boostView ?? boostPhase(s);
     settleTalk(s, spin);
   }
-  // What the machine itself would have let the player win.
-  const nominal = spin.answer && !spin.nav ? spilledBell : roles[role][1];
   s.pay = payout(s, spin);
   s.coins += s.pay * rateOf(s);
   s.totalOut += s.pay;
+  if (s.intervalNet !== null) s.intervalNet += s.pay - spin.betCost;
   s.replay = role === "replay";
   s.message = "";
   s.common = !!spin.common;
   if (s.mode === "normal" || s.mode === "cz") {
-    if (!spin.idle) s.since++;
+    if (s.intervalNet !== null && !spin.idle) s.since++;
   } else {
     s.earned += s.pay;
-    if (s.live && nominal > s.pay)
-      s.live.missed = (s.live.missed ?? 0) + nominal - s.pay;
     s.best = Math.max(s.best, s.earned);
   }
 }
@@ -272,7 +297,6 @@ function advanceBonus(s: GameState, spin: Spin) {
   s.left -= bonusConsumption(spin);
   if (spin.points) awardPoints(s, spin.points);
   if (s.left > 0) return;
-  if (readyForFinale(s)) return playFinale(s, spin.track, spin.afterFinale);
   openGifts(s);
   s.mode = "rush";
   s.left = s.resume;
@@ -282,16 +306,23 @@ function advanceBonus(s: GameState, spin: Spin) {
 }
 
 export function advanceGame(s: GameState, spin: Spin) {
+  if (s.mode === "finale") {
+    s.left--;
+    return;
+  }
+  if (s.intervalNet === null) {
+    // One neutral game after a loss. The next lever draws the usual ceiling.
+    s.intervalNet = 0;
+    return;
+  }
+  if (s.intervalNet >= finaleThreshold || spin.event === "finale")
+    return playFinale(s, spin.track);
   if (spin.idle) return;
   // The success announcement settles its payout before the new ST starts.
   if (spin.verdict?.kind === "upper") return;
   if (settlePledge(s, spin)) return;
   const { event, role, track } = spin;
   const songCleared = finalSong(s);
-  if (s.mode === "finale") {
-    s.left--;
-    return;
-  }
   const blueAmount =
     s.amount?.kind === "blue" || s.amountResult?.kind === "blue";
   if (
@@ -383,7 +414,6 @@ export function advanceGame(s: GameState, spin: Spin) {
     s.boost = 0;
     s.hold = s.rematch = null;
   }
-  if (event === "finale") return playFinale(s, track, false);
   if (event === "legend") {
     if (s.mode === "extra") return upperAward(s, true);
     // The history must not tell this live from one with an ordinary bonus.
@@ -393,7 +423,6 @@ export function advanceGame(s: GameState, spin: Spin) {
   }
   if (!event && currentLegend(s)) {
     if (!legendGain(s, spin)) return;
-    if (readyForFinale(s)) return playFinale(s, track, spin.repeat);
     if (spin.repeat) {
       startLegend(s);
       return announce(s, "legend", "DUAL DRIVE 再演！");

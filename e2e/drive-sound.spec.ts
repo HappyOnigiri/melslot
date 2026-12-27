@@ -30,7 +30,7 @@ async function enter(page: Page, s: GameState, fx = 55, music = 0) {
   await seedSave(
     page,
     { s, sound: true, levels: { fx, music }, quality: "high" },
-    0.2,
+    s.mode === "finale" ? 0.01 : 0.2,
   );
   await page.goto("/");
   await readyTakes(page, fx ? undefined : basicCues);
@@ -295,13 +295,9 @@ for (const clip of ["legend", "finale"] as const) {
     async ({ page }) => {
       const s = announced();
       finishDriveJudge(s);
-      if (clip === "legend") flyDrive(s, 0.4);
-      else {
-        // Every strong draw climbs, up to the moon.
-        while (s.left) playGame(s, "strong", 0.98);
-        playGame(s, "miss", 0.98);
-      }
+      flyDrive(s, 0.4);
       while (s.mode === "bonus" && s.left > 15) playGame(s, "bell", 0.98);
+      if (clip === "finale") s.intervalNet = 2385;
       playGame(s, "bell", 0);
       expect(s.bonusResult?.kind).toBe("legend");
       if (clip === "finale") {
@@ -316,9 +312,9 @@ for (const clip of ["legend", "finale"] as const) {
         await forceNext(page, "redBell");
         await lever(page);
         await expect(page.locator(".lcd > video")).toBeVisible();
-        await expect(page.locator(".stops button[data-nav]")).toHaveCount(3);
+        await expect(page.locator(".stops button[data-nav]")).toHaveCount(0);
         const film = page.locator(".lcd > video");
-        for (const i of (await savedGame(page)).spin!.nav!) {
+        for (const i of [0, 1, 2]) {
           await stopReel(page, i);
           await expect(film).toBeVisible();
         }
@@ -328,10 +324,10 @@ for (const clip of ["legend", "finale"] as const) {
         await expect.poll(time).toBeGreaterThan(settled);
         expect(await savedGame(page)).toMatchObject({
           mode: "finale",
-          left: 9,
+          left: 4,
           judge: null,
         });
-        for (let i = 0; i < 9; i++) {
+        for (let i = 0; i < 4; i++) {
           await forceNext(page, "miss");
           await lever(page);
           await expect(film).toBeVisible();
