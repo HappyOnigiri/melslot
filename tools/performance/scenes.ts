@@ -357,6 +357,22 @@ export const scenes: Scene[] = [
     ],
   },
   {
+    id: "album",
+    label: "実績アルバムの一覧・解除済みの写真と拡大",
+    levers: 1,
+    seed: draw("replay"),
+    buttons: [
+      "#album",
+      '#albumFilters [data-filter="1"]',
+      // Starting at night unlocks the photo on arrival.
+      '#albumList [data-photo="21"]',
+      "#zoomPhoto",
+      "#zoomPhoto",
+      "#hidePhoto",
+      "#ok",
+    ],
+  },
+  {
     id: "auto-spin",
     label: "通常時の倍速オートスピン",
     levers: 1,
