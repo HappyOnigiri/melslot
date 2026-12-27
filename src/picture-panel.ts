@@ -90,6 +90,7 @@ export function picturePanel(
   log: PictureLog | undefined,
   dialog: DataDialog,
   back: Action,
+  underground: boolean,
 ) {
   const counts = log?.counts ?? {};
   dialog(
@@ -107,10 +108,14 @@ export function picturePanel(
         "ライブ終演",
         curtainIds,
         counts.end ?? 0,
-        "特別な絵が出ると、設定4以上が確定します。",
+        underground
+          ? "裏カジノでは設定が確定する絵は出ません。"
+          : "特別な絵が出ると、設定4以上が確定します。",
       ) +
       history(log?.recent ?? []) +
-      '<p class="hint">演出を省略したオート中も集計します。台を移動すると、この記録はリセットされます。</p></div>',
+      (underground
+        ? '<p class="hint">台を移動しても、入れ替えまでこの台の記録は残ります。</p></div>'
+        : '<p class="hint">演出を省略したオート中も集計します。台を移動すると、この記録はリセットされます。</p></div>'),
     { id: "returnStats", action: back },
   );
 }

@@ -1,3 +1,4 @@
+import { rateOf } from "./casino/rules.ts";
 import { $ } from "./dom.ts";
 import type { Action, DataDialog } from "./dom.ts";
 import type { GameState, Snapshot } from "./engine/types.ts";
@@ -26,11 +27,11 @@ function runList(s: GameState) {
           (r.upper ? "上位ライブ　" : "ライブRUSH　") +
           r.chain +
           "連　" +
-          number(r.paid) +
+          number(r.paid * rateOf(s)) +
           "枚払出</b><br>" +
           r.games +
           " G　差枚 " +
-          signed(r.net) +
+          signed(r.net * rateOf(s)) +
           " 枚" +
           "<small>" +
           number(r.end) +
@@ -81,10 +82,16 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
       ) +
       stat(s.finales > 0 ? "フィナーレ" : "？？？", number(s.finales) + " 回") +
       (s.live
-        ? stat("今回のライブ差枚", signed(liveNet(s) ?? 0) + " 枚") +
-          stat("次の完走まで", number(remainingForFinale(s)) + " 枚")
+        ? stat(
+            "今回のライブ差枚",
+            signed((liveNet(s) ?? 0) * rateOf(s)) + " 枚",
+          ) +
+          stat(
+            "次の完走まで",
+            number(remainingForFinale(s) * rateOf(s)) + " 枚",
+          )
         : "") +
-      stat("ライブ最大払い出し", number(s.best) + " 枚") +
+      stat("ライブ最大払い出し", number(s.best * rateOf(s)) + " 枚") +
       stat("累計借入", number(s.loan) + " 枚") +
       (s.skills?.spent
         ? stat("スキル購入累計", number(s.skills.spent) + " 枚")
@@ -107,7 +114,12 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
   );
   plot.wire();
   $("openPictures").onclick = () =>
-    picturePanel(s.pictures, dialog, () => showStats(s, dialog, transfer));
+    picturePanel(
+      s.pictures,
+      dialog,
+      () => showStats(s, dialog, transfer),
+      !!s.casino?.normal,
+    );
   $("openAnalysis").onclick = () => {
     if (!judge?.drive)
       return resultsPanel(s, dialog, () => showStats(s, dialog, transfer));

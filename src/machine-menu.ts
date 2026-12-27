@@ -1,3 +1,4 @@
+import { rateOf } from "./casino/rules.ts";
 import { $, element } from "./dom.ts";
 import { chime, levels, unlock, pad, syncSound } from "./audio.ts";
 import { credits } from "./credits.ts";
@@ -144,7 +145,7 @@ function showMachineMenu(
     {
       id: "payoutTable",
       label: "配当表",
-      render: payoutGuide,
+      render: () => payoutGuide(rateOf(s)),
       bind: bindPayoutGuide,
     },
     { id: "creditsTab", label: "クレジット", render: credits },

@@ -258,6 +258,14 @@ export const prizes = [
     tint: "violet",
     desc: "設定判別に役立つ情報をまとめた冊子です。",
   },
+  {
+    id: "ticket",
+    kind: "ticket",
+    name: "怪しいチケット",
+    cost: 300000,
+    tint: "violet",
+    desc: "三日月から、細い鎖が垂れている。先の星だけ、いつも床を向いている。",
+  },
 ] as const;
 
 export type Prize = (typeof prizes)[number];

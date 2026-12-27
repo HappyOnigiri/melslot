@@ -1,3 +1,4 @@
+import { restoreCasino } from "./casino/restore.ts";
 import { restoreAlbum } from "./album/progress.ts";
 import { restoreSkills } from "./skills/restore.ts";
 import { restorePrizes } from "./prizes/collection.ts";
@@ -250,7 +251,7 @@ function restoreProgress(s: GameState, saved: GameState) {
   restoreVerdict(s, saved);
 }
 
-function restoreCabinet(s: GameState) {
+function restoreCabinet(s: GameState, underground: boolean) {
   for (const name of [
     "returning",
     "common",
@@ -283,17 +284,6 @@ function restoreCabinet(s: GameState) {
     "resume",
   ] as const)
     if (!uint(s[name])) throw Error(name);
-  if (
-    !debugBuild &&
-    BigInt(s.coins) !==
-      BigInt(startingMedals) +
-        BigInt(s.loan) +
-        BigInt(s.totalOut) -
-        BigInt(s.totalIn) -
-        BigInt(s.skills?.spent ?? 0) -
-        BigInt(s.prizes?.spent ?? 0)
-  )
-    throw Error("invalid medal balance");
   if (!modes.includes(s.mode) || !centers(s.centers) || !isSetting(s.setting))
     throw Error("invalid cabinet");
   if (typeof s.bet !== "boolean" || (s.bet && (s.replay || s.spin)))
@@ -314,7 +304,7 @@ function restoreCabinet(s: GameState) {
   }
   if (
     !debugBuild &&
-    ((!s.skills && s.setting !== productionSetting) ||
+    ((!underground && !s.skills && s.setting !== productionSetting) ||
       (s.setting === 7 && !s.skills?.levels.goldKey) ||
       (s.setting === 0 && !s.skills?.levels.darkKey) ||
       s.forced !== 0 ||
@@ -369,7 +359,7 @@ function restoreDisplay(s: GameState, saved: GameState) {
   keepReply(s, saved.reply);
 }
 
-export function restoreGameState(saved: GameState | undefined) {
+function restoreSingle(saved: GameState | undefined, underground: boolean) {
   if (!saved || !uint(saved.coins) || !uint(saved.games))
     throw Error("missing state");
   if (!validDaily(saved.daily)) throw Error("invalid daily stage");
@@ -386,7 +376,7 @@ export function restoreGameState(saved: GameState | undefined) {
   restorePrizes(s, saved.prizes);
   restoreProgress(s, saved);
   restoreParody(s, saved);
-  restoreCabinet(s);
+  restoreCabinet(s, underground);
   if (saved.liveEnded === true) s.liveEnded = true;
   restoreShrine(s, saved.shrine);
   restoreRun(s, saved);
@@ -396,4 +386,26 @@ export function restoreGameState(saved: GameState | undefined) {
   restoreDisplay(s, saved);
   restoreAlbum(s, saved.album);
   return s;
+}
+
+export function restoreGameState(saved: GameState | undefined) {
+  const state = restoreSingle(saved, !!saved?.casino?.normal);
+  const difference =
+    saved?.casino === undefined
+      ? 0n
+      : restoreCasino(state, saved.casino, restoreSingle);
+  const s = state.casino?.normal ?? state;
+  if (
+    !debugBuild &&
+    BigInt(state.coins) !==
+      BigInt(startingMedals) +
+        difference +
+        BigInt(state.loan) +
+        BigInt(s.totalOut) -
+        BigInt(s.totalIn) -
+        BigInt(s.skills?.spent ?? 0) -
+        BigInt(state.prizes?.spent ?? 0)
+  )
+    throw Error("invalid medal balance");
+  return state;
 }

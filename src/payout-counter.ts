@@ -1,9 +1,10 @@
 import { $, element } from "./dom.ts";
+import { rateOf } from "./casino/rules.ts";
 import { roles } from "./engine/rules.ts";
 import "./styles/payout-counter.css";
 import type { GameState } from "./engine/types.ts";
 
-type Balance = Pick<GameState, "coins" | "pay" | "games">;
+type Balance = Pick<GameState, "coins" | "pay" | "games" | "casino">;
 const duration = 500;
 const wallet = $("coins");
 const walletAmount = element("span", wallet);
@@ -69,7 +70,8 @@ function tick() {
   const { coins, pay, start } = active;
   const elapsed = performance.now() - start;
   const paid = Math.min(pay, Math.floor((elapsed * pay) / duration));
-  paint(coins - pay + paid, paid);
+  const rate = rateOf(active.source);
+  paint(coins - (pay - paid) * rate, paid * rate);
   light(paid, pay);
   if (paid === pay) {
     active = undefined;
@@ -102,5 +104,5 @@ export function showMedals(state: Balance, settled = false) {
     active = { source: state, coins, pay, games, start: performance.now() };
     beginTrail();
     tick();
-  } else paint(coins, pay);
+  } else paint(coins, pay * rateOf(state));
 }

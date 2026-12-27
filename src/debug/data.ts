@@ -24,7 +24,7 @@ function canAddGames(current: number, amount: number) {
 }
 
 export function addGames(s: GameState, amount: number) {
-  if (!canAddGames(s.games, amount)) return false;
+  if (s.casino?.normal || !canAddGames(s.games, amount)) return false;
   const total = s.games + amount;
   // Keep existing graph points at their original game numbers and the
   // duration of an ongoing live unchanged. No wagers or draws take place.

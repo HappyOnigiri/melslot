@@ -4,7 +4,7 @@ import { skills } from "../skills/catalog.ts";
 import { progress } from "../skills/progress.ts";
 
 export function setSkills(s: GameState, all: boolean) {
-  if (s.spin || s.judge?.skillSeven) return;
+  if (s.casino?.normal || s.spin || s.judge?.skillSeven) return;
   const p = progress(s);
   p.levels = {};
   p.off = [];
@@ -31,14 +31,16 @@ export function setupSkillDebug(state: () => GameState, commit: Action) {
   }
   return () => {
     const s = state();
-    const busy = !!s.spin || !!s.judge?.skillSeven;
+    const busy = !!s.casino?.normal || !!s.spin || !!s.judge?.skillSeven;
     for (const id of ["unlockSkills", "resetSkills"])
       $(id).toggleAttribute("disabled", busy);
-    $("skillStatus").textContent = busy
-      ? "回転・当選の確定後に操作できます"
-      : "取得済み " +
-        Object.keys(s.skills?.levels ?? {}).length +
-        "／" +
-        skills.length;
+    $("skillStatus").textContent = s.casino?.normal
+      ? "裏カジノではスキル無効"
+      : busy
+        ? "回転・当選の確定後に操作できます"
+        : "取得済み " +
+          Object.keys(s.skills?.levels ?? {}).length +
+          "／" +
+          skills.length;
   };
 }

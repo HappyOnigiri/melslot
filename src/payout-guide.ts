@@ -81,10 +81,13 @@ const notes =
   "<p>7は目押し不要です。7の枚数はボーナスの払い出し目標です。7揃いの瞬間にメダルの投入・払い出しはありません。</p>" +
   `<p>青7が揃うと、次のゲームから上乗せの「STAR MINE」が始まります。3ゲームで花火玉を込め、4ゲーム目に打ち上げて枚数が決まります。合計は${skyFloor}枚以上です。</p>`;
 
-export function payoutGuide() {
+export function payoutGuide(rate = 1) {
   return (
     '<div id="payoutExample" role="status" aria-atomic="true" aria-label="出目見本"></div>' +
     '<section id="payoutBook" aria-label="役の早見表">' +
+    (rate > 1
+      ? `<p>表の枚数は通常レートです。このフロアの払い出しは表の枚数の${rate}倍です。</p>`
+      : "") +
     group("小役・再遊技 <small>役を選んで見比べる</small>", false) +
     group("ボーナスの払い出し目標", true) +
     notes +

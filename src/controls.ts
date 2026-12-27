@@ -51,12 +51,17 @@ const labels = {
   replay: "リプレイ",
   credit: "メダルを借りる",
 };
-export function paintControls(action: ReturnType<typeof buttonAction>) {
+export function paintControls(
+  action: ReturnType<typeof buttonAction>,
+  underground = false,
+) {
   for (const id of ["lowerPanel", "lever"] as const) {
     const control = $(id);
     control.dataset.action = action;
     const label = id === "lowerPanel" ? "下部パネル" : "レバー";
-    control.setAttribute("aria-label", label + " " + labels[action]);
+    const verb =
+      action === "credit" && underground ? "メダル不足" : labels[action];
+    control.setAttribute("aria-label", label + " " + verb);
   }
 }
 // Keep the lever base still and leave the manual drag gesture independent.

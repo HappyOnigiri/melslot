@@ -1,3 +1,4 @@
+import { rateOf } from "./casino/rules.ts";
 import type { Action, DataDialog } from "./dom.ts";
 import type { Meter, GameState } from "./engine/types.ts";
 import { totalMeter } from "./engine/counters.ts";
@@ -50,6 +51,7 @@ function summary(values: (string | number)[][]) {
   );
 }
 function report(r: Meter, s: GameState) {
+  const rate = rateOf(s);
   const cost = r.normalSpent - r.normalPaid;
   const normalRates: [string, number, number?][] = [
     ["共通ベル", r.common, 1],
@@ -66,9 +68,9 @@ function report(r: Meter, s: GameState) {
   return (
     summary([
       ["集計ゲーム数", number(r.games) + " G"],
-      ["差枚", serial(r.paid - r.spent)],
+      ["差枚", serial((r.paid - r.spent) * rate)],
       ["実績出玉率", percent(3 * r.games + r.paid - r.spent, 3 * r.games)],
-      ["ボーナス純増", unit(r.bonusPaid - r.bonusSpent, r.bonusGames)],
+      ["ボーナス純増", unit((r.bonusPaid - r.bonusSpent) * rate, r.bonusGames)],
     ]) +
     "<h3>初当たりと予告　" +
     number(r.normal) +
@@ -92,7 +94,7 @@ function report(r: Meter, s: GameState) {
         id,
       ]),
     ) +
-    '<p class="hint">共通ベルはベル全体の内数です。押し順ベルは、1枚だった回も数えます。50枚あたりの回転数は' +
+    `<p class="hint">共通ベルはベル全体の内数です。押し順ベルは、${number(rate)}枚だった回も数えます。${number(50 * rate)}枚あたりの回転数は` +
     (cost > 0
       ? ((50 * r.normal) / cost).toFixed(1) + " G"
       : "差枚がマイナスのときに表示します") +
@@ -129,7 +131,7 @@ function report(r: Meter, s: GameState) {
     ) +
     "<details><summary>集計の条件</summary><p>第3停止が終わったゲームを集計します。セッションの成否は決着したゲームで集計します。途中で別のセッションへ移った場合は集計しません。</p>" +
     "<p>初当たりの出現率は通常時とセッションの合計ゲーム数から計算します。分母が足りない項目には「—」を表示します。</p>" +
-    "<p>実績出玉率は差枚を全ゲーム数の3倍で割り、100%に加えた値です。借入は差枚から除外し、ボーナス純増にはプロローグBONUSを含めます。</p>" +
+    "<p>実績出玉率は通常レートに換算した差枚を全ゲーム数の3倍で割り、100%に加えた値です。借入は差枚から除外し、ボーナス純増にはプロローグBONUSを含めます。</p>" +
     (s.games !== r.games ? "<p>集計機能追加前のゲームは対象外です。</p>" : "") +
     "</details>"
   );

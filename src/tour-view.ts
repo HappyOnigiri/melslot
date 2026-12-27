@@ -1,3 +1,4 @@
+import { rateOf } from "./casino/rules.ts";
 import { rewardDigits } from "./reward-digits.ts";
 import { $ } from "./dom.ts";
 import { latest } from "./engine/results.ts";
@@ -68,9 +69,9 @@ function curtain(id: Curtain, tier: number) {
   return layer;
 }
 
-function display(run: LiveSummary) {
+function display(run: LiveSummary, rate: number) {
   const tier = liveTier(run);
-  const { text, digits, places } = payoutSteps(run.paid);
+  const { text, digits, places } = payoutSteps(run.paid * rate);
   recap.dataset.tier = String(tier);
   still.replaceChildren(run.curtain ? curtain(run.curtain, tier) : image(tier));
   amount.setAttribute("role", "group");
@@ -108,7 +109,7 @@ export function showRecap(s: GameState) {
   if (fresh && recap.dataset.id === id) return true;
   recap.dataset.id = id;
   recap.toggleAttribute("data-arrival", moving);
-  display(run);
+  display(run, rateOf(s));
   recap.hidden = false;
   return true;
 }

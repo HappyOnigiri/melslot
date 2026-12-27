@@ -12,6 +12,7 @@ export interface Shrine {
 const threshold = 100;
 function eligible(s: GameState, lead = 0) {
   return (
+    !s.casino?.normal &&
     !s.at &&
     !s.hits &&
     !s.liveEnded &&

@@ -31,19 +31,21 @@ interface Host {
   show: (html: string) => void;
   save: () => Promise<boolean>;
   sync: () => boolean;
+  ticket?: (mine: boolean) => void;
 }
 
-export function showShop(host: Host) {
+export function showShop(host: Host, inventory = false) {
   if (host.sync()) return;
   const collection = host.state().prizes;
   if (!collection || collection.tutorial) return;
   host.show(layout());
   const panel = $("panel");
-  if (panel.open && panel.dataset.page === "shop") openShop(host, panel);
+  if (panel.open && panel.dataset.page === "shop")
+    openShop(host, panel, inventory);
 }
 
 // Selection and the most recent arrival only live until the shop closes.
-function openShop(host: Host, panel: HTMLDialogElement) {
+function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
   const s = host.state();
   const screen = $("shopScreen"),
     market = $("market"),
@@ -52,18 +54,10 @@ function openShop(host: Host, panel: HTMLDialogElement) {
     popup = $("prizePopup"),
     dock = element(".dock", screen);
   const equipped = () => s.prizes?.equipped ?? {};
-  let mine = false,
+  let mine = inventory,
     scroll = 0;
   let selected: Prize | undefined, fresh: Prize | undefined;
   let timer: number | undefined;
-
-  function persist() {
-    // The cabinet's normal storage warning is behind the shop page.
-    const warning = $("shopWarning");
-    void host.save().then((saved) => {
-      warning.hidden = saved;
-    });
-  }
 
   function visible() {
     return mine
@@ -100,10 +94,40 @@ function openShop(host: Host, panel: HTMLDialogElement) {
     catalog.innerHTML = items.length
       ? items
           .map((item) =>
-            card(item, mine, s.coins, equipped(), !mine && item === fresh),
+            card(
+              item,
+              mine,
+              s.coins,
+              equipped(),
+              !mine && item === fresh,
+              !!s.casino,
+            ),
           )
           .join("")
       : empty(mine);
+    screen.querySelector("#enterCasino")?.remove();
+    if (!mine && s.prizes?.owned.includes("ticket") && !s.casino?.normal) {
+      const label = s.spin
+        ? "リール停止後に利用できます"
+        : s.casino
+          ? "裏カジノへ"
+          : "店主に話しかける";
+      catalog.insertAdjacentHTML(
+        "afterend",
+        `<button class="primary entry" id="enterCasino" ${s.spin ? "disabled" : ""}>${label}${icon("next")}</button>`,
+      );
+      $("enterCasino").onclick = () => enter();
+    }
+  }
+  function enter() {
+    if (
+      host.sync() ||
+      s !== host.state() ||
+      s.casino?.normal ||
+      !s.prizes?.owned.includes("ticket")
+    )
+      return;
+    host.ticket?.(mine);
   }
   function clearNotice() {
     clearTimeout(timer);
@@ -114,8 +138,8 @@ function openShop(host: Host, panel: HTMLDialogElement) {
     $(selected ? "prizeNotice" : "purchaseNews").textContent = message;
     timer = window.setTimeout(clearNotice, 2400);
   }
-  function changeTab(inventory: boolean) {
-    mine = inventory;
+  function changeTab(showMine: boolean) {
+    mine = showMine;
     clearNotice();
     draw();
     market.scrollTop = 0;
@@ -162,6 +186,8 @@ function openShop(host: Host, panel: HTMLDialogElement) {
       s.coins,
       equipped(),
       visible().length > 1,
+      !!s.casino,
+      !!s.casino?.normal || !!s.spin,
     );
     sheet.inert = false;
     dock.inert = true;
@@ -224,7 +250,7 @@ function openShop(host: Host, panel: HTMLDialogElement) {
       "zoomed",
       item.name,
       `<div class="large-stage" data-tone="${item.tint}">
-      <div class="big-art ${item.kind}">${product(item)}${views}</div>${arrows(visible().length > 1)}
+      <div class="big-art ${item.kind}">${product(item, !!s.casino)}${views}</div>${arrows(visible().length > 1)}
       </div><p>${item.desc}</p>`,
     );
     for (const button of popup.querySelectorAll<HTMLButtonElement>(
@@ -276,13 +302,14 @@ function openShop(host: Host, panel: HTMLDialogElement) {
       if (!popup.open || host.sync() || s !== host.state()) return;
       const slot = destination();
       if (!exchange(s, item.id, slot)) return;
-      persist();
+      void host.save();
       const remaining = stock(s);
       fresh =
         remaining.find((next) => !offered.includes(next)) ??
         remaining.find((next) => next === fresh);
       if (item.kind !== "book") popup.close();
       dismiss(false);
+      if (item.kind === "ticket") return enter();
       draw();
       market.scrollTop = 0;
       const entry =
@@ -305,7 +332,7 @@ function openShop(host: Host, panel: HTMLDialogElement) {
     const moving = from && from !== slot,
       swap = moving && equipped()[slot];
     if (!decorate(s, item.id, slot)) return;
-    persist();
+    void host.save();
     draw();
     select(item);
     element(`[data-slot="${slot}"]`, sheet).focus({ preventScroll: true });
@@ -343,6 +370,7 @@ function openShop(host: Host, panel: HTMLDialogElement) {
       });
     } else if (button.id === "expand") enlarge(selected);
     else if (button.id === "buy") confirm(selected);
+    else if (button.hasAttribute("data-enter") && mine) enter();
     else if (read !== undefined && mine) readBook(selected);
     else if (slot) {
       const to = slots.find((key) => key === slot);

@@ -35,7 +35,7 @@ export function closeLive(s: GameState) {
     upper: s.upper,
     best: s.earned > live.best,
   };
-  const curtain = curtainPicture(s.setting);
+  const curtain = s.casino?.normal ? undefined : curtainPicture(s.setting);
   if (curtain) summary.curtain = curtain;
   s.lives.unshift(summary);
   if (s.lives.length > 10) s.lives.pop();
@@ -61,7 +61,11 @@ export function hasBetResult(s: GameState) {
 export function recordRecap(s: GameState) {
   if (s.resultBet || s.bonusResult) return;
   const run = latest(s);
-  if (run) recordPicture(s, run.curtain ?? "end", run.end);
+  if (!run) return;
+  // Leaving a casino seat refunds a prepayment, so MAX BET may show the same recap again.
+  const last = s.pictures?.recent[0];
+  const id = run.curtain ?? "end";
+  if (last?.g !== run.end || last.id !== id) recordPicture(s, id, run.end);
 }
 const uint = (n: number) => Number.isSafeInteger(n) && n >= 0;
 export function validLive(s: GameState) {

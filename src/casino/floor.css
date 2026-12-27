@@ -1,0 +1,252 @@
+#content #shopScreen.casino:has(.foyer) {
+  --gold: #ffe0a1;
+  --ivory: #fff9ea;
+  --night: #15131e;
+  --sz: clamp(10px, min(3.23cqw, 1.95cqh), 14px);
+  --name: clamp(14px, min(4.75cqw, 2.94cqh), 20px);
+  --rate: clamp(16px, min(5.65cqw, 3.5cqh), 24px);
+  --pad: clamp(5px, 1.22cqh, 12px);
+  grid-template-rows: clamp(44px, 6.5cqh, 52px) minmax(0, 1fr);
+  .room.foyer {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    border: none;
+    background: var(--night);
+    color: var(--ivory);
+    text-align: center;
+  }
+  .floorScene {
+    display: grid;
+    grid-template-rows: min(56.25cqw, 26cqh) repeat(3, minmax(0, 1fr));
+    gap: var(--pad);
+    padding: 0 2.7cqw;
+    min-height: 0;
+  }
+  .foyer .stairs {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0 -2.7cqw;
+  }
+  .foyer .stairArt {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    height: max(100%, min(49cqw, 100% + 6cqw));
+    top: auto;
+    bottom: 0;
+  }
+  .foyer .quote {
+    position: absolute;
+    bottom: 4%;
+    left: 3%;
+    color: #382b29;
+    font-size: clamp(11px, min(3.6cqw, 2.03cqh), 15px);
+    padding: 0.36em 0.8em;
+    border-radius: 14px;
+    background: #fff9e8;
+    line-height: 1.4;
+    font-weight: 800;
+    box-shadow: 0 1px 5px #20140c57;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .foyer .quote b {
+    display: none;
+  }
+  .foyer .rulesLine {
+    font-size: clamp(10px, min(3.1cqw, 1.78cqh), 13px);
+    line-height: 1.45;
+    font-weight: 600;
+    padding: 0.57em 0;
+    margin: 0;
+    color: #d5cdd0;
+  }
+  .foyer .rulesLine b {
+    color: var(--gold);
+    display: block;
+    letter-spacing: 0.035em;
+    font-size: 1.05em;
+  }
+  .foyer .pick {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: flex-end;
+    overflow: hidden;
+    padding: 0;
+    gap: 0;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    border: 1.5px solid #cda46e;
+    background: #191218;
+    color: inherit;
+    border-radius: 9px;
+    text-align: left;
+    box-shadow: 0 2px 4px #0008;
+    line-height: 1.22;
+    font-weight: 730;
+    white-space: nowrap;
+  }
+  .pick[data-k="0"] {
+    --fx: 52%;
+    --fy: 29%;
+  }
+  .pick[data-k="1"] {
+    --fx: 51%;
+    --fy: 36%;
+  }
+  .pick[data-k="2"] {
+    --fx: 50.5%;
+    --fy: 35%;
+  }
+  .foyer .view {
+    position: absolute;
+    inset: 0;
+    width: 71%;
+    mask-image: linear-gradient(to right, #000 70%, #000a 78%, transparent 94%);
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    z-index: -1;
+  }
+  .view img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--fx) var(--fy);
+  }
+  .foyer .floorInfo {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    row-gap: clamp(1px, 0.62cqh, 6px);
+    width: 41%;
+    text-shadow: 0 1px 4px #120e13;
+    font-size: var(--sz);
+    min-width: 0;
+    min-height: 0;
+  }
+  .floorName,
+  .stake,
+  .floorMin {
+    display: flex;
+    align-items: center;
+    gap: 1.35cqw;
+    min-width: 0;
+  }
+  .foyer .floorName {
+    font-size: var(--name);
+    letter-spacing: 0.005em;
+    line-height: 1.16;
+    font-family: "Melslot Serif", serif;
+    font-weight: 850;
+    padding-bottom: 0.4cqh;
+    border-bottom: 1px solid #d9bd8377;
+  }
+  .floorName i {
+    font: 850 var(--sz)/1.45 var(--font-sans);
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+  .foyer .stake {
+    align-items: baseline;
+    flex-direction: column;
+    gap: 0.25cqh;
+  }
+  .stake strong {
+    font: 900 var(--rate)/1.05 var(--font-sans);
+    letter-spacing: -0.04em;
+    color: var(--gold);
+  }
+  .floorMin {
+    font-size: var(--sz);
+    font-weight: 750;
+  }
+  .floorGo {
+    position: absolute;
+    right: 1.8cqw;
+    bottom: 50%;
+    transform: translateY(50%);
+    color: var(--gold);
+  }
+  .floorGo .ico {
+    width: 4.6cqw;
+    height: 4.6cqw;
+    stroke-width: 3;
+  }
+  .shortfall {
+    display: flex;
+    position: absolute;
+    bottom: 5%;
+    left: 2%;
+    box-shadow: 0 1px 3px #24181849;
+    background: #fff0da;
+    color: #922b22;
+    font-size: var(--sz);
+    padding: 0.15em 0.42em;
+    line-height: 1.25;
+    border-radius: 4px;
+    align-items: center;
+    gap: 3px;
+  }
+  .shortfall svg {
+    height: 1em;
+    width: 1em;
+    fill: currentColor;
+  }
+  .foyer .pick:disabled {
+    cursor: default;
+    opacity: 1;
+    box-shadow: none;
+  }
+  .pick:disabled .view img {
+    filter: saturate(0.55);
+  }
+  .foyer .pick:enabled:is(:hover, :focus-visible) {
+    outline: 2px solid #f3b548;
+    outline-offset: -3px;
+  }
+  .foyer .pick:enabled:active {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+  .foyer .pick:before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid #edc27e5c;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  @container (max-height:580px) {
+    .foyer .quote {
+      font-size: 11px;
+    }
+  }
+  @container (max-height:610px) {
+    .foyer .floorInfo {
+      row-gap: 1px;
+    }
+    .foyer .stake {
+      row-gap: 1px;
+    }
+    .foyer .rulesLine {
+      padding: 0.33em 0;
+    }
+    .foyer .floorName {
+      line-height: 1.1;
+    }
+  }
+}

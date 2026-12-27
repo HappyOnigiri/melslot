@@ -2,7 +2,7 @@ import { installAlbum } from "./album/controller.ts";
 import { amountGoal, pauseForPhoto, spinScenes } from "./album/goals.ts";
 import { skillWait } from "./skills/progress.ts";
 import { installSkills, showSkillKey } from "./skills/screen.ts";
-import { showShop } from "./prizes/screen.ts";
+import { installCasino } from "./casino/screen.ts";
 import { unlockShop } from "./prizes/collection.ts";
 import { introduceShop } from "./prizes/introduction.ts";
 import { showDecorations } from "./prizes/art.ts";
@@ -238,9 +238,13 @@ function save() {
 async function saveResult(data = snapshot()) {
   if (resting) return false;
   try {
-    if (await saves.save(data)) return true;
+    if (await saves.save(data)) {
+      $("panel").removeAttribute("data-unsaved");
+      return true;
+    }
     syncOtherTab();
   } catch {
+    $("panel").setAttribute("data-unsaved", "");
     warn("保存できません。この画面でのみ遊べます。");
   }
   return false;
@@ -256,6 +260,7 @@ function refreshSnapshot(imported = false) {
   if ($("panel").open) $("panel").close();
   syncSound(sound, s);
   update();
+  casino.restore();
   if (broke(s)) credit();
 }
 function clearPlayEffects() {
@@ -322,7 +327,7 @@ function parodyDone() {
     album.paint(reveal.active || shrine.open);
   }
   if (s.spin || automatic()) return;
-  paintControls(action());
+  paintControls(action(), !!s.casino?.normal);
   if (reservedLever) {
     reservedLever = false;
     play();
@@ -358,6 +363,7 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   spinAuto.show(s, !!debug?.auto.running);
   if (automatic() || !s.parody) reservedLever = false;
   showSkillKey(s);
+  casino.paint();
   if (!resting && unlockShop(s)) save();
   $("shop").hidden = !s.prizes;
   showDecorations(s.prizes?.equipped);
@@ -403,6 +409,7 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
 }
 function checkUnlocks() {
   if (
+    s.casino?.inside === undefined &&
     !resting &&
     !shrine.open &&
     !reveal.active &&
@@ -433,7 +440,7 @@ function updateControls(payout?: Role, landing?: ReelStop & { i: number }) {
       }),
     );
   }
-  paintControls(action());
+  paintControls(action(), !!s.casino?.normal);
 }
 function scheduleAuto() {
   debug?.refresh({ reveal: reveal.active });
@@ -866,15 +873,18 @@ installSkills({
   change: (state) => changeScreen(state),
   sync: syncOtherTab,
 });
-$("shop").onclick = () =>
-  showShop({
-    state: () => s,
-    show: (html) => dialog("景品交換所", html, "shop"),
-    save: saveCollection,
-    sync: syncOtherTab,
-  });
+const casino = installCasino({
+  state: () => s,
+  dialog,
+  save,
+  collection: saveCollection,
+  sync: syncOtherTab,
+  change: (state) => changeScreen(state, save, true),
+});
+$("shop").onclick = () => casino.shop();
 function credit() {
-  if (visitingShrine(s)) return;
+  if (visitingShrine(s) || $("panel").open) return;
+  if (s.casino?.normal) return casino.shortage();
   showLoan(dialog, s, () => {
     borrow(s);
     album.collection();
@@ -981,6 +991,7 @@ if (loaded) album.restore();
 await openCabinet(cabinet, snapshot, update);
 album.paint(!!resting || shrine.open || reveal.active);
 anticipate(s, sound && !!(levels.fx || levels.music));
+casino.restore();
 shrine.addEventListener("close", checkUnlocks);
 visit(false);
 checkUnlocks();

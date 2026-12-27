@@ -62,8 +62,10 @@ export function progress(
 ): [number, number] | undefined {
   if (id === 45)
     return [
-      skills.filter((skill) => levelOf(s, skill.id) === skill.levels.length)
-        .length,
+      skills.filter(
+        (skill) =>
+          levelOf(s.casino?.normal ?? s, skill.id) === skill.levels.length,
+      ).length,
       skills.length,
     ];
   if (id === 46)

@@ -1,3 +1,4 @@
+import { rateOf } from "./casino/rules.ts";
 import { rewardDigits } from "./reward-digits.ts";
 import { $, element } from "./dom.ts";
 import type { GameState } from "./engine/types.ts";
@@ -70,5 +71,5 @@ export function showBonusResult(s: GameState, active: boolean) {
     result.baseURI,
   );
   result.style.setProperty("--result-art", 'url("' + url.href + '")');
-  displayPaid(card.paid);
+  displayPaid(card.paid * rateOf(s));
 }

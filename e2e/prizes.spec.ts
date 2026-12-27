@@ -261,7 +261,7 @@ test("フィナーレ中に1,000枚を超えても映像は中断せず、未完
   await expect(page.locator("#shopPreviewWait")).toBeHidden();
 });
 
-test("最後の入荷後も交換所を閉じるまで新入荷を残し、非公式攻略情報で全30点がそろう。再読もできる", async ({
+test("最後の入荷後も交換所を閉じるまで新入荷を残し、非公式攻略情報を再読できる", async ({
   page,
 }) => {
   const s = wallet(1005150);
@@ -272,7 +272,12 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、非�
   for (const id of ["sentaiRabbit", "encore", "sentaiPigeon"] as const) {
     await choose(page, id);
     await page.click("#commit");
-    const arrival = id === "sentaiRabbit" ? "nagiMoon" : "strategy";
+    const arrival =
+      id === "sentaiRabbit"
+        ? "nagiMoon"
+        : id === "encore"
+          ? "strategy"
+          : "ticket";
     await expect(page.locator(`[data-item=${arrival}] .new`)).toBeVisible();
   }
   await expect(page.locator("[data-item=nagiMoon]")).toContainText("94,000");
@@ -286,9 +291,7 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、非�
   await page.click("#commit");
   await expect(page.locator("#prizeTitle")).toHaveText("非公式攻略情報");
   await page.click("#readClose");
-  await expect(page.locator("#catalog")).toContainText(
-    "すべての景品がそろいました",
-  );
+  await expect(page.locator("#catalog")).toContainText("怪しいチケット");
   await expect(page.locator("#funds")).toHaveText("14,500");
   await page.reload();
   await expect(

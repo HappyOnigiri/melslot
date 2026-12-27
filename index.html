@@ -138,6 +138,17 @@
               />
             </svg>
           </button>
+          <button
+            id="seatSelect"
+            class="inner-key"
+            aria-label="台選びに戻る"
+            hidden
+          >
+            <svg viewBox="0 0 30 16" aria-hidden="true">
+              <path d="M26 8H4m6-6L4 8l6 6" />
+            </svg>
+            台選び
+          </button>
           <div class="stat"><small>総回転</small><b id="games"></b></div>
           <div class="stat"><small>RUSH</small><b id="at"></b></div>
           <div class="stat"><small>大当たり</small><b id="hits"></b></div>
@@ -294,6 +305,7 @@
           hidden
           aria-live="polite"
         ></button>
+        <span id="rateTag" hidden></span>
         <div id="warning" hidden>保存できません。この画面でのみ遊べます。</div>
       </main>
       <dialog id="panel" aria-labelledby="panelTitle">

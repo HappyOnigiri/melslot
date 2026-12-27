@@ -12,6 +12,7 @@ type Controls = {
     | "endPreview"
     | "turnOuting"
     | "skills"
+    | "seatSelect"
     | "shop"
     | "spinRun"
     | "spinRate"

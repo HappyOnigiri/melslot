@@ -1,5 +1,6 @@
 import { sessionEntry } from "./session-run.ts";
 import { livePointLimit } from "./live-points.ts";
+import { rateOf } from "../casino/rules.ts";
 import { medalDifference } from "./medals.ts";
 import { normalCeiling } from "./ceiling.ts";
 import { emptyMeter } from "./counters.ts";
@@ -167,8 +168,11 @@ function finishAT(s: GameState) {
   s.phase = "";
   s.upper = false;
   s.points = 0;
-  s.message = "ライブ終了　" + s.earned + "枚";
-  log(s, (s.chain ? s.chain + "連　" : "") + "払出 " + s.earned + "枚");
+  s.message = "ライブ終了　" + s.earned * rateOf(s) + "枚";
+  log(
+    s,
+    (s.chain ? s.chain + "連　" : "") + "払出 " + s.earned * rateOf(s) + "枚",
+  );
 }
 function advanceRush(s: GameState, drive?: boolean) {
   if (s.points >= livePointLimit && (s.phase === "st" || !s.left)) {
@@ -248,7 +252,7 @@ export function paySpin(s: GameState, spin: Spin) {
   // What the machine itself would have let the player win.
   const nominal = spin.answer && !spin.nav ? spilledBell : roles[role][1];
   s.pay = payout(s, spin);
-  s.coins += s.pay;
+  s.coins += s.pay * rateOf(s);
   s.totalOut += s.pay;
   s.replay = role === "replay";
   s.message = "";

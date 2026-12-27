@@ -1,3 +1,4 @@
+import { rateOf } from "./casino/rules.ts";
 import { playSample } from "./audio.ts";
 import { framingOf, playingResult, useVerdictStill } from "./verdict-still.ts";
 import { element } from "./dom.ts";
@@ -87,7 +88,9 @@ export function showFailure(s: GameState, fresh: boolean, held: boolean) {
     return;
   }
   const [label, title, line] = captions[verdict.kind];
-  const detail = afterLive ? "RUSH終了　払出 " + run.paid + " 枚" : line;
+  const detail = afterLive
+    ? "RUSH終了　払出 " + run.paid * rateOf(s) + " 枚"
+    : line;
   const parts = [
     ["span", label],
     ["b", title],

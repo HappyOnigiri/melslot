@@ -1,0 +1,96 @@
+#seatSelect {
+  --x: 17.58;
+  font: 800 2.45cqw/1 var(--font-sans);
+  text-shadow: 0 0.2cqw 0.25cqw black;
+  align-content: center;
+  gap: 0.4cqw;
+}
+#seatSelect[hidden] {
+  display: none;
+}
+#seatSelect:disabled {
+  color: #aba8b4;
+}
+#seatSelect svg {
+  width: 4.6cqw;
+  stroke-width: 3.4;
+}
+#rateTag {
+  pointer-events: none;
+  position: absolute;
+  top: 155.83cqw;
+  left: 67.49cqw;
+  width: 23.58cqw;
+  filter: drop-shadow(0 0.3cqw 0.3cqw #1c0e1ea8);
+}
+#rateTag img {
+  width: 100%;
+  display: block;
+}
+#panel[data-page="shop"]:has(#backPage) > form {
+  display: none;
+}
+#content #shopScreen {
+  .ticket-art {
+    width: min(91cqw, 146cqh);
+    transform: rotate(-6deg);
+    filter: drop-shadow(0 3px 2px #30244b40);
+  }
+  .big-art .ticket-art {
+    width: min(74cqw, 148cqh);
+    transform: none;
+  }
+  .mini .ticket-art {
+    width: 92%;
+  }
+  .large-stage .ticket-art {
+    width: min(96cqw, 176cqh);
+  }
+  .entry {
+    width: 100%;
+    margin: 8px 0;
+  }
+  .room {
+    text-align: center;
+    overflow: auto;
+    background: #19131c;
+  }
+  .prepare {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 14px;
+    height: 100%;
+    color: #ffdc98;
+  }
+  .prepare svg {
+    width: 15cqw;
+  }
+  .plot svg {
+    stroke: none;
+    stroke-width: 1;
+  }
+  .stairArt {
+    stroke: none;
+  }
+  .room .sealMoon {
+    stroke: none;
+  }
+  .room .shortfall svg {
+    stroke: none;
+  }
+}
+#content #shopScreen.casino .room:has(.prepare) {
+  height: 100%;
+}
+@media (max-height: 490px) {
+  #content #shopScreen.casino:has(.foyer) .room.foyer {
+    overflow: auto;
+    grid-template-rows: minmax(440px, 1fr) auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #content #shopScreen.casino .floorScene {
+    animation: showGuide 0.38s ease-out both;
+  }
+}

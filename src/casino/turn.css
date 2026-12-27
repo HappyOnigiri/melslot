@@ -1,0 +1,207 @@
+#content #shopScreen.casino:has(.turnPage) {
+  grid-template-rows: clamp(44px, 6.5cqh, 52px) minmax(0, 1fr);
+  .room {
+    min-height: 0;
+    padding: 0;
+    background: #17121d;
+    color: #fff9eb;
+    border: 0;
+  }
+  .turnPage {
+    display: grid;
+    grid-template-rows: min(32cqh, 56.25cqw) auto;
+    align-content: center;
+    min-height: 100%;
+    padding: 2.9cqw;
+    background: radial-gradient(ellipse at top, #452931, #170f19 74%);
+  }
+  .turnHero {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #dcb273;
+    border-radius: 12px 12px 0 0;
+    border-bottom: 0;
+  }
+  .turnHero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 34%;
+  }
+  .turnHero:after {
+    content: "";
+    position: absolute;
+    inset: 4px 4px 0;
+    border: 1px solid #ffdf984f;
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+  }
+  .turnBody {
+    position: relative;
+    padding: clamp(12px, 3.25cqh, 30px) 4.4cqw clamp(15px, 3.85cqh, 36px);
+    border: 1px solid #dcb273;
+    background: linear-gradient(165deg, #30202a, #18141e 70%);
+    border-radius: 0 0 12px 12px;
+  }
+  .turnBody:before {
+    content: "";
+    position: absolute;
+    inset: 0 4px 4px;
+    border: 1px solid #ffdf984f;
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+    pointer-events: none;
+  }
+  .turnRule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3cqw;
+    font-size: clamp(12px, 3.6cqw, 15px);
+    font-weight: 760;
+    letter-spacing: 0.08em;
+    color: #ffda92;
+  }
+  .turnRule:before,
+  .turnRule:after {
+    content: "";
+    width: 16cqw;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d5aa65);
+  }
+  .turnRule:after {
+    transform: scaleX(-1);
+  }
+  .turnBody h3 {
+    font:
+      850 clamp(21px, 6.6cqw, 28px)/1.3 "Melslot Serif",
+      serif;
+    margin: 1cqh 0 1.7cqh;
+    letter-spacing: 0.03em;
+  }
+  .turnBody p {
+    font-size: clamp(11px, 3.5cqw, 15px);
+    line-height: 1.7;
+    color: #f5e9df;
+    margin: 0 auto;
+  }
+  .turnBody p b {
+    color: #ffdc98;
+  }
+  .turnBody button {
+    width: 100%;
+    font-size: clamp(14px, 4.25cqw, 18px);
+    border-radius: 8px;
+    color: #372216;
+    background: linear-gradient(#fff0bc, #f0c574 72%, #dfab5b);
+    border: 1px solid #ffe6a8;
+    min-height: clamp(42px, 7cqh, 60px);
+    box-shadow: 0 2px 0 #805329;
+  }
+  .turnBody button:is(:hover, :focus-visible) {
+    outline: 2px solid #fff0b8;
+    outline-offset: 2px;
+    filter: brightness(1.07);
+  }
+  .turnBody .reopen,
+  .pendingList {
+    margin-top: clamp(13px, 3.1cqh, 27px);
+  }
+  .pendingList {
+    display: grid;
+    gap: clamp(7px, 1.5cqh, 12px);
+  }
+  .pendingList button {
+    display: flex;
+    justify-content: start;
+    padding: 0 3.6cqw;
+    color: #fff4df;
+    background: linear-gradient(110deg, #4a3127, #271c25);
+    box-shadow:
+      inset 0 0 0 3px #27191e,
+      inset 0 0 0 4px #d0af704a;
+    border-color: #dfb771;
+    gap: 3cqw;
+  }
+  .pendingList button b {
+    font:
+      850 1.07em/1.2 "Melslot Serif",
+      serif;
+  }
+  .pendingList button span {
+    font-size: 0.86em;
+    border-left: 1px solid #d2b79873;
+    padding-left: 3cqw;
+  }
+  .pendingList button strong {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    color: #ffde99;
+  }
+  .foils {
+    height: clamp(62px, 13cqh, 114px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0 1.8cqh;
+    isolation: isolate;
+  }
+  .foils i {
+    display: grid;
+    place-items: center;
+    height: 74%;
+    aspect-ratio: 0.68;
+    margin: 0 -0.54cqw;
+    border: 1px solid #ebc57c;
+    border-radius: 5px;
+    transform: translateY(calc(var(--i) * var(--i) * 1.4%))
+      rotate(calc(var(--i) * 5deg));
+    color: #f7d48e;
+    background: linear-gradient(140deg, #513442, #211b2b);
+    box-shadow:
+      inset 0 0 0 2px #271c27,
+      inset 0 0 0 3px #d8b87773,
+      -3px 2px 5px #10081366;
+  }
+  .sealMoon {
+    width: 68%;
+    height: auto;
+  }
+  @container (max-height:650px) {
+    .turnPage {
+      grid-template-rows: 27cqh auto;
+    }
+    .turnBody {
+      padding: 2.5cqh 4cqw 3cqh;
+    }
+    .turnBody h3 {
+      margin: 0.4cqh 0 1cqh;
+    }
+    .turnBody p {
+      font-size: clamp(11px, 3.4cqw, 13px);
+    }
+    .foils {
+      margin-bottom: 1cqh;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .turnBody .foils i {
+    animation: fanGold 0.5s cubic-bezier(0.16, 0.77, 0.27, 1) both;
+    animation-delay: calc((var(--i) + 2.5) * 0.045s);
+  }
+  .turnBody .pendingList {
+    animation: showGuide 0.28s ease-out both;
+  }
+}
+@keyframes fanGold {
+  from {
+    translate: calc(var(--i) * -70%) 12%;
+    rotate: calc(var(--i) * -5deg);
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}

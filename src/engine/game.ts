@@ -1,3 +1,4 @@
+import { finished, recordSeat } from "../casino/rules.ts";
 import { settleSkills } from "../skills/progress.ts";
 import {
   beginDaily,
@@ -134,7 +135,8 @@ function exclusive(s: GameState) {
   return s.judge?.step === "ready" || awaitsJudge(s);
 }
 export function maxBet(s: GameState) {
-  if (s.spin || visitingShrine(s) || exclusive(s) || s.resultBet) return false;
+  if (s.spin || finished(s) || visitingShrine(s) || exclusive(s) || s.resultBet)
+    return false;
   const result = hasBetResult(s);
   if (s.bet || s.replay) {
     if (!result) return false;
@@ -156,7 +158,13 @@ export function start(
   skipParkGate = false,
   picture?: Premiere | "none",
 ) {
-  if (s.spin || visitingShrine(s) || exclusive(s) || needsMedals(s))
+  if (
+    s.spin ||
+    finished(s) ||
+    visitingShrine(s) ||
+    exclusive(s) ||
+    needsMedals(s)
+  )
     return false;
   recordRecap(s);
   const award = openingAward(s);
@@ -261,6 +269,7 @@ function finishSpin(
   afterSettlement?.(s);
   if (s.shrine && (s.at || s.hits)) delete s.shrine;
   recordGraph(s);
+  if (s.casino?.normal) recordSeat(s);
 }
 function recordGraph(s: GameState) {
   if (s.games % graphInterval === 0) {
@@ -272,7 +281,7 @@ export function broke(s: GameState) {
   return !s.spin && !exclusive(s) && needsMedals(s);
 }
 export function borrow(s: GameState) {
-  if (broke(s)) {
+  if (!s.casino?.normal && broke(s)) {
     s.loan += loanMedals;
     s.coins += loanMedals;
   }

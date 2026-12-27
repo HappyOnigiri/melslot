@@ -527,7 +527,12 @@ export function setupDebug(host: Cabinet) {
     const s = host.state();
     refreshSkills();
     refreshShopPreview(s);
-    syncChoice(setting, s.setting);
+    setting.group.disabled = !!s.casino?.normal;
+    if (s.casino?.normal) {
+      const checked =
+        setting.group.querySelector<HTMLInputElement>("input:checked");
+      if (checked) checked.checked = false;
+    } else syncChoice(setting, s.setting);
     displayDraw(s, preview?.title);
     displayPlaces();
     displayStages(s);

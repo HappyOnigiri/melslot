@@ -48,6 +48,7 @@ export function active(s: GameState, id: SkillId) {
   return s.skills?.off.includes(id) ? 0 : levelOf(s, id);
 }
 export function skillWait(s: GameState) {
+  if (s.casino?.normal) return 0;
   return [4100, 3500, 3000, 2500, 2000, 0][active(s, "waitCut")];
 }
 export function aims(s: GameState, spin: Spin) {
@@ -55,7 +56,7 @@ export function aims(s: GameState, spin: Spin) {
   return !!active(s, "aimMaster") || (!!spin.nav && !!active(s, "autoAim"));
 }
 export const unlocked = (s: GameState) =>
-  s.games >= unlockGames || !!levelOf(s, "waitCut");
+  !s.casino?.normal && (s.games >= unlockGames || !!levelOf(s, "waitCut"));
 export function count(
   s: GameState,
   key: "games" | "hits" | "blue" | "dual" | "extra" | "top" | "finale",

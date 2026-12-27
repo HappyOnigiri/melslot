@@ -14,6 +14,7 @@ export const number = (n: number) => n.toLocaleString("ja-JP");
 const price = (item: Prize) =>
   `<span class="price">${coin}<b>${number(item.cost)}</b>枚</span>`;
 const place = {
+  ticket: "ふしぎな品",
   book: "持ちものから読める資料",
   plush: "ボタン奥のぬいぐるみ",
   badge: "下部パネルの缶バッジ",
@@ -34,12 +35,15 @@ export function clerk() {
       </div>`;
 }
 
+export const saveWarning =
+  '<span id="shopWarning" role="alert">保存できません。変更はこの画面でのみ有効です。</span>';
+
 export function layout() {
   return `<section id="shopScreen" aria-label="景品交換所">
     <div class="bar">
       ${icon("store")}<h2>景品交換所</h2>
       <span class="medal-balance" aria-live="polite" aria-atomic="true"><span>所持メダル</span> <b id="funds"></b> 枚</span>
-      <span id="shopWarning" role="alert" hidden>保存できません。変更はこの画面でのみ有効です。</span>
+      ${saveWarning}
     </div>
     <div id="market">
       ${clerk()}
@@ -90,7 +94,9 @@ export function empty(mine: boolean) {
   </div>`;
 }
 
-function status(item: Prize, current?: Slot) {
+function status(item: Prize, current?: Slot, guided = false) {
+  if (item.kind === "ticket")
+    return `<span class="owned">${guided ? "入場する" : "店主に見せる"}${icon("next")}</span>`;
   const doll = item.kind === "plush";
   const label = current
     ? (side[current] ? side[current] + "に" : "") + (doll ? "設置中" : "装着中")
@@ -108,6 +114,7 @@ export function card(
   coins: number,
   equipped: Display,
   arrived: boolean,
+  guided = false,
 ) {
   const poor = !mine && coins < item.cost;
   const action =
@@ -115,11 +122,11 @@ export function card(
       ? 'aria-haspopup="dialog"'
       : 'aria-expanded="false" aria-controls="showcase"';
   return `<button class="card ${item.kind}${poor ? " poor" : ""}${arrived ? " arrival" : ""}" data-tone="${item.tint}" data-item="${item.id}" ${action}>
-    <span class="product">${product(item)}</span>
+    <span class="product">${product(item, guided)}</span>
     <span class="card-caption">
       <span class="name">${item.name}</span>
       <span class="card-info">
-        ${mine ? status(item, placed(equipped, item)) : price(item)}
+        ${mine ? status(item, placed(equipped, item), guided) : price(item)}
         ${poor ? '<span class="shortage">不足</span>' : ""}
         ${arrived ? '<strong class="new">新入荷</strong>' : ""}
       </span>
@@ -166,6 +173,8 @@ export function detail(
   coins: number,
   equipped: Display,
   multiple: boolean,
+  guided = false,
+  busy = false,
 ) {
   const current = placed(equipped, item);
   const sided = mine && positions[item.kind].length === 2;
@@ -173,19 +182,21 @@ export function detail(
   const actions = !mine
     ? `${price(item)}
     <button class="primary" id="buy" ${poor ? "disabled" : ""}>${poor ? `あと ${number(item.cost - coins)}枚必要です` : icon("bag") + "交換する"}</button>`
-    : sided
-      ? positions[item.kind]
-          .map((slot) => sideButton(item, equipped, slot, current))
-          .join("")
-      : item.kind === "book"
-        ? `<button class="primary" data-read>${icon("book")}資料を読む</button>`
-        : `<button class="primary ${current ? "unmount" : ""}" data-slot="panel">${icon("hanger")}${current ? "標準パネルに戻す" : "装着する"}</button>`;
+    : item.kind === "ticket"
+      ? `<button class="primary" data-enter ${busy ? "disabled" : ""}>${busy ? "遊技中" : guided ? "入場する" : "店主に見せる"}${icon("next")}</button>`
+      : sided
+        ? positions[item.kind]
+            .map((slot) => sideButton(item, equipped, slot, current))
+            .join("")
+        : item.kind === "book"
+          ? `<button class="primary" data-read>${icon("book")}資料を読む</button>`
+          : `<button class="primary ${current ? "unmount" : ""}" data-slot="panel">${icon("hanger")}${current ? "標準パネルに戻す" : "装着する"}</button>`;
   return `<div class="detail-head">
       <h2 aria-live="polite">${item.name}</h2>
-      <div class="kind-line"><span>${icon(item.kind === "book" ? "book" : "hanger")}${place[item.kind]}</span>${mine ? status(item, current) : ""}</div>
+      <div class="kind-line"><span>${icon(item.kind === "book" ? "book" : "hanger")}${place[item.kind]}</span>${mine ? status(item, current, guided) : ""}</div>
     </div>
     <div class="theater">
-      <div class="big-art ${item.kind}">${product(item)}</div>${arrows(multiple)}
+      <div class="big-art ${item.kind}">${product(item, guided)}</div>${arrows(multiple)}
       <button id="expand" aria-label="景品の画像を拡大" aria-haspopup="dialog">${icon("expand")}</button>
     </div>
     <div class="description">
@@ -195,7 +206,7 @@ export function detail(
 }
 
 function mountControl(item: Prize, equipped: Display) {
-  if (item.kind === "book") return "";
+  if (item.kind === "book" || item.kind === "ticket") return "";
   const options = positions[item.kind];
   const suggested = suggestedSlot(equipped, item);
   const choices = options
@@ -212,6 +223,7 @@ function mountControl(item: Prize, equipped: Display) {
 }
 
 export function hint(item: Prize, equipped: Display, slot?: Slot) {
+  if (item.kind === "ticket") return "交換すると「持ちもの」に追加されます。";
   if (item.id === "strategy") return item.desc;
   if (item.kind === "book")
     return "交換すると設定画が開きます。あとで「持ちもの」から何度でも読めます。";

@@ -12,6 +12,7 @@ export function introduceSkills(
   save: () => void,
 ) {
   if (
+    !!s.casino?.normal ||
     s.games < unlockGames ||
     s.skills?.introduced ||
     s.spin ||

@@ -265,10 +265,8 @@
   .medal-balance b[data-long] {
     font-size: clamp(10px, calc(47cqw / var(--digits)), 17px);
   }
-  .bar:has(#shopWarning:not([hidden])) {
-    padding-bottom: 15px;
-  }
   #shopWarning {
+    display: none;
     position: absolute;
     inset: auto 44px 2px 0;
     text-align: center;
@@ -496,5 +494,25 @@
       transition: none !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Keep failed writes visible across the exchange, invitation and all three floors. */
+#panel[data-unsaved] #shopScreen {
+  .bar {
+    padding-bottom: 15px;
+  }
+  #shopWarning {
+    display: block;
+  }
+  &.casino .bar {
+    min-height: 0;
+    padding-bottom: 13px;
+  }
+  &.casino .bar .back {
+    min-height: 30px;
+  }
+  &.casino #shopWarning {
+    right: 0;
   }
 }

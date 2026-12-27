@@ -63,7 +63,8 @@ export function transferPanel(
     file.value = "";
     info.replaceChildren();
     try {
-      if (input.size > 524544) throw Error("too large");
+      // Up to eighteen parked cabinets and their histories travel with the normal game.
+      if (input.size > 2 * 1024 * 1024) throw Error("too large");
       const text = await input.text();
       if (!active()) return;
       const next = readTransfer(text);

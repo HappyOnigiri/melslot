@@ -1,0 +1,314 @@
+/* 台選び */
+#content #shopScreen.casino:has(.seatHall) {
+  grid-template-rows: clamp(44px, 6.5cqh, 52px) minmax(0, 1fr);
+  --gold: #ffdfa0;
+  --brass: #c29963;
+  --velvet: #19131c;
+  --text: #fff8ec;
+  .room {
+    padding: 0;
+    border: 0;
+    background: radial-gradient(ellipse at top, #492c2d, #170f19 76%);
+    color: var(--text);
+    min-height: 0;
+    overflow: auto;
+  }
+  .seatHall {
+    display: grid;
+    height: 100%;
+    min-height: 435px;
+    grid-template-rows: min(16cqh, 36cqw) 42cqh minmax(0, 1fr);
+    gap: 1.2cqh;
+    padding: 0 2.7cqw 1.25cqh;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.23;
+    font-size: clamp(11px, 3.48cqw, 14px);
+  }
+  .seatBanner,
+  .rows3,
+  .detailGraph {
+    border: 1.4px solid var(--brass);
+    background: var(--velvet);
+    border-radius: 9px;
+    box-shadow: 0 3px 8px #08050a70;
+    position: relative;
+    overflow: hidden;
+  }
+  .seatBanner {
+    margin: 0 -2.7cqw;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: linear-gradient(122deg, #503133, #160f18 77%);
+    border: 0;
+    border-bottom: 1px solid var(--brass);
+    border-radius: 0;
+  }
+  .seatBanner img {
+    position: absolute;
+    left: 0;
+    width: 65%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 34%;
+    mask-image: linear-gradient(90deg, #000 67%, transparent 99%);
+  }
+  .seatRates {
+    position: relative;
+    margin-right: 4cqw;
+    text-align: center;
+    display: grid;
+    gap: 0.75cqh;
+    justify-items: center;
+    color: var(--text);
+    font-size: clamp(11px, 3.27cqw, 14px);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .seatRates strong {
+    color: var(--gold);
+    font-size: min(6.1cqw, 3.8cqh);
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+  .seatRates .rateLine {
+    width: 100%;
+    border-bottom: 1px solid #ba965b88;
+    padding: 0 0 0.9cqh;
+  }
+  .seatRates small {
+    font-size: 0.93em;
+    color: #eedbcb;
+    margin: 0;
+    line-height: 1.2;
+  }
+  .seatRates .rateLine {
+    line-height: 1;
+  }
+  .seatRates strong {
+    display: block;
+  }
+  .seatRates small b {
+    color: white;
+    font-size: 1.09em;
+    margin-left: 0.48em;
+  }
+  .rows3 {
+    display: grid;
+    grid-template-rows: 0.74fr repeat(6, 1fr);
+    padding: 3px;
+  }
+  .rows3:before,
+  .detailGraph:before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid #e7be7347;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .row3 {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 0.72fr 1.28fr 0.56fr 1.08fr 0.87fr 1.73fr;
+    gap: 0;
+    align-items: center;
+    padding: 0 2cqw 0 1.2cqw;
+    text-align: center;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .row3 span:last-child {
+    text-align: right;
+  }
+  .row3:first-child {
+    background: linear-gradient(#3c2b2b, #2e2024);
+    font-size: 0.88em;
+    color: #f4d69e;
+    font-weight: 750;
+    border-radius: 5px 5px 0 0;
+  }
+  .row3 b {
+    color: #efd09b;
+    font:
+      850 1.14em/1 "Melslot Serif",
+      serif;
+  }
+  button.row3 {
+    font-weight: 630;
+    border-top: 1px solid #e3b57029;
+    position: relative;
+  }
+  button.row3:nth-child(odd) {
+    background: #f3d9bb06;
+  }
+  button.row3:last-child {
+    border-radius: 0 0 5px 5px;
+  }
+  button.row3:not([aria-pressed="true"]):hover {
+    background: #fff4e512;
+  }
+  button.row3[aria-pressed="true"] {
+    border-color: transparent;
+    background: linear-gradient(90deg, #714520, #4a3525 49%, #3a2922);
+    box-shadow: inset 0 0 0 1px #ffcf80;
+    border-radius: 5px;
+    font-weight: 850;
+    color: white;
+  }
+  button.row3[aria-pressed="true"] b {
+    color: #fff2c4;
+  }
+  button.row3[aria-pressed="true"]:before {
+    position: absolute;
+    content: "";
+    left: 1.3cqw;
+    width: 1.2cqw;
+    height: 1.2cqw;
+    transform: rotate(45deg);
+    background: var(--gold);
+  }
+  .row3:focus-visible,
+  #sit:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
+  }
+  .gain {
+    color: #99e5ca;
+  }
+  .loss {
+    color: #ffadac;
+  }
+  .detailGraph {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    padding: 1.4cqh 3.5cqw 1.3cqh;
+    gap: 0.58cqh;
+    background: linear-gradient(155deg, #251c26, #15131d 65%);
+  }
+  .rowHead,
+  .axis3,
+  .statPair,
+  .statPair span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rowHead > div {
+    display: flex;
+    align-items: baseline;
+    gap: 1.4cqw;
+    letter-spacing: -0.03em;
+  }
+  .rowHead b {
+    font:
+      850 1.12em/1.2 "Melslot Serif",
+      serif;
+    color: var(--gold);
+  }
+  .rowHead small {
+    color: #eee5df;
+    font-size: 0.86em;
+  }
+  .rowHead strong {
+    font-size: 1.14em;
+    font-weight: 850;
+  }
+  #sit {
+    border-radius: 6px;
+    min-height: clamp(35px, 5.2cqh, 45px);
+    padding: 0 1.65cqw 0 2.55cqw;
+    gap: 0.1em;
+    color: #392212;
+    border: 1px solid #ffe8b1;
+    background: linear-gradient(#fff0bc, #f3c676 65%, #e3ad57);
+    font-size: 1.02em;
+    font-weight: 900;
+    box-shadow:
+      inset 0 0 0 2px #fada9366,
+      0 2px 0 #795231;
+  }
+  #sit .ico {
+    width: 1.1em;
+    stroke-width: 3;
+  }
+  #sit:hover {
+    filter: brightness(1.08);
+  }
+  #sit:active {
+    transform: translateY(1px);
+  }
+  .plot {
+    position: relative;
+    min-height: 0;
+    margin-top: 0.4cqh;
+    border-block: 1px solid #e5c79b40;
+    background: linear-gradient(#07030a33, transparent);
+  }
+  .plot svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .plot path,
+  .plot polyline,
+  .plot line {
+    vector-effect: non-scaling-stroke;
+  }
+  .axis3 {
+    font-size: 0.8em;
+    color: #d2c7c7;
+  }
+  .statPair {
+    border-top: 1px solid #dfb97855;
+    padding-top: 0.85cqh;
+    font-weight: 650;
+    font-size: 0.88em;
+    color: #e3d5c6;
+  }
+  .statPair span {
+    width: 47%;
+    white-space: nowrap;
+  }
+  .statPair b {
+    font-size: 1.15em;
+    color: var(--text);
+    font-weight: 800;
+  }
+  .statPair:after {
+    content: "";
+    width: 1px;
+    height: 1.1em;
+    background: #c1996366;
+    order: 1;
+  }
+  .statPair span:last-child {
+    order: 2;
+  }
+  @container (max-height:620px) {
+    .seatHall {
+      grid-template-rows: 13.8cqh 43cqh minmax(0, 1fr);
+      gap: 1cqh;
+      padding-bottom: 1cqh;
+    }
+    .detailGraph {
+      padding-block: 1.35cqh;
+      gap: 0.28cqh;
+    }
+    .seatBanner img {
+      width: min(65%, 39cqh);
+    }
+    .statPair {
+      padding-top: 0.45cqh;
+    }
+    .seatRates .rateLine {
+      padding-bottom: 0.46cqh;
+    }
+    .seatRates {
+      gap: 0.45cqh;
+    }
+  }
+}
