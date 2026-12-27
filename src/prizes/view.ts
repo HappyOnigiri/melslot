@@ -125,7 +125,7 @@ export function card(
       ? 'aria-haspopup="dialog"'
       : 'aria-expanded="false" aria-controls="showcase"';
   return `<button class="card ${item.kind}${poor ? " poor" : ""}${arrived ? " arrival" : ""}" data-tone="${item.tint}" data-item="${item.id}" ${action}>
-    <span class="product">${product(item, guided)}</span>
+    <span class="product">${product(item, { guided, mine })}</span>
     <span class="card-caption">
       <span class="name">${item.name}</span>
       <span class="card-info">
@@ -170,6 +170,10 @@ export function arrows(multiple: boolean) {
     <button class="step next" data-step="1" aria-label="次の景品">${icon("next")}</button>`;
 }
 
+export function description(item: Prize, mine: boolean) {
+  return mine && item.kind === "photo" ? item.caption : item.desc;
+}
+
 export function detail(
   item: Prize,
   mine: boolean,
@@ -201,11 +205,11 @@ export function detail(
       <div class="kind-line"><span>${icon(symbol)}${place[item.kind]}</span>${mine ? status(item, current, guided) : ""}</div>
     </div>
     <div class="theater">
-      <div class="big-art ${item.kind}">${product(item, guided)}</div>${arrows(multiple)}
+      <div class="big-art ${item.kind}">${product(item, { guided, mine })}</div>${arrows(multiple)}
       <button id="expand" aria-label="景品の画像を拡大" aria-haspopup="dialog">${icon("expand")}</button>
     </div>
     <div class="description">
-      <p>${item.desc}</p>
+      <p>${description(item, mine)}</p>
       <div class="action${sided ? " badge-actions" : ""}">${actions}</div>
     </div>`;
 }

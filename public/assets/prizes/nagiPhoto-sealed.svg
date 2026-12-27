@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="208" viewBox="0 0 288 208">
+  <defs>
+    <filter id="tiny" x="-40%" width="180%" y="-40%" height="190%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#392619" flood-opacity=".32" />
+    </filter>
+    <linearGradient id="flap" x2="0.24" y2="1">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="0.5" stop-color="#fefdf9" />
+      <stop offset="1" stop-color="#eee9e2" />
+    </linearGradient>
+    <linearGradient id="paper" x2="0.24" y2="1">
+      <stop offset="0" stop-color="#f3f0eb" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <linearGradient id="basepaper" x2="0.24" y2="1">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="0.5" stop-color="#e5e0d9" />
+      <stop offset="1" stop-color="#fcfbf9" />
+    </linearGradient>
+    <linearGradient id="blue" x2="0.24" y2="1">
+      <stop offset="0" stop-color="#80caff" />
+      <stop offset="0.333" stop-color="#246abd" />
+      <stop offset="0.667" stop-color="#1a407a" />
+      <stop offset="1" stop-color="#246abd" />
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-5 144 104) translate(24 30)" stroke-linejoin="round" stroke-linecap="round">
+    <rect width="240" height="148" y="5" rx="6" fill="#a39889" />
+    <rect width="240" height="148" rx="5" fill="url(#basepaper)" stroke="#857e7a" stroke-width="3" />
+    <path d="M1 145L112 62Q120 56 128 62L239 145" fill="url(#paper)" stroke="#bab1a5" stroke-width="2" />
+    <path d="M1 5L109 91Q120 100 131 91L239 5" fill="#746548" opacity=".13" />
+    <path d="M1 3L110 84Q120 92 130 84L239 3" fill="url(#flap)" stroke="#bab1a5" stroke-width="2" />
+    <rect x="7" y="7" width="226" height="134" rx="2" fill="none" stroke="#c7a461" stroke-width="2" />
+    <path d="M10 3L112 78Q120 84 128 78L230 3" fill="none" stroke="#daba76" stroke-width="2" />
+    <g transform="translate(120 84)" filter="url(#tiny)">
+      <path d="M-34 2Q-36 -11 -30 -17Q-27 -31 -13 -31Q-2 -38 9 -33Q22 -34 27 -22Q36 -15 33 -4Q39 9 29 18Q26 32 12 32Q0 38 -9 33Q-24 35 -28 23Q-37 15 -34 2" fill="url(#blue)" stroke="#1e477c" stroke-width="2" />
+      <circle cx="0" cy="0" r="27" fill="none" stroke="#81c6ff" stroke-width="2" />
+      <circle cx="0" cy="0" r="24" fill="#286db7" stroke="#1e477c" stroke-width="2" />
+      <text x="0" y="12" font-family="Georgia" font-size="36" font-weight="bold" text-anchor="middle" fill="#ffedb9">N</text>
+    </g>
+    <rect width="240" height="148" rx="5" stroke="#746a63" stroke-width="2.5" fill="none" />
+  </g>
+</svg>

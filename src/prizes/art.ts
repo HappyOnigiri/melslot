@@ -22,7 +22,11 @@ export function illustration(
   return `<img class="${item.kind}-art" src="${url}" alt="">`;
 }
 
-export function product(item: Prize, guided = false) {
+export function product(item: Prize, { guided = false, mine = false } = {}) {
+  if (item.kind === "photo" && !mine) {
+    const url = asset(`assets/prizes/${item.id}-sealed.svg`);
+    return `<img class="envelope-art" src="${url}" alt="封蝋で閉じた白い封筒">`;
+  }
   const image = illustration(item, "front", guided);
   return item.kind === "panel"
     ? `<span class="plate-art"><span>${image}</span></span>`

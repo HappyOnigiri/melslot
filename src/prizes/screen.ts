@@ -22,6 +22,7 @@ import { readImage } from "./reader.ts";
 import {
   arrows,
   card,
+  description,
   detail,
   empty,
   greeting,
@@ -256,8 +257,8 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
       "zoomed",
       item.name,
       `<div class="large-stage" data-tone="${item.tint}">
-      <div class="big-art ${item.kind}">${product(item, !!s.casino)}${views}</div>${arrows(visible().length > 1)}
-      </div><p>${item.desc}</p>`,
+      <div class="big-art ${item.kind}">${product(item, { guided: !!s.casino, mine })}${views}</div>${arrows(visible().length > 1)}
+      </div><p>${description(item, mine)}</p>`,
     );
     for (const button of popup.querySelectorAll<HTMLButtonElement>(
       "[data-view]",

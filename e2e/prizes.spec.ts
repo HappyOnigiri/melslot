@@ -519,7 +519,7 @@ test("旧版の案内2ページ目からも解放条件を出さず、縦横ど�
   await expect(page.locator("#funds")).toHaveText("1,000");
 });
 
-test("オフショットは交換後に拡大でき、再読み込み後も持ちものから開ける", async ({
+test("オフショットは交換前は封筒で隠れ、交換後に拡大でき、再読み込み後も持ちものから開ける", async ({
   page,
 }) => {
   const s = wallet(50000);
@@ -533,7 +533,28 @@ test("オフショットは交換後に拡大でき、再読み込み後も持�
     ["nagiPhoto", 3000],
     ["melPhoto", 5500],
   ] as const) {
-    await choose(page, id);
+    const card = page.locator(`[data-item="${id}"]`);
+    const sealed = new RegExp(id + "-sealed\\.svg$");
+    await expect(card.locator("img")).toHaveAttribute("src", sealed);
+    await expect(card.locator("img")).toHaveJSProperty("naturalWidth", 288);
+    await card.click();
+    await expect(page.locator("#prizeDetail img")).toHaveAttribute(
+      "src",
+      sealed,
+    );
+    await expect(page.locator("#prizeDetail")).toContainText("封蝋");
+    await page.click("#expand");
+    await expect(page.locator("#prizePopup img")).toHaveAttribute(
+      "src",
+      sealed,
+    );
+    await expect(page.locator("#prizePopup")).toContainText("封蝋");
+    await page.click("#popupClose");
+    await page.click("#buy");
+    await expect(page.locator("#prizePopup img")).toHaveAttribute(
+      "src",
+      sealed,
+    );
     await expect(page.locator("#wearNow")).toHaveCount(0);
     await page.click("#commit");
     const img = page.locator("#referenceView img");
@@ -551,7 +572,12 @@ test("オフショットは交換後に拡大でき、再読み込み後も持�
   await page.click("#shop");
   await page.click("#inventory");
   for (const id of ["nagiPhoto", "melPhoto"]) {
-    await page.click(`[data-item="${id}"]`);
+    const card = page.locator(`[data-item="${id}"]`);
+    await expect(card.locator("img")).toHaveAttribute(
+      "src",
+      new RegExp(id + "\\.webp$"),
+    );
+    await card.click();
     await expect(page.locator("#referenceView img")).toHaveAttribute(
       "src",
       new RegExp(id + "-full.webp$"),

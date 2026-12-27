@@ -22,7 +22,7 @@ export function readImage(
   const ratio = photo ? 9 / 16 : 1940 / 3000;
   const file = photo ? item.id + "-full.webp" : "official.webp";
   const alt = photo
-    ? item.desc
+    ? item.caption
     : "メルとナギの基本衣装と楽器、髪飾りや演奏の設定画";
   const focus = photo
     ? ""

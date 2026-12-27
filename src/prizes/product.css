@@ -56,6 +56,10 @@
     position: absolute;
     inset: 0;
   }
+  .envelope-art {
+    width: min(100cqw, 136cqh);
+    filter: drop-shadow(0 4px 4px #45332626);
+  }
   .photo-art {
     width: min(92cqw, 150cqh);
     aspect-ratio: 16 / 9;
