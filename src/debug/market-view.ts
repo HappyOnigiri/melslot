@@ -33,9 +33,8 @@ const preset = (id: Preset) => key("stock-" + id, presets[id]);
 const pair = (first: string, second: string) =>
   `<div class="market-pair">${first}${second}</div>`;
 
-export function marketPane() {
-  return `<p id="marketBusy" role="status" hidden>オート・回転・演出の終了後に変更できます。</p>
-    <section><div class="debug-heading"><h3>所持メダル</h3><span id="currentMedals"></span></div>
+export function walletSection() {
+  return `<section id="debugBalance"><div class="debug-heading"><h3>所持メダル</h3><span id="currentMedals"></span></div>
     <form id="debugWallet"><input id="walletAmount" inputmode="numeric" autocomplete="off" aria-label="変更後の所持メダル" placeholder="枚数を入力">
       <button class="debug-key">変更</button></form>
     <div class="wallet-presets">${[0, ticket.cost, fullAccess, 10000000]
@@ -45,7 +44,11 @@ export function marketPane() {
       )
       .join(
         "",
-      )}</div><p id="walletError" hidden>0〜999,999,999,999の整数を入力してください。</p></section>
+      )}</div><p id="walletError" hidden>0〜999,999,999,999の整数を入力してください。</p><p id="walletBusy" role="status" hidden>オート・回転・演出の終了後に変更できます。</p></section>`;
+}
+
+export function marketPane() {
+  return `<p id="marketBusy" role="status" hidden>オート・回転・演出の終了後に変更できます。</p>
     <section id="debugStock"><div class="debug-heading"><h3>景品交換所</h3><span id="stockCount"></span></div>
     ${pair(preset("all"), preset("reset"))}
     <h3>怪しいチケット</h3>${pair(preset("before"), preset("ready"))}
@@ -69,6 +72,7 @@ export function marketPane() {
 
 export function setupMarket(host: MarketHost, settle: Action, close: Action) {
   const pane = $("debug-market");
+  const wallet = $("debugBalance");
   const field = element(HTMLInputElement, "#walletAmount");
   const submit = element(HTMLButtonElement, "#debugWallet button");
   const floorSelect = segment("debugFloor");
@@ -104,7 +108,7 @@ export function setupMarket(host: MarketHost, settle: Action, close: Action) {
     submit.disabled = blocked || !valid;
   }
   field.oninput = validate;
-  for (const button of pane.querySelectorAll<HTMLButtonElement>(
+  for (const button of wallet.querySelectorAll<HTMLButtonElement>(
     "[data-wallet]",
   ))
     button.onclick = () => {
@@ -180,13 +184,10 @@ export function setupMarket(host: MarketHost, settle: Action, close: Action) {
     const { floor, games, ready, seated } = floorInfo(s, k);
     pane.toggleAttribute("data-seated", !!seated);
     $("marketBusy").hidden = !blocked;
-    $("currentMedals").textContent = number(s.coins) + "枚";
     $("stockCount").textContent =
       `取得済み ${s.prizes?.owned.length ?? 0}／${prizes.length}`;
     for (const id of Object.keys(presets))
       $("stock-" + id).toggleAttribute("disabled", inside || blocked);
-    field.disabled = blocked;
-    validate();
     $("directLobby").toggleAttribute("disabled", inside || blocked);
     $("directHall").toggleAttribute("disabled", inside || blocked);
     floorSelect.group.disabled = inside;
@@ -233,6 +234,12 @@ export function setupMarket(host: MarketHost, settle: Action, close: Action) {
     if (pane.hidden || $("panel").open || blocked) {
       cancel();
       revealed = undefined;
+    }
+    if (!$("debug-run").hidden) {
+      $("currentMedals").textContent = number(host.state().coins) + "枚";
+      $("walletBusy").hidden = !blocked;
+      field.disabled = blocked;
+      validate();
     }
     if (!pane.hidden && !$("panel").open) draw();
   };

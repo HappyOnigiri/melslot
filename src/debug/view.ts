@@ -1,4 +1,4 @@
-import { marketPane } from "./market-view.ts";
+import { marketPane, walletSection } from "./market-view.ts";
 import { choices } from "./parody.ts";
 import { challengeArt, isChallenge } from "../challenge-intro.ts";
 import { challenges } from "../engine/practice.ts";
@@ -151,6 +151,7 @@ function runPane() {
       settings.map((n) => [n, String(n)] as const),
     ) +
     "</section>" +
+    walletSection() +
     waitSection() +
     '<section><div class="debug-heading"><h3>オート</h3><span id="autoStatus"></span></div>' +
     '<div class="debug-options"><span>速度</span>' +

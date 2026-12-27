@@ -90,7 +90,7 @@ export function setupDebug(host: Cabinet) {
     if ((from === "films" || from === "parody") && to !== from && preview)
       endPreview();
     if (to === "talk") talkList.enter();
-    if (to === "market" || from === "market") market();
+    if (to === "market" || from === "market" || to === "run") market();
   });
   const auto = new AutoPlay();
   const preferences = debugPreferences();

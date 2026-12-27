@@ -1,19 +1,14 @@
-#debug-market {
-  gap: 12px;
-  section + section {
-    border-top: 1px solid var(--line);
-    padding-top: 10px;
-  }
-  h3:not(:first-child) {
-    margin-top: 10px;
-  }
+#debugWallet button {
+  background: linear-gradient(#ffe8a7, #fec65b);
+  color: #382337;
+  border-color: #ffdd78;
+}
+#debugBalance {
   .debug-key {
     padding-inline: 3px;
   }
   #debugWallet,
-  .wallet-presets,
-  .market-pair,
-  #seatSettings {
+  .wallet-presets {
     display: grid;
     gap: 5px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -39,9 +34,32 @@
   .wallet-presets button {
     min-height: 30px;
   }
+  #walletError,
+  #walletBusy {
+    color: var(--gold);
+  }
+}
+
+#debug-market {
+  gap: 12px;
+  section + section {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  h3:not(:first-child) {
+    margin-top: 10px;
+  }
+  .debug-key {
+    padding-inline: 3px;
+  }
+  .market-pair,
+  #seatSettings {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   #directHall,
-  #stock-ready,
-  #debugWallet button {
+  #stock-ready {
     background: linear-gradient(#ffe8a7, #fec65b);
     color: #382337;
     border-color: #ffdd78;
@@ -62,8 +80,7 @@
     color: #ffdcde;
     margin: 0 0 6px;
   }
-  #marketBusy,
-  #walletError {
+  #marketBusy {
     color: var(--gold);
   }
   #showSettings,

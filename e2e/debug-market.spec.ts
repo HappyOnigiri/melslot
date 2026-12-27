@@ -7,7 +7,7 @@ test("デバッグの所持メダルは入力値を確認して変更し、回�
   page,
 }) => {
   await page.goto("/");
-  await openDebug(page, "market");
+  await openDebug(page, "run");
   const field = page.locator("#walletAmount");
   const submit = page.locator("#debugWallet button");
   await field.fill("-1");
@@ -21,8 +21,10 @@ test("デバッグの所持メダルは入力値を確認して変更し、回�
   await page.reload();
   await expect(page.locator("#coins")).toHaveText("3456789");
   await page.click("#lowerPanel");
-  await openDebug(page, "market");
+  await openDebug(page, "run");
   await expect(field).toBeDisabled();
+  await expect(page.locator("#walletBusy")).toBeVisible();
+  await openDebug(page, "market");
   await expect(page.locator("#directLobby")).toBeDisabled();
   await expect(page.locator("#stock-ready")).toBeDisabled();
   await expect(page.locator("#marketBusy")).toBeVisible();
