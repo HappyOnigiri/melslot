@@ -363,12 +363,37 @@ test("筐体の操作解禁まで復元した回転の停止キーを無視す�
   await expect(stops).toHaveCount(2);
 });
 
+async function watchFirstView(page: Page, held: string) {
+  // Each completed first-view image restarts the inactivity timer. Keep
+  // the held image out of the count and let the other decodes settle first.
+  await page.addInitScript((held) => {
+    const pending = new Set<HTMLImageElement>();
+    const decode: typeof HTMLImageElement.prototype.decode = Reflect.get(
+      HTMLImageElement.prototype,
+      "decode",
+    );
+    HTMLImageElement.prototype.decode = function () {
+      const task = decode.call(this);
+      if (this.src.endsWith(held)) return task;
+      pending.add(this);
+      return task.finally(() => pending.delete(this));
+    };
+    Object.defineProperty(window, "pendingPictures", {
+      get: () => pending.size,
+    });
+  }, held);
+}
+
 test("筐体の画像が届かなくても20秒間進展がなければ遊べる", async ({ page }) => {
   await page.clock.install();
   const housing = await hold(page, /\/assets\/housing\.webp/);
+  await watchFirstView(page, "/housing.webp");
   await page.goto("/", { waitUntil: "commit" });
   await expect.poll(() => housing.requests.length).toBeGreaterThan(0);
   await expect(page.locator("main")).toHaveAttribute("data-zone", /.+/);
+  await page.waitForFunction(
+    () => Reflect.get(window, "pendingPictures") === 0,
+  );
   await expect(page.locator("#cabinet")).toBeHidden();
   await page.clock.fastForward(20000);
   await expect(page.locator("#cabinet")).toBeVisible();
@@ -705,24 +730,7 @@ test("上乗せの復元画像が届かなくても待機上限で操作でき�
   await seedSave(page, { s, sound: false }, 0.98);
   const art = await hold(page, /\/sky-duo-five\.webp$/);
   await page.clock.install();
-  // Each completed first-view image restarts the inactivity timer. Keep
-  // the held image out of the count and let the other decodes settle first.
-  await page.addInitScript(() => {
-    const pending = new Set<HTMLImageElement>();
-    const decode: typeof HTMLImageElement.prototype.decode = Reflect.get(
-      HTMLImageElement.prototype,
-      "decode",
-    );
-    HTMLImageElement.prototype.decode = function () {
-      const task = decode.call(this);
-      if (this.src.endsWith("/sky-duo-five.webp")) return task;
-      pending.add(this);
-      return task.finally(() => pending.delete(this));
-    };
-    Object.defineProperty(window, "pendingPictures", {
-      get: () => pending.size,
-    });
-  });
+  await watchFirstView(page, "/sky-duo-five.webp");
   await page.goto("/", { waitUntil: "commit" });
   await expect.poll(() => art.requests.length).toBeGreaterThan(0);
   await expect(page.locator("main")).toHaveAttribute("data-zone", /.+/);
