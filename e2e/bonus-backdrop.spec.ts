@@ -196,6 +196,39 @@ test("確定明けとカメラ切替で動画が遅れても演奏を保ち、�
   await expect(page.locator("#backdrop canvas")).toHaveCount(0);
 });
 
+test("共演映像のループ先頭でシークが止まっても同じ動画で再生を再開する", async ({
+  page,
+}) => {
+  await recordFilm(page);
+  await entry(page, "drum");
+  await stops(page);
+  const player = page.locator("#backdrop .stageFilm");
+  await expect(player).toHaveAttribute("data-angle", "duo");
+  await expect(player).toHaveCSS("opacity", "1");
+  const video = await player.elementHandle();
+  await video.evaluate((v: HTMLVideoElement) => {
+    // Model WebKit's second seek to zero with no matching seeked event.
+    const load = v.load.bind(v);
+    Object.defineProperties(v, {
+      seeking: { configurable: true, value: true },
+      currentTime: { configurable: true, value: 0, writable: true },
+      load: {
+        value() {
+          Reflect.deleteProperty(v, "seeking");
+          Reflect.deleteProperty(v, "currentTime");
+          load();
+        },
+      },
+    });
+  });
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0);
+  expect(
+    await video.evaluate((v: HTMLVideoElement) => v.isConnected && !v.paused),
+  ).toBe(true);
+});
+
 test("動画エラーと復帰の下絵は同じ奏者のライブ", async ({ page }) => {
   await page.route("**/assets/stage-*.mp4", (route) => route.abort());
   await entry(page, "guitar");

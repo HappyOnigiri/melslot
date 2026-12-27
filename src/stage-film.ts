@@ -47,14 +47,21 @@ let view: string | null | undefined,
   timer: ReturnType<typeof setInterval> | undefined,
   release: ReturnType<typeof setTimeout> | undefined,
   lastSeek: number | undefined,
+  pendingSeek: number | undefined,
   lastState: GameState;
 const seconds = (s: GameState) => (((beat(s).phase % 8) + 8) % 8) * 0.5;
 function align() {
-  if (!film || film.readyState < 2 || film.seeking || film.paused) return;
+  if (!film || film.paused) return;
+  // A loop can start a second seek to zero before the first seek finishes.
+  // WebKit may then never send seeked. Allow one full interval for progress.
+  const stalled = film.seeking && pendingSeek === film.currentTime;
+  pendingSeek = film.seeking ? film.currentTime : undefined;
+  if (!stalled && (film.seeking || film.readyState < 2)) return;
   // WebKit can report a completed seek and a full buffer while the decoder
   // stays on the seek target. Reopen the stream on the same element, then
   // let it play for one interval before attempting another correction.
-  if (lastSeek !== undefined && film.currentTime === lastSeek) {
+  if (stalled || (lastSeek !== undefined && film.currentTime === lastSeek)) {
+    pendingSeek = undefined;
     lastSeek = undefined;
     film.load();
     play(film);
@@ -90,6 +97,7 @@ function clear() {
   deck.querySelector(".stage-still")?.remove();
   solo = undefined;
   lastSeek = undefined;
+  pendingSeek = undefined;
   clearTimeout(release);
   release = undefined;
   clearInterval(timer);
@@ -157,6 +165,7 @@ export function stageFilm(s: GameState, covered: boolean, panelOpen: boolean) {
     // Only keep a playing angle through a brief visit to the panel.
     if (!release) {
       lastSeek = undefined;
+      pendingSeek = undefined;
       clearInterval(timer);
       timer = undefined;
       deck.querySelector(".stage-still")?.remove();
