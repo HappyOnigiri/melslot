@@ -16,6 +16,7 @@ import {
 } from "../../src/engine/reels.ts";
 import { roles } from "../../src/engine/rules.ts";
 import type { Flag, Snapshot } from "../../src/engine/types.ts";
+import { progress } from "../../src/skills/progress.ts";
 import { key } from "../../src/storage.ts";
 import type { Draft } from "../../src/debug/draw-fields.ts";
 
@@ -237,6 +238,7 @@ export const scenes: Scene[] = [
     seed() {
       const { s, seed, queue } = setup();
       Object.assign(s, { since: 50, games: 1207 });
+      progress(s).introduced = true;
       queue("boost", {
         boostPhase: "first",
         boostTalk: "daily.invite.stick",
