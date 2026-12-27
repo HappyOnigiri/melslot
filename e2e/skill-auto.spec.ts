@@ -184,6 +184,21 @@ for (const [speed, premiere, kind] of [
     );
   });
 
+test("停止条件なしのオートはプレミア演出の完了を待たずに次のゲームへ進む", async ({
+  page,
+}) => {
+  await pauseAwardClock(page);
+  await init(page);
+  await configure(page);
+  await forceNext(page, "middleCherry");
+  await page.click("#spinRate");
+  await page.click("#spinRun");
+  await page.clock.runFor(650);
+  const s = await savedGame(page);
+  expect(s.parody?.turn).toBe(2);
+  expect(s.spin?.stopped).toEqual([]);
+});
+
 test("プレミア演出だけを選ぶと高速オートがパロディ1G目で止まる", async ({
   page,
 }) => {

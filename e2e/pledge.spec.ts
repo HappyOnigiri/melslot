@@ -506,10 +506,8 @@ test("メルノートは第3停止後も外装が光り、最後の効果音と�
     await expect(canvas).toHaveAttribute("data-turn", "1");
   }
   await page.clock.fastForward(80);
-  await expect(page.locator("#lever")).toHaveAttribute("data-action", "start");
-  await expect(page.locator(".spinning")).toHaveCount(0);
-  await page.keyboard.press("Space");
   await expect(canvas).toHaveAttribute("data-turn", "2");
+  await expect(page.locator(".spinning")).toHaveCount(3);
   await page.reload();
   expect(await page.evaluate(readLamps)).toEqual(lamps);
 });
@@ -547,45 +545,34 @@ test("狂戦士の決済は喫茶店の1G目を保ち、2G目からボーナス�
   );
 });
 
-test("プレミア演出スキップは初期OFFで、ONを復元すると第3停止直後のレバーで次の場面に進む", async ({
+test("旧設定を読み込んでも下部パネルのタップは演出完了後のレバーを1回だけ予約する", async ({
   page,
 }) => {
   await pauseAwardClock(page);
-  await open(page, { daily: enterDaily("night") });
+  const legacy = { daily: enterDaily("night"), skipParody: true };
+  await open(page, legacy);
   await page.click("#menu");
-  const skip = page.getByLabel("プレミア演出スキップ");
-  await expect(skip).not.toBeChecked();
-  await skip.check();
-  await page.reload();
-  await page.click("#menu");
-  await expect(skip).toBeChecked();
+  await expect(page.getByLabel("プレミア演出スキップ")).toHaveCount(0);
   await page.click("#ok");
   await forceNext(page, "middleCherry");
   await page.keyboard.press("Space");
   const canvas = page.locator("#parody");
   await expect(canvas).toHaveAttribute("data-turn", "1");
   await press(page);
+  const panel = page.locator("#lowerPanel");
+  await panel.click();
+  await panel.hover();
+  await page.mouse.down();
   await expect(canvas).toHaveAttribute("data-turn", "1");
-  await page.click("#lever");
+  await expect(page.locator(".spinning")).toHaveCount(0);
+  await page.clock.fastForward(2000);
   await expect(canvas).toHaveAttribute("data-turn", "2");
+  await page.mouse.up();
+  await expect(page.locator(".spinning")).toHaveCount(3);
+  expect(await savedGame(page)).not.toHaveProperty("skipParody");
 });
 
-test("プレミア演出スキップONではオートも演出完了前に次のゲームを始める", async ({
-  page,
-}) => {
-  await pauseAwardClock(page);
-  await open(page, { daily: enterDaily("records"), skipParody: true });
-  await forceNext(page, "middleCherry");
-  await page.keyboard.press("Space");
-  const canvas = page.locator("#parody");
-  await expect(canvas).toHaveAttribute("data-turn", "1");
-  await openDebug(page, "run");
-  await page.click("#auto");
-  await page.clock.runFor(950);
-  await expect(canvas).toHaveAttribute("data-turn", "2");
-});
-
-test("オートも演出を飛ばさず、完了後に次のゲームを始める", async ({ page }) => {
+test("オートは演出完了を待たずに次のゲームを始める", async ({ page }) => {
   await pauseAwardClock(page);
   await open(page, { daily: enterDaily("records") });
   await forceNext(page, "middleCherry");
@@ -594,13 +581,8 @@ test("オートも演出を飛ばさず、完了後に次のゲームを始め�
   await expect(canvas).toHaveAttribute("data-id", "cardduel");
   await openDebug(page, "run");
   await page.click("#auto");
-  await page.clock.runFor(1100);
-  await expect(page.locator(".spinning")).toHaveCount(0);
-  await expect(canvas).toHaveAttribute("data-turn", "1");
-  await page.clock.fastForward(1250);
-  await page.clock.runFor(50);
+  await page.clock.runFor(950);
   await expect(canvas).toHaveAttribute("data-turn", "2");
-  await expect(page.locator(".spinning")).toHaveCount(3);
 });
 
 test("パロディ選択後はレバーを待ち、回転後も停止操作を待つ", async ({

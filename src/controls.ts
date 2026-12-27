@@ -81,7 +81,11 @@ export function feedback(s: GameState, mode: "stop" | "lever" | "bet" | "win") {
 
 // Use pointer capture for a lever pull even when the finger leaves the key.
 // A pull or a press during the wait must not stop a reel on release.
-export function bindCabinetControl(button: HTMLButtonElement, play: Action) {
+export function bindCabinetControl(
+  button: HTMLButtonElement,
+  play: Action,
+  onWait: Action,
+) {
   const canPull = () =>
     ["start", "replay", "open", "judge"].includes(button.dataset.action ?? "");
   let press: { id: number; y: number } | null = null,
@@ -92,8 +96,12 @@ export function bindCabinetControl(button: HTMLButtonElement, play: Action) {
   };
   button.onpointerdown = (event) => {
     if (!event.isPrimary || event.button !== 0) return;
-    suppressedPointer =
-      button.dataset.action === "wait" ? event.pointerId : null;
+    suppressedPointer = null;
+    if (button.dataset.action === "wait") {
+      suppressedPointer = event.pointerId;
+      onWait();
+      return;
+    }
     if (!canPull()) return;
     press = { id: event.pointerId, y: event.clientY };
     button.setPointerCapture(event.pointerId);

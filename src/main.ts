@@ -260,6 +260,7 @@ function refreshSnapshot(imported = false) {
   if (broke(s)) credit();
 }
 function clearPlayEffects() {
+  reservedLever = false;
   spinAuto.stop();
   shrine.close();
   cancelRevival?.();
@@ -309,17 +310,24 @@ const reelsCovered = () =>
 // Nor can they be stopped before they have kept their distance from the last
 // game and all three are turning.
 const reelsHeld = () => reelsCovered() || starting.holding;
+let reservedLever = false;
 function waitingForParody() {
-  return !spinAuto.skipping && !s.skipParody && !s.spin && parodyPlaying();
+  return !automatic() && !s.spin && parodyPlaying();
+}
+function reserveLever() {
+  if (waitingForParody()) reservedLever = true;
 }
 function parodyDone() {
   if (!s.spin && !resting) {
     album.finished();
     album.paint(reveal.active || shrine.open);
   }
-  if (s.skipParody || s.spin) return;
+  if (s.spin || automatic()) return;
   paintControls(action());
-  scheduleAuto();
+  if (reservedLever) {
+    reservedLever = false;
+    play();
+  }
 }
 function action() {
   if (waitingForParody()) return "wait";
@@ -349,6 +357,7 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   visit(false);
   clearTimeout(autoTimer);
   spinAuto.show(s, !!debug?.auto.running);
+  if (automatic() || !s.parody) reservedLever = false;
   showSkillKey(s);
   if (!resting && unlockShop(s)) save();
   $("shop").hidden = !s.prizes;
@@ -439,7 +448,6 @@ function scheduleAuto() {
       });
   if (
     next !== undefined &&
-    !waitingForParody() &&
     !$("panel").open &&
     !blockingMovie() &&
     !reveal.active &&
@@ -569,7 +577,8 @@ function enterDrive(auto: boolean) {
 function play() {
   if (shrine.open || $("panel").open) return;
   const command = action();
-  if (command === "wait" || document.hidden) return;
+  if (document.hidden) return;
+  if (command === "wait") return reserveLever();
   if (command === "skip") return endMovie();
   if (command === "open") return openStage();
   if (command === "judge") return revealJudge();
@@ -924,13 +933,17 @@ for (const type of ["pointerdown", "click"] as const)
     },
     true,
   );
-bindCabinetControl($("lever"), play);
+bindCabinetControl($("lever"), play, reserveLever);
 const lowerPanel = $("lowerPanel");
-bindCabinetControl(lowerPanel, () => {
-  const command = action();
-  const accepted = panelInput(s, command, play);
-  if (accepted) lowerPanel.dataset.accepted = accepted;
-});
+bindCabinetControl(
+  lowerPanel,
+  () => {
+    const command = action();
+    const accepted = panelInput(s, command, play);
+    if (accepted) lowerPanel.dataset.accepted = accepted;
+  },
+  reserveLever,
+);
 function bet() {
   if (
     document.hidden ||

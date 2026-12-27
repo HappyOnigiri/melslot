@@ -299,7 +299,6 @@ function restoreCabinet(s: GameState) {
   if (typeof s.bet !== "boolean" || (s.bet && (s.replay || s.spin)))
     throw Error("invalid bet");
   s.vibrate = enabled(s.vibrate);
-  s.skipParody = enabled(s.skipParody);
   if (s.spin) {
     const { role, stopped } = s.spin;
     if (
