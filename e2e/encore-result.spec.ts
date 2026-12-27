@@ -393,6 +393,7 @@ for (const [tier, id, roll] of [
       await expect(photo).toHaveCount(1);
       await expect(layer).toHaveAttribute("data-curtain", id);
       expect(await glow()).toBe("none");
+      await page.click("#menu");
       await page.click("#data");
       await page.click("#openPictures");
       await expect(page.locator("#pictureAlbum summary")).toContainText(

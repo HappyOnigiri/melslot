@@ -7,7 +7,7 @@ export const stopOptions = {
   session: "セッション突入",
   rush: "RUSH突入",
   // Keep the saved key for players who selected the original stage.
-  drive: "上乗せステージ突入",
+  drive: "青7・DUAL DRIVE突入",
 } as const;
 export type AutoStop = keyof typeof stopOptions;
 export const isAutoStop = (id: unknown): id is AutoStop =>

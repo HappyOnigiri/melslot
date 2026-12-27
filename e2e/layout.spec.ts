@@ -104,7 +104,7 @@ for (const [width, height] of [
       path:
         "test-results/" + testInfo.project.name + "/screen-" + width + ".png",
     });
-    for (const id of ["menu", "data"]) {
+    for (const id of ["menu", "album"]) {
       await page.click("#" + id);
       const panel = page.locator("dialog#panel");
       await expect(panel).toBeVisible();
@@ -256,6 +256,7 @@ test.describe("タッチ端末の設定画面", () => {
       await page.keyboard.press("Escape");
       await expect(panel).toBeHidden();
       await expect(page.locator("#menu")).toBeFocused();
+      await page.tap("#menu");
       await page.tap("#data");
       expect(await panel.boundingBox()).toEqual(box);
       for (const id of ["openAnalysis", "openPictures", "transfer"]) {
@@ -267,7 +268,7 @@ test.describe("タッチ端末の設定画面", () => {
       }
       await panel.getByRole("button", { name: "閉じる" }).tap();
       await expect(panel).toBeHidden();
-      await expect(page.locator("#data")).toBeFocused();
+      await expect(page.locator("#menu")).toBeFocused();
     }
   });
 });

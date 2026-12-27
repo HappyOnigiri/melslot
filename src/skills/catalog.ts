@@ -81,7 +81,6 @@ export const secrets = [
   { word: "グランドフィナーレ", count: "finale" },
   { word: "和楽器セッション", count: "extra" },
   { word: "上位ライブ", count: "top" },
-  { word: "DUAL DRIVE", count: "dual" },
 ] as const;
 export const skills = [...base, ...role, ...live];
 export const byId = Object.fromEntries(skills.map((s) => [s.id, s]));

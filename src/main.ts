@@ -1,3 +1,5 @@
+import { installAlbum } from "./album/controller.ts";
+import { amountGoal, pauseForPhoto, spinScenes } from "./album/goals.ts";
 import { skillWait } from "./skills/progress.ts";
 import { installSkills, showSkillKey } from "./skills/screen.ts";
 import { showShop } from "./prizes/screen.ts";
@@ -164,6 +166,12 @@ const spinAuto = new SkillAuto(
   save,
   (title, html) => dialog(title, html),
 );
+const album = installAlbum({
+  state: () => s,
+  show: (html) => dialog("実績アルバム", html, "album"),
+  save,
+  sync: syncOtherTab,
+});
 const automatic = () => spinAuto.running || !!debug?.auto.running;
 const speed = () => (spinAuto.running ? spinAuto.rate : (debug?.speed() ?? 1));
 const waitLength = () => Math.min(skillWait(s), debug?.reelWait() ?? 4100);
@@ -207,7 +215,7 @@ function load(onlyChanged = false) {
     const saved = onlyChanged ? saves.load(true) : loadFirstSeat(s, saves);
     if (!saved) {
       if (!onlyChanged) save();
-      return false;
+      return !onlyChanged;
     }
     applySnapshot(saved);
     if (saved.recovered) warn("予備データから復元しました");
@@ -217,7 +225,7 @@ function load(onlyChanged = false) {
     return false;
   }
 }
-load();
+const loaded = load();
 function snapshot(): Snapshot {
   // A resumed spin starts at the real reels. The transient alignment and
   // the outgoing artwork do not replay after a reload or transfer.
@@ -243,8 +251,9 @@ function syncOtherTab() {
   refreshSnapshot();
   return true;
 }
-function refreshSnapshot() {
+function refreshSnapshot(imported = false) {
   clearPlayEffects();
+  album.restore(imported);
   if ($("panel").open) $("panel").close();
   syncSound(sound, s);
   update();
@@ -272,6 +281,7 @@ function clearPlayEffects() {
 function replaceState(state: typeof s) {
   s = state;
   clearPlayEffects();
+  album.restore();
   bonusSound(s, false);
   syncSound(sound, s);
 }
@@ -303,6 +313,10 @@ function waitingForParody() {
   return !spinAuto.skipping && !s.skipParody && !s.spin && parodyPlaying();
 }
 function parodyDone() {
+  if (!s.spin && !resting) {
+    album.finished();
+    album.paint(reveal.active || shrine.open);
+  }
   if (s.skipParody || s.spin) return;
   paintControls(action());
   scheduleAuto();
@@ -355,6 +369,7 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   if ($("panel").open || document.hidden || (showing() && !rollingFinale()))
     stopCabinetSamples();
   if (cancelRevival || reveal.darkening) {
+    album.paint(true);
     debug?.refresh({ reveal: true });
     if (cancelRevival) updateControls();
     return;
@@ -371,6 +386,7 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
     })
   )
     liveVerdict = undefined;
+  album.paint(!!resting || reelsCovered() || shrine.open);
   if (!$("cabinet").inert)
     anticipate(s, sound && !!(levels.fx || levels.music));
   updateControls(payout, landing);
@@ -449,8 +465,14 @@ function skipSpin() {
   if (rollingFinale()) return endMovie();
   if (broke(s)) return credit();
   if (!s.spin) {
-    openJudge(s);
+    const opened = openJudge(s);
     if (s.judge?.step === "ready") {
+      if (opened && pauseForPhoto(s)) {
+        spinAuto.stop();
+        save();
+        update();
+        return;
+      }
       revealJudge();
       if (!spinAuto.skipping) return;
     }
@@ -467,6 +489,7 @@ function settleSkippedSpin() {
   delete s.scene;
   delete cabinet.dataset.payout;
   liveVerdict = undefined;
+  const skipped = s.spin;
   const before = beforeSettlement(s);
   while (s.spin) {
     const i = nextReel(s.spin);
@@ -477,6 +500,7 @@ function settleSkippedSpin() {
   }
   if (!s.spin) {
     holdScene(s, before);
+    if (!resting && skipped) album.settled(skipped, undefined, false);
     if (!resting) offerShrine(s);
   }
   save();
@@ -486,6 +510,7 @@ function settleSkippedSpin() {
 // LIVE JUDGE opens on a lever of its own, which spends no medals and no game.
 function openStage() {
   if (debug?.leaves() || syncOtherTab() || !openJudge(s)) return;
+  if (spinAuto.running && pauseForPhoto(s)) spinAuto.stop();
   delete s.reply;
   delete s.scene;
   delete cabinet.dataset.payout;
@@ -511,6 +536,7 @@ function revealJudge() {
   if (syncOtherTab()) return;
   const from = s.positions.slice();
   if (!decideJudge(s, Math.random, debug?.judgeKind())) return;
+  if (!resting) album.judge(!automatic());
   if (spinAuto.running && pauseOnJudge(s)) spinAuto.stop();
   if (spinAuto.skipping) return;
   const kind = s.judge?.kind;
@@ -559,6 +585,7 @@ function play() {
   startPlay();
 }
 function startPlay() {
+  const amount = amountGoal(s);
   const practising = screenPlace(displayedScene(s)) === "training-room";
   const previousDaily = s.daily.place;
   const notice = openingAward(s);
@@ -581,7 +608,9 @@ function startPlay() {
   }
   // The accepted lever has drawn the actual card and any premiere. A
   // matching game continues through the ordinary reveal with that same draw.
-  if (spinAuto.running && pauseOnLever(s)) spinAuto.stop();
+  if (!resting) album.lever(result, amount);
+  if (spinAuto.running && (pauseOnLever(s) || pauseForPhoto(s)))
+    spinAuto.stop();
   if (spinAuto.skipping) return settleSkippedSpin();
   const auto = automatic();
   starting.pull(s.spin, speed() > 1 ? 0 : waitLength());
@@ -741,12 +770,14 @@ function halt(i: number) {
   }
   const spin = s.spin;
   const thirdStop = spin.stopped.length === 2;
+  const scenes = thirdStop && !auto && !resting ? spinScenes(s) : undefined;
   const storyStep = storyFrame(s, false)?.step;
   const before = thirdStop ? beforeSettlement(s) : undefined;
   const reply = before && closingReply(s);
   const outgoing = outgoingCues(s);
   const strike = stopCue(s);
   if (!(debug ? debug.stopReel(i, elapsed) : stop(s, i, elapsed))) return;
+  if (thirdStop && !resting) album.settled(spin, scenes, parodyPlaying());
   // The SKY stage answers first. Its strike belongs to this very press.
   showSky(s);
   if (spin.value) showDrive(s);
@@ -781,7 +812,14 @@ function finishStop(
   const payout = award === spin.role ? award : undefined;
   if (payout && !automatic()) cabinet.dataset.payout = payout;
   showMedals(s, true);
-  if (before) showPointGain(s, before, spin, update);
+  if (before)
+    showPointGain(
+      s,
+      before,
+      spin,
+      update,
+      !automatic() && !resting ? album.gift : undefined,
+    );
   debug?.auto.result(s, s.verdict ? "never" : debug.preferences.autoPause);
   if (before) holdScene(s, before);
   if (!resting && offerShrine(s)) visit(true);
@@ -809,9 +847,13 @@ const dialog = installCabinetPanel({
     if ((page === "skills" || page === "shop") && broke(s)) credit();
   },
 });
+function saveCollection() {
+  if (!resting) album.purchases();
+  return saveResult();
+}
 installSkills({
   state: () => s,
-  save: saveResult,
+  save: saveCollection,
   show: (html) => dialog("スキル", html, "skills"),
   change: (state) => changeScreen(state),
   sync: syncOtherTab,
@@ -820,7 +862,7 @@ $("shop").onclick = () =>
   showShop({
     state: () => s,
     show: (html) => dialog("景品交換所", html, "shop"),
-    save: saveResult,
+    save: saveCollection,
     sync: syncOtherTab,
   });
 function credit() {
@@ -838,16 +880,17 @@ async function importSave(next: Snapshot) {
   applySnapshot(next);
   clearTimeout(warningTimer);
   $("warning").hidden = true;
-  refreshSnapshot();
+  refreshSnapshot(true);
   return true;
 }
-installData({
+const showData = installData({
   state: () => displayedScene(s),
   dialog: (title, html, back) => dialog(title, html, "data", back),
   snapshot,
   confirm: importSave,
 });
 installMachineMenu({
+  data: showData,
   state: () => s,
   dialog: (title, html) => dialog(title, html, "menu"),
   save,
@@ -946,7 +989,9 @@ document.addEventListener("visibilitychange", () => {
     update();
   }
 });
+if (loaded) album.restore();
 await openCabinet(cabinet, snapshot, update);
+album.paint(!!resting || shrine.open || reveal.active);
 anticipate(s, sound && !!(levels.fx || levels.music));
 shrine.addEventListener("close", checkUnlocks);
 visit(false);

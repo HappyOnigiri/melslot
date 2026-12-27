@@ -13,7 +13,7 @@ export function drawer(change: (from: TabId, to: TabId) => void) {
   shade.id = "debugShade";
   shade.hidden = true;
   $("cabinet").after(shade, panel);
-  $("data").insertAdjacentHTML("afterend", toggle);
+  $("album").insertAdjacentHTML("afterend", toggle);
   $("stamp").insertAdjacentHTML("afterend", '<div id="queued"></div>');
   const opener = $("debugToggle");
   // Allow a panel and its gutters on the right without moving the cabinet.

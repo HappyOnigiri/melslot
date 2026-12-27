@@ -93,6 +93,7 @@ export function showPointGain(
   before: SceneHold,
   spin: Spin,
   onFinish: () => void,
+  onGoldenMax?: () => void,
 ) {
   clearGain();
   if (s.parody || spin.stocked) return;
@@ -128,6 +129,8 @@ export function showPointGain(
     ? revealGifts(gifts, launches, giftLamps(s, gifts.length, before), () => {
         if (!gain) return;
         gain.pending = 0;
+        if (gifts.some((g) => g.tone === "special" && g.reward === "max"))
+          onGoldenMax?.();
         paintStLamps(bonusStLamps(s));
       })
     : undefined;

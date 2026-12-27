@@ -189,6 +189,7 @@ for (const id of ["mel", "nagi"] as const)
       });
       await page.reload();
       await expect(page.locator(rare)).toHaveAttribute("data-premiere", id);
+      await page.click("#menu");
       await page.click("#data");
       await page.click("#openPictures");
       const summary = page.locator("#pictureAlbum summary");

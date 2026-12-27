@@ -280,6 +280,7 @@ test("ライブRUSHと上位ライブの名称は遊び方・遊技実績でも�
   );
   await page.reload();
   const old = await save(page);
+  await page.click("#menu");
   await page.click("#data");
   for (const [title, amount] of [
     ["ライブRUSH間", "12 G"],

@@ -8,6 +8,7 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
   page,
 }) => {
   await page.goto("/");
+  await page.click("#menu");
   await page.click("#data");
   await page.click("#transfer");
   const s = initial();
@@ -89,6 +90,7 @@ test("引き継ぎは最新の選択だけを表示し、取消・閉じる操�
   for (const result of results.slice(3))
     expect(result).toEqual({ buttons: 0, text: "" });
   await expect(page.locator("#coins")).toHaveText("500");
+  await page.click("#menu");
   await page.click("#data");
   await page.click("#transfer");
   await page.setInputFiles("#saveFile", {
@@ -107,6 +109,7 @@ test("途中データを書き出し、読込取消後も元の記録を保持�
   await forceNext(page, "common");
   await page.click("#lowerPanel");
   await page.keyboard.press("2");
+  await page.click("#menu");
   await page.click("#data");
   await page.click("#transfer");
   const download = page.waitForEvent("download");
@@ -124,6 +127,7 @@ test("途中データを書き出し、読込取消後も元の記録を保持�
   await page.keyboard.press("1");
   await page.keyboard.press("3");
   await expect(page.locator("#coins")).toHaveText("512");
+  await page.click("#menu");
   await page.click("#data");
   await page.click("#transfer");
   await page.setInputFiles("#saveFile", {

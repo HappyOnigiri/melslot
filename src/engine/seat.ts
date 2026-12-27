@@ -67,6 +67,9 @@ export function resetSeat(s: GameState): GameState {
     ...initial(),
     ...(s.pictures && { pictures: structuredClone(s.pictures) }),
     ...(skills && { skills }),
+    ...(s.album && {
+      album: { unlocked: [...s.album.unlocked], unread: [...s.album.unread] },
+    }),
     ...(s.prizes && { prizes: structuredClone(s.prizes) }),
     coins,
     loan,

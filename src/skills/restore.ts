@@ -49,6 +49,7 @@ export function restoreSkills(s: GameState, saved: GameState) {
   if (p.destination !== undefined)
     check(levelOf(s, "stageMove") && isDailyPlace(p.destination));
   if (p.autoCompact !== undefined) check(Object.is(p.autoCompact, true));
+  if (p.autoAlbumOff !== undefined) check(Object.is(p.autoAlbumOff, true));
   if (p.autoStops !== undefined) {
     const savedStops = p.autoStops;
     check(

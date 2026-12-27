@@ -77,6 +77,7 @@ test("3Dループはボーナス専用。メニュー・2倍オートで映像�
     true,
   );
   await page.clock.install();
+  await page.click("#menu");
   await page.click("#data");
   await expect(bg).toHaveCount(0);
   await page.clock.fastForward(15001);

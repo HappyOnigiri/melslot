@@ -148,6 +148,7 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
   await page.reload();
   await checkStill();
   expect((await game()).games).toBe(4);
+  await page.click("#menu");
   await page.click("#data");
   await expect(page.locator("#panel")).toContainText("次の完走まで");
   await expect(

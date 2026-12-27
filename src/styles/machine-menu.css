@@ -131,15 +131,6 @@ dialog .version {
   width: 100%;
   aspect-ratio: auto 16 / 9;
 }
-.flow-mystery {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  background: radial-gradient(ellipse, #462753, #110b22 80%);
-  color: #ffe096;
-  font-size: clamp(16px, 6cqw, 32px);
-  font-weight: 800;
-}
 #howto figcaption {
   padding: 7px 8px 8px;
   font-size: clamp(12px, 4cqw, 17px);
@@ -310,4 +301,21 @@ dialog .flow-repeat {
 #credits a:focus-visible {
   outline: 2px solid #fff3b3;
   outline-offset: 2px;
+}
+#content #data {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(100deg, #414588, #54307c);
+  box-shadow: inset 0 0 0 1px #9794dd85;
+  font-size: 15px;
+}
+#data svg {
+  width: 19px;
+  color: #85ecff;
+}
+#data::after {
+  content: "›";
+  margin-left: auto;
+  color: #85ecff;
 }

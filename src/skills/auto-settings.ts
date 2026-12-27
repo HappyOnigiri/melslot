@@ -18,7 +18,10 @@ export function showAutoSettings(s: GameState, show: Dialog, save: () => void) {
       <label><input id="spinSkipEffects" type="checkbox" ${s.skills?.autoSkipEffects ? "checked" : ""}>
         <b>オート中の演出オフ</b><i aria-hidden="true"></i></label>
       <h3>停止条件</h3>
-      <div class="stop-list">${rows}</div>
+      <div class="stop-list">${rows}
+      <label><input id="spinAlbum" type="checkbox" value="album" aria-describedby="albumHint" ${s.skills?.autoAlbumOff ? "" : "checked"}>
+      <b>未解除の実績演出</b><i aria-hidden="true"></i></label></div>
+      <p id="albumHint">停止したら手動で最後まで進めると実績を解除できます。OFFにしてオートで通過した演出は解除されません。</p>
       <div class="stop-footer">
         <button type="button" id="spinClear">条件を解除</button>
         <button type="button" id="spinApply">決定</button>
@@ -45,6 +48,9 @@ export function showAutoSettings(s: GameState, show: Dialog, save: () => void) {
       .filter((field) => field.checked)
       .map((field) => field.value)
       .filter(isAutoStop);
+    if (element(HTMLInputElement, "#spinAlbum").checked)
+      delete progress(s).autoAlbumOff;
+    else progress(s).autoAlbumOff = true;
     if (stops.length) progress(s).autoStops = stops;
     else delete progress(s).autoStops;
     if (element(HTMLInputElement, "#spinSkipEffects").checked)

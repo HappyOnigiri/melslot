@@ -34,6 +34,7 @@ test("設定変更・復元後に差枚グラフと合算した遊技実績を�
     await playGame(page);
   }
   await page.reload();
+  await page.click("#menu");
   await page.click("#data");
   await expect(page.locator("#plotAmount")).toHaveText("+9 枚");
   await page.locator("#trend").press("Home");
@@ -90,6 +91,7 @@ test("デバッグの設定0・7の実績も再読み込み後に合算", async 
     await playGame(page);
   }
   await page.reload();
+  await page.click("#menu");
   await page.click("#data");
   await page.click("#openAnalysis");
   const games = page.locator(".highlights b").first();
@@ -97,33 +99,24 @@ test("デバッグの設定0・7の実績も再読み込み後に合算", async 
   await expect(page.locator(".highlights b").nth(1)).toHaveText("-6 枚");
 });
 
-test("遊技データは未体験の2行を残し、初回の突入告知後に該当する名称を表示する", async ({
+test("DUAL DRIVEは最初から名称を表示し、突入告知後に回数を増やす", async ({
   page,
 }) => {
   await pauseAwardClock(page);
   await page.goto("/");
   const records = async (revealed: boolean) => {
+    await page.click("#menu");
     await page.click("#data");
     const panel = page.locator("#panel");
-    const hidden = panel.getByText("？？？", { exact: true });
-    await expect(hidden).toHaveCount(revealed ? 1 : 2);
-    await expect(hidden.locator("+ dd")).toHaveText(
-      revealed ? ["0 回"] : ["0 回", "0 回"],
-    );
-    if (revealed) {
-      await expect(
-        panel.getByText("DUAL DRIVE", { exact: true }).locator("+ dd"),
-      ).toHaveText("1 回");
-    } else {
-      await expect(panel).not.toContainText(/DUAL DRIVE|フィナーレ|-1 回/);
-    }
+    await expect(panel.getByText("？？？", { exact: true })).toHaveCount(1);
+    await expect(
+      panel.getByText("DUAL DRIVE", { exact: true }).locator("+ dd"),
+    ).toHaveText(revealed ? "1 回" : "0 回");
     await page.click("#openAnalysis");
     const drive = page
       .locator("#analysis tr")
-      .filter({ hasText: revealed ? "DUAL DRIVE" : "？？？" });
+      .filter({ hasText: "DUAL DRIVE" });
     await expect(drive.locator("td").first()).toHaveText(revealed ? "1" : "0");
-    if (!revealed)
-      await expect(page.locator("#analysis")).not.toContainText("DUAL DRIVE");
     await page.click("#ok");
   };
   await records(false);
@@ -142,19 +135,19 @@ test("遊技データは未体験の2行を残し、初回の突入告知後に�
   await records(true);
 });
 
-test("初回フィナーレ後はその項目だけ名称を表示する", async ({ page }) => {
+test("初回フィナーレ後はフィナーレ名も表示する", async ({ page }) => {
   await page.goto("/");
   await forceNext(page, "finale");
   await playGame(page);
   await page.click("#lowerPanel");
   await expect(page.locator("#stage")).toHaveText("ENDING");
+  await page.click("#menu");
   await page.click("#data");
   const panel = page.locator("#panel");
   await expect(
     panel.getByText("フィナーレ", { exact: true }).locator("+ dd"),
   ).toHaveText("1 回");
   await expect(
-    panel.getByText("？？？", { exact: true }).locator("+ dd"),
+    panel.getByText("DUAL DRIVE", { exact: true }).locator("+ dd"),
   ).toHaveText("0 回");
-  await expect(panel).not.toContainText("DUAL DRIVE");
 });

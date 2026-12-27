@@ -98,6 +98,7 @@ test("超セッションは乱入の瞬間まで通常のセッションと同�
       );
   await page.clock.runFor(1333);
   await expect(art).toHaveAttribute("data-tone", "aqua");
+  await expect(page.locator("#albumNotice")).toBeHidden();
   await expect.poll(seen).toEqual(["./assets/cz-entry.jpg"]);
   const usual = card.locator(".award-caption[aria-hidden]");
   await expect(usual).toHaveText("セッション成功でボーナス！？");
@@ -112,6 +113,7 @@ test("超セッションは乱入の瞬間まで通常のセッションと同�
   expect((await takeOf(page, "sessionTitle"))?.fade).toBeCloseTo(0.05, 2);
   await expect(crown).not.toHaveAttribute("aria-hidden");
   await expect(art).toHaveAttribute("data-tone", "rose");
+  await expect(page.locator("#albumNotice")).toBeVisible();
   await expect.poll(seen).toEqual(["./assets/high-entry.jpg"]);
 });
 
@@ -150,6 +152,7 @@ test("動きを減らす設定では超の題字と絵を最初から止めて�
   await expect(card.locator("canvas")).toHaveCount(1);
   const art = page.locator("#awardArt");
   await expect(art).toHaveAttribute("data-tone", "rose");
+  await expect(page.locator("#albumNotice")).toBeVisible();
   await expect(art.locator("> img")).toHaveCount(1);
   await expect(art.locator("> img")).toHaveAttribute(
     "src",

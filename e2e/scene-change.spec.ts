@@ -208,6 +208,7 @@ for (const [flag, clip, stage] of [
     await expect(page.locator("#at")).toHaveText("0");
     await expect(page.locator("main")).toHaveAttribute("data-music", "normal");
     await expect(page.locator(".scene-cut,.light-guide")).toHaveCount(0);
+    await page.click("#menu");
     await page.click("#data");
     await expect(page.locator("#history")).toContainText(
       "まだ当選履歴はありません",

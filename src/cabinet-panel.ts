@@ -33,12 +33,18 @@ export function installCabinetPanel({
     )
       return;
     event.preventDefault();
-    panel.close();
+    // WebKit can move focus outside a sheet on a pointer click.
+    const photo = panel.querySelector<HTMLButtonElement>(
+      "#photoSheet:not([hidden]) #hidePhoto",
+    );
+    if (photo) photo.click();
+    else panel.close();
   });
   panel.onclose = () => {
     const target = requested;
     requested = undefined;
     if (panel.open) return;
+    $("ok").inert = false;
     if (target) {
       target();
       if (panel.open) return;
@@ -46,14 +52,15 @@ export function installCabinetPanel({
     if (panel.dataset.page === "menu") $("menu").focus();
     if (panel.dataset.page === "skills") $("skills").focus();
     if (panel.dataset.page === "shop") $("shop").focus();
-    if (panel.dataset.page === "data") $("data").focus();
+    if (panel.dataset.page === "data") $("menu").focus();
+    if (panel.dataset.page === "album") $("album").focus();
     afterClose();
   };
 
   return (
     title: string,
     html: string,
-    page?: "menu" | "data" | "skills" | "shop",
+    page?: "menu" | "album" | "data" | "skills" | "shop",
     back?: PageBack,
   ) => {
     if (!beforeOpen()) return;
@@ -64,7 +71,9 @@ export function installCabinetPanel({
       (back
         ? '<button type="button" class="page-back" id="' +
           back.id +
-          '" aria-label="遊技データに戻る">‹ 戻る</button>'
+          '" aria-label="' +
+          (back.label ?? "遊技データに戻る") +
+          '">‹ 戻る</button>'
         : "") +
       '<h2 id="panelTitle">' +
       title +

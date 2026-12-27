@@ -168,6 +168,7 @@ export interface Cue {
 // The lever captures the wager and the entire random outcome once. All
 // fields needed at the third stop must survive a reload during the spin.
 export interface Spin {
+  albumStamp?: true;
   skillFlag?: import("../skills/progress.ts").ReservedFlag;
   stocked?: true;
   verdict?: Verdict;
@@ -250,6 +251,7 @@ export interface SceneHold {
   legend?: NonNullable<GameState["legend"]>;
 }
 export interface GameState {
+  album?: import("../album/progress.ts").Album;
   skills?: import("../skills/progress.ts").SkillProgress;
   prizes?: import("../prizes/collection.ts").Collection;
   shrine?: import("./shrine.ts").Shrine;

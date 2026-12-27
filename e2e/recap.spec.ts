@@ -174,6 +174,7 @@ test("ライブリザルトの表示と復元、履歴", async ({ page }, testIn
       path: "test-results/" + testInfo.project.name + "/recap" + tier + ".png",
     });
   }
+  await page.click("#menu");
   await page.click("#data");
   await page.getByText(/ライブリザルト/).click();
   await expect(page.locator(".run")).toHaveCount(3);

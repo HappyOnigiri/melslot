@@ -25,6 +25,7 @@ const qualities: Record<Quality, string> = {
 
 function settingsOptions() {
   return (
+    '<button type="button" id="data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6m7 6V5m7 15V9" /></svg>遊技データ</button>' +
     '<h3 id="controlTitle">操作・演出</h3>' +
     '<p class="hint">ボーナス終了とライブ終演は、1回目のタップで結果を表示し、次のタップで回転します。PCではBキーでMAX BET、スペースキーで回転・停止できます。</p>' +
     displayMenu() +
@@ -104,6 +105,7 @@ function bindSettings(s: GameState, save: Action, sound: SoundSetting) {
 }
 
 export function installMachineMenu(host: {
+  data: Action;
   state: () => GameState;
   dialog: Dialog;
   save: Action;
@@ -113,7 +115,7 @@ export function installMachineMenu(host: {
 }) {
   $("menu").onclick = () => {
     const s = host.state();
-    showMachineMenu(s, host.dialog, host.save, host.sync, {
+    showMachineMenu(s, host.data, host.dialog, host.save, host.sync, {
       enabled: host.sound(),
       set(enabled) {
         if (enabled) {
@@ -128,6 +130,7 @@ export function installMachineMenu(host: {
 
 function showMachineMenu(
   s: GameState,
+  data: Action,
   dialog: Dialog,
   save: Action,
   sync: () => boolean,
@@ -138,7 +141,10 @@ function showMachineMenu(
       id: "settingsTab",
       label: "設定",
       render: settingsOptions,
-      bind: () => bindSettings(s, save, sound),
+      bind: () => {
+        $("data").onclick = data;
+        bindSettings(s, save, sound);
+      },
     },
     { id: "howtoTab", label: "遊び方", render: playGuide },
     { id: "stripGuide", label: "配列", render: () => reelLayout(s) },

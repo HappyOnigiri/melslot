@@ -58,6 +58,7 @@ test("320pxのメニュー、集計、デバッグもセッションの呼び方
     await expect(guide.getByText(name, { exact: true })).toBeVisible();
   await labels(page, "#panel");
   await page.click("#ok");
+  await page.click("#menu");
   await page.click("#data");
   await labels(page, "#panel");
   const rows = await page.locator("#openAnalysis").evaluate((el) => {

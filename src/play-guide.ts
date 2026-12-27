@@ -58,8 +58,7 @@ export function playGuide() {
     scene("上位ライブRUSH", "wa-win") +
     "</div><div>" +
     arrow("一部で") +
-    '<figure><div class="flow-mystery">？？？</div>' +
-    `<figcaption><strong>${driveLabel}</strong></figcaption></figure>` +
+    scene(driveLabel, "bonus-result-dual") +
     "</div></div>" +
     "</div>"
   );

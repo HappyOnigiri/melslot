@@ -47,7 +47,7 @@ test("設定内で各20コマの配列を表示し、動画ボタンから1回�
   await expect(page.locator("#howtoTab")).toBeFocused();
   const guide = panel.getByRole("tabpanel", { name: "遊び方" });
   const pictures = guide.locator("figure img");
-  await expect(pictures).toHaveCount(12);
+  await expect(pictures).toHaveCount(13);
   await pictures.evaluateAll((images: HTMLImageElement[]) =>
     Promise.all(images.map((img) => img.decode())),
   );
@@ -63,10 +63,10 @@ test("設定内で各20コマの配列を表示し、動画ボタンから1回�
     "アンコールRUSH 10G",
   ]);
   await expect(
-    guide.locator("figure").filter({ hasText: "超上乗せステージ" }),
-  ).toContainText("？？？");
+    guide.locator("figure").filter({ hasText: "DUAL DRIVE" }),
+  ).toBeVisible();
   await expect(guide).not.toContainText(
-    /DUAL DRIVE|LIVE JUDGE|ST|駆け抜け|失敗|レバーで回転|和楽器セッション/,
+    /LIVE JUDGE|ST|駆け抜け|失敗|レバーで回転|和楽器セッション/,
   );
   await page.keyboard.press("Home");
   await expect(panel.getByRole("tabpanel")).toHaveAccessibleName("設定");

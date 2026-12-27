@@ -85,6 +85,7 @@ test("本番は台だけを中央に表示し、URLやメニューからデバ�
   await expect(example).toContainText("目標 200枚");
   await expect(missing).toHaveCount(0);
   await page.click("#ok");
+  await page.click("#menu");
   await page.click("#data");
   await page.click("#openAnalysis");
   await expect(missing).toHaveCount(0);
@@ -156,6 +157,7 @@ test("本番はローカル版の引き継ぎファイルを拒否し、本番�
     sound: false,
   };
   await page.goto(production);
+  await page.click("#menu");
   await page.click("#data");
   await page.click("#transfer");
   const input = page.locator("#saveFile");
@@ -224,4 +226,11 @@ test("旧セーブや暗号文の改ざんから遊技データを復元しな�
   await page.reload();
   await expect(page.locator("#coins")).toHaveText("500");
   await expect(page.locator("#warning")).toContainText("読み込めませんでした");
+  await expect(page.locator("#startupLoading")).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      (k) => [localStorage.getItem(k), localStorage.getItem(k + ".backup")],
+      key,
+    ),
+  ).toEqual([JSON.stringify(sealed), JSON.stringify(sealed)]);
 });

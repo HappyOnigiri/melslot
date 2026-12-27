@@ -14,6 +14,7 @@ export function setSkills(s: GameState, all: boolean) {
   delete p.autoStops;
   delete p.autoCompact;
   delete p.autoSkipEffects;
+  delete p.autoAlbumOff;
   delete p.high;
   delete p.lastHigh;
   delete p.flag;

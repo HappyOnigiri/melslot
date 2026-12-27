@@ -49,7 +49,7 @@ export function revealGuard() {
     if (locked === busy) return;
     locked = busy;
     for (const id of [
-      "data",
+      "album",
       "skills",
       "shop",
       "menu",

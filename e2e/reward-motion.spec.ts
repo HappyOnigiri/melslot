@@ -305,6 +305,7 @@ test("超加速中も次の宝箱だけを表示し、上位の特別枠は第3�
   await expect(
     page.locator('#giftReveal [data-tone="special"] .gift-icon'),
   ).toHaveText("MAX");
+  await expect(page.locator("#albumNotice")).toBeHidden();
   await page.clock.runFor(499);
   await expect(page.locator("#points b")).toHaveText("90/100");
   await page.clock.runFor(1);
@@ -312,6 +313,9 @@ test("超加速中も次の宝箱だけを表示し、上位の特別枠は第3�
   await page.clock.runFor(run.rest - 500);
   await expect(page.locator("#points b")).toHaveText("10/100");
   await page.clock.runFor(run.launch + opened - run.rest);
+  await expect(page.locator("#albumNotice")).toContainText(
+    "思いがけない贈り物",
+  );
   await expect(page.locator("#gifts")).toHaveAttribute("data-tone", "red");
   await page.reload();
   await expect(page.locator("#giftReveal")).toHaveCount(0);

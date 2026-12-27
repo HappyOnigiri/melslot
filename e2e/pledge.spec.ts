@@ -198,9 +198,12 @@ test("当選レバーから開始し、停止・再読込では進まず最終G�
     await expect(canvas).toHaveAttribute("data-id", "notebook");
     await press(page, "23");
     await expect(canvas).toHaveAttribute("data-turn", String(i));
-    expect((await savedGame(page)).parody?.turn).toBe(i);
+    const current = await savedGame(page);
+    expect(current.parody?.turn).toBe(i);
+    expect(current.album?.unlocked).not.toContain(55);
     if (i > 1) await finishTurn(page, library.notebook.games[i - 1]);
   }
+  expect((await savedGame(page)).album?.unlocked).toContain(55);
   await page.reload();
   await expect(canvas).toHaveAttribute(
     "data-turn",

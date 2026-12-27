@@ -14,6 +14,7 @@ export interface SkillProgress {
   introduced?: true;
   seen?: Levels;
   autoStops?: AutoStop[];
+  autoAlbumOff?: true;
   autoCompact?: true;
   autoSkipEffects?: true;
   levels: Levels;

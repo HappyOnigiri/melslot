@@ -1,7 +1,7 @@
 import { $ } from "./dom.ts";
 import type { Action, DataDialog } from "./dom.ts";
 import type { GameState, Snapshot } from "./engine/types.ts";
-import { driveRecordLabel, revealedDrives } from "./engine/bonus-names.ts";
+import { driveLabel, revealedDrives } from "./engine/bonus-names.ts";
 import { liveNet, remainingForFinale } from "./engine/results.ts";
 import { picturePanel } from "./picture-panel.ts";
 import { resultsPanel } from "./analysis-panel.ts";
@@ -53,7 +53,7 @@ export function installData(host: {
       transferPanel(host.snapshot, host.dialog, host.confirm, data),
     );
   }
-  $("data").onclick = data;
+  return data;
 }
 
 export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
@@ -73,7 +73,7 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
       stat("セッション突入", number(s.cz) + " 回") +
       stat("ライブRUSH初当たり", number(s.at) + " 回") +
       stat("大当たり", number(s.hits) + " 回") +
-      stat(driveRecordLabel(drives), number(drives) + " 回") +
+      stat(driveLabel, number(drives) + " 回") +
       stat("和楽器セッション", number(s.extra) + " 回") +
       stat(
         "上位ライブ突入",
@@ -96,6 +96,14 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
       runList(s) +
       '<button id="transfer">データ引き継ぎ</button>' +
       '<h3>当選履歴</h3><div id="history"></div>',
+    {
+      id: "returnMenu",
+      label: "遊び方・設定に戻る",
+      action: () => {
+        $("menu").click();
+        $("data").focus();
+      },
+    },
   );
   plot.wire();
   $("openPictures").onclick = () =>

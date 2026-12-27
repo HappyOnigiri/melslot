@@ -132,7 +132,7 @@ header button {
 main:has(> .housing[data-lamp-off]) .inner-key {
   background: none;
 }
-#data {
+#album {
   --x: 6.03;
 }
 #menu {

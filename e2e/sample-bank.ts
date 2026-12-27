@@ -305,6 +305,7 @@ export async function expectOfflineAward(page: Page) {
 export async function expectOfflineSingle(page: Page) {
   const s = liveJudgeReady(0.98, true);
   expect(s.judge?.step).toBe("ready");
+  await page.click("#menu");
   await page.click("#data");
   await page.click("#transfer");
   await page.setInputFiles("#saveFile", {

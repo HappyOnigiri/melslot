@@ -1,3 +1,4 @@
+import { restoreAlbum } from "./album/progress.ts";
 import { restoreSkills } from "./skills/restore.ts";
 import { restorePrizes } from "./prizes/collection.ts";
 import { restoreDaily, validDaily } from "./daily-stage.ts";
@@ -176,6 +177,7 @@ function validRoll(roll: Spin) {
     validCue(roll.cue) &&
     validStamp(roll.stamps) &&
     (points === null || validPoints(points)) &&
+    (roll.albumStamp === undefined || Object.is(roll.albumStamp, true)) &&
     (roll.opens === undefined || roll.opens) &&
     (rush === null ||
       (record(rush) &&
@@ -393,5 +395,6 @@ export function restoreGameState(saved: GameState | undefined) {
   if (!validReels(s, saved.positions)) throw Error("invalid reels");
   restorePendingPlay(s, saved);
   restoreDisplay(s, saved);
+  restoreAlbum(s, saved.album);
   return s;
 }

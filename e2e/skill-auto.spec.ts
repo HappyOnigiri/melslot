@@ -20,6 +20,7 @@ async function init(page: Page, prod = false) {
 }
 async function configure(page: Page, ...stops: string[]) {
   await page.click("#spinSettings");
+  await page.uncheck("#spinAlbum");
   for (const id of stops)
     await page.locator(`#spinOptions input[value="${id}"]`).check();
   await page.click("#spinApply");
@@ -35,6 +36,7 @@ test("初期設定の倍速はリールを回し、演出オフは停止条件�
   await expect(page.locator(".spinning").first()).toBeVisible();
   await page.click("#spinSettings");
   await expect(page.locator("#spinSkipEffects")).not.toBeChecked();
+  await expect(page.locator("#spinAlbum")).toBeChecked();
   await page.check("#spinSkipEffects");
   await page.check('#spinOptions input[value="bonus"]');
   await page.click("#spinClear");
@@ -44,6 +46,9 @@ test("初期設定の倍速はリールを回し、演出オフは停止条件�
   await page.click("#spinSettings");
   await expect(page.locator("#spinSkipEffects")).toBeChecked();
   await expect(page.locator(".stop-list :checked")).toHaveCount(0);
+  await expect(page.locator("#albumHint")).toContainText(
+    "OFFにしてオートで通過した演出は解除されません",
+  );
   await page.uncheck("#spinSkipEffects");
   await page.click("#spinApply");
   expect((await savedGame(page)).skills?.autoSkipEffects).toBeUndefined();
@@ -54,6 +59,7 @@ test("等速の演出オフでもボーナスの告知は回転開始前に止�
 }) => {
   await init(page);
   await page.click("#spinSettings");
+  await expect(page.locator("#spinAlbum")).toBeChecked();
   await page.check("#spinSkipEffects");
   await page.check('#spinOptions input[value="bonus"]');
   await page.click("#spinApply");
@@ -116,11 +122,10 @@ test("停止設定を保存でき、最小化すると展開ボタンだけを�
     "プレミア演出",
     "セッション突入",
     "RUSH突入",
-    "上乗せステージ突入",
+    "青7・DUAL DRIVE突入",
+    "未解除の実績演出",
   ]);
-  await expect(page.locator("#spinOptions small, #spinOptions p")).toHaveCount(
-    0,
-  );
+  await expect(page.locator("#spinOptions p")).toContainText("手動で最後まで");
   await page.click("#spinClear");
   await page.click("#ok");
   await page.click("#spinSettings");
@@ -249,6 +254,7 @@ test("最小化中も下部パネルの手動操作で高速オートを止め�
 }) => {
   await init(page, true);
   await page.click("#spinSettings");
+  await expect(page.locator("#spinAlbum")).toBeChecked();
   await page.check("#spinSkipEffects");
   await page.click("#spinApply");
   await page.reload();

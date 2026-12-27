@@ -2,7 +2,7 @@ type Controls = {
   button:
     | "lowerPanel"
     | "lever"
-    | "data"
+    | "album"
     | "menu"
     | "auto"
     | "autoSpeedStep"
@@ -62,5 +62,5 @@ export function element(
 }
 export type Dialog = (title: string, html: string) => void;
 export type Action = () => void;
-export type PageBack = { id: string; action: Action };
+export type PageBack = { id: string; action: Action; label?: string };
 export type DataDialog = (title: string, html: string, back?: PageBack) => void;

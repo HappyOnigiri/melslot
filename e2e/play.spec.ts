@@ -139,6 +139,7 @@ test("貸出前の確認を閉じても所持枚数を変えない", async ({ pa
   await page.click("#borrow");
   await page.reload();
   await expect(page.locator("#coins")).toHaveText("502");
+  await page.click("#menu");
   await page.click("#data");
   await expect(page.locator("dialog")).toContainText("累計借入500 枚");
 });
