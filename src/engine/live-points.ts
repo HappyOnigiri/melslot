@@ -1,7 +1,5 @@
-export const giftInterval = 100;
-export const giftLimit = 10;
-export const livePointLimit = giftLimit * giftInterval;
-
+import { giftInterval } from "./parameters/gifts.ts";
+export { giftInterval, giftLimit, livePointLimit } from "./parameters/gifts.ts";
 export function giftCount(points: number) {
   return Math.floor(points / giftInterval);
 }

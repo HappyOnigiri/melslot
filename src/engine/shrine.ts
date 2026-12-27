@@ -1,3 +1,4 @@
+import { shrineThreshold } from "./parameters/normal.ts";
 import type { GameState } from "./types.ts";
 
 export interface Shrine {
@@ -9,15 +10,14 @@ export interface Shrine {
 }
 
 // The prologue counts as an AT entry even though it does not add to hits.
-const threshold = 100;
 function eligible(s: GameState, lead = 0) {
   return (
     !s.casino?.normal &&
     !s.at &&
     !s.hits &&
     !s.liveEnded &&
-    s.games >= threshold - lead &&
-    s.since >= threshold - lead
+    s.games >= shrineThreshold - lead &&
+    s.since >= shrineThreshold - lead
   );
 }
 
@@ -61,7 +61,7 @@ export function restoreShrine(s: GameState, shrine?: Shrine) {
   if (
     !eligible(s) ||
     !Number.isSafeInteger(since) ||
-    since < threshold ||
+    since < shrineThreshold ||
     since > s.since ||
     (step === "blessed"
       ? s.mode !== "normal" && s.mode !== "cz"

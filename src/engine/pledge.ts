@@ -1,3 +1,4 @@
+import { pledgeGames } from "./parameters/normal.ts";
 import { lengths } from "./parody-lengths.ts";
 import { boostPhase, maxStageGames } from "./boost.ts";
 import { parkDisplay } from "./park.ts";
@@ -5,7 +6,7 @@ import { validCue } from "./practice.ts";
 import type { Cue, GameState, Random, Spin } from "./types.ts";
 
 // Direct and ceiling omens last three games. Each parody has its own length.
-export const pledgeGames = 3;
+export { pledgeGames } from "./parameters/normal.ts";
 export type Award = "at" | "judge" | "legend";
 
 // Six ways from an ordinary game to the live, each drawn as often as the

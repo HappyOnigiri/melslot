@@ -1,3 +1,18 @@
+import {
+  giftPartWeights,
+  fruit,
+  strong,
+  chance,
+  replay,
+  bell,
+  redGifts,
+  specialGiftRates,
+  upperGift,
+  doubleGift,
+  specialWin,
+  giftBox,
+  accelerateRate,
+} from "./parameters/gifts.ts";
 import { levelOf } from "../skills/progress.ts";
 import { bonusSetting } from "./settings.ts";
 import { baseStLamps, stLampParts } from "./st-lamps.ts";
@@ -26,11 +41,8 @@ export function beginRewards(s: GameState) {
   }
 }
 
-// A replay lamp develops every replay, so gifts light it a third as often
-// as each rare-role lamp.
-const giftPartWeights = [1, 3, 3, 3] as const;
 function drawStLamp(s: GameState, rng: Random): StLamp {
-  if (rng() < 0.1) return { kind: "double" };
+  if (rng() < doubleGift) return { kind: "double" };
   const eligible = [...stLampParts.keys()].filter((part) => level(s, part) < 2);
   if (!eligible.length) return { kind: "double" };
   let roll =
@@ -53,84 +65,6 @@ export function applyStLamp(s: GameState, stLamp: StLamp): StLamp {
 // Each row lists the inclusive lower bounds of payout tiers, in ascending
 // order of the roll. All draws happen before a player can stop a reel.
 type Table = readonly (readonly [number, number])[];
-const fruit = [
-  [
-    [0, 30],
-    [0.793, 50],
-    [0.961, 100],
-    [0.996, 200],
-  ],
-  [
-    [0, 50],
-    [0.945, 100],
-    [0.992, 200],
-  ],
-  [
-    [0, 100],
-    [0.965, 200],
-  ],
-] as const;
-const strong = [
-  [
-    [0, 100],
-    [0.922, 200],
-    [0.961, 300],
-  ],
-  [
-    [0, 150],
-    [0.882, 200],
-    [0.941, 300],
-  ],
-  [
-    [0, 200],
-    [0.781, 300],
-  ],
-] as const;
-const chance = [
-  [
-    [0, 50],
-    [0.445, 100],
-    [0.89, 200],
-    [0.98, 300],
-  ],
-  [
-    [0, 100],
-    [0.89, 200],
-    [0.98, 300],
-  ],
-  [
-    [0, 150],
-    [0.875, 200],
-    [0.98, 300],
-  ],
-] as const;
-const replay = [
-  [[0, 10]],
-  [
-    [0, 20],
-    [0.773, 30],
-    [0.91, 50],
-    [0.973, 200],
-    [0.996, 300],
-  ],
-  [
-    [0, 50],
-    [0.715, 100],
-    [0.875, 200],
-    [0.98, 300],
-  ],
-] as const;
-const bell = [
-  [[0, 5]],
-  [
-    [0, 5],
-    [0.703, 10],
-  ],
-  [
-    [0, 20],
-    [0.617, 30],
-  ],
-] as const;
 function pick(row: Table, r: number) {
   return row.findLast(([start]) => r >= start)![1];
 }
@@ -139,12 +73,9 @@ export function gainFor(role: Role, speed: GameState["accel"], rng: Random) {
   if (role === "strong") return pick(strong[speed], rng());
   if (role === "chance") return pick(chance[speed], rng());
   if (role === "replay") return pick(replay[speed], speed ? rng() : 0);
-  if (role === "bell") return speed ? pick(bell[speed], rng()) : 5;
+  if (role === "bell") return speed ? pick(bell[speed], rng()) : bell[0][0][1];
   return 0;
 }
-// 200pt and 600pt always award. Every other white gift is empty 70% of the time.
-const redGifts = [2, 6];
-const specialGiftRates = [0.08, 0.08, 0.08, 0.08, 0.08, 0.165, 0.213] as const;
 export function giftTone(n: number) {
   return n === giftLimit ? "max" : redGifts.includes(n) ? "red" : "white";
 }
@@ -154,16 +85,16 @@ function drawGift(s: GameState, n: number, rng: Random): Gift {
   if (
     s.upper &&
     rng() <
-      [specialGiftRates[bonusSetting(s.setting) - 1], 0.25, 0.3, 0.35][
+      [specialGiftRates[bonusSetting(s.setting) - 1], ...upperGift][
         levelOf(s, "upperGift")
       ]
   )
-    return { tone: "special", reward: rng() < 0.897 ? "max" : null };
+    return { tone: "special", reward: rng() < specialWin ? "max" : null };
 
   return {
     tone,
     reward:
-      tone === "red" || rng() < [0.3, 0.4, 0.5, 0.6][levelOf(s, "giftBox")]
+      tone === "red" || rng() < giftBox[levelOf(s, "giftBox")]
         ? drawStLamp(s, rng)
         : null,
   };
@@ -176,7 +107,7 @@ export function pointDraw(s: GameState, role: Role, rng: Random): Points {
   const to = Math.min(giftLimit, giftCount(s.points + gain));
   const gifts = [];
   for (let n = from + 1; n <= to; n++) gifts.push(drawGift(s, n, rng));
-  const accelerate = role === "chance" && s.accel < 2 && rng() < 0.125;
+  const accelerate = role === "chance" && s.accel < 2 && rng() < accelerateRate;
   return { gain, gifts, accelerate };
 }
 export function awardPoints(s: GameState, points: Points) {

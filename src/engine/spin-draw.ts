@@ -1,3 +1,4 @@
+import { drumRate } from "./parameters/st.ts";
 import {
   canStrike,
   current,
@@ -292,7 +293,7 @@ export function drawSpin(
   const opens =
     ["at", "pass", "top"].includes(event) ||
     (event === "judge" && (!!s.pledge || section));
-  const track = opens ? (rng() < 0.5 ? "drum" : "guitar") : s.track;
+  const track = opens ? (rng() < drumRate ? "drum" : "guitar") : s.track;
   s.spin = {
     betCost,
     ...(stocked && { stocked: true as const }),

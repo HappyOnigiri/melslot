@@ -1,8 +1,9 @@
+import { openingAmount } from "./parameters/bonus.ts";
 import { sessionEntry } from "./session-run.ts";
 import { livePointLimit } from "./live-points.ts";
 import { rateOf } from "../casino/rules.ts";
 import { medalDifference } from "./medals.ts";
-import { normalCeiling } from "./ceiling.ts";
+import { normalCeiling, ceilings } from "./ceiling.ts";
 import { emptyMeter } from "./counters.ts";
 import { beginJudge } from "./live-judge.ts";
 import { rightFor } from "./judge-right.ts";
@@ -143,7 +144,7 @@ export function openPrologue(s: GameState, upper: boolean) {
   s.bonusType = "opening";
   s.phase = upper ? "main" : "intro";
   s.resume = rushGames[s.phase];
-  s.left = 100;
+  s.left = openingAmount;
   beginRewards(s);
 }
 function finishAT(s: GameState) {
@@ -157,11 +158,11 @@ function finishAT(s: GameState) {
   s.returning = s.upper;
   s.ceiling =
     s.mode === "extra"
-      ? 250
+      ? ceilings[0]
       : s.upper
         ? normalCeiling
         : s.phase === "intro"
-          ? 600
+          ? ceilings[2]
           : null;
   s.mode = "normal";
   s.left = 0;

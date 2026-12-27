@@ -1,3 +1,5 @@
+import { replayUpgrade, rareUpgrade } from "./parameters/st.ts";
+export { rushGames } from "./parameters/st.ts";
 import { lengths } from "./parody-lengths.ts";
 import { isTrigger, chances } from "./st-trigger.ts";
 export { level } from "./st-trigger.ts";
@@ -12,7 +14,6 @@ import type {
   GameState,
 } from "./types.ts";
 
-export const rushGames = { intro: 20, main: 50, st: 10 } as const;
 export { baseStLamps, parts } from "./st-lamps.ts";
 const previous = { 2: 1, 3: 2, 4: 3 } as const;
 
@@ -28,7 +29,10 @@ function follow(s: GameState, hold: Hold, role: Role, rng: Random): RushDraw {
   } else if (isTrigger(role)) {
     if (!right) {
       if (rng() < chances(s, role).chance) right = rightFor(s);
-    } else if (role === "strong" || rng() < (role === "replay" ? 0.095 : 0.5))
+    } else if (
+      role === "strong" ||
+      rng() < (role === "replay" ? replayUpgrade : rareUpgrade)
+    )
       right = improveRight(right);
   }
   return progress(

@@ -1,3 +1,9 @@
+import {
+  blueBoostTwo,
+  blueBoostOne,
+  blue7Up,
+  red7Double,
+} from "./parameters/bonus.ts";
 import { levelOf } from "../skills/progress.ts";
 import { isSetting } from "./settings.ts";
 import { lastTurn } from "./parody.ts";
@@ -39,15 +45,15 @@ function result(judge: LiveJudge, s: GameState, roll: number): JudgeKind {
   const base = blueRate(setting, s.upper);
   const blue =
     judge.boost === 2
-      ? 0.4
+      ? blueBoostTwo
       : judge.boost
-        ? 0.25
-        : Math.max(base, [0, 0.075, 0.09, 0.11][levelOf(s, "blue7Up")]);
+        ? blueBoostOne
+        : Math.max(base, blue7Up[levelOf(s, "blue7Up")]);
   if (judge.skillSeven !== "red" && roll < blue) return "blue";
   // Upgrades take from single reds. A guaranteed red never rolls a blue.
   const double = Math.max(
     doubleRate(setting) - base,
-    [0, 0.52, 0.57, 0.62][levelOf(s, "red7Double")],
+    red7Double[levelOf(s, "red7Double")],
   );
   const cutoff =
     judge.skillSeven === "red"

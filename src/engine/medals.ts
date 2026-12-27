@@ -1,11 +1,13 @@
+import { wager } from "./parameters/roles.ts";
+export {
+  wager,
+  startingMedals,
+  loanMedals,
+  graphInterval,
+  graphLimit,
+} from "./parameters/roles.ts";
 import { rateOf } from "../casino/rules.ts";
 import type { GameState } from "./types.ts";
-
-export const wager = 3;
-export const startingMedals = 500;
-export const loanMedals = 500;
-export const graphInterval = 10;
-export const graphLimit = 201;
 
 export function needsMedals(
   s: Pick<GameState, "coins" | "bet" | "replay" | "casino">,

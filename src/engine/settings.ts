@@ -6,7 +6,7 @@ export function isSetting(value: unknown): value is Setting {
 }
 
 // Setting 0 retains the frequency of normal-play practice and high stages.
-export const settingZeroNormalScale = 0.86;
+export { settingZeroNormalScale } from "./parameters/normal.ts";
 export function standardSetting(setting: Setting) {
   return setting === 0 ? 1 : setting === 7 ? 6 : setting;
 }

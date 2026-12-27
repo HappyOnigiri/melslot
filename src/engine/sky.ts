@@ -1,3 +1,22 @@
+import {
+  mineLoads,
+  leastLoad,
+  leastFinale,
+  shellValues,
+  shells,
+  rareShells,
+  finales,
+  rareFinales,
+  encores,
+  mineRevival,
+} from "./parameters/sky.ts";
+export {
+  mineLoads,
+  leastLoad,
+  leastFinale,
+  skyFloor,
+  shellValues,
+} from "./parameters/sky.ts";
 import { type SkillProgress } from "../skills/progress.ts";
 import type { Random, Role } from "./types.ts";
 
@@ -62,43 +81,6 @@ export function showHeat(roll: number, tier: number) {
   return Math.max(0, roll < 0.56 ? tier : roll < 0.8 ? tier - 1 : 0);
 }
 
-export const mineLoads = 3;
-/** One game loads at least this much, and the closing shell adds its own. */
-export const leastLoad = 50;
-export const leastFinale = 150;
-/** The rules above add up to the least a blue seven can pay. */
-export const skyFloor = mineLoads * leastLoad + leastFinale;
-export const shellValues = [10, 20, 30, 50, 100, 200] as const;
-const shells: Table = [
-  [10, 42],
-  [20, 34],
-  [30, 18.5],
-  [50, 4],
-  [100, 1.45],
-  [200, 0.05],
-];
-const rareShells: Table = [
-  [50, 1],
-  [100, 1],
-];
-const finales: Table = [
-  [leastFinale, 56.5],
-  [200, 38.5],
-  [250, 4.5],
-  [300, 0.5],
-];
-const rareFinales: Table = [
-  [200, 72],
-  [250, 24],
-  [300, 4],
-];
-const comeback = 0.08;
-// The round after a comeback closes with a smaller shell.
-const encores: Table = [
-  [50, 95],
-  [100, 5],
-];
-
 function load(role: Role, rng: Random) {
   const list = [0, 1, 2].map(() => draw(rng, shells));
   const [first, second] = list;
@@ -151,8 +133,7 @@ export function drawTurn(
   a.turn = {
     gains: [[], [], [], [finale]],
     heat: showHeat(rng(), tierOf(finale, steps)),
-    returns:
-      !encore && rng() < [comeback, 0.2, 0.35, 0.5][levels.mineRevival ?? 0],
+    returns: !encore && rng() < mineRevival[levels.mineRevival ?? 0],
   };
 }
 

@@ -1,15 +1,17 @@
+import { cutoffs, blueSix, blueBase, blueStep } from "./parameters/bonus.ts";
 import { bonusSetting } from "./settings.ts";
 import type { GameState, JudgeRight, Setting } from "./types.ts";
 
-// Cumulative boundary between W and red single when there is no W guarantee.
-const cutoffs = [0.513, 0.499, 0.524, 0.581, 0.637, 0.535];
 export function doubleRate(setting: Setting) {
   return cutoffs[Math.min(bonusSetting(setting), 6) - 1];
 }
 export function blueRate(actual: Setting, upper: boolean) {
   const setting = bonusSetting(actual);
-  if (setting === 6) return upper ? 0.061 : 0.0622;
-  return (upper ? 0.05 : 0.06) + (setting >= 6 ? 0 : (setting - 1) * 0.008);
+  if (setting === 6) return upper ? blueSix.upper : blueSix.normal;
+  return (
+    (upper ? blueBase.upper : blueBase.normal) +
+    (setting >= 6 ? 0 : (setting - 1) * blueStep)
+  );
 }
 
 // Winning a story grants a floor, not a preselected colour. Further

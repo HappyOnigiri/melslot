@@ -1,3 +1,5 @@
+import { sessionGames } from "./parameters/session.ts";
+export { sessionGames } from "./parameters/session.ts";
 import { activeCeiling } from "./ceiling.ts";
 import { debugBuild } from "../build.ts";
 import { sessionOrigin } from "./session-origin.ts";
@@ -11,12 +13,6 @@ export interface CZPreset {
   overtime?: boolean;
   result: "auto" | "miss" | "now";
 }
-
-export const sessionGames = {
-  cz: 8,
-  high: 8,
-  extra: 8,
-} as const satisfies Record<Party, number>;
 
 // The request is local to this game instance. Only the resolved spin is saved.
 const requests = new WeakMap<GameState, CZPreset>();

@@ -1,3 +1,10 @@
+import {
+  conversion,
+  sectionWeights,
+  upperWeights,
+  rocketStart,
+  encoreBoost,
+} from "./parameters/st.ts";
 import { levelOf } from "../skills/progress.ts";
 import { bonusSetting, standardSetting } from "./settings.ts";
 import { triggerRates } from "./draw-role.ts";
@@ -14,27 +21,7 @@ export function level(s: GameState, i: number) {
   return Math.max(s.stLamps[i], s.phase === "st" ? 1 : 0);
 }
 
-// The thresholds are cumulative against one roll. A conversion can be
-// empty, but a winning roll outside HOLD always starts a conversion.
-const conversion = {
-  replay: { part: 0, win: [0.1, 0.25, 1], display: 0.4 },
-  cherry: { part: 1, win: [0.4, 0.5, 1], display: 1 },
-  melon: { part: 2, win: [0.4, 0.5, 1], display: 1 },
-  chance: { part: 3, win: [0.2, 0.3, 1], display: 0.7 },
-  strong: { part: 3, win: [1, 1, 1], display: 1 },
-};
 type Trigger = keyof typeof conversion;
-// Weights on the winning intervals of the first and the encore section.
-// Settings 1 to 5 share theirs between regular and upper lives.
-const sectionWeights = {
-  1: { main: 1.2, st: 1 },
-  2: { main: 1.2, st: 1 },
-  3: { main: 1.25, st: 1 },
-  4: { main: 1.35, st: 1 },
-  5: { main: 1.4, st: 1 },
-  6: { main: 1.413, st: 0.92 },
-} as const;
-const upperWeights = { main: 1.493, st: 1.05 } as const;
 function sectionWeight({
   setting: actual,
   phase,
@@ -56,9 +43,9 @@ export function chances(s: GameState, role: Trigger) {
   const enter = lv >= 1 ? 1 : display;
   const multiplier =
     s.phase === "intro"
-      ? [1, 1.1, 1.2, 1.3][levelOf(s, "rocketStart")]
+      ? rocketStart[levelOf(s, "rocketStart")]
       : s.phase === "st"
-        ? [1, 1.05, 1.1, 1.15][levelOf(s, "encoreBoost")]
+        ? encoreBoost[levelOf(s, "encoreBoost")]
         : 1;
   const chance =
     win[lv] === 1

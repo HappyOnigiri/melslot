@@ -1,3 +1,4 @@
+import { middleDrive, repeatDrive } from "../engine/parameters/drive.ts";
 import type { AutoStop } from "./auto-stops.ts";
 import type { GameState, Setting, Spin } from "../engine/types.ts";
 import { revealedDrives } from "../engine/bonus-names.ts";
@@ -252,7 +253,5 @@ export function settleSkills(s: GameState, spin: Spin) {
 }
 
 export function driveRate(s: GameState, middle: boolean) {
-  return (middle ? [0.125, 0.18, 0.25, 0.35] : [1 / 32, 0.05, 0.07, 0.1])[
-    levelOf(s, "dualDriveUp")
-  ];
+  return (middle ? middleDrive : repeatDrive)[levelOf(s, "dualDriveUp")];
 }

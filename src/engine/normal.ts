@@ -1,3 +1,12 @@
+import {
+  normalRates,
+  fourthCeilingRate,
+  fruitBoost,
+  checkpointCardRate,
+  ceilingLead,
+  chanceBoostSkills,
+  superSessionSkills,
+} from "./parameters/normal.ts";
 import { current, levelOf } from "../skills/progress.ts";
 import { standardSetting, settingZeroNormalScale } from "./settings.ts";
 import { activeCeiling, ceilings } from "./ceiling.ts";
@@ -20,63 +29,13 @@ import {
 import { countStamp, drawFullStamp, stampCapacity } from "./stamp.ts";
 import { pledgeGames } from "./pledge.ts";
 import { rareRole } from "./rules.ts";
-// 通常時の抽選。すべてレバー時に確定し、第3停止まで結果を spin に保持する。
-// direct はレア役1回が直撃につながる確率の分母。
-const normalRates = {
-  1: {
-    chanceBoost: 0.383,
-    boost151: 0.5,
-    direct: 975,
-    shorter: [0.008, 0.023, 0.012],
-    high: 0.026,
-  },
-  2: {
-    chanceBoost: 0.383,
-    boost151: 0.5,
-    direct: 825,
-    shorter: [0.008, 0.027, 0.012],
-    high: 0.03,
-  },
-  3: {
-    chanceBoost: 0.391,
-    boost151: 0.5,
-    direct: 670,
-    shorter: [0.012, 0.031, 0.016],
-    high: 0.039,
-  },
-  4: {
-    chanceBoost: 0.41,
-    boost151: 0.547,
-    direct: 468,
-    shorter: [0.02, 0.051, 0.023],
-    high: 0.042,
-  },
-  5: {
-    chanceBoost: 0.43,
-    boost151: 0.586,
-    direct: 338,
-    shorter: [0.027, 0.07, 0.031],
-    high: 0.051,
-  },
-  6: {
-    chanceBoost: 0.449,
-    boost151: 0.625,
-    direct: 271,
-    shorter: [0.035, 0.078, 0.047],
-    high: 0.08,
-  },
-} as const;
 export function nextCeiling(setting: Setting, r: number) {
   const [a, b, c] = normalRates[standardSetting(setting)].shorter;
   if ((r -= a) < 0) return ceilings[0];
   if ((r -= b) < 0) return ceilings[1];
   if ((r -= c) < 0) return ceilings[2];
-  return r < 0.074 ? ceilings[3] : ceilings[4];
+  return r < fourthCeilingRate ? ceilings[3] : ceilings[4];
 }
-// The practice ahead of the ceiling has to end before the omen begins. The
-// longest one takes 22 games: both halves with a song after each.
-const ceilingLead = 26;
-
 // Whether the next lever begins an omen. The last of its games is the one that
 // reaches the ceiling, so the ceiling itself never moves.
 export function direct(s: GameState, spin: Spin, rng: Random) {
@@ -87,29 +46,43 @@ export function direct(s: GameState, spin: Spin, rng: Random) {
       rng() < 1 / normalRates[standardSetting(s.setting)].direct)
   );
 }
+export function checkpointRate(setting: Setting, game: number) {
+  const scheduled = boostCheckpointRates[game];
+  const rate =
+    scheduled === "setting"
+      ? normalRates[standardSetting(setting)].boost151
+      : scheduled;
+  return (rate ?? 0) * (setting === 0 ? settingZeroNormalScale : 1);
+}
+export function roleBoostRate(
+  setting: Setting,
+  role: Spin["role"],
+  invitation = 0,
+) {
+  const rate =
+    role === "strong"
+      ? 1
+      : role === "chance"
+        ? invitation
+          ? chanceBoostSkills[invitation - 1]
+          : normalRates[standardSetting(setting)].chanceBoost
+        : role === "cherry" || role === "melon"
+          ? fruitBoost[invitation]
+          : 0;
+  return rate * (setting === 0 ? settingZeroNormalScale : 1);
+}
 function stageChange(s: GameState, spin: Spin, rng: Random, reserved: boolean) {
   spin.boostView = nextBoostPhase(s);
   if (s.boost || s.cue || reserved) return;
-  const g = s.since + 1;
-  const row = normalRates[standardSetting(s.setting)];
-  const scheduled = boostCheckpointRates[g];
-  const checkpoint = scheduled === "setting" ? row.boost151 : scheduled;
-  const invitation = levelOf(s, "trainingInvite");
-  const rare =
-    spin.role === "strong"
-      ? 1
-      : spin.role === "chance"
-        ? [row.chanceBoost, 0.55, 0.65, 0.75][invitation]
-        : spin.role === "cherry" || spin.role === "melon"
-          ? [0.5, 0.6, 0.7, 0.8][invitation]
-          : 0;
+  const checkpoint = checkpointRate(s.setting, s.since + 1);
+  const rare = roleBoostRate(
+    s.setting,
+    spin.role,
+    levelOf(s, "trainingInvite"),
+  );
   if (!checkpoint && !rare) return;
   if (spin.boostView !== "second") spin.boostView = "first";
-  const scale = s.setting === 0 ? settingZeroNormalScale : 1;
-  if (
-    (checkpoint && rng() < checkpoint * scale) ||
-    (rare && rng() < rare * scale)
-  ) {
+  if ((checkpoint && rng() < checkpoint) || (rare && rng() < rare)) {
     spin.boost = boostDuration(rng());
   }
 }
@@ -122,9 +95,10 @@ export function normalDraw(
 ) {
   const { role } = spin;
   const g = s.since + 1;
-  const high = [normalRates[standardSetting(s.setting)].high, 0.12, 0.16, 0.24][
-    levelOf(s, "superSession")
-  ];
+  const level = levelOf(s, "superSession");
+  const high = level
+    ? superSessionSkills[level - 1]
+    : normalRates[standardSetting(s.setting)].high;
   const nearCeiling = !s.cue && activeCeiling(s) - g === ceilingLead;
   if (
     !s.cue &&
@@ -160,7 +134,7 @@ export function normalDraw(
         stamps = 0;
     }
   } else if (rare !== null || atBeat || nearCeiling || full) {
-    const card = atBeat && stamps === null && rng() < 0.047;
+    const card = atBeat && stamps === null && rng() < checkpointCardRate;
     spin.cue = practiceEntry(result, card, rng, levelOf(s, "extraPractice"));
   }
   spin.stamps = stamps;

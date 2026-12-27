@@ -1,3 +1,4 @@
+import { extraNotes, middleGain } from "./parameters/drive.ts";
 import { driveRate } from "../skills/progress.ts";
 import {
   climbGames,
@@ -12,21 +13,6 @@ import { resetGifts } from "./gifts.ts";
 import { sum } from "./sky.ts";
 import type { Role, Random, Spin, GameState } from "./types.ts";
 
-type ExtraNotes = readonly (readonly [below: number, medals: number])[];
-const fruitNotes = [
-  [0.625, 30],
-  [0.875, 50],
-  [Infinity, 100],
-] as const;
-const extraNotes: Partial<Record<Role, ExtraNotes>> = {
-  cherry: fruitNotes,
-  melon: fruitNotes,
-  strong: [
-    [0.5, 100],
-    [Infinity, 300],
-  ],
-  middleCherry: [[Infinity, 500]],
-};
 export function extraNote(role: Role, r: number) {
   const notes = extraNotes[role];
   return notes?.find(([below]) => r < below)?.[1] ?? notes?.at(-1)?.[1] ?? 0;
@@ -74,7 +60,7 @@ export function rollLegend(s: GameState, spin: Spin, rng: Random) {
       spin.role !== "middleCherry";
     spin.value = spin.stocked
       ? 0
-      : extraNote(spin.role, rng()) + (released ? 500 : 0);
+      : extraNote(spin.role, rng()) + (released ? middleGain : 0);
     if (s.left + spin.value <= bonusConsumption(spin))
       spin.repeat = rng() < driveRate(s, false);
   }
@@ -138,7 +124,7 @@ export function validLegendRoll(s: GameState) {
   const notes = extraNotes[role];
   const released =
     s.parody?.route === "mai" && s.parody.turn === 1 && role !== "middleCherry";
-  const own = value - (released ? 500 : 0);
+  const own = value - (released ? middleGain : 0);
   const validValue = s.spin.stocked
     ? value === 0
     : notes

@@ -1,8 +1,13 @@
+import { roles } from "./parameters/roles.ts";
+export { amounts } from "./parameters/bonus.ts";
+export { roles } from "./parameters/roles.ts";
+export {
+  finaleGames,
+  defaultSetting,
+  productionSetting,
+} from "./parameters/roles.ts";
 import { practiceFlags } from "./practice.ts";
 import type { Bonus, Spin } from "./types.ts";
-export const finaleGames = 10;
-export const defaultSetting = 1;
-export const productionSetting = 6;
 export const modes = [
   "normal",
   "cz",
@@ -49,17 +54,6 @@ export const symbols = [
   "pick",
   "snare",
 ];
-export const roles = {
-  miss: ["ハズレ", 0],
-  bell: ["ベル", 15, 1],
-  replay: ["リプレイ", 0, 6],
-  cherry: ["チェリー", 2, 2],
-  middleCherry: ["中段チェリー", 15, 2],
-  melon: ["スイカ", 5, 4],
-  chance: ["弱セッション目", 1, 7],
-  strong: ["強セッション目", 1],
-  premium: ["プレミア", 0, 0],
-} as const;
 export const flags = {
   ...practiceFlags,
   legend: "DUAL DRIVE（特化ゾーン）",
@@ -89,11 +83,6 @@ export const flags = {
   chance: roles.chance[0],
   strong: roles.strong[0],
 };
-// Fixed payouts of the red sevens. Blue draws its own amount after JUDGE.
-export const amounts = {
-  bonus: 100,
-  double: 200,
-};
 const bonuses: readonly string[] = [
   "bonus",
   "double",
@@ -119,7 +108,7 @@ export function isFlag(key: string): key is keyof typeof flags {
 }
 
 // A bell with a stop order pays this much when it is not stopped as asked.
-export const spilledBell = 1;
+export { spilledBell } from "./parameters/roles.ts";
 // It counts as a miss in every draw. The player cannot know the answer, and
 // the draw must not depend on a lucky guess.
 export function lotteryRole({ role, common }: Pick<Spin, "role" | "common">) {

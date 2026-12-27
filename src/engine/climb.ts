@@ -1,3 +1,22 @@
+import {
+  comebackGames,
+  climbTop,
+  leastGain,
+  leastMoonGain,
+  stops,
+  prizes,
+  rares,
+  rises,
+  relaunch,
+  moonWeights,
+} from "./parameters/drive.ts";
+export {
+  climbGames,
+  comebackGames,
+  climbTop,
+  leastGain,
+  leastMoonGain,
+} from "./parameters/drive.ts";
 import { type SkillProgress } from "../skills/progress.ts";
 import type { Random, Role } from "./types.ts";
 import {
@@ -10,15 +29,6 @@ import { rareRole, showHeat, sum, type Table, draw, tierOf } from "./sky.ts";
 // DUAL DRIVE rides a guitar up through the sky. Ten games are certain. After
 // them every small role carries on, and the first miss ends the flight. One
 // lever decides its whole turn, so a reload keeps the result.
-export const climbGames = 10;
-export const comebackGames = 3;
-/** From inside the clouds to the moon. The first game always leaves them. */
-export const climbTop = 6;
-/** Each of the ten games adds at least this much, 500 medals in all. */
-export const leastGain = 50;
-/** A game on the moon adds at least this much. */
-export const leastMoonGain = 100;
-
 export type ClimbTurn = {
   /** One-based note pattern. Absent on departure and in older saves. */
   pattern?: number;
@@ -65,101 +75,6 @@ export const openClimb = (): Climb => ({
   turn: null,
 });
 
-/** What one stop adds in every layer. Without a rare role it is 100 at most. */
-const stops: readonly Table[] = [
-  [
-    [10, 58],
-    [20, 32],
-    [30, 10],
-  ],
-  [
-    [10, 46],
-    [20, 34],
-    [30, 16],
-    [50, 4],
-  ],
-  [
-    [10, 28],
-    [20, 34],
-    [30, 24],
-    [50, 12],
-    [100, 2],
-  ],
-  [
-    [10, 12],
-    [20, 30],
-    [30, 30],
-    [50, 21],
-    [100, 7],
-  ],
-  [
-    [20, 20],
-    [30, 32],
-    [50, 33],
-    [100, 15],
-  ],
-  [
-    [30, 25],
-    [50, 45],
-    [100, 30],
-  ],
-];
-/** What a third stop adds alone, for a small role after the ten games. */
-const prizes: readonly Table[] = [
-  [[50, 1]],
-  [
-    [50, 85],
-    [100, 15],
-  ],
-  [
-    [50, 60],
-    [100, 40],
-  ],
-  [
-    [50, 30],
-    [100, 70],
-  ],
-  [
-    [50, 10],
-    [100, 90],
-  ],
-  [[100, 100]],
-];
-/** What the third stop of a rare role adds, whether they climb or not. It is
-    300 at most. */
-const rares: readonly Table[] = [
-  [
-    [50, 60],
-    [100, 40],
-  ],
-  [
-    [50, 40],
-    [100, 55],
-    [200, 5],
-  ],
-  [
-    [100, 75],
-    [200, 22],
-    [300, 3],
-  ],
-  [
-    [100, 50],
-    [200, 38],
-    [300, 12],
-  ],
-  [
-    [200, 65],
-    [300, 35],
-  ],
-  [
-    [200, 40],
-    [300, 60],
-  ],
-];
-/** Chance of the next layer in one game, from the second layer on. The first
-    game always leaves the clouds. */
-const rises = [0.31, 0.29, 0.26, 0.21];
-const comeback = 0.1;
 /** Colours under the lever start at these numbers. Below the moon one stop has
     to reach them, on the moon the whole game. */
 const promises = [50, 100, 200, 300];
@@ -190,7 +105,7 @@ export function drawClimb(
   const lent = !open && (rare || stock > 0);
   const level = lent ? Math.min(climbTop, stage + 1) : stage;
   const top = level === climbTop;
-  const rate = [30, 40, 50, 60][levels.moonBlessing ?? 0];
+  const rate = moonWeights[levels.moonBlessing ?? 0];
   const table: Table =
     stage === climbTop && levels.moonBlessing
       ? [
@@ -227,10 +142,7 @@ export function drawClimb(
       : showHeat(hint, Math.max(rise ? 2 : 0, best)),
     rise,
     ends,
-    returns:
-      ends &&
-      !revived &&
-      rng() < [comeback, 0.2, 0.35, 0.5][levels.relaunch ?? 0],
+    returns: ends && !revived && rng() < relaunch[levels.relaunch ?? 0],
     // A rare role climbs at once. It is put aside only if they climb anyway.
     stock: Number(rare && certain) - Number(spent),
   };

@@ -1,7 +1,7 @@
+import { stampCapacity, stampBase, stampStep } from "./parameters/normal.ts";
+export { stampCapacity } from "./parameters/normal.ts";
 import { standardSetting } from "./settings.ts";
 import type { GameState, Random, Role, Setting } from "./types.ts";
-
-export const stampCapacity = 12;
 
 export function countStamp(count: number | null, role: Role) {
   return count !== null && role === "replay" ? count + 1 : count;
@@ -16,6 +16,10 @@ export function fillsCard(s: GameState) {
   );
 }
 
+export function stampRate(setting: Setting) {
+  return setting === 0 ? 0 : stampBase + stampStep * standardSetting(setting);
+}
+
 export function drawFullStamp(setting: Setting, rng: Random) {
-  return setting !== 0 && rng() < 0.14 + 0.015 * standardSetting(setting);
+  return setting !== 0 && rng() < stampRate(setting);
 }

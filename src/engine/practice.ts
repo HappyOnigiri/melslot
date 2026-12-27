@@ -1,3 +1,22 @@
+import {
+  shortRouteRate,
+  skipRouteLimit,
+  weakPractice,
+  strongWin,
+  shortReduction,
+  skipReduction,
+  replayBlueLimit,
+  replayGreenLimit,
+  rareGreenLimit,
+  hintWinRates,
+  hintWinRatesSix,
+  winScale,
+  winDrumLimit,
+  winGuitarLimit,
+  loseDrumLimit,
+  loseGuitarLimit,
+} from "./parameters/practice.ts";
+export { practiceCheckpointGame } from "./parameters/practice.ts";
 import type {
   Cue,
   Random,
@@ -10,7 +29,6 @@ import type {
 } from "./types.ts";
 import { settingZeroNormalScale } from "./settings.ts";
 
-export const practiceCheckpointGame = 750;
 export const practiceFlags = {
   practice8: "当選済み・楽曲で決着",
   practice16: "当選済み・ギター練習へ続行",
@@ -103,15 +121,13 @@ function clearsThisSong(cue: Cue) {
   return !!cue.prize && !retrying(cue);
 }
 function challengeTrack(win: boolean, r: number): Cue["track"] {
-  if (win) return r < 0.16 ? "drum" : r < 0.51 ? "guitar" : "duo";
-  return r < 0.58 ? "drum" : r < 0.92 ? "guitar" : "duo";
+  if (win)
+    return r < winDrumLimit ? "drum" : r < winGuitarLimit ? "guitar" : "duo";
+  return r < loseDrumLimit ? "drum" : r < loseGuitarLimit ? "guitar" : "duo";
 }
 function course(target: 8 | 16, route: Route) {
   return { target, route, marks: [] as Hint[] };
 }
-const shortRouteRate = 0.6;
-const skipRouteLimit = 0.87;
-
 export function practiceEntry(
   prize: Cue["prize"],
   card: boolean,
@@ -122,24 +138,20 @@ export function practiceEntry(
   // from the lamps, so a 16G route has more chances to win.
   const r = rng();
   const route =
-    r < shortRouteRate - 0.1 * extraPractice
+    r < shortRouteRate - shortReduction * extraPractice
       ? "short"
-      : r < skipRouteLimit - 0.0325 * extraPractice
+      : r < skipRouteLimit - skipReduction * extraPractice
         ? "skip"
         : "retry";
   return { prize, card, track: "duo", left: 8, course: course(8, route) };
 }
 export function highRoll(role: Role, rng: Random, setting: Setting = 1) {
   const scale = setting === 0 ? settingZeroNormalScale : 1;
-  if (role === "strong") return setting !== 0 && rng() < 0.33;
+  if (role === "strong") return setting !== 0 && rng() < strongWin;
   if (role !== "cherry" && role !== "melon" && role !== "chance") return null;
   // A weak role only enters the practice. Its lamps decide the session.
-  return rng() < 0.625 * scale ? false : null;
+  return rng() < weakPractice * scale ? false : null;
 }
-const replayBlueLimit = 0.86;
-const replayGreenLimit = 0.98;
-const rareGreenLimit = 0.66;
-
 function roleHint(
   { role, common }: Pick<Spin, "role" | "common">,
   r: number,
@@ -160,13 +172,10 @@ function roleHint(
       return 3;
   }
 }
-const hintWinRates = [0, 0.08, 0.2, 0.34] as const;
-const hintWinRatesSix = [0, 0.125, 0.311, 0.528] as const;
-
-// Fits the wins of a whole practice to each setting. Setting 0 never draws.
-const winScale = [
-  0, 0.837403, 0.845046, 0.8408, 0.855156, 0.872976, 0.780632, 0.799961,
-] as const;
+export function practiceRate(mark: Hint, setting: Setting) {
+  const rates = setting >= 6 ? hintWinRatesSix : hintWinRates;
+  return rates[mark] * winScale[setting];
+}
 
 function drawPracticePrize(
   mark: Hint,
@@ -175,8 +184,7 @@ function drawPracticePrize(
   setting: Setting,
 ): Cue["prize"] {
   if (!mark || setting === 0) return "";
-  const rates = setting >= 6 ? hintWinRatesSix : hintWinRates;
-  if (rng() >= rates[mark] * winScale[setting]) return "";
+  if (rng() >= practiceRate(mark, setting)) return "";
   return rng() < high ? "high" : "cz";
 }
 

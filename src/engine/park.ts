@@ -1,3 +1,10 @@
+import {
+  parkGates,
+  cards,
+  gateRates,
+  parkPromiseStep,
+} from "./parameters/practice.ts";
+export { parkGates } from "./parameters/practice.ts";
 import { levelOf } from "../skills/progress.ts";
 import { standardSetting, settingZeroNormalScale } from "./settings.ts";
 import { normalCeiling } from "./ceiling.ts";
@@ -15,7 +22,6 @@ import { rareRole } from "./rules.ts";
 import { countStamp, drawFullStamp, stampCapacity } from "./stamp.ts";
 import type { Cue, GameState, Random, Spin } from "./types.ts";
 
-export const parkGates = [1, 101, 251, 401, 601] as const;
 type Gate = (typeof parkGates)[number];
 export type ParkTone = "normal" | "red" | "special";
 
@@ -81,17 +87,7 @@ export function interruptedPark(
     : undefined;
 }
 
-const cards = { 1: 0.047, 101: 0.098, 251: 0.204, 401: 0.098, 601: 0.047 };
-
-// Practice rates by setting. 101G and 401G keep the former setting curve.
-const gateRates: Record<Gate, readonly number[]> = {
-  1: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-  101: [0.33, 0.335, 0.34, 0.36, 0.38, 0.4],
-  251: [0.66, 0.66, 0.66, 0.66, 0.66, 0.66],
-  401: [0.33, 0.356, 0.447, 0.521, 0.609, 0.8],
-  601: [0.66, 0.66, 0.66, 0.66, 0.66, 0.66],
-};
-function parkRate(g: Gate, setting: GameState["setting"]) {
+export function parkRate(g: Gate, setting: GameState["setting"]) {
   return (
     gateRates[g][standardSetting(setting) - 1] *
     (setting === 0 ? settingZeroNormalScale : 1)
@@ -114,7 +110,8 @@ function entryCue(
       levelOf(s, "extraPractice"),
     );
   }
-  if (rng() >= chance + 0.05 * levelOf(s, "parkPromise")) return null;
+  if (rng() >= chance + parkPromiseStep * levelOf(s, "parkPromise"))
+    return null;
   // The lamps decide the session after the visit.
   return practiceEntry(
     "",
