@@ -76,6 +76,34 @@ for (const [amount, tier] of [
     await last(page, left);
   });
 
+test("DUAL BONUSで画面を回転したら発射時のLASTを一度だけ測る", async ({
+  page,
+}) => {
+  await open(page, 300);
+  await glassReady(page);
+  const reads = await page
+    .locator("#count [data-digit]")
+    .evaluateHandle((digits) => {
+      const values: number[] = [];
+      const read = digits.getBoundingClientRect.bind(digits);
+      digits.getBoundingClientRect = () => {
+        const box = read();
+        values.push(box.x);
+        return box;
+      };
+      return { values, x: () => read().x };
+    });
+  for (const key of "132") await page.keyboard.press(key);
+  await page.clock.runFor(900);
+  expect(await reads.evaluate((r) => r.values)).toEqual([]);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.clock.runFor(300);
+  const x = await reads.evaluate((r) => r.x());
+  await page.clock.runFor(6000);
+  expect(await reads.evaluate((r) => r.values)).toEqual([x]);
+  await last(page, (await savedGame(page)).left);
+});
+
 test("上乗せの途中でレバーを叩くと残りがすぐLASTに入り、次のゲームが始まる", async ({
   page,
 }) => {

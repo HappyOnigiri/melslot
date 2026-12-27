@@ -62,7 +62,7 @@ export function createNotes(world: World, desk: Desk) {
   let leave = Infinity;
   let landed = Infinity;
   let falls = false;
-  let nest = desk.aim();
+  let nest: ReturnType<Desk["aim"]> | undefined;
 
   const charge = () =>
     mix(orb.from, orb.to, easeOut(span(world.time, orb.at, 0.3)));
@@ -156,6 +156,7 @@ export function createNotes(world: World, desk: Desk) {
 
   /** The number leaves for the readout and rolls into it. */
   function book(from: number, length = travel) {
+    nest = undefined;
     leave = from;
     landed = from + length;
     world.stay(landed + roll);
@@ -272,7 +273,10 @@ export function createNotes(world: World, desk: Desk) {
       const { time } = world;
       if (time >= orb.burst) orb = { ...dark };
       if (landed === Infinity) return;
-      if (steps.length && time < leave) nest = desk.aim();
+      // The destination first affects the picture on departure. Read the
+      // current digits then, including after a resize or a hurried finish.
+      if (time < leave) return;
+      nest ??= desk.aim();
       if (steps.length && time >= landed) {
         steps = [];
         desk.arrive();
@@ -365,9 +369,10 @@ export function createNotes(world: World, desk: Desk) {
       if (calm) alpha *= 1 - fly;
       const beat = decay(((world.beat() % 1) + 1) % 1, 0.16);
       if (!calm && age > 0.2) size *= 1 + 0.035 * beat * (1 - fly);
-      size = mix(size, nest.height * 1.3, pull);
-      const x = mix(spot.x, nest.x, pull);
-      const y = mix(spot.y, nest.y, pull) - Math.sin(fly * Math.PI) * 60;
+      if (nest) size = mix(size, nest.height * 1.3, pull);
+      const x = mix(spot.x, nest?.x ?? spot.x, pull);
+      const y =
+        mix(spot.y, nest?.y ?? spot.y, pull) - Math.sin(fly * Math.PI) * 60;
       // It melts into the readout instead of covering it.
       alpha *= 1 - span(pull, 0.8, 0.2);
 

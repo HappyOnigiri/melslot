@@ -19,8 +19,12 @@ function open(calm = false) {
     flare(...light);
   };
   let arrivals = 0;
+  let aims = 0;
   const notes = createNotes(world, {
-    aim: () => ({ x: 1200, y: 40, height: 34 }),
+    aim: () => {
+      aims++;
+      return { x: 1200, y: 40, height: 34 };
+    },
     hold: (medals) => {
       held.push(medals);
     },
@@ -52,6 +56,7 @@ function open(calm = false) {
     run,
     left: () => held.at(-1),
     arrivals: () => arrivals,
+    aims: () => aims,
     /** The three stops, up to the moment of the last one. */
     stop: (amount: number, gap = 300) => {
       notes.charge(1, 1, amount);
@@ -73,6 +78,24 @@ function open(calm = false) {
     },
   };
 }
+
+await test("飛び先は待機中に測らず、発射時に一度だけ最新の位置を読む", () => {
+  for (const hurry of [false, true]) {
+    const { stop, run, aims, settle, notes, arrivals } = open();
+    for (const amount of [30, 500]) {
+      const previous = arrivals();
+      stop(amount);
+      run(600);
+      assert.equal(aims(), previous);
+      if (hurry) notes.finish();
+      run(hurry ? 200 : 300);
+      if (hurry || amount === 30) assert.equal(aims(), previous + 1);
+      settle();
+      assert.equal(aims(), previous + 1);
+      assert.equal(arrivals(), previous + 1);
+    }
+  }
+});
 
 // 小さい上乗せほど短く、大きい上乗せほど長い。
 const lengths: Record<(typeof payNotes)[number], [number, number]> = {
