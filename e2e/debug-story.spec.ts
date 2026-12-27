@@ -10,7 +10,11 @@ import { productionURL } from "./ports.ts";
 import { test, expect, fixQuestionRoll } from "./fixtures.ts";
 
 const read = (page: Page): Promise<Snapshot> =>
-  page.evaluate(() => JSON.parse(window.testSave.getItem("melslot.v3")!));
+  page.evaluate(() => {
+    const saved = window.testSave.getItem("melslot.v3");
+    if (saved === null) throw new Error("Missing game save");
+    return JSON.parse(saved);
+  });
 async function stop(page: Page, order = "123") {
   for (const key of order) await page.keyboard.press(key);
 }
