@@ -93,6 +93,11 @@ export default class FlakyReporter implements Reporter {
           errors: result.errors.map((error) =>
             plain(error.message ?? error.value, 40),
           ),
+          // A browser can stop responding between tests, before the next
+          // context exists. Identify the page it was closing at that point.
+          previous: this.history.findLast(
+            (entry) => entry !== own && entry.worker === result.workerIndex,
+          )?.title,
           // Other attempts that overlapped this one, in ms from its start.
           alongside: this.history
             .filter(
