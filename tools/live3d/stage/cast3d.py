@@ -278,18 +278,18 @@ def dip(m, t):
 tail_material = dip(teal, 0.273)
 
 
-def quarter(pos, size, h, m, p):
-    arc = [(-0.192, -0.192)] + [
-        (-0.192 + size * cos(i * pi / 64), -0.192 + size * sin(i * pi / 64))
-        for i in range(33)
+def quarter(pos, size, h, rise, m, p):
+    # The origin is the high corner. Fan the top out to the lower, level rim.
+    arc = [(0, 0)] + [
+        (size * cos(i * pi / 64), size * sin(i * pi / 64)) for i in range(33)
     ]
     n = len(arc)
-    verts = [(x, y, q * h * 0.5) for q in (-1, 1) for x, y in arc]
+    verts = [(x, y, 0) for x, y in arc] + [(0, 0, h + rise)]
+    verts.extend((x, y, h) for x, y in arc[1:])
     mesh = bp.data.meshes.new("Quarter disc")
     walls = [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
-    mesh.from_pydata(
-        verts, [], [tuple(reversed(range(n))), tuple(range(n, 2 * n))] + walls
-    )
+    top = [(n, n + i, n + i + 1) for i in range(1, n - 1)]
+    mesh.from_pydata(verts, [], [tuple(reversed(range(n)))] + walls + top)
     mesh.update()
     o = bp.data.objects.new("Hat", mesh)
     parts.objects.link(o)
@@ -305,8 +305,10 @@ def pads(local):
     parent(cylinder((0, 0, 0.054), 0.249, 0.019, gum), snare)
     parent(ring((0, 0, 0.063), 0.269, 0.013, trim), snare)
     parent(ring((0, 0, -0.039), 0.274, 0.01, steelClip), snare)
-    hat = group("Quarter hat", (0.475, -0.72, 0.914), local)
-    hat.rotation_euler = (0.91, 0.417, -0.094)
-    quarter((0, 0, 0.0), 0.51, 0.118, trim, hat)
-    quarter((0.026, 0.026, 0.054), 0.441, 0.029, gum, hat)
-    parent(cylinder((-0.083, -0.083, 0.073), 0.041, 0.017, trim), hat)
+    hat = group("Quarter hat", (0.411, -0.72, 0.83), local)
+    # Seat the pad against the hair, then turn its opening toward the temple.
+    hat.rotation_euler = (0.7, 0.51, 0)
+    hat.rotation_euler.rotate_axis("Z", radians(-82))
+    quarter((-0.21, -0.21, -0.066), 0.51, 0.099, 0.078, trim, hat)
+    quarter((-0.184, -0.184, 0.034), 0.441, 0.024, 0.067, gum, hat)
+    parent(cylinder((-0.114, -0.114, 0.114), 0.041, 0.024, trim), hat)
