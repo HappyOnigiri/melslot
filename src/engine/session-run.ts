@@ -6,7 +6,7 @@ import {
   sectionBonus,
 } from "./parameters/session.ts";
 import { driveRate, levelOf } from "../skills/progress.ts";
-import { debugBuild } from "../build.ts";
+import { debugEnabled } from "../build.ts";
 import { bonusSetting } from "./settings.ts";
 import { activeCeiling } from "./ceiling.ts";
 import { rareRole } from "./rules.ts";
@@ -115,7 +115,7 @@ function departingForPractice(s: GameState) {
   const cue = spin?.cue;
   const course = cue?.course;
   return (
-    debugBuild &&
+    debugEnabled &&
     s.left === 8 &&
     spin?.forced &&
     spin.role === "miss" &&

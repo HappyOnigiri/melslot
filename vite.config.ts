@@ -23,16 +23,12 @@ const copyPublic: Plugin = {
   generateBundle({ dir }, _bundle, write) {
     const { publicDir } = this.environment.config;
     if (!write || !dir || !publicDir || !existsSync(publicDir)) return;
-    const debug = this.environment.config.define?.SLOT_LOCAL_DEBUG === true;
     cpSync(publicDir, dir, {
       recursive: true,
       dereference: true,
       filter(file) {
         const path = relative(publicDir, file).replaceAll("\\", "/");
-        return (
-          publishable(path) &&
-          (debug || (path !== "posters" && !path.startsWith("posters/")))
-        );
+        return publishable(path);
       },
     });
   },

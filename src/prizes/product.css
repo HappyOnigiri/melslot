@@ -56,6 +56,10 @@
     position: absolute;
     inset: 0;
   }
+  .pass-art {
+    width: min(96cqw, 128cqh);
+    filter: drop-shadow(0 3px 2px #38255f38);
+  }
   .figure-art {
     width: 92cqw;
     height: 92cqh;

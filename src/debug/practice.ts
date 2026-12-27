@@ -3,7 +3,7 @@ import {
   validBoostPhase,
   type BoostPhase,
 } from "../engine/boost.ts";
-import { debugBuild } from "../build.ts";
+import { debugEnabled } from "../build.ts";
 import { settleScenery } from "../scenery.ts";
 import { chooseTalk } from "../talk-draw.ts";
 import { inPractice, validCue } from "../engine/practice.ts";
@@ -75,7 +75,7 @@ export function applyPracticeDetails(
   details: PracticeDetails,
 ) {
   const { spin } = s;
-  if (!debugBuild || !spin?.forced || spin.stopped.length) return false;
+  if (!debugEnabled || !spin?.forced || spin.stopped.length) return false;
   if (flag === "boost" && spin.event === "boost") {
     if (details.boost !== undefined && !within(details.boost, maxStageGames))
       return false;

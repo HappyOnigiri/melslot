@@ -1,3 +1,6 @@
+import { photos } from "../src/album/catalog.ts";
+import { canClaimPass } from "../src/prizes/pass.ts";
+import { setSkills } from "../src/debug/skills.ts";
 import { bonusPicture, curtainPicture } from "../src/premiere.ts";
 import { rates } from "../src/prizes/strategy.ts";
 import assert from "node:assert/strict";
@@ -253,4 +256,21 @@ await test("従来の全景品を所持していても写真は順不同で交�
   assert(exchange(restored, "nagiPhoto"));
   assert.equal(restored.coins, 0);
   assert.deepEqual(transfer(restored).prizes, restored.prizes);
+});
+
+await test("パスは全実績・全スキル最大・通常景品全交換が必要。残高は問わない", () => {
+  const s = openShop(prizes.reduce((sum, p) => sum + p.cost, 0));
+  setSkills(s, true);
+  s.album = { unlocked: [...photos.keys()], unread: [] };
+  for (const p of prizes) {
+    assert(!canClaimPass(s));
+    assert(exchange(s, p.id));
+  }
+  assert.equal(s.coins, 0);
+  assert(canClaimPass(s));
+  const last = s.album.unlocked.pop()!;
+  assert(!canClaimPass(s));
+  s.album.unlocked.push(last);
+  delete s.skills!.levels.waitCut;
+  assert(!canClaimPass(s));
 });

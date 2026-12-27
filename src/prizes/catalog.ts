@@ -312,7 +312,16 @@ export const prizes = [
   },
 ] as const;
 
-export type Prize = (typeof prizes)[number];
+// This reward must not count towards its own all-prizes achievement.
+export const pass = {
+  id: "backstage",
+  kind: "pass",
+  name: "バックステージパス",
+  cost: 0,
+  tint: "violet",
+  desc: "全スキル最大・全実績解放・通常景品全交換でデバッグ機能を解放。完全リセット後も使えます。",
+} as const;
+export type Prize = (typeof prizes)[number] | typeof pass;
 export type PrizeId = Prize["id"];
 export type Kind = Prize["kind"];
 

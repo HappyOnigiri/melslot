@@ -17,10 +17,13 @@ import { icon, coin } from "./icons.ts";
 
 export const number = (n: number) => n.toLocaleString("ja-JP");
 const price = (item: Prize) =>
-  `<span class="price">${coin}<b>${number(item.cost)}</b>枚</span>`;
+  item.kind === "pass"
+    ? '<span class="price">メダル不要</span>'
+    : `<span class="price">${coin}<b>${number(item.cost)}</b>枚</span>`;
 const place = {
   figure: "筐体に飾るフィギュア",
   ticket: "ふしぎな品",
+  pass: "コンプリート特典",
   photo: "持ちものから見られる写真",
   book: "持ちものから読める資料",
   plush: "ボタン奥のぬいぐるみ",
@@ -103,6 +106,8 @@ export function empty(mine: boolean) {
 }
 
 function status(item: Prize, current?: Slot, guided = false) {
+  if (item.kind === "pass")
+    return `<span class="owned equipped">${icon("done")}解放済み</span>`;
   if (item.kind === "ticket")
     return `<span class="owned">${guided ? "入場する" : "店主に見せる"}${icon("next")}</span>`;
   if (item.kind === "photo")
@@ -194,21 +199,29 @@ export function detail(
   const sided = mine && positions[item.kind].length === 2;
   const poor = item.cost > coins;
   const symbol =
-    item.kind === "photo" ? "expand" : item.kind === "book" ? "book" : "hanger";
+    item.kind === "photo"
+      ? "expand"
+      : item.kind === "book"
+        ? "book"
+        : item.kind === "pass"
+          ? "note"
+          : "hanger";
   const actions = !mine
     ? `${price(item)}
     <button class="primary" id="buy" ${poor ? "disabled" : ""}>${poor ? `あと ${number(item.cost - coins)}枚必要です` : icon("bag") + "交換する"}</button>`
-    : item.kind === "ticket"
-      ? `<button class="primary" data-enter ${busy ? "disabled" : ""}>${busy ? "遊技中" : guided ? "入場する" : "店主に見せる"}${icon("next")}</button>`
-      : sided
-        ? positions[item.kind]
-            .map((slot) => sideButton(item, equipped, slot, current))
-            .join("")
-        : isReadable(item)
-          ? `<button class="primary" data-read>${icon(symbol)}${item.kind === "photo" ? "写真を見る" : "資料を読む"}</button>`
-          : item.kind === "figure"
-            ? `<button class="primary ${current ? "unmount" : ""}" data-slot="front">${current ? "しまう" : "飾る"}</button>`
-            : `<button class="primary ${current ? "unmount" : ""}" data-slot="panel">${icon("hanger")}${current ? "標準パネルに戻す" : "装着する"}</button>`;
+    : item.kind === "pass"
+      ? ""
+      : item.kind === "ticket"
+        ? `<button class="primary" data-enter ${busy ? "disabled" : ""}>${busy ? "遊技中" : guided ? "入場する" : "店主に見せる"}${icon("next")}</button>`
+        : sided
+          ? positions[item.kind]
+              .map((slot) => sideButton(item, equipped, slot, current))
+              .join("")
+          : isReadable(item)
+            ? `<button class="primary" data-read>${icon(symbol)}${item.kind === "photo" ? "写真を見る" : "資料を読む"}</button>`
+            : item.kind === "figure"
+              ? `<button class="primary ${current ? "unmount" : ""}" data-slot="front">${current ? "しまう" : "飾る"}</button>`
+              : `<button class="primary ${current ? "unmount" : ""}" data-slot="panel">${icon("hanger")}${current ? "標準パネルに戻す" : "装着する"}</button>`;
   return `<div class="detail-head">
       <h2 aria-live="polite">${item.name}</h2>
       <div class="kind-line"><span>${icon(symbol)}${place[item.kind]}</span>${mine ? status(item, current, guided) : ""}</div>
@@ -241,6 +254,8 @@ function mountControl(item: Prize, equipped: Display) {
 }
 
 export function hint(item: Prize, equipped: Display, slot?: Slot) {
+  if (item.kind === "pass")
+    return "デバッグ機能を解放します。データを完全リセットしてもパスは残ります。";
   if (item.kind === "ticket") return "交換すると「持ちもの」に追加されます。";
   if (item.kind === "photo")
     return "交換すると写真が開きます。「持ちもの」から何度でも拡大して見られます。";

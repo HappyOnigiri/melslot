@@ -23,6 +23,7 @@ import { showLoan } from "./loan.ts";
 import { bindCabinetKeys } from "./cabinet-keys.ts";
 import { liveResultShare, settleShare } from "./share/score.ts";
 import { installCabinetPanel, warn, clearWarning } from "./cabinet-panel.ts";
+import { backstage, activateBackstage } from "./build.ts";
 import { setupDebug } from "./debug/menu.ts";
 import { cancelAwardView, lightAward } from "./award-view.ts";
 import { holdingReels, liveStart, syncLiveEntry } from "./live-entry.ts";
@@ -80,7 +81,7 @@ import {
   resetReelEffects,
   type ReelStop,
 } from "./reel-view.ts";
-import { browserWrites, tabSave, key } from "./storage.ts";
+import { capture, browserWrites, tabSave, key } from "./storage.ts";
 import { offerShrine, visitingShrine } from "./engine/shrine.ts";
 import { showShrine, shrine } from "./shrine.ts";
 import { installDataPanels } from "./data-panels.ts";
@@ -130,32 +131,37 @@ let s = initial({ place: "night", remaining: 40, pending: false }),
   sound = true,
   liveVerdict: Verdict | undefined,
   autoTimer: ReturnType<typeof setTimeout>;
-const debug = SLOT_LOCAL_DEBUG
-  ? setupDebug({
-      state: () => s,
-      dialog: (title, html, page) => dialog(title, html, page),
-      save,
-      replaceState,
-      market: () => ({ ...casino, saveCollection, sync: syncOtherTab }),
-      changeScreen: (state, jump) => changeScreen(state, save, jump),
-      sandbox(state) {
-        if (state) {
-          resting = s;
-          changeScreen(state);
-        } else if (resting) {
-          const own = resting;
-          resting = undefined;
-          changeScreen(own);
-        }
-      },
-      play,
-      update,
-      credit,
-      showCredit: (state, confirm) => showLoan(dialog, state, confirm),
-      unlock: () => unlock(sound, s),
-      resume: () => syncSound(sound, s),
-    })
-  : undefined;
+function installDebug() {
+  return setupDebug({
+    state: () => s,
+    dialog: (title, html, page) => dialog(title, html, page),
+    save,
+    replaceState,
+    market: () => ({ ...casino, saveCollection, sync: syncOtherTab }),
+    changeScreen: (state, jump) => changeScreen(state, save, jump),
+    sandbox(state) {
+      if (state) {
+        resting = s;
+        changeScreen(state);
+      } else if (resting) {
+        const own = resting;
+        resting = undefined;
+        changeScreen(own);
+      }
+    },
+    play,
+    update,
+    credit,
+    showCredit: (state, confirm) => showLoan(dialog, state, confirm),
+    unlock: () => unlock(sound, s),
+    resume: () => syncSound(sound, s),
+  });
+}
+let debug = SLOT_LOCAL_DEBUG ? installDebug() : undefined;
+function grantPass() {
+  activateBackstage();
+  debug ??= installDebug();
+}
 const spinAuto = new SkillAuto(
   () => s,
   resume,
@@ -195,6 +201,7 @@ function applySnapshot(saved: Snapshot) {
   resting = undefined;
   ({ s, sound } = saved);
   bonusSound(s, false);
+  if (saved.backstage) grantPass();
   debug?.restore(saved.debug);
   Object.assign(levels, saved.levels);
   drawing.quality = restoreQuality(saved.quality);
@@ -218,11 +225,7 @@ function load(onlyChanged = false) {
 }
 const loaded = load();
 function snapshot(): Snapshot {
-  // A resumed spin starts at the real reels. The transient alignment and
-  // the outgoing artwork do not replay after a reload or transfer.
-  const state = s.spin && s.scene ? { ...s, scene: undefined } : s;
-  const { quality } = drawing;
-  return { s: state, sound, levels, quality, debug: debug?.preferences };
+  return capture(s, sound, levels, drawing.quality, debug?.preferences);
 }
 function save() {
   void saveResult();
@@ -230,7 +233,9 @@ function save() {
 async function saveResult(data = snapshot()) {
   if (resting) return false;
   try {
+    if (backstage) data.backstage = true;
     if (await saves.save(data)) {
+      if (data.backstage && !backstage) grantPass();
       $("panel").removeAttribute("data-unsaved");
       return true;
     }
@@ -877,6 +882,7 @@ const casino = installCasino({
   dialog,
   save,
   collection: saveCollection,
+  claim: () => saveResult({ ...snapshot(), backstage: true }),
   sync: syncOtherTab,
   change: (state) => changeScreen(state, save, true),
 });

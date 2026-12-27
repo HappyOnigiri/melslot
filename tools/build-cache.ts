@@ -8,7 +8,7 @@ import { distributionFiles } from "./public-files.ts";
 const files = distributionFiles("dist")
   .filter((f) => f !== "sw.js" && f !== "files.json")
   .sort();
-// Refuse to publish local controls, even in an unreferenced chunk.
+// Pass holders install the controls and styles at runtime only.
 const debugUI = new RegExp(
   [
     "debugPanel|debugToggle|autoLimit|autoPause|autoSpeed|reelWait|data-demo|data-preview|data-startup|オート開始|元に戻す|debugMain",
@@ -53,7 +53,7 @@ for (const path of files.toSorted((a, b) => rank(a) - rank(b))) {
   )
     throw Error("配信対象に単体の音源が含まれています " + path);
   const content = readFileSync("dist/" + path);
-  if (/\.(?:js|css|html)$/.test(path) && debugUI.test(content.toString()))
+  if (/\.(?:css|html)$/.test(path) && debugUI.test(content.toString()))
     throw Error("本番ファイルにデバッグ用の操作が含まれています " + path);
   saved.push([file, createHash("sha256").update(content).digest("hex")]);
 }

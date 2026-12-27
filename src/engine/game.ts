@@ -25,7 +25,7 @@ import type { ParkPreset } from "./park.ts";
 import { drawPremiere, type Premiere } from "../premiere.ts";
 import { settleScenery } from "../scenery.ts";
 import { chooseTalk } from "../talk-draw.ts";
-import { debugBuild } from "../build.ts";
+import { debugBuild, debugEnabled } from "../build.ts";
 import { countPreset } from "./session-cz.ts";
 import type { Flag, Random, GameState, Spin } from "./types.ts";
 import { beforeStop, afterStop } from "./counters.ts";
@@ -203,7 +203,7 @@ export function start(
   rewriteStoryFailure(s, verdict);
   beginDaily(s);
   settleScenery(s);
-  drawPremiere(s, debugBuild ? picture : undefined);
+  drawPremiere(s, debugEnabled ? picture : undefined);
   chooseTalk(s);
   turnOuting(s);
   return true;

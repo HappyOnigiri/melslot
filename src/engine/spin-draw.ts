@@ -10,7 +10,7 @@ import { byId } from "../skills/catalog.ts";
 import { drawParody, lastTurn } from "./parody.ts";
 import { lengths } from "./parody-lengths.ts";
 import { drawSection, sessionEntry, sections } from "./session-run.ts";
-import { debugBuild } from "../build.ts";
+import { debugEnabled } from "../build.ts";
 import { startBlueTurn } from "./bonus-amount.ts";
 import { commonBellShare, drawRole } from "./draw-role.ts";
 import { pointDraw } from "./gifts.ts";
@@ -114,7 +114,7 @@ export function prepareSpinDraw(
 ) {
   const ending = s.mode === "finale" || s.intervalNet === null;
   const reserved = ending || !!s.judge || !!s.amount;
-  const czPreset = debugBuild && !reserved ? takeCZ(s) : undefined;
+  const czPreset = debugEnabled && !reserved ? takeCZ(s) : undefined;
   // A colour preset never enables guidance outside an interval.
   const guided: Seven | "" =
     requested === "redBell" ? "red" : requested === "blueBell" ? "blue" : "";
@@ -124,7 +124,7 @@ export function prepareSpinDraw(
     draw === "omen"
       ? !reserved && s.mode === "normal"
       : !reserved || draw === "common" || isRole(draw);
-  const force: Flag | "" = debugBuild && allowed && isFlag(draw) ? draw : "";
+  const force: Flag | "" = debugEnabled && allowed && isFlag(draw) ? draw : "";
   const origin = force === "park" ? enterParkPreview(s, parkPreset) : undefined;
   return {
     ending,
@@ -133,7 +133,7 @@ export function prepareSpinDraw(
     force,
     origin,
     parkPreset,
-    skipParkGate: debugBuild && skipParkGate && force !== "park",
+    skipParkGate: debugEnabled && skipParkGate && force !== "park",
   };
 }
 
@@ -290,7 +290,7 @@ export function drawSpin(
   const told =
     s.mode === "bonus"
       ? !blueTurn && verdict?.kind !== "opening"
-      : !ending && debugBuild && !!guided && s.mode !== "legend";
+      : !ending && debugEnabled && !!guided && s.mode !== "legend";
   // A bonus within a live keeps the part that is playing.
   const opens =
     ["at", "pass", "top"].includes(event) ||

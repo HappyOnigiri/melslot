@@ -1,7 +1,7 @@
 import { sessionGames } from "./parameters/session.ts";
 export { sessionGames } from "./parameters/session.ts";
 import { activeCeiling } from "./ceiling.ts";
-import { debugBuild } from "../build.ts";
+import { debugEnabled } from "../build.ts";
 import { sessionOrigin } from "./session-origin.ts";
 import { openLive } from "./results.ts";
 import { clearZone } from "./zone.ts";
@@ -17,7 +17,7 @@ export interface CZPreset {
 // The request is local to this game instance. Only the resolved spin is saved.
 const requests = new WeakMap<GameState, CZPreset>();
 export function prepareCZ(s: GameState, preset: CZPreset) {
-  if (debugBuild) requests.set(s, { ...preset });
+  if (debugEnabled) requests.set(s, { ...preset });
 }
 export function takeCZ(s: GameState) {
   const preset = requests.get(s);

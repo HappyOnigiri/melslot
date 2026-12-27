@@ -20,7 +20,11 @@ function count(n: number, max = Number.MAX_SAFE_INTEGER) {
 function record(value: unknown) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-export function restoreSkills(s: GameState, saved: GameState) {
+export function restoreSkills(
+  s: GameState,
+  saved: GameState,
+  allowDebug = debugBuild,
+) {
   const p = saved.skills;
   if (p === undefined) {
     check(s.spin?.skillFlag === undefined);
@@ -64,7 +68,7 @@ export function restoreSkills(s: GameState, saved: GameState) {
     for (const [id, lv] of Object.entries(p.seen))
       check(isSkillId(id) && lv > 0 && count(lv, byId[id].levels.length));
   }
-  if (!debugBuild) {
+  if (!allowDebug) {
     check(spent === p.spent);
     check(
       s.games >= unlockGames || !skills.some((skill) => levelOf(s, skill.id)),

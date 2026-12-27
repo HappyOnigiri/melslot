@@ -82,7 +82,7 @@ interface Playing {
 const talkPace = 1100;
 
 export function setupDebug(host: Cabinet) {
-  // Keep local styles inside the same build-time branch as the controls.
+  // Install styles together with the controls so the ordinary cabinet stays unchanged.
   const style = document.createElement("style");
   style.textContent = styles;
   document.head.append(style);

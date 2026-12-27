@@ -9,7 +9,7 @@ import { isSetting } from "./settings.ts";
 import { lastTurn } from "./parody.ts";
 import { sections } from "./session-run.ts";
 import { amounts, lotteryRole } from "./rules.ts";
-import { debugBuild } from "../build.ts";
+import { debugEnabled } from "../build.ts";
 import { beginRewards } from "./gifts.ts";
 import { bonusNames } from "./bonus-names.ts";
 import { sevenPositions, symbolAt } from "./reels.ts";
@@ -112,7 +112,8 @@ export function decideJudge(
   }
   const setting = judge.setting;
   const requested =
-    debugBuild && (force === "bonus" || force === "double" || force === "blue")
+    debugEnabled &&
+    (force === "bonus" || force === "double" || force === "blue")
       ? force
       : null;
   const kind = judge.redOnly

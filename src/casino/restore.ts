@@ -56,7 +56,12 @@ function restoreSeat(
   return { setting, history: { games, hits, cz, at, graph, high, low }, game };
 }
 
-export function restoreCasino(s: GameState, raw: Casino, restore: Restore) {
+export function restoreCasino(
+  s: GameState,
+  raw: Casino,
+  restore: Restore,
+  allowDebug = debugBuild,
+) {
   check(
     s.prizes?.owned.includes("ticket") &&
       raw &&
@@ -95,7 +100,7 @@ export function restoreCasino(s: GameState, raw: Casino, restore: Restore) {
       check(settings.every((n) => row.some((entry) => entry.setting === n)));
     difference += BigInt(floorNet(floor, k));
     const result = { day, seats: row, reason };
-    if (debugBuild && floor.debugGames !== undefined) {
+    if (allowDebug && floor.debugGames !== undefined) {
       check(count(floor.debugGames) && floor.debugGames < limit);
       return { ...result, debugGames: floor.debugGames };
     }

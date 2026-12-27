@@ -15,6 +15,7 @@ export const positions = {
   book: [],
   photo: [],
   ticket: [],
+  pass: [],
 } as const satisfies Record<Kind, readonly string[]>;
 export type Slot = (typeof positions)[Kind][number];
 export const slots = Object.values(positions).flat();

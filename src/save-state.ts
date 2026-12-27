@@ -287,7 +287,11 @@ function restoreProgress(s: GameState, saved: GameState) {
   restoreVerdict(s, saved);
 }
 
-function restoreCabinet(s: GameState, underground: boolean) {
+function restoreCabinet(
+  s: GameState,
+  underground: boolean,
+  allowDebug: boolean,
+) {
   for (const name of [
     "returning",
     "common",
@@ -339,7 +343,7 @@ function restoreCabinet(s: GameState, underground: boolean) {
       throw Error("invalid spin");
   }
   if (
-    !debugBuild &&
+    !allowDebug &&
     ((!underground && !s.skills && s.setting !== productionSetting) ||
       (s.setting === 7 && !s.skills?.levels.goldKey) ||
       (s.setting === 0 && !s.skills?.levels.darkKey) ||
@@ -437,7 +441,11 @@ function migrateInterval(saved: GameState) {
   return next;
 }
 
-function restoreSingle(saved: GameState | undefined, underground: boolean) {
+function restoreSingle(
+  saved: GameState | undefined,
+  underground: boolean,
+  allowDebug: boolean,
+) {
   if (!saved || !uint(saved.coins) || !uint(saved.games))
     throw Error("missing state");
   if (!validDaily(saved.daily)) throw Error("invalid daily stage");
@@ -451,11 +459,11 @@ function restoreSingle(saved: GameState | undefined, underground: boolean) {
   }
   s.daily = restoreDaily(s.daily);
   s.meters = sanitizeMeters(saved.meters);
-  restoreSkills(s, saved);
+  restoreSkills(s, saved, allowDebug);
   restorePrizes(s, saved.prizes);
   restoreProgress(s, saved);
   restoreParody(s, saved);
-  restoreCabinet(s, underground);
+  restoreCabinet(s, underground, allowDebug);
   if (saved.liveEnded === true) s.liveEnded = true;
   restoreShrine(s, saved.shrine);
   restoreRun(s, saved);
@@ -467,12 +475,17 @@ function restoreSingle(saved: GameState | undefined, underground: boolean) {
   return s;
 }
 
-export function restoreGameState(saved: GameState | undefined) {
-  const state = restoreSingle(saved, !!saved?.casino?.normal);
+export function restoreGameState(
+  saved: GameState | undefined,
+  allowDebug = debugBuild,
+) {
+  const restore = (game: GameState | undefined, underground: boolean) =>
+    restoreSingle(game, underground, allowDebug);
+  const state = restore(saved, !!saved?.casino?.normal);
   const difference =
     saved?.casino === undefined
       ? 0n
-      : restoreCasino(state, saved.casino, restoreSingle);
+      : restoreCasino(state, saved.casino, restore, allowDebug);
   const s = state.casino?.normal ?? state;
   const home = saved?.casino?.normal ?? saved;
   restoreVoice(s, home?.shareVoice);
@@ -480,7 +493,7 @@ export function restoreGameState(saved: GameState | undefined) {
   if (uint(pending) && isMilestone(pending) && pending <= totalGames(state))
     s.pendingShare = pending;
   if (
-    !debugBuild &&
+    !allowDebug &&
     BigInt(state.coins) !==
       BigInt(startingMedals) +
         difference +

@@ -1,3 +1,5 @@
+import { backstage } from "../build.ts";
+import { canClaimPass } from "./pass.ts";
 import { $, element } from "../dom.ts";
 import type { GameState } from "../engine/types.ts";
 import { illustration, product } from "./art.ts";
@@ -5,6 +7,7 @@ import {
   isFigureOrPlush,
   isReadable,
   prizes,
+  pass,
   prizeById,
   type Prize,
   type Readable,
@@ -36,6 +39,7 @@ import {
 } from "./view.ts";
 
 interface Host {
+  claim?: () => Promise<boolean>;
   state: () => GameState;
   show: (html: string) => void;
   save: () => Promise<boolean>;
@@ -68,14 +72,18 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
   let selected: Prize | undefined, fresh: Prize | undefined;
   let timer: number | undefined;
 
-  function visible() {
-    return mine
+  function visible(): Prize[] {
+    const items: Prize[] = mine
       ? (s.prizes?.owned ?? []).map((id) => prizeById(id)!).reverse()
       : stock(s);
+    if (host.claim && (mine ? backstage : !backstage && canClaimPass(s)))
+      items.unshift(pass);
+    return items;
   }
   function draw() {
     const items = visible();
-    const readable = mine && items.some(isReadable);
+    const hasNonWearable =
+      mine && items.some((p) => p.kind === "pass" || isReadable(p));
     const remaining = prizes.length - (s.prizes?.owned.length ?? 0);
     const funds = $("funds");
     const digits = number(s.coins);
@@ -84,12 +92,17 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
     funds.style.setProperty("--digits", String(digits.length));
     $("storefront").setAttribute("aria-pressed", String(!mine));
     $("inventory").setAttribute("aria-pressed", String(mine));
-    $("greeting").innerHTML = greeting(mine, items.length, !!fresh, readable);
+    $("greeting").innerHTML = greeting(
+      mine,
+      items.length,
+      !!fresh,
+      hasNonWearable,
+    );
     $("shelfTitle").innerHTML = mine
       ? icon("bag") + "持ちもの"
       : icon("note") + "品ぞろえ";
     $("shelfHint").textContent = mine
-      ? items.length && !readable
+      ? items.length && !hasNonWearable
         ? "選んで着け替えられます"
         : ""
       : remaining && remaining <= 3
@@ -224,7 +237,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
       event.target instanceof Element ? event.target.closest("button") : null;
     if (!button) return dismiss();
     if (button.hasAttribute("data-switch")) return changeTab(!mine);
-    const item = prizeById(button.dataset.item);
+    const item = visible().find((p) => p.id === button.dataset.item);
     if (!item) return;
     if (mine && isReadable(item)) return openReader(item);
     select(item);
@@ -278,7 +291,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
   }
 
   function confirm(item: Prize) {
-    const offered = stock(s);
+    const offered = visible();
     if (!offered.includes(item) || s.coins < item.cost) return;
     modal("order", "交換の確認", order(item, s.coins, equipped()));
     const wear = popup.querySelector<HTMLInputElement>("#wearNow");
@@ -311,10 +324,29 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
     $("cancel").onclick = () => popup.close();
     commit.onclick = () => {
       if (!popup.open || host.sync() || s !== host.state()) return;
+      if (item.kind === "pass") {
+        if (!host.claim || backstage || !canClaimPass(s) || commit.disabled)
+          return;
+        commit.disabled = true;
+        void host.claim().then((ok) => {
+          if (!popup.open || !commit.isConnected) return;
+          if (!ok) {
+            commit.disabled = false;
+            $("slotText").textContent =
+              "保存できませんでした。もう一度お試しください。";
+            return;
+          }
+          popup.close();
+          dismiss(false);
+          changeTab(true);
+          announce("デバッグ機能を解放しました");
+        });
+        return;
+      }
       const slot = destination();
       if (!exchange(s, item.id, slot)) return;
       void host.save();
-      const remaining = stock(s);
+      const remaining = visible();
       fresh =
         remaining.find((next) => !offered.includes(next)) ??
         remaining.find((next) => next === fresh);

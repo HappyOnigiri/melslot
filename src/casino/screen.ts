@@ -19,6 +19,7 @@ interface Host {
   dialog: (title: string, html: string, page?: "shop") => void;
   save: Action;
   collection: () => Promise<boolean>;
+  claim: () => Promise<boolean>;
   sync: () => boolean;
   change: (s: GameState) => void;
 }
@@ -38,6 +39,7 @@ export function installCasino(host: Host) {
         show: (html) => dialog("景品交換所", html, "shop"),
         sync,
         save: host.collection,
+        claim: host.claim,
         ticket(fromInventory) {
           mine = fromInventory;
           openFromIntro(() => (state().casino ? lobby() : invite()));

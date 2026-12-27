@@ -1,6 +1,6 @@
-import { debugBuild } from "./build.ts";
+import { backstage, debugBuild } from "./build.ts";
 import { debugPreferences } from "./debug/preferences.ts";
-import type { Levels, Snapshot } from "./engine/types.ts";
+import type { Levels, Snapshot, GameState } from "./engine/types.ts";
 import { restoreQuality } from "./picture-quality.ts";
 import { restoreGameState } from "./save-state.ts";
 import { openRecord, sealRecord } from "./save-codec.ts";
@@ -10,13 +10,26 @@ export const fallback = key + ".backup";
 // Only a literal false mutes audio in imported JSON.
 const unmuted = (value: unknown) => value !== false;
 
+export function capture(
+  s: GameState,
+  sound: boolean,
+  levels: Levels,
+  quality: Snapshot["quality"],
+  debug: Snapshot["debug"],
+): Snapshot {
+  // A resumed spin starts at the real reels, without replaying the outgoing scene.
+  const state = s.spin && s.scene ? { ...s, scene: undefined } : s;
+  return { backstage, s: state, sound, levels, quality, debug };
+}
+
 function decode(raw: string | null) {
   if (!raw) throw Error("missing save");
   return normalize(JSON.parse(openRecord(raw, "save", debugBuild)));
 }
 function normalize(saved: Snapshot): Snapshot {
-  if (!debugBuild && saved?.debug !== undefined) throw Error("local save");
-  const s = restoreGameState(saved?.s);
+  const allowDebug = debugBuild || saved?.backstage === true;
+  if (!allowDebug && saved?.debug !== undefined) throw Error("local save");
+  const s = restoreGameState(saved?.s, allowDebug);
   const levels: Partial<Levels> = {};
   for (const k of ["fx", "music"] as const) {
     const v = saved.levels?.[k];
@@ -28,7 +41,8 @@ function normalize(saved: Snapshot): Snapshot {
     levels,
     sound: unmuted(saved.sound),
     quality: restoreQuality(saved.quality),
-    ...(debugBuild ? { debug: debugPreferences(saved) } : {}),
+    ...(saved.backstage === true ? { backstage: true } : {}),
+    ...(allowDebug ? { debug: debugPreferences(saved) } : {}),
   };
 }
 export function restore(

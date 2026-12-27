@@ -8,6 +8,8 @@ export function illustration(
   view: "front" | "side" | "back" = "front",
   guided = false,
 ) {
+  if (item.kind === "pass")
+    return `<img class="pass-art" src="${asset("assets/prizes/backstage.svg")}" alt="">`;
   if (item.kind === "ticket")
     return `<img class="ticket-art" src="${asset(guided ? "assets/casino/redeemed.svg" : "assets/casino/ticket.svg")}" alt="">`;
   if (item.kind === "panel") {

@@ -1,5 +1,5 @@
 import { dailyLocations } from "../daily-stage.ts";
-import { debugBuild } from "../build.ts";
+import { debugEnabled } from "../build.ts";
 import { settingZeroNormalScale } from "../engine/settings.ts";
 import type { GameState, Setting } from "../engine/types.ts";
 import {
@@ -67,7 +67,7 @@ export function presentation(s: GameState) {
   const settingChoices = () => g.settingChoices(s);
   const chargeSpan = (skill: Skill) => g.chargeSpan(s, skill);
   const chargeCut = () => g.chargeCut(s);
-  const allMax = debugBuild && skills.every(isMax);
+  const allMax = debugEnabled && skills.every(isMax);
   const hiddenWords = secrets.filter(
     (key) => !allMax && !g.count(s, key.count),
   );

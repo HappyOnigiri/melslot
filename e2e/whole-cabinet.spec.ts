@@ -37,9 +37,8 @@ test("デバッグメニューから筐体全体を表示し、そのまま遊�
   await expect(page.locator(".spinning")).toHaveCount(3);
 });
 
-test("本番には筐体全体の画像と操作を含めない", async ({ page }) => {
+test("本番はパス取得前に筐体全体の操作を表示しない", async ({ page }) => {
   await page.goto(productionURL);
   await expect(page.locator("#showWhole, .crest")).toHaveCount(0);
-  const poster = await page.request.get(productionURL + "posters/housing.webp");
-  expect(poster.headers()["content-type"]).not.toContain("image/");
+  await expect(page.locator("main")).not.toHaveAttribute("data-whole", "");
 });

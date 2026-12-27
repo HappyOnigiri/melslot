@@ -367,6 +367,7 @@ export interface GameState {
   meters: Meters;
 }
 export interface Snapshot {
+  backstage?: true;
   s: GameState;
   levels: Partial<Levels>;
   sound: boolean;

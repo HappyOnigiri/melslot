@@ -5,13 +5,13 @@ main[data-whole] {
     visibility: hidden;
   }
   & .housing {
-    --housing: url(/posters/housing.webp);
-    --pillar: url(/posters/housing-pillar.webp);
-    --plume: url(/posters/housing-plume.webp);
+    --housing: var(--whole-housing);
+    --pillar: var(--whole-pillar);
+    --plume: var(--whole-plume);
   }
 }
 .housing .crest {
-  --shape: url(/posters/housing-crest.webp);
+  --shape: var(--whole-crest);
   inset: 0 20cqw auto;
   height: 22cqw;
   background: var(--lamp-band, linear-gradient(var(--tint) 0 0));

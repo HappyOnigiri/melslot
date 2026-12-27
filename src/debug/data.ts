@@ -1,3 +1,4 @@
+import { backstage } from "../build.ts";
 import { $, element, type Action, type Dialog } from "../dom.ts";
 import { score } from "../share/score.ts";
 import type { DebugPreferences } from "./preferences.ts";
@@ -58,7 +59,7 @@ function resetData(clearSelection: Action) {
   // Discard the old backup even if the fresh backup cannot be written.
   // Writing a fresh primary also notifies other tabs of the new game.
   localStorage.removeItem(fallback);
-  persist(localStorage, { s, levels: {}, sound: true });
+  persist(localStorage, { backstage, s, levels: {}, sound: true });
   localStorage.removeItem(recentKey);
   localStorage.removeItem(waitKey);
   clearSelection();
@@ -156,7 +157,7 @@ export function setupDataDebug(
     host.dialog(
       "データの完全リセット",
       `<div id="resetDataConfirm">
-        <p>このブラウザの遊技を最初からやり直します。総回転数、メダル、履歴、スキル、各種設定と予備データをすべて初期化します。</p>
+        <p>このブラウザの遊技を最初からやり直します。総回転数、メダル、履歴、スキル、各種設定と予備データをすべて初期化します。${backstage ? "バックステージパスは残ります。" : ""}</p>
         <p><strong>この操作は元に戻せません。</strong></p>
         <p role="alert" id="resetError" hidden></p>
         <button type="button" id="cancelDataReset">キャンセル</button>

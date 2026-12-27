@@ -1,3 +1,4 @@
+import { debugEnabled } from "./build.ts";
 import { $ } from "./dom.ts";
 
 // Do not defer input. In particular, releasing a finger after the signal
@@ -6,7 +7,7 @@ export function revealGuard() {
   let locked = false;
   let held = false;
   const debug = (e: Event) =>
-    SLOT_LOCAL_DEBUG &&
+    debugEnabled &&
     e.target instanceof Element &&
     !!e.target.closest("#debugPanel, #debugToggle, #debugShade");
   function block(e: Event) {

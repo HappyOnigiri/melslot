@@ -1,4 +1,4 @@
-import { debugBuild } from "../build.ts";
+import { debugEnabled } from "../build.ts";
 import type { GameState, Setting } from "../engine/types.ts";
 
 export const floors = [
@@ -50,7 +50,7 @@ export function rateOf({ casino }: Pick<GameState, "casino">) {
 }
 
 export function played(floor: Floor) {
-  return seatGames(floor) + (debugBuild ? (floor.debugGames ?? 0) : 0);
+  return seatGames(floor) + (debugEnabled ? (floor.debugGames ?? 0) : 0);
 }
 
 export function seatGames(floor: Floor) {
