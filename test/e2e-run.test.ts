@@ -11,7 +11,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { DatabaseSync } from "node:sqlite";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
@@ -139,7 +139,8 @@ await test("--focus の重複・併用・CI での指定はロックを取らず
 });
 
 function lockFixture(t: TestContext) {
-  const root = mkdtempSync(join(tmpdir(), "melslot-lock-"));
+  mkdirSync("tmp", { recursive: true });
+  const root = mkdtempSync(resolve("tmp/melslot-lock-"));
   const first = join(root, "first");
   const second = join(root, "second");
   const children = new Set<ReturnType<typeof spawn>>();
@@ -420,3 +421,34 @@ for (const mode of ["quick", "focus"]) {
     },
   );
 }
+
+await test(
+  "回収待ちの間に取得された新しい所有者を退避しない",
+  { timeout: 10_000 },
+  async (t) => {
+    const { first, second, lock, start, fake } = lockFixture(t);
+    const guard = new DatabaseSync(lock + ".recovery");
+    guard.exec("BEGIN IMMEDIATE");
+    const owner = join(lock, "owner.json");
+    mkdirSync(lock);
+    writeFileSync(owner, JSON.stringify({ pid: 0, cwd: first, started: "" }));
+    fake(second, 'console.log("started");');
+    const waiting = start(second, target);
+    await waiting.seen(/他のブラウザテストの終了を待っています/);
+    const fresh = JSON.stringify({
+      pid: process.pid,
+      cwd: first,
+      started: "new",
+    });
+    writeFileSync(owner, fresh);
+    guard.close();
+    // A second attempt must see the live owner even after the guard is free.
+    await new Promise((done) => setTimeout(done, 2200));
+    assert.equal(readFileSync(owner, "utf8"), fresh);
+    assert.equal(waiting.child.exitCode, null);
+    rmSync(lock, { recursive: true });
+    const result = await waiting.closed;
+    assert.equal(result.code, 0, result.output);
+    assert.match(result.output, /started/);
+  },
+);

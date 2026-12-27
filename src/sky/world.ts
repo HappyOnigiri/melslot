@@ -109,7 +109,7 @@ export function createWorld(
     },
     /** How long the player has been holding the answer back, 0 to 1. */
     get strain() {
-      return answer ? clamp((time - answer.from) / 1.6) : 0;
+      return answer && !world.calm ? clamp((time - answer.from) / 1.6) : 0;
     },
     /** Music and picture hold their breath ahead of something big. */
     silence(from: number, end: number, level = 1) {

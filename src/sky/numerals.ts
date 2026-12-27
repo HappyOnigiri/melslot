@@ -38,7 +38,24 @@ export async function createNumerals(painter: Painter): Promise<Numerals> {
     finishes.flatMap((finish, line) =>
       Array.from(glyphs, async (glyph, i) => {
         const name = glyph === "+" ? "plus" : glyph;
-        const image = await picture(`assets/drive-${finish}-${name}.webp`);
+        const image = await picture(
+          `assets/drive-${finish}-${name}.webp`,
+        ).catch(() => undefined);
+        if (!image) {
+          // Keep the other foil glyphs and the same advance for this cell.
+          const x = i * column;
+          const y = line * row;
+          pen.font = "900 220px sans-serif";
+          pen.textAlign = "center";
+          pen.textBaseline = "middle";
+          pen.lineWidth = 14;
+          pen.strokeStyle = "#132347";
+          pen.fillStyle = "#fff";
+          pen.strokeText(glyph, x + column / 2, y + row / 2, column - 20);
+          pen.fillText(glyph, x + column / 2, y + row / 2, column - 20);
+          cells.push({ key: finish + glyph, x, y, w: column, h: row });
+          return;
+        }
         const { naturalWidth: w, naturalHeight: h } = image;
         const x = i * column + Math.floor((column - w) / 2);
         const y = line * row + Math.floor((row - h) / 2);

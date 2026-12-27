@@ -91,6 +91,7 @@ function close() {
   cancelAnimationFrame(request);
   request = 0;
   playing = false;
+  layer.removeAttribute("data-awarded");
   if (!show) return;
   show.notes.rest();
   show.glass.close();
@@ -142,6 +143,7 @@ export function showDrive(s: GameState) {
   layer.toggleAttribute("data-gain", !!paying.gain);
   const { legend: ledger, spin } = s;
   const last = seen?.ledger === ledger ? seen : undefined;
+  if (!last || last.spin !== spin) layer.removeAttribute("data-awarded");
   const missing = [0, 1, 2].filter((reel) => !last?.order.includes(reel));
   const order = spin ? [...spin.stopped] : [...(last?.order ?? []), ...missing];
   if (!seen) opening = setTimeout(open, openMs);
@@ -159,7 +161,10 @@ export function showDrive(s: GameState) {
     playing = true;
     const reel = order[before];
     if (spin) wake()?.charge(reel, stops, amount);
-    else wake()?.award(reel, amount);
+    else {
+      wake()?.award(reel, amount);
+      layer.dataset.awarded = "";
+    }
   } else rest();
 }
 /** The stop has just been struck here, so the cabinet stays quiet. */

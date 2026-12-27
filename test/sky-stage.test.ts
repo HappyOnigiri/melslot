@@ -19,7 +19,7 @@ import type { Role } from "../src/engine/types.ts";
 import { type ClimbView, climbZone } from "../src/sky/climb.ts";
 import { createClosing } from "../src/sky/closing.ts";
 import { createHud, inside } from "../src/sky/hud.ts";
-import { numberLength } from "../src/sky/numerals.ts";
+import { createNumerals, numberLength } from "../src/sky/numerals.ts";
 import { mineZone, type MineView } from "../src/sky/mine.ts";
 import type { Zone } from "../src/sky/scene.ts";
 import { openBench } from "./stage-bench.ts";
@@ -556,4 +556,92 @@ await test("月へは4拍かけて飛び、上昇では枚数が増えない。�
     bench.finish();
     assert.equal(hud.goal, 310, String(lever));
   }
+});
+
+await test("動きを減らしても大玉の答えは解放まで待ち、揺れと星粒は出さない", (t) => {
+  const stage = open();
+  const { world, hold, hud, scene, run } = stage;
+  world.calm = true;
+  const add = t.mock.method(world.grains, "add");
+  const a = openSky();
+  const rng = dice(4);
+  for (let i = 0; i < 3; i++) play(stage, a, "miss", rng, i === 0);
+  drawTurn(a, "miss", rng);
+  const turn = a.turn!;
+  const view = (stops: number): MineView => ({
+    a: structuredClone(a),
+    turn: structuredClone(turn),
+    total: a.value,
+    heat: turn.heat,
+    stops,
+    over: stops === 3,
+  });
+  scene.lever(view(0), false);
+  for (const reel of [0, 1, 2]) {
+    hold(reel === 2);
+    stopTurn(a, reel, reel + 1);
+    scene.stop(view(reel + 1), reel);
+  }
+  run(2200);
+  assert.equal(world.strain, 0);
+  world.begin();
+  assert.equal(Math.abs(world.painter.camera.x), 0);
+  assert.equal(Math.abs(world.painter.camera.y), 0);
+  assert(hud.goal < a.value);
+  hold(false);
+  stage.finish();
+  assert.equal(hud.goal, a.value);
+  assert.equal(add.mock.callCount(), 0);
+  assert.equal(stage.cues.filter((cue) => cue === "crackle").length, 3);
+});
+
+await test("数字のデコード失敗でも両ステージの加算とTOTALに全桁を描く", async (t) => {
+  const stage = open();
+  const { world, hud } = stage;
+  const original = { document, Image };
+  t.after(() => Object.assign(globalThis, original));
+  const fallback: string[] = [];
+  const pen = {
+    drawImage() {},
+    strokeText() {},
+    fillText(glyph: string) {
+      fallback.push(glyph);
+    },
+  };
+  Object.assign(globalThis, {
+    document: { createElement: () => ({ getContext: () => pen }) },
+    Image: class {
+      src = "";
+      naturalWidth = 200;
+      naturalHeight = 240;
+      async decode() {
+        if (this.src.endsWith("drive-gold-5.webp")) throw Error("decode");
+      }
+    },
+  });
+  const numerals = await createNumerals(world.painter);
+  assert.deepEqual(fallback, ["5"]);
+  assert.equal(numerals.sheet.size, 33);
+  Object.defineProperty(world, "numerals", { value: numerals });
+  const draw = t.mock.method(world.painter, "draw", () => {});
+  hud.set(150);
+  hud.pop(150, 640, 360);
+  stage.run(100);
+  draw.mock.resetCalls();
+  hud.drawPops();
+  hud.drawTotal();
+  const sprites = draw.mock.calls.map((call) => call.arguments[0]);
+  const digits = [...numerals.sheet].filter(([, sprite]) =>
+    sprites.includes(sprite),
+  );
+  assert.deepEqual(digits.map(([key]) => key).sort(), [
+    "gold+",
+    "gold0",
+    "gold1",
+    "gold5",
+  ]);
+  assert.equal(
+    sprites.filter((sprite) => sprite === numerals.sheet.get("gold5")).length,
+    2,
+  );
 });

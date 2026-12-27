@@ -408,3 +408,94 @@ test("初回カットインなしでは全停止で目元も専用音も出な�
   ).toEqual([]);
   await expect(page.locator("#suspense")).toBeVisible();
 });
+
+for (const pursuit of [false, true]) {
+  test(
+    "技の絵が届いてから480msで技名と音を出す " + (pursuit ? "復活" : "初回"),
+    async ({ page }) => {
+      let release!: () => void;
+      const pending = new Promise<void>((done) => {
+        release = done;
+      });
+      const file = "st-move-" + (pursuit ? 9 : 1) + ".jpg";
+      await page.route("**/" + file, async (route) => {
+        await pending;
+        await route.continue();
+      });
+      await forceDetails(page, "hold", {
+        phase: "main",
+        hold: "overturn",
+        move: "1",
+        holdTotal: "2",
+        holdLeft: "1",
+      });
+      await page.keyboard.press("Space");
+      await stop(page);
+      if (pursuit) {
+        for (let i = 0; i < 2; i++) {
+          await draw(page, "miss");
+          await page.clock.runFor(480);
+          await stop(page);
+        }
+      }
+      await draw(page, "miss");
+      await page.clock.runFor(pursuit ? 2000 : 800);
+      const title = page.locator("#stStory > b");
+      const countTitles = async () =>
+        (await playLog(page)).filter((t) => t.key === "moveTitle").length;
+      await expect(title).toBeEmpty();
+      expect(await countTitles()).toBe(Number(pursuit));
+      release();
+      await expect(page.locator("#stStory > img.ready")).toHaveAttribute(
+        "src",
+        new RegExp(file + "$"),
+      );
+      await page.clock.runFor(479);
+      await expect(title).toBeEmpty();
+      await page.clock.runFor(1);
+      await expect(title).not.toBeEmpty();
+      expect(await countTitles()).toBe(Number(pursuit) + 1);
+    },
+  );
+}
+
+for (const action of ["第1停止", "離脱", "再読込", "失敗"]) {
+  test("技の画像待ちで旧タイトル音を鳴らさない " + action, async ({ page }) => {
+    let release!: () => void;
+    const pending = new Promise<void>((done) => {
+      release = done;
+    });
+    await page.route("**/st-move-1.jpg", async (route) => {
+      if (action === "失敗") return route.abort();
+      await pending;
+      await route.continue();
+    });
+    await forceDetails(page, "hold", {
+      phase: "main",
+      hold: "overturn",
+      move: "1",
+      holdTotal: "2",
+      holdLeft: "1",
+    });
+    await page.keyboard.press("Space");
+    await stop(page);
+    await draw(page, "miss");
+    if (action === "第1停止") await stop(page, "1");
+    if (action === "離脱") {
+      await stop(page);
+      await draw(page, "miss");
+      await stop(page);
+    }
+    if (action === "再読込") {
+      release();
+      await page.reload();
+      await readyTakes(page);
+    } else release();
+    if (action !== "離脱")
+      await expect(page.locator("#stStory > b")).not.toBeEmpty();
+    await page.clock.runFor(1000);
+    expect(
+      (await playLog(page)).filter((t) => t.key === "moveTitle"),
+    ).toHaveLength(0);
+  });
+}

@@ -20,7 +20,7 @@
 /* The number tells it. The words stay for the live region, and on the glass
    when nothing moves by itself. */
 main:not([data-calm])
-  .lcd:has(> #driveNotes[data-gain]:not([data-plain]))
+  .lcd:has(> #driveNotes[data-gain][data-awarded]:not([data-plain]))
   #event {
   position: absolute;
   inset: 50% auto auto 50%;

@@ -584,3 +584,54 @@ function assertMove(
 ): asserts move is import("../src/engine/types.ts").Technique {
   if (!isMove(move)) throw new Error("Invalid technique");
 }
+
+for (const late of [false, true])
+  test(
+    "チャージ2枚目の再取得 " + (late ? "次の絵を保つ" : "届いた絵を表示"),
+    async ({ page }) => {
+      let attempts = 0;
+      let release!: () => void;
+      const pending = new Promise<void>((done) => {
+        release = done;
+      });
+      await page.route("**/st-charge-6.jpg", async (route) => {
+        if (++attempts === 1) return route.abort();
+        await pending;
+        await route.continue();
+      });
+      await prepare(page);
+      await forceDetails(page, "hold", {
+        phase: "main",
+        hold: "judge",
+        move: "8",
+        holdTotal: "4",
+      });
+      const pull = () => page.keyboard.press("Space");
+      await pull();
+      await stop(page);
+      await pull();
+      const art = page.locator("#stStory > img.ready");
+      await expect(art).toHaveAttribute("src", /st-charge-1.jpg$/);
+      await expect.poll(() => attempts).toBe(1);
+      await stop(page);
+      await pull();
+      await expect.poll(() => attempts).toBe(2);
+      await expect(art).toHaveAttribute("src", /st-charge-1.jpg$/);
+      if (late) {
+        await stop(page);
+        await pull();
+        await expect(art).toHaveAttribute("src", /st-charge-12.jpg$/);
+      }
+      const arrived = page.waitForResponse(
+        (response) =>
+          response.url().endsWith("st-charge-6.jpg") && response.ok(),
+      );
+      release();
+      await (await arrived).finished();
+      await expect(art).toHaveAttribute(
+        "src",
+        late ? /st-charge-12.jpg$/ : /st-charge-6.jpg$/,
+      );
+      expect(attempts).toBe(2);
+    },
+  );

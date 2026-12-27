@@ -128,9 +128,7 @@ function showFrame(
   const { story, step, guaranteed, level } = frame;
   if (level) screen.dataset.stLevel = String(level);
   else delete screen.dataset.stLevel;
-  if (frame.move || frame.cut)
-    prepareStill(picture, frame, fresh, flashCut, () => storyArtShown(s));
-  else {
+  if (!frame.move && !frame.cut) {
     releaseStill();
     picture.classList.remove("ready");
   }
@@ -145,20 +143,31 @@ function showFrame(
   showEpisode(frame, fresh);
   showGauge(frame, fresh);
   const move = storyMove(frame);
+  const delay = move && fresh && !frame.stops;
   // Reel stops keep the same title, including its pending delay or animation.
-  if (
+  const keep =
     move &&
     frame.stops &&
     fresh &&
     (titleTimer !== undefined ||
-      heading.getAttribute("aria-label") === move.title)
-  )
+      heading.getAttribute("aria-label") === move.title);
+  if (!keep) {
+    clearTimeout(titleTimer);
+    titleTimer = undefined;
+    if (delay) moveName.show(undefined, false, "");
+  }
+  if (!frame.move && !frame.cut) {
+    moveName.show(move, false, storyTitle(frame));
     return;
-  clearTimeout(titleTimer);
-  titleTimer = undefined;
-  if (move && fresh && !frame.stops) {
-    moveName.show(undefined, false, "");
-    const reveal = () => {
+  }
+  prepareStill(picture, frame, fresh, flashCut, (shown) => {
+    storyArtShown(s);
+    if (keep) return;
+    if (!delay || !shown) {
+      moveName.show(move, false, storyTitle(frame));
+      return;
+    }
+    titleTimer = window.setTimeout(() => {
       titleTimer = undefined;
       const animate = !document.hidden && !$("panel").open;
       if (animate) {
@@ -166,9 +175,8 @@ function showFrame(
         if (frame.pursuit) playSample("overlayResultRainbowA");
       }
       moveName.show(move, animate, storyTitle(frame));
-    };
-    titleTimer = window.setTimeout(reveal, 480);
-  } else moveName.show(move, false, storyTitle(frame));
+    }, 480);
+  });
 }
 
 let previous: GameState | undefined;

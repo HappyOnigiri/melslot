@@ -29,6 +29,12 @@ const page = { width: 1360, height: 2418, melt: 450 };
 export const storey = page.height - page.melt;
 /** Nothing lies above the moon. */
 export const isTop = (stage: number) => !layers[stage];
+function visible(from: number, floor: number) {
+  return floor <= from + stageHeight + 40 && floor + page.height >= from - 40;
+}
+export function visibleSky(from: number): Art[] {
+  return layers.filter((_, i) => visible(from, i * storey));
+}
 /** How high the camera stands after some games in one stage. It comes closer
     and closer to the next one without reaching it. */
 export function altitude(stage: number, games: number) {
@@ -51,8 +57,7 @@ export function createSky(world: World) {
   ) {
     for (const [i, name] of layers.entries()) {
       const floor = i * storey;
-      if (floor > from + stageHeight + 40) continue;
-      if (floor + page.height < from - 40) continue;
+      if (!visible(from, floor)) continue;
       const picture = art.get(name);
       if (picture)
         painter.draw(picture, {

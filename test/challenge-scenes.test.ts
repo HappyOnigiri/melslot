@@ -63,7 +63,12 @@ await test("8・16Gを最後まで練習に使い、次のレバーから3Gの�
           assert.equal(shot.track, track);
           assert.equal(shot.index, 4 * n + step);
           assert.deepEqual(project(restore(s)), shot);
-          const current = [shot.cut, shot.zoom, shot.accent];
+          const current = [shot.cut, shot.zoom, shot.accent] as const;
+          if (
+            readyCut(shot, new Set(tracks), false) &&
+            previous?.[0] === shot.cut
+          )
+            assert(shot.zoom >= previous[1], `${track} ${shot.index}`);
           assert.notDeepEqual(current, previous);
           previous = current;
           if (step < 2) assert.deepEqual(playLine(s), opening);

@@ -340,6 +340,7 @@ export function createMine(world: World, hud: Hud): Scene<MineView> {
     });
     for (let i = 0; i < 3; i++)
       world.land(slam + 0.4 + i * 0.36, "crackle", () => {
+        if (world.calm) return;
         for (let k = 0; k < 22; k++)
           world.grains.add({
             sprite: shapes.star,
@@ -538,7 +539,7 @@ export function createMine(world: World, hud: Hud): Scene<MineView> {
       const picture = art.get("tube");
       const ball = art.get("shell");
       for (const [reel, x] of tubeX.entries()) {
-        const kick = decay(time - kicks[reel], 0.07);
+        const kick = world.calm ? 0 : decay(time - kicks[reel], 0.07);
         const bottom = tube.bottom + tilt * tiltTubes + kick * 12;
         const strain = world.strain * 5;
         const dx = drift(time * 30, reel) * strain;
@@ -633,7 +634,8 @@ export const mineZone: Zone = {
       // Once the tubes have fired.
       over: stops === 3 && !turn.load,
     };
-    return { run: a, turn: a.turn, view };
+    const restoreArt = !last && view.over ? mineCardArt : undefined;
+    return { run: a, turn: a.turn, view, restoreArt };
   },
   assemble: (world, hud) => ({
     scene: createMine(world, hud),

@@ -1,3 +1,6 @@
+import { driveAward } from "./award-state.ts";
+import { loadedTubes, stageReady } from "./sky-stage.ts";
+import { finishDriveJudge, playGame } from "../test/support.ts";
 import { productionSetting } from "../src/engine/rules.ts";
 import { productionURL } from "./ports.ts";
 import { addSaveInitScript } from "./save-script.ts";
@@ -603,4 +606,57 @@ test("通常の音源を優先し、取得中のパロディ音源をレバー�
   await expect(page.locator("#parody")).toHaveAttribute("data-id", "notebook");
   expect(audio.requests).toHaveLength(1);
   expect(new Set(images).size).toBe(images.length);
+});
+
+for (const file of [
+  "climb-moon.webp",
+  "climb-beat.webp",
+  "sky-duo-five.webp",
+]) {
+  test("復元する上乗せ画面の初回描画を待つ " + file, async ({ page }) => {
+    const mine = file.startsWith("sky");
+    const s = mine ? loadedTubes() : driveAward("miss", 0);
+    if (mine) playGame(s, "miss", 0.98);
+    else {
+      finishDriveJudge(s);
+      while (s.left && s.legend!.climb!.stage < 6) playGame(s, "common", 0);
+      expect(s.legend!.climb!.stage).toBe(6);
+      if (file === "climb-beat.webp") {
+        expect(start(s, "common", () => 0)).toBe(true);
+        expect(stopReel(s, 0)).toBe(true);
+      }
+    }
+    await seedSave(page, { s, sound: false }, 0.98);
+    const art = await hold(page, new RegExp("/" + file + "$"));
+    await page.goto("/", { waitUntil: "commit" });
+    await expect.poll(() => art.requests.length).toBeGreaterThan(0);
+    await expect(page.locator("#cabinet")).toHaveAttribute("inert", "");
+    await expect(page.locator("#skyView canvas")).not.toHaveAttribute(
+      "data-ready",
+      "",
+    );
+    art.release();
+    await stageReady(page);
+    await expect(page.locator("#cabinet")).not.toHaveAttribute("inert", "");
+    await expect(page.locator("#skyView")).toHaveAttribute(
+      "data-state",
+      mine ? "total" : s.spin ? "play" : "rest",
+    );
+  });
+}
+
+test("上乗せの復元画像が届かなくても待機上限で操作できる", async ({ page }) => {
+  const s = loadedTubes();
+  playGame(s, "miss", 0.98);
+  await seedSave(page, { s, sound: false }, 0.98);
+  const art = await hold(page, /\/sky-duo-five\.webp$/);
+  await page.clock.install();
+  await page.goto("/", { waitUntil: "commit" });
+  await expect.poll(() => art.requests.length).toBeGreaterThan(0);
+  await expect(page.locator("#cabinet")).toHaveAttribute("inert", "");
+  await page.clock.fastForward(21000);
+  await expect(page.locator("#cabinet")).not.toHaveAttribute("inert", "");
+  await page.keyboard.press("Space");
+  await expect(page.locator("#bonusStart")).toBeVisible();
+  art.release();
 });

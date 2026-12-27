@@ -9,6 +9,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { git } from "./e2e-quick.ts";
@@ -100,13 +101,19 @@ function stale(owner: Owner | undefined) {
   }
 }
 
-function tryAcquire() {
+// SQLite releases the write lock even if the recovering process is killed.
+// Only stale recovery needs this guard. Ordinary acquisition stays atomic.
+function recover() {
+  const guard = new DatabaseSync(lock + ".recovery", { timeout: 0 });
   try {
-    mkdirSync(lock);
-  } catch (error) {
-    if (code(error) !== "EEXIST") throw error;
+    try {
+      guard.exec("BEGIN IMMEDIATE");
+    } catch (error) {
+      if (error instanceof Error && "errcode" in error && error.errcode === 5)
+        return false;
+      throw error;
+    }
     if (!stale(readOwner())) return false;
-    // 名前を変えてから消し、同時に気づいた他の待機者と取り合わない。
     const trash = lock + ".stale-" + process.pid;
     try {
       renameSync(lock, trash);
@@ -114,6 +121,18 @@ function tryAcquire() {
       return false;
     }
     rmSync(trash, { recursive: true, force: true });
+    return true;
+  } finally {
+    guard.close();
+  }
+}
+
+function tryAcquire() {
+  try {
+    mkdirSync(lock);
+  } catch (error) {
+    if (code(error) !== "EEXIST") throw error;
+    if (!stale(readOwner()) || !recover()) return false;
     return tryAcquire();
   }
   try {

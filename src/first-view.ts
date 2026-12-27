@@ -8,6 +8,7 @@ import { leaveStartup, startupSeen } from "./startup.ts";
 import { prepareTitles } from "./titles/player.ts";
 import { prepareMemo } from "./memo-title.ts";
 import { prepareGlass } from "./sky/glass.ts";
+import { restoredSky } from "./sky/stage.ts";
 import { parodyPainted } from "./parody/view.ts";
 import { prepareShrine } from "./shrine.ts";
 import { prepareLightGuide } from "./light-guide.ts";
@@ -63,6 +64,7 @@ async function firstView(root: Element, canvas?: Promise<void>) {
       ...fonts,
       canvas,
       restoredChallenge(),
+      restoredSky(),
     ]).then(() => resolve());
   });
   clearTimeout(timer);

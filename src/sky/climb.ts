@@ -8,7 +8,7 @@ import { createBoost } from "./climb-boost.ts";
 import { createCall } from "./climb-call.ts";
 import { createClimbCard } from "./climb-card.ts";
 import { createCount } from "./climb-count.ts";
-import { altitude, createSky, isTop, storey } from "./climb-sky.ts";
+import { altitude, createSky, isTop, storey, visibleSky } from "./climb-sky.ts";
 import { createWarp, leapBeats } from "./climb-warp.ts";
 import { createFlight } from "./flight.ts";
 import { heatColour, type Hud } from "./hud.ts";
@@ -549,7 +549,7 @@ export const climbZone: Zone = {
     "climbMoon",
   ],
   coming: ({ judge }) => judge?.drive === true && judge.step === "ready",
-  read(s) {
+  read(s, last) {
     const { legend, spin, judge, left } = s;
     const climb: Climb | undefined = legend?.climb;
     if (!legend || !climb || judge) return undefined;
@@ -571,7 +571,12 @@ export const climbZone: Zone = {
       extra: over || (!left && (!!spin || !turn?.gains[0])),
       turn: turn && structuredClone(turn),
     };
-    return { run: climb, turn, view };
+    const restoreArt = last
+      ? undefined
+      : visibleSky(altitude(stage, view.stay));
+    // On a restored first or second stop the riders hold their beat pose.
+    if (stops === 1 || stops === 2) restoreArt?.push("beat");
+    return { run: climb, turn, view, restoreArt };
   },
   assemble: (world, hud) => ({
     scene: createClimb(world, hud),

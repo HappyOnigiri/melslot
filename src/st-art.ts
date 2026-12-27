@@ -4,6 +4,7 @@ import { moves } from "./engine/hold-story.ts";
 import { $ } from "./dom.ts";
 
 const cache = new Map<string, HTMLImageElement>();
+const retried = new Set<string>();
 function prime(name: string) {
   const cached = cache.get(name);
   if (cached) return cached;
@@ -11,6 +12,11 @@ function prime(name: string) {
   photo.alt = "";
   photo.decoding = "async";
   photo.fetchPriority = "low";
+  photo.addEventListener("error", () => {
+    if (cache.get(name) !== photo || retried.has(name)) return;
+    retried.add(name);
+    cache.delete(name);
+  });
   photo.src = asset("assets/st-" + name + ".jpg");
   cache.set(name, photo);
   return photo;
@@ -90,6 +96,7 @@ function revealDetail(
 let request = "";
 let old: HTMLElement | undefined;
 let pending: HTMLImageElement | undefined;
+let notify: ((shown: boolean) => void) | undefined;
 let suppressTransition = false;
 function clear() {
   old?.remove();
@@ -105,8 +112,9 @@ $("panel").addEventListener("toggle", () => {
   if ($("panel").open) settleStill();
 });
 export function releaseStill() {
-  if (pending) pending.onload = null;
+  if (pending) pending.onload = pending.onerror = null;
   pending = undefined;
+  notify = undefined;
   if (detail) detail.onload = null;
   detail?.remove();
   detail = undefined;
@@ -123,21 +131,23 @@ export function prepareStill(
   frame: StoryFrame,
   fresh: boolean,
   flashCut: boolean,
-  onShown: () => void,
+  onShown: (shown: boolean) => void,
 ) {
   const name = frame.cut ? "charge-" + frame.cut : "move-" + frame.move;
   const faces =
     frame.move && frame.stops === 3 ? portraits[frame.move - 1] : undefined;
   const zoom = frame.cut || faces ? 1 : 1.02;
   const key = name + "/" + zoom;
-  if (request === key) {
-    if (!pending || pending.complete) onShown();
+  if (request === key && cache.has(name)) {
+    if (pending) notify = onShown;
+    else onShown(picture.src === cache.get(name)?.src);
     return;
   }
   releaseStill();
   request = key;
   suppressTransition = false;
   const photo = prime(name);
+  notify = onShown;
   if (frame.move && frame.move !== 9) prime("fail-" + frame.move);
   if (frame.move)
     void prime("close-" + frame.move)
@@ -211,7 +221,8 @@ export function prepareStill(
       picture.src = photo.src;
     }
     picture.classList.add("ready");
-    onShown();
+    pending = undefined;
+    notify?.(true);
     if (faces?.[1]) {
       partner = document.createElement("div");
       partner.className = "st-partner";
@@ -243,9 +254,15 @@ export function prepareStill(
   if (photo.src === picture.src)
     for (const anim of picture.getAnimations())
       if (anim.id === "st-push") anim.finish();
-  if (flashCut || (photo.complete && photo.naturalWidth)) paint();
+  if (photo.complete && photo.naturalWidth) paint();
+  else if (photo.complete) notify(false);
   else {
     pending = photo;
     photo.onload = paint;
+    photo.onerror = () => {
+      if (pending !== photo) return;
+      pending = undefined;
+      notify?.(false);
+    };
   }
 }

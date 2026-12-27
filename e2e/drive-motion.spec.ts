@@ -207,3 +207,105 @@ test("DUAL DRIVEのTOTALからDUAL BONUSに入り、停止・次ゲーム・途�
   await expect(page.locator(".spinning")).toHaveCount(0);
   await expectMovingDuet(page);
 });
+
+test("数字の準備中に第3停止しても文字を残し、準備後に再演しない", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const pending = new Promise<void>((done) => {
+    release = done;
+  });
+  await page.route("**/drive-prism-9.webp", async (route) => {
+    await pending;
+    await route.continue();
+  });
+  await open(page, 50);
+  await page.clock.runFor(600);
+  await expect(page.locator(layer + " canvas")).toHaveCount(1);
+  for (const key of "132") await page.keyboard.press(key);
+  const words = page.locator("#event");
+  await expect(words).toHaveText("＋50枚！");
+  await expect(words).not.toHaveCSS("width", "1px");
+  const { left } = await savedGame(page);
+  await last(page, left);
+  release();
+  await glassReady(page);
+  await page.clock.runFor(1000);
+  await expect(page.locator(layer)).toBeHidden();
+  await expect(words).not.toHaveCSS("width", "1px");
+  await last(page, left);
+});
+
+test("WebGLなしの第3停止は解放か8秒の上限まで合計を保つ", async ({ page }) => {
+  await page.addInitScript(() => {
+    const proto = HTMLCanvasElement.prototype;
+    proto.getContext = new Proxy(Reflect.get(proto, "getContext"), {
+      apply: (get, canvas, args) =>
+        args[0] === "webgl2" ? null : Reflect.apply(get, canvas, args),
+    });
+  });
+  const s = driveAward("miss", 0);
+  finishDriveJudge(s);
+  await pauseAwardClock(page);
+  await seedSave(page, { s, sound: false }, roll);
+  await page.goto("/");
+  const words = page.locator(skyView).getByRole("status");
+  for (const action of ["release", "timeout", "cancel", "reload"]) {
+    await page.keyboard.press("Space");
+    await page.keyboard.press("1");
+    await page.keyboard.press("2");
+    const before = (await savedGame(page)).legend!.total;
+    if (action === "cancel") {
+      const button = page.locator(".stops button").nth(2);
+      await button.hover();
+      await page.mouse.down();
+    } else await page.keyboard.down("3");
+    const after = (await savedGame(page)).legend!.total;
+    expect(after).toBeGreaterThan(before);
+    await page.clock.runFor(500);
+    await expect(words).toHaveText("TOTAL " + before + "枚");
+    if (action === "timeout") await page.clock.fastForward(8000);
+    else if (action === "cancel") {
+      await page.evaluate(() =>
+        window.dispatchEvent(
+          new PointerEvent("pointercancel", { pointerId: 1 }),
+        ),
+      );
+      await page.mouse.up();
+    } else if (action === "reload") {
+      await page.reload();
+      await page.keyboard.up("3");
+    } else await page.keyboard.up("3");
+    await page.clock.runFor(50);
+    await expect(words).toHaveText("TOTAL " + after + "枚");
+    if (action === "timeout") await page.keyboard.up("3");
+  }
+});
+
+for (const glyph of ["prism-9", "diamond-5"]) {
+  test("数字画像の失敗を1文字だけ代替する " + glyph, async ({ page }) => {
+    await page.addInitScript(() => {
+      const pen = CanvasRenderingContext2D.prototype;
+      const draw = Reflect.get(pen, "fillText");
+      pen.fillText = function (text, x, y, width) {
+        if (this.canvas.width === 2640 && this.canvas.height === 792)
+          document.documentElement.dataset.fallbackDigit = text;
+        draw.call(this, text, x, y, width);
+      };
+    });
+    await page.route("**/drive-" + glyph + ".webp", (route) => route.abort());
+    await open(page, 50);
+    await glassReady(page);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-fallback-digit",
+      glyph.at(-1)!,
+    );
+    for (const key of "132") await page.keyboard.press(key);
+    await expect(page.locator("#event")).toHaveCSS("width", "1px");
+    await expect(page.locator(layer)).toBeVisible();
+    const { left } = await savedGame(page);
+    await last(page, left - 50);
+    await page.clock.runFor(3000);
+    await last(page, left);
+  });
+}

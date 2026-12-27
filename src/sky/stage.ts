@@ -11,6 +11,7 @@ import { createClosing } from "./closing.ts";
 import { type Glass, openGlass, sync } from "./glass.ts";
 import { createHud } from "./hud.ts";
 import { mineZone } from "./mine.ts";
+import { pressed } from "./press.ts";
 import type { Act, View, Zone } from "./scene.ts";
 import * as sound from "./sound.ts";
 import type { World } from "./world.ts";
@@ -44,6 +45,8 @@ type Show = {
   glass?: Glass;
   parts?: Parts;
   ready: boolean;
+  painted?: Promise<void>;
+  heldTotal?: number;
   /** What the player did before the pictures had arrived. */
   late?: () => void;
 };
@@ -56,7 +59,7 @@ let request = 0;
 const playable = () =>
   !document.hidden && !panel.open && !cabinet.hasAttribute("data-calm");
 
-function open(zone: Zone) {
+function open(zone: Zone, restored?: Act) {
   layer.dataset.zone = zone.id;
   zone.prepare?.();
   const glass = openGlass(layer, {
@@ -78,7 +81,11 @@ function open(zone: Zone) {
   const { world, canvas } = glass;
   own.glass = glass;
   own.parts = assemble(world, zone);
-  void Promise.all([world.ready, world.art.ask(zone.art)]).then(() => {
+  const first = restored?.restoreArt ?? [];
+  const prepared = Promise.all([
+    world.ready,
+    world.art.ask([...zone.art, ...first]),
+  ]).then(() => {
     if (world.painter.lost) return;
     own.ready = true;
     canvas.dataset.ready = "";
@@ -87,7 +94,9 @@ function open(zone: Zone) {
     const { late } = own;
     own.late = undefined;
     late?.();
+    if (restored) paint(performance.now());
   });
+  if (restored) own.painted = prepared;
   return own;
 }
 function assemble(world: World, zone: Zone) {
@@ -134,6 +143,7 @@ function orderOf({ spin }: GameState, act: Act, prior: Seen | undefined) {
 function settle() {
   layer.removeAttribute("data-lever");
   const view = seen?.act?.view;
+  if (show) show.heldTotal = undefined;
   if (!view || !show?.parts) return report();
   if (!show.ready) {
     show.late = settle;
@@ -151,6 +161,7 @@ function settle() {
 }
 
 function pull(view: View, first: boolean) {
+  if (show) show.heldTotal = undefined;
   if (!show?.parts) return report();
   if (!show.ready) {
     show.late = () => pull(view, first);
@@ -179,7 +190,11 @@ function pull(view: View, first: boolean) {
   layer.toggleAttribute("data-lever", true);
   report();
 }
-function stopReel(view: View, reel: number) {
+function stopReel(view: View, reel: number, previous: number) {
+  if (show && !show.parts && view.stops === 3 && pressed()) {
+    show.heldTotal = previous;
+    request = requestAnimationFrame(waitForRelease);
+  }
   if (!show?.parts) return report();
   if (!show.ready) {
     // Too fast to follow. The result is what counts then.
@@ -223,22 +238,22 @@ export function showSky(s: GameState) {
     return true;
   const order = orderOf(s, act, prior);
   seen = { game: s, zone, act, order };
-  appear(zone, !!prior && playable());
+  appear(zone, !!prior && playable(), prior ? undefined : act);
   if (!prior || !playable()) settle();
   else if (turn && last?.turn !== turn) {
     // A stop can only follow its own lever. Anything else is not play.
     if (stops) settle();
     else pull(view, !last?.turn);
   } else if (last && stops === last.view.stops + 1)
-    stopReel(view, order[stops - 1]);
+    stopReel(view, order[stops - 1], last.view.total);
   else settle();
   return true;
 }
 
-function appear(zone: Zone, fresh: boolean) {
+function appear(zone: Zone, fresh: boolean, restored?: Act) {
   if (leaving || show?.zone !== zone) {
     hide();
-    show = open(zone);
+    show = open(zone, restored);
   }
   if (show?.parts)
     show.parts.world.calm =
@@ -267,6 +282,10 @@ function leave(known: boolean) {
 
 function frame(now: number) {
   request = requestAnimationFrame(frame);
+  paint(now);
+}
+
+function paint(now: number) {
   if (!show?.glass || !show.parts || !show.ready || panel.open) return;
   const { glass, parts } = show;
   const { world, hud, scene, closing } = parts;
@@ -287,6 +306,18 @@ function frame(now: number) {
   closing.drawCall();
   glass.end();
   report();
+}
+
+export const restoredSky = () => show?.painted;
+
+function waitForRelease() {
+  request = 0;
+  if (!show || show.heldTotal === undefined) return;
+  if (pressed()) request = requestAnimationFrame(waitForRelease);
+  else {
+    show.heldTotal = undefined;
+    report();
+  }
 }
 
 /** What the glass says, in words and for the lamps around it. */
@@ -318,7 +349,7 @@ function report() {
     layer.toggleAttribute("data-naming", naming);
   // Without a picture the words stand on the glass by themselves.
   if (hud && (stops < 3 || busy)) return;
-  const text = "TOTAL " + view.total + "枚";
+  const text = "TOTAL " + (show?.heldTotal ?? view.total) + "枚";
   if (status.textContent !== text) status.textContent = text;
 }
 

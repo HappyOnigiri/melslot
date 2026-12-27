@@ -28,14 +28,14 @@ const shots = {
   ],
   guitar: [
     ["guitar", 1.14, "rest"],
-    ["guitar", 1.03, "slide"],
+    ["guitar", 1.16, "slide"],
     ["split", 1.24, "strike"],
     ["drum", 1.13, "rest"],
 
     ["split", 1.24, "strike"],
     ["split", 1.39, "rest"],
     ["guitar", 1.17, "slide"],
-    ["guitar", 1.04, "slide"],
+    ["guitar", 1.2, "slide"],
 
     ["guitar", 1.22, "slide"],
     ["guitar", 1.35, "rest"],

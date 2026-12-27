@@ -34,6 +34,8 @@ export type Act<V extends View = View> = {
   /** The same object for as long as the turn lasts. */
   turn: object | null;
   view: V;
+  /** Later pictures already visible in a saved composition. */
+  restoreArt?: readonly Art[];
 };
 /** What a zone brings to the stage. */
 export type Zone = {
