@@ -545,7 +545,7 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
 
 export const climbZone: Zone = {
   id: "climb",
-  words: { title: "DUAL DRIVE", labels: "", calls: { saved: "復活！" } },
+  words: { title: "DUAL DRIVE", labels: "", saved: "復活！" },
   art: ["wind", "climbCall", "climbCloud", "climbBlue", ...cloudArt],
   later: [
     "jewels",

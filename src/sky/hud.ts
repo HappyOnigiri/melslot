@@ -376,12 +376,20 @@ export function createHud(world: World, climb = false) {
       return home;
     },
     /** A phrase that slams in, stays and slides away. */
-    drawCall(text: string, from: number, stay: number, y = 360, size = 104) {
+    drawCall(
+      style: "instruction" | "revival",
+      text: string,
+      from: number,
+      stay: number,
+      y: number,
+      size: number,
+    ) {
       const { painter, faces, time } = world;
       const age = time - from;
-      if (!faces.shout || age < 0 || age > stay + 0.2) return;
+      const face = faces[style];
+      if (!face || age < 0 || age > stay + 0.2) return;
       const out = smooth(span(age, stay, 0.2));
-      write(painter, faces.shout, text, {
+      write(painter, face, text, {
         x: stageWidth / 2 + out * 90,
         y,
         size,

@@ -134,7 +134,7 @@ export function createClosing(world: World, hud: Hud, card: Card) {
         });
     },
     drawCall() {
-      hud.drawCall(world.words.calls.saved, savedAt, 0.85, 300, 196);
+      hud.drawCall("revival", world.words.saved, savedAt, 0.85, 300, 196);
     },
   };
 }

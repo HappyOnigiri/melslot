@@ -9,11 +9,10 @@ export type Words = {
   labels: string;
   /** Instructions shown under the gold title on entry. */
   instructions?: string;
-  /** Phrases that the stage calls out. */
-  calls: Readonly<Record<string, string>> & { saved: string };
+  saved: string;
 };
 /** For a stage that shows nothing but medals. */
-export const wordless: Words = { title: "", labels: "", calls: { saved: "" } };
+export const wordless: Words = { title: "", labels: "", saved: "" };
 
 const foil = {
   em: 150,
@@ -22,6 +21,16 @@ const foil = {
     [0.054, "#331039"],
   ],
   depth: [0.035, "#331039"],
+} as const;
+
+const goldFoil = {
+  ...foil,
+  fill: [
+    [0, "#fffbe0"],
+    [0.45, "#ffdd45"],
+    [0.51, "#f6810d"],
+    [1, "#ffd837"],
+  ],
 } as const;
 
 const styles = {
@@ -43,15 +52,9 @@ const styles = {
     gloss: 0.2,
   },
   gold: {
-    ...foil,
+    ...goldFoil,
     family: sign,
     letters: ({ title, instructions }) => (instructions ? title : ""),
-    fill: [
-      [0, "#fffbe0"],
-      [0.45, "#ffdd45"],
-      [0.51, "#f6810d"],
-      [1, "#ffd837"],
-    ],
     space: 0.075,
   },
   instruction: {
@@ -65,22 +68,12 @@ const styles = {
     slant: 0.0832,
     space: 0.024,
   },
-  shout: {
+  revival: {
+    ...goldFoil,
     family: "RocknRoll",
-    letters: ({ calls }) => Object.values(calls).join(""),
-    em: 150,
-    fill: [
-      [0, "#ffffff"],
-      [0.5, "#fff3b0"],
-      [0.54, "#ffc52e"],
-      [1, "#ff7f1f"],
-    ],
-    edges: [
-      [0.16, "#3b0a3f"],
-      [0.085, "#ffffff"],
-    ],
-    slant: 0.1,
-    depth: [0.05, "#3b0a3f"],
+    letters: ({ saved }) => saved,
+    slant: 0.0832,
+    space: 0.024,
   },
 } as const satisfies Record<
   string,
@@ -94,7 +87,7 @@ export async function createFaces(
   faces: Faces,
   words: Words,
 ) {
-  const names = ["label", "gold", "instruction", "shout"] as const;
+  const names = ["label", "gold", "instruction", "revival"] as const;
   await Promise.allSettled(
     names.map(async (name) => {
       const { letters: list, ...style } = styles[name];

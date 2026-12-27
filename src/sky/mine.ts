@@ -593,7 +593,7 @@ export function createMine(world: World, hud: Hud): Scene<MineView> {
           tint: value === rainbow ? heatColour(4, time) : looks[value].tint,
         });
       }
-      hud.drawCall(calls.light, called, 0.95, 300, 104);
+      hud.drawCall("instruction", calls.light, called, 0.95, 300, 104);
       drawLamps(world, left, hud.drawTitle());
     },
   };
@@ -610,7 +610,7 @@ export const mineZone: Zone = {
     title: "STAR MINE",
     labels: "",
     instructions: calls.lead + calls.light,
-    calls: { light: calls.light, saved: calls.saved },
+    saved: calls.saved,
   },
   art: mineArt,
   later: mineCardArt,

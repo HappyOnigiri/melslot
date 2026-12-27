@@ -142,6 +142,32 @@ function play(
   return done;
 }
 
+await test("両ステージの復活は金箔、打ち上げの合図は突入時と同じ指示の書体で描く", (t) => {
+  for (const zone of [mineZone, climbZone]) {
+    const { hud, closing } = open(zone);
+    const call = t.mock.method(hud, "drawCall");
+    closing.settle(300);
+    closing.revive();
+    closing.drawCall();
+    assert.deepEqual(call.mock.calls[0].arguments.slice(0, 2), [
+      "revival",
+      "復活！",
+    ]);
+  }
+  const stage = open();
+  const a = openSky();
+  const rng = dice(42);
+  while (a.left > 1) play(stage, a, "miss", rng, !a.games);
+  const call = t.mock.method(stage.hud, "drawCall");
+  play(stage, a, "miss", rng, false);
+  const active = call.mock.calls.find(({ arguments: args }) => args[2] >= 0);
+  assert.deepEqual(active?.arguments.slice(0, 2), [
+    "instruction",
+    "全部打ち上げろ！",
+  ]);
+  assert(mineZone.words.instructions?.includes("全部打ち上げろ！"));
+});
+
 await test("画面に積み上がる枚数は、保存した枚数と一致する", () => {
   for (let seed = 0; seed < 120; seed++) {
     const rng = dice(seed * 97 + 11);
