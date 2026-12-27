@@ -278,11 +278,23 @@ test("必殺技のタイトルと通常カットインはそれぞれ一度だ�
   await readyTakes(page);
   expect(await cues()).toEqual([]);
   await expect(page.locator("#stStory .st-last-cut")).toHaveCount(0);
+  // The cut ends in 1120ms. Record its visibility in the page before
+  // reading the audio log, which can take longer than the animation.
+  const cuts = await page.evaluateHandle(() => {
+    const story = document.querySelector("#stStory")!;
+    const visible: string[][] = [];
+    const observer = new MutationObserver(() => {
+      const cut = story.querySelector<HTMLElement>(".st-last-cut");
+      if (!cut || !cut.checkVisibility()) return;
+      visible.push([cut.dataset.cut!, cut.dataset.face!]);
+      observer.disconnect();
+    });
+    observer.observe(story, { childList: true });
+    return visible;
+  });
   await stop(page, "1");
   expect(await cues()).toEqual(["normalCut"]);
-  await expect(
-    page.locator('#stStory .st-last-cut[data-cut="normal"][data-face="drum"]'),
-  ).toBeVisible();
+  expect(await cuts.jsonValue()).toEqual([["normal", "drum"]]);
   await stop(page, "2");
   await page.reload();
   await readyTakes(page);
