@@ -4,7 +4,7 @@ export function player(
   canvas: HTMLCanvasElement,
   data: unknown,
   mode: string,
-  images: Record<string, HTMLImageElement>,
+  images: Record<string, HTMLImageElement | ImageBitmap>,
   hit: Bank,
   buf: Bank,
   bus: ReturnType<typeof parodyChannels>,

@@ -1,5 +1,5 @@
-// The sounds that are files of their own. A slow line can take minutes for them,
-// so the page counts what has arrived.
+// Audio and canvas assets can share in-flight downloads. A slow line can
+// take minutes for the sounds, so the page counts what has arrived.
 interface Transfer {
   loaded: number;
   total: number;
@@ -40,9 +40,9 @@ async function download(url: string, priority?: RequestPriority) {
 
 // A Blob can be shared with the worker and still be read here if it fails.
 // Honour a preloaded buffer without fetching the package a second time.
-export async function takePackage(url: string) {
+export async function takePackage(url: string, priority?: RequestPriority) {
   if (ahead.has(url)) return new Blob([await takeFile(url)]);
-  return (await countedResponse(url)).blob();
+  return (await countedResponse(url, priority)).blob();
 }
 
 const ahead = new Map<string, Promise<ArrayBuffer>>();

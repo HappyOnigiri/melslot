@@ -824,6 +824,8 @@ Mac でのローカル実行は、既定で 4 ワーカーが 3 ブラウザの�
   パロディの画像は [素材一覧](/src/parody/library.json) の `img` から自動で先読みする。
 - 表示側でも同じ定義を使う。画像は [scenePicture](/src/scene-loading.ts)、書体は同じファイルの `sceneFont`、
   音源は [takeFile](/src/sound-files.ts) に `asset(音源のパス)` を渡す。先読みの途中でもその取得を引き継げる。
+  Canvas や WebGL で大きな絵を描くときは、素材の定義で `bitmap: true` を指定し、`pictureFile` が返す圧縮済みの絵を `createImageBitmap` で展開する。
+  [パロディ](/src/parody/film-pictures.ts)では現在と次のゲームに使う絵だけを展開し、使い終えた絵を `close()` で解放する。
   先読みなしでも動くようにし、復元直後に必要な Canvas やダイアログの準備は [firstView](/src/first-view.ts) に渡す。
 - 通常の音源キューが空くと、オフライン保存と並行して候補の素材を1件ずつ取得する。候補が変わると未着手分を入れ替える。
   神社は初当たり前の90Gから優先し、パロディは今の場面の候補だけを読む。消音時は専用音源の先読みを省く。単体 HTML は埋め込み済みなので先読みしない。

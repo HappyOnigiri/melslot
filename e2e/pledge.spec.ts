@@ -141,6 +141,10 @@ test("上乗せパロディの押し順ナビと復帰時のMAX", async ({ page 
     await forceNext(page, role);
     await page.keyboard.press("Space");
     await expect(page.locator("#parody")).toHaveAttribute("data-id", "shop");
+    await expect(page.locator("#parody")).toHaveAttribute(
+      "data-turn",
+      String(turn + 1),
+    );
     await expect(page.locator("#count")).toBeHidden();
     if (turn === 0) {
       expect((await savedGame(page)).spin?.opens).toBe(true);
@@ -668,9 +672,11 @@ test("もう一膳のプレビューで500枚加算", async ({ page }) => {
   await open(page);
   await openDebug(page, "parody");
   await page.click('[data-parody="mai"]');
-  for (const cuts of library.shop.games) {
+  for (const [turn, cuts] of library.shop.games.entries()) {
     await page.keyboard.press("Space");
-    await expect(page.locator("#parody")).toBeVisible();
+    const canvas = page.locator("#parody");
+    await expect(canvas).toBeVisible();
+    await expect(canvas).toHaveAttribute("data-turn", String(turn + 1));
     await press(page);
     await finishTurn(page, cuts);
   }

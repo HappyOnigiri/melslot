@@ -534,8 +534,8 @@ export function lettering({
     const i = pick(k);
     if (!i) return null;
     return (cache["ink" + k + col + edge] ??= (() => {
-      const w = i.naturalWidth,
-        h = i.naturalHeight,
+      const w = i.width,
+        h = i.height,
         P = 26,
         e = mk(w + P * 2, h + P * 2),
         x = e.getContext("2d"),
@@ -571,7 +571,7 @@ export function lettering({
     const i = pick(k),
       e = ink(k, col, o.edge);
     if (!e) return;
-    const z = ((o.z ?? 1) * h) / i.naturalHeight;
+    const z = ((o.z ?? 1) * h) / i.height;
     state.c.save();
     state.c.globalAlpha = clamp(o.a ?? 1);
     state.c.translate(x, y);

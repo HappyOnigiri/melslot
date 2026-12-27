@@ -2,12 +2,13 @@ import { parodyChannels } from "../audio.ts";
 import { asset } from "../files.ts";
 import { takeFile } from "../sound-files.ts";
 import { parodyFiles } from "../scene-files.ts";
-import { sceneFont, scenePicture } from "../scene-loading.ts";
+import { sceneFont } from "../scene-loading.ts";
 import { element } from "../dom.ts";
 import { lastTurn, type Parody } from "../engine/parody.ts";
 import type { GameState } from "../engine/types.ts";
 import library from "./library.json";
 import { picturesByTurn } from "./pictures.ts";
+import { filmPictures } from "./film-pictures.ts";
 import { player } from "./player.js";
 import { titles } from "./titles.ts";
 import { returnToBonus } from "./shop-return.ts";
@@ -37,49 +38,39 @@ async function loadSound(
 function prepare(canvas: HTMLCanvasElement, p: Parody) {
   const data = library[p.id];
   const files = parodyFiles(p.id);
-  const images: Record<string, HTMLImageElement> = {};
   const effects: Bank = {},
     music: Bank = {};
   const bus = parodyChannels();
   const turns = picturesByTurn[p.id].map((row) => row.split(" "));
-  const paths: Record<string, string> = files.pictures;
-  const decoding = new Map<string, Promise<void>>();
-  // Start in play order. Retain any in-flight preload before the next
-  // scene replaces it, but only promote the current game to high priority.
-  for (const key of new Set(turns.slice(p.turn - 1).flat())) {
-    const image = scenePicture(
-      paths[key],
-      turns[p.turn - 1].includes(key) ? "high" : "low",
-    );
-    images[key] = image;
-    decoding.set(
-      key,
-      image.decode().catch(() => undefined),
-    );
-  }
+  const pictures = filmPictures(files.pictures, turns, p.turn);
   const common = Promise.allSettled([
     ...files.fonts.map(sceneFont),
     bus.ac && loadSound(p.id, bus.ac, effects, music),
   ]);
   let first = true;
   async function wait(turn: number) {
-    const jobs = turns[turn - 1].map((key) => {
-      images[key].fetchPriority = "high";
-      return decoding.get(key);
-    });
     // Match the first-view watchdog. Missing art is skipped by drawing.js.
     // Do not charge a stalled sound or font to every subsequent lever.
     let timer: ReturnType<typeof setTimeout> | undefined;
     await Promise.race([
-      Promise.all([first && common, ...jobs]),
+      Promise.all([first && common, pictures.ready(turn)]),
       new Promise<void>((resolve) => {
         timer = setTimeout(resolve, 20000);
       }),
     ]);
     clearTimeout(timer);
     first = false;
+    pictures.warmNext(turn);
   }
-  const film = player(canvas, data, p.route, images, effects, music, bus);
+  const film = player(
+    canvas,
+    data,
+    p.route,
+    pictures.images,
+    effects,
+    music,
+    bus,
+  );
   // A restored or muted canvas can precede the gesture that opens Web Audio.
   // Connect the same player without replaying the cut or its opening effects.
   function listen() {
@@ -91,7 +82,15 @@ function prepare(canvas: HTMLCanvasElement, p: Parody) {
       film.resumeMusic(),
     );
   }
-  return { ...film, listen, wait };
+  return {
+    ...film,
+    listen,
+    wait,
+    stop() {
+      film.stop();
+      pictures.close();
+    },
+  };
 }
 const screen = element(".lcd");
 let endReturn: (() => void) | undefined;
@@ -154,7 +153,6 @@ export function showParody(
       current.p.id !== p.id ||
       current.p.route !== p.route)
   ) {
-    current.film.stop();
     current.canvas.remove();
     if (
       !restore &&
@@ -172,6 +170,8 @@ export function showParody(
         current.film.rewardTag(),
         current.p.route === "mai",
       );
+    // A skipped last cut may still need its pictures to draw the price tag.
+    current.film.stop();
     current = undefined;
   }
   if (!visible) return finalCut;

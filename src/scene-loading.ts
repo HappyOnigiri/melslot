@@ -1,9 +1,10 @@
 import { asset } from "./files.ts";
 import { soundsLoaded } from "./sound-queue.ts";
-import { fetchAhead, forgetAhead } from "./sound-files.ts";
+import { fetchAhead, forgetAhead, takePackage } from "./sound-files.ts";
 
 export interface SceneFiles {
   pictures: Record<string, string>;
+  bitmap?: boolean;
   audio?: string;
   fonts?: readonly string[];
 }
@@ -32,6 +33,12 @@ export function scenePicture(path: string, priority: RequestPriority = "high") {
   image.fetchPriority = priority;
   if (!image.src) image.src = asset(path);
   return image;
+}
+
+// Keep the compressed file. A canvas may otherwise decode even an already
+// loaded image again on the main thread when the corresponding cut plays.
+export function pictureFile(path: string, priority: RequestPriority) {
+  return takePackage(asset(path), priority);
 }
 
 function warmPicture(path: string) {
@@ -72,9 +79,11 @@ async function drain() {
 // place the player has visited to the queue.
 export function planScenes(scenes: SceneFiles[], audible: boolean) {
   const next = new Map<string, () => Promise<unknown>>();
-  for (const { pictures, audio, fonts } of scenes) {
+  for (const { pictures, audio, fonts, bitmap } of scenes) {
     for (const path of Object.values(pictures))
-      next.set(path, () => warmPicture(path));
+      next.set(path, () =>
+        bitmap ? fetchAhead(asset(path), "low") : warmPicture(path),
+      );
     for (const name of fonts ?? [])
       next.set("font:" + name, () => sceneFont(name));
     if (audible && audio)

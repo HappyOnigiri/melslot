@@ -2,7 +2,7 @@
 // drawing without a picture until it has arrived.
 import { asset } from "../files.ts";
 import { climbFiles } from "../scene-files.ts";
-import { scenePicture } from "../scene-loading.ts";
+import { pictureFile } from "../scene-loading.ts";
 import {
   stageHeight,
   stageWidth,
@@ -59,12 +59,9 @@ function isClimbSheet(name: Art): name is keyof typeof climbFiles.pictures {
  */
 async function unpack(name: Art) {
   try {
-    if (isClimbSheet(name)) {
-      const picture = scenePicture(climbFiles.pictures[name]);
-      await picture.decode();
-      return picture;
-    }
-    const file = await fetchArt(name);
+    const file = isClimbSheet(name)
+      ? await pictureFile(climbFiles.pictures[name], "high")
+      : await fetchArt(name);
     return await createImageBitmap(file, { premultiplyAlpha: "premultiply" });
   } catch {
     // Retry once with a fresh image, even if the preloaded sheet failed.

@@ -10,6 +10,7 @@ export const shrineFiles = {
   pictures: { house: "assets/shrine.webp", mel: "assets/shrine-miko.webp" },
 };
 export const climbFiles = {
+  bitmap: true,
   pictures: {
     wind: "assets/climb-wind.webp",
     jewels: "assets/climb-jewels.webp",
@@ -21,6 +22,7 @@ const parodyFonts = ["KitDela", "KitDot", "KitRock"];
 export function parodyFiles(id: ParodyId) {
   return {
     pictures: library[id].img,
+    bitmap: true,
     fonts: parodyFonts,
     audio: "audio/" + id + ".parody",
   };

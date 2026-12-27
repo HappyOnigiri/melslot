@@ -3,7 +3,7 @@ export function drawing({ state, bad, im, D }) {
   const pick = (k) => {
     const i = im[k];
     if (i === undefined && !(k in D.img)) bad("画像がありません: " + k);
-    return i?.naturalWidth ? i : null;
+    return i?.width ? i : null;
   };
   const crisp = (k) => D.pixel?.includes(k);
   /* ---------- 描画の部品：光 ---------- */
@@ -278,9 +278,9 @@ export function drawing({ state, bad, im, D }) {
 
   /* ---------- 描画の部品：絵 ---------- */
   const box0 = (i, s, fx, fy) => {
-    const b = Math.max(W / i.naturalWidth, H / i.naturalHeight) * s,
-      w = i.naturalWidth * b,
-      h = i.naturalHeight * b;
+    const b = Math.max(W / i.width, H / i.height) * s,
+      w = i.width * b,
+      h = i.height * b;
     return [
       clamp(W / 2 - fx * w, W - w, 0),
       clamp(H / 2 - fy * h, H - h, 0),
@@ -301,8 +301,8 @@ export function drawing({ state, bad, im, D }) {
   // 絵の中の位置（割合 u, v）が、pic と同じ s・fx・fy で画面のどこに来るか。[x, y, 倍率]
   const at = (k, s, fx, fy, u, v) => {
     const i = pick(k) || {
-        naturalWidth: W,
-        naturalHeight: H,
+        width: W,
+        height: H,
       },
       [x, y, w, h] = box0(i, s, fx, fy);
     return [x + u * w, y + v * h, w / W];
@@ -323,7 +323,7 @@ export function drawing({ state, bad, im, D }) {
   function sprite(k, x, y, h, o = {}) {
     const i = pick(k);
     if (!i) return;
-    const w = (h * i.naturalWidth) / i.naturalHeight,
+    const w = (h * i.width) / i.height,
       {
         ax = 0.5,
         ay = 1,
@@ -361,10 +361,10 @@ export function drawing({ state, bad, im, D }) {
     state.c.globalAlpha = clamp(o.a ?? 1);
     state.c.drawImage(
       i,
-      r[0] * i.naturalWidth,
-      r[1] * i.naturalHeight,
-      r[2] * i.naturalWidth,
-      r[3] * i.naturalHeight,
+      r[0] * i.width,
+      r[1] * i.height,
+      r[2] * i.width,
+      r[3] * i.height,
       x,
       y,
       w,
@@ -377,13 +377,7 @@ export function drawing({ state, bad, im, D }) {
     const i = pick(k);
     if (!i) return;
     n = Math.max(1, Math.round(n));
-    sprite(
-      k,
-      Math.round(x / n) * n,
-      Math.round(y / n) * n,
-      i.naturalHeight * n,
-      o,
-    );
+    sprite(k, Math.round(x / n) * n, Math.round(y / n) * n, i.height * n, o);
   }
   // 同じ key の絵は一度だけ作って使い回す。f(x) の x は作る絵の描画先。中で部品を呼ぶとそこに描かれる
   const cache = {};
