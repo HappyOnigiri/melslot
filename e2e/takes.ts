@@ -71,6 +71,7 @@ interface Strike {
   at: number;
 }
 interface Trace {
+  buffers?: Partial<Record<Cue, AudioBuffer>>;
   name: (data: AudioBuffer | null) => Cue | undefined;
   decoded: Partial<
     Record<Cue, { seconds: number; channels: number; rate: number }>
@@ -86,7 +87,13 @@ declare global {
   }
 }
 
-function observe(signatures: Catalog) {
+function observe({
+  signatures,
+  capture,
+}: {
+  signatures: Catalog;
+  capture: boolean;
+}) {
   const known = new WeakMap<AudioBuffer, Cue>();
   const trace: Trace = (window.takes = {
     name(data) {
@@ -114,6 +121,33 @@ function observe(signatures: Catalog) {
       staged.set(source, name.slice(4));
   });
   const calls = new Map<Cue[], number>();
+  if (capture) trace.buffers = {};
+  function record(key: Cue, b: AudioBuffer) {
+    known.set(b, key);
+    if (trace.buffers) trace.buffers[key] = b;
+    trace.decoded[key] = {
+      seconds: b.duration,
+      channels: b.numberOfChannels,
+      rate: b.sampleRate,
+    };
+  }
+  // A decoder that retains MP3 padding gives the bank a second buffer.
+  // Follow its channel data so the trace describes the samples actually used.
+  const channels = new WeakMap<ArrayBufferLike, Cue>();
+  const buffers = AudioBuffer.prototype;
+  const channel = buffers.getChannelData;
+  buffers.getChannelData = function (index) {
+    const data = channel.call(this, index);
+    const key = known.get(this);
+    if (key) channels.set(data.buffer, key);
+    return data;
+  };
+  const copy = buffers.copyToChannel;
+  buffers.copyToChannel = function (data, index, start) {
+    copy.call(this, data, index, start);
+    const key = channels.get(data.buffer);
+    if (key) record(key, this);
+  };
   const decoder = OfflineAudioContext.prototype;
   decoder.decodeAudioData = new Proxy(Reflect.get(decoder, "decodeAudioData"), {
     apply(fn, ctx: OfflineAudioContext, args: [ArrayBuffer]) {
@@ -125,12 +159,7 @@ function observe(signatures: Catalog) {
       const decoded: Promise<AudioBuffer> = Reflect.apply(fn, ctx, args);
       if (!key) return decoded;
       return decoded.then((b) => {
-        known.set(b, key);
-        trace.decoded[key] = {
-          seconds: b.duration,
-          channels: b.numberOfChannels,
-          rate: b.sampleRate,
-        };
+        record(key, b);
         return b;
       });
     },
@@ -224,9 +253,9 @@ function observe(signatures: Catalog) {
 }
 
 let lookup: Promise<Catalog> | undefined;
-export async function observeTakes(page: Page) {
+export async function observeTakes(page: Page, capture = false) {
   lookup ??= catalog();
-  await page.addInitScript(observe, await lookup);
+  await page.addInitScript(observe, { signatures: await lookup, capture });
 }
 /**
  * While the effects are off, only the basic ones are there. A loaded runner

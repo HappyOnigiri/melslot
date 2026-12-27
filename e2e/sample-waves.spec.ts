@@ -2,6 +2,7 @@ import type { Cue } from "../src/sample-bank.ts";
 import { stMusicDelay } from "../src/st-music.ts";
 import { readBanks } from "../tools/read-banks.ts";
 import { expect, test } from "./fixtures.ts";
+import { observeTakes, readyTakes } from "./takes.ts";
 
 // The long effects are encoded, so their sound exists only after the decoder of
 // the browser. Measure that against what the originals were like.
@@ -48,17 +49,14 @@ test("圧縮した長い効果音が、原音と同じ位置・長さ・重な�
     async (clip) => Buffer.from(clip),
     (pcm) => Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength),
   );
-  const clips = Object.keys(originals).map((name) => {
-    const [key, { buffer }] = [...bank].find(([id]) => id === name)!;
-    return [key, buffer.toString("base64")] as const;
-  });
+  await observeTakes(page, true);
+  await page.goto("/");
+  await readyTakes(page);
   const heard = await page.evaluate(
-    async ({ files, hz, delay }) => {
-      const decoder = new OfflineAudioContext(2, 1, hz);
+    ({ keys, hz, delay }) => {
       const sounds = new Map<string, Float32Array[]>();
-      for (const [key, text] of files) {
-        const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-        const audio = await decoder.decodeAudioData(bytes.buffer);
+      for (const key of keys) {
+        const audio = window.takes.buffers![key]!;
         sounds.set(key, [audio.getChannelData(0), audio.getChannelData(1)]);
       }
       const loud = (sides: Float32Array[], from: number, seconds: number) => {
@@ -97,7 +95,7 @@ test("圧縮した長い効果音が、原音と同じ位置・長さ・重な�
           .map((side) => [...side.slice(0, hz)]),
       };
     },
-    { files: clips, hz: rate, delay: stMusicDelay },
+    { keys: Object.keys(originals) as Cue[], hz: rate, delay: stMusicDelay },
   );
   for (const { key, first, frames } of heard.shapes) {
     const [start, length] = Object.entries(originals).find(

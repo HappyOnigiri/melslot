@@ -349,6 +349,40 @@ export function attackOffset(
   return first === limit ? 0 : Math.max(0, first / audio.sampleRate - 0.001);
 }
 
+// The bank's stereo MPEG-1 files have a Xing/Info header with all four
+// fields. Some decoders leave both the encoder delay and the final padding
+// in the PCM. Only trim a full, uncorrected decode of this format.
+async function decodeSample(context: OfflineAudioContext, input: ArrayBuffer) {
+  const header = new DataView(input);
+  let frames = 0;
+  let delay = 0;
+  let padding = 0;
+  if (
+    header.byteLength >= 180 &&
+    (header.getUint32(0) & 0xfffe0c00) === (0xfffa0000 | 0) &&
+    [0x58696e67, 0x496e666f].includes(header.getUint32(36)) &&
+    header.getUint32(40) === 15
+  ) {
+    frames = header.getUint32(44) * 1152;
+    delay = (header.getUint16(177) >> 4) + 529;
+    padding = (header.getUint16(178) & 0xfff) - 529;
+  }
+  const audio = await context.decodeAudioData(input);
+  const length = frames - delay - padding;
+  if (audio.length !== frames || padding < 0 || length <= 0) return audio;
+  const trimmed = context.createBuffer(
+    audio.numberOfChannels,
+    length,
+    audio.sampleRate,
+  );
+  for (let channel = 0; channel < audio.numberOfChannels; channel++)
+    trimmed.copyToChannel(
+      audio.getChannelData(channel).subarray(delay, delay + length),
+      channel,
+    );
+  return trimmed;
+}
+
 /** Reads the basic sounds at once, and the others when their file arrives. */
 export async function prepareBank(
   receive: Receiver,
@@ -366,7 +400,7 @@ export async function prepareBank(
   const read = (packed: ArrayBuffer | string) =>
     readBank(
       packed,
-      (input) => offline.decodeAudioData(input),
+      (input) => decodeSample(offline, input),
       (pcm) =>
         readStrike(pcm, (channels, frames, rate) =>
           offline.createBuffer(channels, frames, rate),
