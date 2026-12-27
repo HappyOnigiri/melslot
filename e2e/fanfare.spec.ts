@@ -78,13 +78,18 @@ function listen() {
 
 // The opening and the DUAL DRIVE siren both contain 308700 stereo frames.
 async function readyEntry(page: Page) {
-  await expect
-    .poll(() => page.evaluate(() => window.takes.decoded.stEntry))
-    .toEqual({
-      seconds: 7,
-      channels: 2,
-      rate: 44100,
-    });
+  // The current song and the effects pack arrive in sequence. Wait for the
+  // decoder itself, independently of the paused game clock.
+  const decoded = await page.waitForFunction(
+    () => window.takes.decoded.stEntry,
+    undefined,
+    { polling: 100 },
+  );
+  expect(await decoded.jsonValue()).toEqual({
+    seconds: 7,
+    channels: 2,
+    rate: 44100,
+  });
 }
 const read = (page: Page) => page.evaluate(() => window.performanceLog);
 const lever = (page: Page) => page.click("#lowerPanel");
