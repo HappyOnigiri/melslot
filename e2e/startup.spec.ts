@@ -705,7 +705,10 @@ test("上乗せの復元画像が届かなくても待機上限で操作でき�
   // the held image out of the count and let the other decodes settle first.
   await page.addInitScript(() => {
     const pending = new Set<HTMLImageElement>();
-    const decode = HTMLImageElement.prototype.decode;
+    const decode: typeof HTMLImageElement.prototype.decode = Reflect.get(
+      HTMLImageElement.prototype,
+      "decode",
+    );
     HTMLImageElement.prototype.decode = function () {
       const task = decode.call(this);
       if (this.src.endsWith("/sky-duo-five.webp")) return task;
