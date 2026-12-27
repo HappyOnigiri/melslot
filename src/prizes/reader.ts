@@ -19,6 +19,7 @@ export function readImage(
   item: Exclude<Readable, { id: "strategy" }>,
 ) {
   const photo = item.kind === "photo";
+  const maxZoom = photo ? 2 : 12;
   const ratio = photo ? 9 / 16 : 1940 / 3000;
   const file = photo ? item.id + "-full.webp" : "official.webp";
   const alt = photo
@@ -66,7 +67,7 @@ export function readImage(
     page.style.transform = `translate(${x}px,${y}px)`;
     $("scaleText").textContent = Number(z.toFixed(1)) + "倍";
     less.disabled = z <= 1;
-    more.disabled = z >= 12;
+    more.disabled = z >= maxZoom;
     view.toggleAttribute("data-zoomed", z > 1);
     for (const b of presets)
       b.setAttribute("aria-pressed", String(area === b.dataset.focus));
@@ -77,7 +78,7 @@ export function readImage(
     if (!width || !height) return;
     fit = Math.min(width, height / ratio);
     area = next;
-    z = area === "all" ? 1 : clamp((2 * width) / fit, 1, 12);
+    z = area === "all" ? 1 : clamp((2 * width) / fit, 1, maxZoom);
     x = width / 2 - (area === "mel" ? 0.25 : 0.75) * fit * z;
     y = height / 2 - (603 * fit * z) / 3000;
     paint();
@@ -89,7 +90,7 @@ export function readImage(
     dx = 0,
     dy = 0,
   ) {
-    const next = clamp(value, 1, 12);
+    const next = clamp(value, 1, maxZoom);
     x = px + dx - ((px - x) * next) / z;
     y = py + dy - ((py - y) * next) / z;
     z = next;

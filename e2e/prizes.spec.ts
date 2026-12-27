@@ -581,6 +581,9 @@ test("オフショットは交換前は封筒で隠れ、交換後に拡大で�
     await expect(img).toHaveJSProperty("naturalHeight", 1512);
     await page.click("#more");
     await expect(page.locator("#scaleText")).toHaveText("1.5倍");
+    await page.click("#more");
+    await expect(page.locator("#scaleText")).toHaveText("2倍");
+    await expect(page.locator("#more")).toBeDisabled();
     await page.click("#readClose");
     s.coins -= price;
     await expect(page.locator("#funds")).toHaveText(
