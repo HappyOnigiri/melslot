@@ -35,6 +35,7 @@ function lastReel(
   { tier, chain, paid }: (typeof tours)[number],
   role: "miss" | "replay" = "miss",
   setting: GameState["setting"] = 1,
+  first: 0 | 1 = 0,
 ) {
   const s = initial();
   Object.assign(s, {
@@ -56,7 +57,7 @@ function lastReel(
   s.best = Math.max(s.best, paid);
   s.totalOut = s.earned = paid;
   expect(start(s, role, () => 0.98)).toBe(true);
-  stop(s, 0);
+  stop(s, first);
   stop(s, 2);
   return s;
 }
@@ -242,7 +243,7 @@ test("終演の成績は液晶のタップ・メニュー・BET・再読込で�
   });
   expect(corner.intercepted).toBe(false);
   const lcd = page.locator(".lcd");
-  await lcd.click({ position: { x: 25, y: 35 } });
+  await lcd.click({ position: { x: 135, y: 35 } });
   await checkResult();
   await lcd.click({ position: { x: corner.x, y: corner.y } });
   await checkResult();
@@ -283,6 +284,17 @@ test("一枚絵と獲得枚数を表示し、大きな枚数にも対応する",
   await expect(page.locator("#recap button")).toHaveCount(0);
   await expect(page.locator("#tourValue")).toHaveText(max + " 枚");
   expect(await page.locator("#recap").evaluate(fitCard)).toEqual([]);
+  game.lives[0].curtain = "chalk";
+  await load(page, game);
+  await expect(page.locator("#tourStill [data-ready]")).toHaveAttribute(
+    "data-curtain",
+    "chalk",
+  );
+  await expect(page.locator("#sharePhoto")).toHaveAttribute("data-crowded", "");
+  await expect(page.locator("#sharePhoto")).toBeHidden();
+  await expect(page.locator("#tourValue")).toHaveText(max + " 枚");
+  await page.click("#menu");
+  await expect(page.locator("#shareTicket")).toBeVisible();
 });
 
 test("終幕の一枚が遅れても金額は見え、次ゲームで画像が届いても前の絵は出ない", async ({
@@ -314,6 +326,67 @@ test("終幕の一枚が遅れても金額は見え、次ゲームで画像が�
   await page.waitForLoadState();
   await expect(page.locator("#tourStill img")).toHaveCount(0);
   await expect(page.locator("#recap")).toBeHidden();
+});
+
+test("押し順の注意と記念フォトは通常絵でも確定絵でも重ならない", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await fixQuestionRoll(page, 0.01);
+  for (const setting of [1, 6] as const) {
+    await load(page, lastReel(tours[0], "miss", setting, 1));
+    await page.keyboard.press("1");
+    await page.click("#lowerPanel");
+    const warning = page.locator("#leftFirst");
+    const photo = page.locator("#sharePhoto");
+    await expect(warning).toBeVisible();
+    await expect(photo).toHaveCSS("opacity", "1");
+    await expect(photo).toBeVisible();
+    const box = (await photo.boundingBox())!;
+    expect(box.x + box.width).toBeLessThan((await warning.boundingBox())!.x);
+  }
+});
+
+test("終演の記念フォトだけに今回の獲得枚数を添え、1000Gの案内は持ち越す", async ({
+  page,
+}) => {
+  const s = lastReel(tours[1]);
+  s.games = 999;
+  await load(page, s);
+  const photo = page.locator("#sharePhoto");
+  await page.keyboard.press("2");
+  await expect(photo).toBeHidden();
+  await page.click("#lowerPanel");
+  await expect(page.locator("#tourValue")).toHaveText("1573 枚");
+  await expect(photo).toHaveCSS("animation-delay", "0.8s");
+  await expect(photo.locator("canvas")).toBeVisible();
+  await expect(page.locator("#sharePrompt")).toBeHidden();
+  const after = await saved(page);
+  expect(after.pendingShare).toBe(1000);
+  const plain = score(after).text;
+  const text = plain.replace("\n", "\nライブRUSHで1,573枚獲得！\n");
+  await photo.click();
+  await expect(page.locator("#shareText")).toHaveText(text);
+  const url = new URL((await page.locator("#shareX").getAttribute("href"))!);
+  expect(url.searchParams.get("text")).toBe(text);
+  await expect(page.locator("#shareImage")).toHaveJSProperty(
+    "naturalWidth",
+    1200,
+  );
+  await page.click("#shareClose");
+  await page.click("#menu");
+  await page.click("#shareTicket");
+  await expect(page.locator("#shareText")).toHaveText(plain);
+  await page.click("#shareClose");
+  await page.reload();
+  await expect(photo).toHaveCSS("animation-name", "none");
+  await photo.click();
+  await expect(page.locator("#shareText")).toHaveText(text);
+  await page.click("#shareClose");
+  expect((await saved(page)).shareVoice).toEqual(after.shareVoice);
+  await page.click("#lowerPanel");
+  await expect(photo).toBeHidden();
+  await expect(page.locator(".spinning")).toHaveCount(3);
 });
 
 test("X投稿のひと言はライブのTOTAL表示で更新し、再表示や復元では保持する", async ({
@@ -409,6 +482,14 @@ for (const [tier, id, roll] of [
       await expect(layer).toHaveCSS("animation-name", "none");
       await expect(layer).toHaveCSS("opacity", "1");
       expect(await glow()).toBe("curtain-glow");
+      const share = page.locator("#sharePhoto");
+      await expect(share).toHaveCSS("animation-delay", "1.2s");
+      await expect(share).toHaveCSS("opacity", "1");
+      await expect(share).toBeVisible();
+      const box = (await share.boundingBox())!;
+      const value = (await page.locator("#tourValue").boundingBox())!;
+      if (id === "parade") expect(box.y + box.height).toBeLessThan(value.y);
+      else expect(box.x).toBeGreaterThan(value.x + value.width);
       await expect(page.locator("#tourValue")).toHaveText(
         tours[tier].paid + " 枚",
       );
@@ -420,6 +501,8 @@ for (const [tier, id, roll] of [
       await expect(photo).toHaveCount(1);
       await expect(layer).toHaveAttribute("data-curtain", id);
       expect(await glow()).toBe("none");
+      await expect(share).toHaveCSS("animation-name", "none");
+      await expect(share).toBeVisible();
       await page.click("#menu");
       await page.click("#data");
       await page.click("#openPictures");
@@ -455,6 +538,7 @@ test("確定絵の到着を待つ間もTOTALが見え、通常絵は挟まない
     await expect(photo).toHaveCount(1);
     await expect(photo).toHaveAttribute("src", /live-parade[.]jpg$/);
     await expect(photo).toBeHidden();
+    await expect(page.locator("#sharePhoto")).toBeHidden();
   } finally {
     release();
   }

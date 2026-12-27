@@ -143,6 +143,9 @@ await test("X投稿は実遊技だけを全台で集計し、台移動・入れ�
   const during = score(seat);
   assert.equal(during.net, before.net - 1500);
   assert.equal(during.games, 1000);
+  const live = score(seat, { paid: 105 });
+  assert.equal(live.text.split("\n")[1], "ライブRUSHで52,500枚獲得！");
+  assert.deepEqual({ ...live, text: during.text }, during);
   const back = leave(seat)!;
   assert.deepEqual(score(back), during);
   const c = back.casino!;

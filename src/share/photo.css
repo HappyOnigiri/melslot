@@ -1,0 +1,132 @@
+#recap:not([hidden]):has([data-ready]) + #sharePhoto:not([hidden]) {
+  display: flex;
+}
+#sharePhoto[data-crowded] {
+  visibility: hidden;
+}
+#sharePhoto {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  left: 5.4cqw;
+  top: 3.15cqw;
+  rotate: -5deg;
+  width: 29.6%;
+  height: 24.3cqw;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9cqw;
+  background: #fffdfa;
+  color: #271e36;
+  border-radius: 0.6cqw;
+  box-shadow: 0 1cqw 3cqw #080a1980;
+  font: 850 3.55cqw/1.2 var(--font-sans);
+  white-space: nowrap;
+}
+#sharePhoto::before {
+  content: "";
+  position: absolute;
+  top: -1.5cqw;
+  left: 9cqw;
+  rotate: 2deg;
+  width: 12cqw;
+  height: 3cqw;
+  background: #ffabbded;
+}
+#sharePhoto span:first-child {
+  width: 26.9cqw;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 0.3cqw;
+  display: grid;
+  place-items: center;
+  font:
+    900 2.75cqw Arial,
+    sans-serif;
+  color: #fff;
+  background: #16142d;
+}
+#sharePhoto canvas {
+  display: block;
+  width: 100%;
+}
+#sharePhoto span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+#sharePhoto svg {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  fill: currentColor;
+  stroke: none;
+}
+/* Follow the illustration actually on screen, including a failed rare load. */
+#recap:has([data-curtain]) + #sharePhoto,
+#sharePhoto:has(~ #leftFirst:not([hidden])) {
+  width: 20.8%;
+  height: 17.1cqw;
+  gap: 0.15cqw;
+  font-size: 3.65cqw;
+  line-height: 1.12;
+  left: 3%;
+  top: 3.3cqw;
+  rotate: -4deg;
+  box-shadow: 0 0.7cqw 1.4cqw #09071e61;
+  & span:first-child {
+    width: 18.9cqw;
+  }
+  &::before {
+    width: 8.5cqw;
+    height: 2.1cqw;
+    left: 6.15cqw;
+    top: -1.05cqw;
+  }
+  & span:last-child {
+    gap: 0.65cqw;
+  }
+}
+#recap:has([data-curtain="toys"], [data-curtain="chalk"]) + #sharePhoto {
+  top: auto;
+  bottom: 2.3cqw;
+  left: auto;
+  right: 3.5%;
+  rotate: 4deg;
+}
+#recap:has([data-curtain="chalk"]) + #sharePhoto {
+  right: 22.5%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #recap[data-arrival] + #sharePhoto {
+    animation: photo-arrive 0.31s 0.8s ease-out both;
+  }
+  #recap[data-arrival]:has([data-curtain]) + #sharePhoto {
+    animation: photo-fade 0.23s 1.2s ease-out both;
+  }
+  @keyframes photo-arrive {
+    from {
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 -2.4cqw;
+      scale: 0.93;
+    }
+    70% {
+      scale: 1.026;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+  @keyframes photo-fade {
+    from {
+      visibility: hidden;
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

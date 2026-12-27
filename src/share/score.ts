@@ -1,8 +1,9 @@
 import { photos } from "../album/catalog.ts";
 import { shortTitle } from "../brand.ts";
+import { rateOf } from "../casino/rules.ts";
 import { floorNet } from "../casino/floors.ts";
 import { medalDifference } from "../engine/medals.ts";
-import type { GameState } from "../engine/types.ts";
+import type { GameState, LiveSummary } from "../engine/types.ts";
 import { prizes } from "../prizes/catalog.ts";
 import { skills } from "../skills/catalog.ts";
 import { levelOf } from "../skills/progress.ts";
@@ -41,7 +42,7 @@ export function settleShare(s: GameState) {
 export function liveResultShare(s: GameState) {
   shareLine(s, playNet(s), true);
 }
-export function score(s: GameState) {
+export function score(s: GameState, live?: Pick<LiveSummary, "paid">) {
   const home = s.casino?.normal ?? s;
   const stats = [
     [
@@ -58,6 +59,9 @@ export function score(s: GameState) {
   const name = line.player === "M" ? "メル" : "ナギ";
   const text = [
     shortTitle + "で遊んだよ！",
+    ...(live
+      ? ["ライブRUSHで" + format(live.paid * rateOf(s)) + "枚獲得！"]
+      : []),
     "",
     icons[0] + " 累計収支　" + signed(net) + "枚",
     icons[1] + " 総回転数　" + format(games) + "G",

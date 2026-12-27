@@ -2,8 +2,8 @@ import { sheetFace } from "../expression.ts";
 import { scenePicture } from "../scene-loading.ts";
 import { format, signed, type Score } from "./score.ts";
 
-// Decode the concert picture and render the PNG only when the preview opens.
-export async function card(score: Score) {
+// Both sizes use the same design. Only the full preview needs a PNG.
+export async function card(score: Score, thumbnail = false) {
   const logo = scenePicture("assets/loading-logo.svg");
   const snapshot = scenePicture("assets/live-snapshot.jpg");
   const { player, mood, text } = score.line;
@@ -15,9 +15,11 @@ export async function card(score: Score) {
     document.fonts.ready,
   ]);
   const cv = document.createElement("canvas");
-  cv.width = 1200;
-  cv.height = 675;
+  cv.width = thumbnail ? 320 : 1200;
+  cv.height = thumbnail ? 180 : 675;
   const c = cv.getContext("2d")!;
+  const ratio = cv.width / 1200;
+  c.scale(ratio, ratio);
   const box = (
     x: number,
     y: number,
@@ -155,8 +157,8 @@ export async function card(score: Score) {
     c.save();
     c.translate(1136, 63);
     c.shadowColor = "#0a082766";
-    c.shadowBlur = 10;
-    c.shadowOffsetY = 3;
+    c.shadowBlur = 10 * ratio;
+    c.shadowOffsetY = 3 * ratio;
     dot(0, 0, 44, "#ffe6a4");
     c.shadowColor = "transparent";
     dot(0, 0, 41, fade(-23, -36, 18, 40, "#43376e", "#1b163d"));
@@ -191,8 +193,8 @@ export async function card(score: Score) {
   const hue = player === "N" ? "#6375e8" : "#da406b";
   c.save();
   c.shadowColor = "#0a092c7a";
-  c.shadowBlur = 18;
-  c.shadowOffsetY = 4;
+  c.shadowBlur = 18 * ratio;
+  c.shadowOffsetY = 4 * ratio;
   box(575, 387, 597, 94, hue, 35);
   c.restore();
   box(580, 392, 587, 84, "#fffeff", 30);
@@ -239,7 +241,7 @@ export async function card(score: Score) {
       "center",
     ),
   );
-  return cv.toDataURL("image/png");
+  return cv;
 }
 
 // Prefer a pause near the midpoint, without starting a line on punctuation.

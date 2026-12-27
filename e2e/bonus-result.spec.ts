@@ -75,6 +75,7 @@ test("プロローグ終了はTOTALのみ。手動MAX BETで表示し再読み�
   );
   await page.keyboard.press("b");
   await expect(result).toBeVisible();
+  await expect(page.locator("#sharePhoto")).toBeHidden();
   await page.reload();
   await expect(result.locator("strong")).toHaveAttribute(
     "aria-label",

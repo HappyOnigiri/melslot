@@ -221,6 +221,7 @@ test("終演の試写はMAX BETで始まり、遊技中の台を変更しない"
     await page.keyboard.press("Space");
     await expect(page.locator("#recap")).toBeVisible();
     await expect(page.locator("#tourStill img")).toHaveCount(1);
+    await expect(page.locator("#sharePhoto canvas")).toBeVisible();
     if (id === "none")
       await expect(page.locator("[data-curtain]")).toHaveCount(0);
     else
