@@ -110,7 +110,13 @@ import {
   rollingFinale,
 } from "./movie.ts";
 import { bindPress } from "./sky/press.ts";
-import { clearSky, settleSky, showSky, skyPlays } from "./sky/stage.ts";
+import {
+  clearSky,
+  releaseSky,
+  settleSky,
+  showSky,
+  skyPlays,
+} from "./sky/stage.ts";
 import { drivePlays, showDrive } from "./drive.ts";
 import { closingReply, keepReply } from "./play-lines.ts";
 import { initial, maxBet, start, stop, broke, borrow } from "./engine/game.ts";
@@ -907,6 +913,7 @@ bindPress(
   cabinet,
   () => !!(s.amount || s.legend?.climb?.turn) && !!s.spin && !automatic(),
   halt,
+  releaseSky,
 );
 bindCabinetKeys({
   ignore: (e) =>

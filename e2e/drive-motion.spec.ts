@@ -276,7 +276,6 @@ test("WebGLなしの第3停止は解放か8秒の上限まで合計を保つ", a
       await page.reload();
       await page.keyboard.up("3");
     } else await page.keyboard.up("3");
-    await page.clock.runFor(50);
     await expect(words).toHaveText("TOTAL " + after + "枚");
     if (action === "timeout") await page.keyboard.up("3");
   }

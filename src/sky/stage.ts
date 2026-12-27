@@ -314,10 +314,15 @@ function waitForRelease() {
   request = 0;
   if (!show || show.heldTotal === undefined) return;
   if (pressed()) request = requestAnimationFrame(waitForRelease);
-  else {
-    show.heldTotal = undefined;
-    report();
-  }
+  else releaseSky();
+}
+
+export function releaseSky() {
+  if (!show || show.heldTotal === undefined || pressed()) return;
+  cancelAnimationFrame(request);
+  request = 0;
+  show.heldTotal = undefined;
+  report();
 }
 
 /** What the glass says, in words and for the lamps around it. */

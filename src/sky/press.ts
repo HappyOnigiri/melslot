@@ -17,8 +17,11 @@ export function bindPress(
   holder: HTMLElement,
   active: () => boolean,
   halt: (reel: number) => void,
+  release: () => void,
 ) {
-  const lift = (event: PointerEvent) => down.delete("p" + event.pointerId);
+  const lift = (event: PointerEvent) => {
+    if (down.delete("p" + event.pointerId)) release();
+  };
   for (const [reel, elements] of targets.entries())
     for (const element of elements) {
       element.addEventListener("pointerdown", (event) => {
@@ -40,7 +43,10 @@ export function bindPress(
   for (const type of ["pointerup", "pointercancel"] as const)
     window.addEventListener(type, lift, true);
   holder.addEventListener("lostpointercapture", lift);
-  const reset = () => down.clear();
+  const reset = () => {
+    down.clear();
+    release();
+  };
   window.addEventListener("blur", reset);
   document.addEventListener("visibilitychange", reset);
   // Listen ahead of the cabinet keys, which stop the reel at once.
@@ -52,5 +58,11 @@ export function bindPress(
     },
     true,
   );
-  document.addEventListener("keyup", ({ key }) => down.delete("k" + key), true);
+  document.addEventListener(
+    "keyup",
+    ({ key }) => {
+      if (down.delete("k" + key)) release();
+    },
+    true,
+  );
 }
