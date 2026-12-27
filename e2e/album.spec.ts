@@ -6,6 +6,13 @@ import { progress } from "../src/skills/progress.ts";
 import { seedSave, savedGame } from "./save.ts";
 import { fixTalks, talkRolls } from "./talks.ts";
 
+// Let headless Chrome reserve space for the scrollbar on long lists.
+test.use({
+  launchOptions: async ({ launchOptions }, use) => {
+    await use({ ...launchOptions, ignoreDefaultArgs: ["--hide-scrollbars"] });
+  },
+});
+
 async function diner(page: Page, skip = false, off = false) {
   const s = initial({ place: "diner", remaining: 40, pending: false });
   s.games = 6500;
@@ -54,8 +61,11 @@ test("アルバムは筐体から開き、未解除は開かず、既読と写�
   });
   await page.click('[data-filter="2"]');
   await expect(rows).toHaveCount(125);
+  const tabs = page.locator("#albumFilters");
+  const bounds = await tabs.boundingBox();
   await page.click('[data-filter="1"]');
   await expect(rows).toHaveCount(1);
+  expect(await tabs.boundingBox()).toEqual(bounds);
   await rows.click();
   const memory = page.locator(".photo-memory");
   await expect(memory).toBeVisible();

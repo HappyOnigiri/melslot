@@ -99,6 +99,7 @@
 #albumScroll {
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
 .album-cover {
