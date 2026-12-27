@@ -4,6 +4,37 @@ import { afterSkillIntro, seedSave } from "./save.ts";
 import { initial, start } from "../src/engine/game.ts";
 import { chooseTalk } from "../src/talk-draw.ts";
 
+test("デバッグで投稿本文を保存し、再読み込み後もXに渡す。自動生成に戻せる", async ({
+  page,
+}) => {
+  await seedSave(page, { s: initial(), sound: false }, 0.98);
+  await page.goto("/");
+  await openDebug(page, "run");
+  await page.click("#editPost");
+  await expect(page.locator("#postText")).toHaveValue(
+    /^スロットめるちゃもで遊んだよ！/,
+  );
+  await page.fill("#postText", "  ");
+  await expect(page.locator("#applyPost")).toBeDisabled();
+  const custom = "テスト & <text>\n#投稿";
+  await page.fill("#postText", custom);
+  await page.click("#applyPost");
+  await page.reload();
+  await page.click("#menu");
+  await page.click("#shareTicket");
+  await expect(page.locator("#shareText")).toHaveText(custom);
+  const url = new URL((await page.locator("#shareX").getAttribute("href"))!);
+  expect(url.searchParams.get("text")).toBe(custom);
+  await page.click("#shareClose");
+  await openDebug(page, "run");
+  await page.click("#editPost");
+  await expect(page.locator("#postText")).toHaveValue(custom);
+  await page.click("#resetPost");
+  await page.click("#menu");
+  await page.click("#shareTicket");
+  await expect(page.locator("#shareText")).toContainText("総回転数");
+});
+
 test("第3停止後に液晶で1000Gを一度だけ祝い、投稿には収支に応じたひと言を添える", async ({
   page,
 }) => {

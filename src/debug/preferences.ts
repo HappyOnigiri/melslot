@@ -14,6 +14,7 @@ import {
 } from "./stages.ts";
 
 export interface DebugPreferences {
+  postText?: string;
   force: Flag | "";
   skipParkGate?: true;
   fixedStory?: true;
@@ -91,6 +92,9 @@ export function debugPreferences(saved?: SavedOptions): DebugPreferences {
     : undefined;
   return {
     force: selected,
+    ...(typeof props.postText === "string" && props.postText.trim()
+      ? { postText: props.postText }
+      : {}),
     ...(props.skipParkGate === true ? { skipParkGate: true as const } : {}),
     ...(props.fixedStory === true ? { fixedStory: true as const } : {}),
     ...(details ? { details } : {}),

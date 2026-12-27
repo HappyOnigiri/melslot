@@ -55,13 +55,16 @@ function preview(result: Score, dialog: DataDialog, settings: boolean) {
   if (!$("panel").open || !document.getElementById("sharePreview")) return;
   const text = $("shareText"),
     hint = $("shareHint");
-  const [first, rest] = result.text.split(icons[1]);
-  text.append(first);
-  text.insertAdjacentHTML(
-    "beforeend",
-    "<span>" + icons[1] + "</span>" + slotIcon,
-  );
-  text.append(rest);
+  const index = result.text.indexOf(icons[1]);
+  if (index < 0) text.textContent = result.text;
+  else {
+    text.append(result.text.slice(0, index));
+    text.insertAdjacentHTML(
+      "beforeend",
+      "<span>" + icons[1] + "</span>" + slotIcon,
+    );
+    text.append(result.text.slice(index + icons[1].length));
+  }
   $("shareClose").onclick = () => $("panel").close();
   const copy = $("shareCopy");
   copy.onclick = async () => {
@@ -98,6 +101,7 @@ export function installShare(
   dialog: DataDialog,
   sync: () => boolean,
   save: Action,
+  postText: () => string | undefined,
 ) {
   const prompt = $("sharePrompt");
   const recap = $("recap");
@@ -109,12 +113,10 @@ export function installShare(
     return result;
   }
   function open(source: "settings" | "photo" | "prompt") {
-    if (!sync())
-      preview(
-        current(state(), source === "photo"),
-        dialog,
-        source === "settings",
-      );
+    if (sync()) return;
+    const result = current(state(), source === "photo");
+    result.text = postText() ?? result.text;
+    preview(result, dialog, source === "settings");
   }
   const photo = installPhoto(recap, x, () => open("photo"));
   prompt.onclick = () => open("prompt");

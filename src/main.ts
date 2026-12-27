@@ -903,7 +903,13 @@ async function importSave(next: Snapshot) {
 }
 const dataDialog: DataDialog = (title, html, back) =>
   dialog(title, html, "data", back);
-const share = installShare(() => s, dataDialog, syncOtherTab, save);
+const share = installShare(
+  () => s,
+  dataDialog,
+  syncOtherTab,
+  save,
+  () => debug?.preferences.postText,
+);
 installMachineMenu({
   data: installData({
     state: () => displayedScene(s),

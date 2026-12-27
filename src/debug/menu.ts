@@ -128,6 +128,7 @@ export function setupDebug(host: Cabinet) {
   }
   function restore(next?: DebugPreferences) {
     auto.stop();
+    delete preferences.postText;
     delete preferences.skipParkGate;
     delete preferences.fixedStory;
     delete preferences.details;
@@ -273,7 +274,7 @@ export function setupDebug(host: Cabinet) {
   );
   const market = setupMarket(host, () => booking.settle(), toCabinet);
   const clearSelection = keepSelection();
-  setupDataDebug(host, clearSelection, () => {
+  setupDataDebug(host, preferences, clearSelection, () => {
     booking.settle();
     commit();
   });
