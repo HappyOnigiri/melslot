@@ -22,6 +22,20 @@ export type FaceStyle = {
 type Letter = { sprite: Sprite; advance: number };
 export type Face = { letters: Map<string, Letter>; pad: number; em: number };
 
+// Unlike a chain of nested timers, these steps can run between paints
+// without imposing a minimum wait on every letter.
+function nextLetter() {
+  return new Promise<void>((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      port2.close();
+      resolve();
+    };
+    port2.postMessage(null);
+  });
+}
+
 export async function createFace(painter: Painter, style: FaceStyle) {
   const em = style.em ?? 176;
   const font = `900 ${em}px ${style.family}`;
@@ -30,7 +44,7 @@ export async function createFace(painter: Painter, style: FaceStyle) {
   const slant = style.slant ?? 0.16;
   const pad = Math.ceil(em * (rim + (style.depth?.[0] ?? 0) + slant * 0.6)) + 6;
   const canvas = document.createElement("canvas");
-  const pen = canvas.getContext("2d");
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
   if (!pen) throw Error("sky lettering");
   pen.font = font;
   const height = Math.ceil(em * 1.08) + pad * 2;
@@ -53,6 +67,10 @@ export async function createFace(painter: Painter, style: FaceStyle) {
   pen.textBaseline = "alphabetic";
   pen.lineJoin = "round";
   for (const place of places) {
+    // Flush a letter at a time. Otherwise the texture upload also has to
+    // rasterize every layer of every outline on the same input task.
+    await nextLetter();
+    if (painter.lost) throw Error("stage closed");
     const { letter, width } = place;
     pen.save();
     pen.beginPath();
@@ -86,6 +104,7 @@ export async function createFace(painter: Painter, style: FaceStyle) {
       pen.fillText(letter, 0, 0);
     }
     pen.restore();
+    pen.getImageData(place.x, place.y, 1, 1);
   }
   const sheet = painter.load(canvas, canvas.width, canvas.height);
   const letters = new Map<string, Letter>(
