@@ -378,7 +378,12 @@ test("見どころからびっくりナビを表示し、停止と再読み込�
   await expect(nav).toBeHidden();
   await forceNext(page, "redBell");
   await pull(page);
-  await expect(nav.locator("> span[data-nav]:visible")).toHaveCount(3);
+  await expect(page.locator(".spinning")).toHaveCount(3);
+  expect((await saved(page)).s).toMatchObject({
+    mode: "finale",
+    spin: { nav: null },
+  });
+  await expect(nav).toBeHidden();
   await expect(nav).not.toHaveAttribute("data-rare");
   expect(await count()).toBe(0);
 });

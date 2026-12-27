@@ -3,6 +3,7 @@ import { acceptAward, previewFilm, spinAfterReveal } from "./award-controls.ts";
 import { forceNext, pressScene } from "./debug.ts";
 import { listenForAudio } from "./observe.ts";
 import type { Page, TestInfo } from "@playwright/test";
+import { remainingForFinale } from "../src/engine/results.ts";
 import { sum } from "../src/engine/sky.ts";
 import { test, expect } from "./fixtures.ts";
 import { driveAward } from "./award-state.ts";
@@ -152,7 +153,11 @@ test("DUAL DRIVEで途中復旧し、合計の画面から専用ボーナスへ"
   await expect(page.locator("#stage")).toHaveText("DUAL BONUS");
   await expect(flight).toBeHidden();
   await expect(page.locator("#count")).toBeVisible();
-  await expect(page.locator("#count")).toHaveText(`LAST ${saved.left}`);
+  // The random climb can award more medals than this interval can pay.
+  const remaining = remainingForFinale(saved);
+  await expect(page.locator("#count")).toHaveText(
+    remaining <= saved.left ? `完走まで ${remaining} 枚` : `LAST ${saved.left}`,
+  );
   await expect(order).toBeVisible();
   await followOrder(page);
   expect((await savedGame(page)).left).toBe(saved.left - 15);
