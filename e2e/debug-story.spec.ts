@@ -356,6 +356,12 @@ for (const [move, line, gold] of [
     await page.clock.pauseAt(now + 60000);
     await page.keyboard.press("Space");
     const heading = page.locator("#stStory > b");
+    // The title delay starts when the move artwork is shown, even if it loads
+    // after the lever press. Keep the clock paused until that callback runs.
+    await expect(page.locator("#stStory > img.ready")).toHaveAttribute(
+      "src",
+      new RegExp(`st-move-${move}\\.jpg$`),
+    );
     await page.clock.runFor(480);
     await expect(heading).toHaveAttribute("data-moving", "");
     await page.clock.runFor(move === 1 ? 100 : move === 2 ? 550 : 1000);
