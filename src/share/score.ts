@@ -130,6 +130,7 @@ export function formatPost(post: Post) {
     games,
     line,
     moon: post.moon,
+    ...(live !== undefined ? { live } : {}),
     stats,
     text,
     name,
