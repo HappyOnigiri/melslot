@@ -321,6 +321,11 @@ export function player(cv, D, mode, im, hit, buf, bus) {
       } else show(g, 0, false);
       render();
     },
+    pause(turn) {
+      cancelAnimationFrame(raf);
+      onComplete = undefined;
+      hush(S[SEQ[turn - 1].b[0]].keep);
+    },
     stop() {
       cancelAnimationFrame(raf);
       mute();

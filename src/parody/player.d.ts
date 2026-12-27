@@ -14,5 +14,6 @@ export function player(
   play(turn: number, restore: boolean, done: () => void): void;
   resumeMusic(): void;
   mute(): void;
+  pause(turn: number): void;
   stop(): void;
 };

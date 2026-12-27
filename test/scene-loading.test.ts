@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { choices, prepareParody } from "../src/debug/parody.ts";
 import { initial, start } from "../src/engine/game.ts";
+import { picturesByTurn } from "../src/parody/pictures.ts";
 import { lengths } from "../src/engine/parody-lengths.ts";
 import {
   climbFiles,
@@ -37,6 +38,13 @@ await test("全試写で抽選前の先読み候補と開始時の演出が一�
     assert(state.parody);
     const id = state.parody.id;
     ids.add(id);
+    const turns = picturesByTurn[id];
+    assert.equal(turns.length, lengths[id]);
+    assert.deepEqual(
+      new Set(turns.flatMap((row) => row.split(" "))),
+      new Set(Object.keys(files.pictures)),
+      id,
+    );
     assert.equal(files.audio, "audio/" + id + ".parody");
     for (const path of Object.values(files.pictures)) pictures.add(path);
     for (const name of files.fonts ?? [])

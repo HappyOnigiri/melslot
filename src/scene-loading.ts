@@ -27,9 +27,9 @@ export function sceneFont(name: string) {
 // Retain only the current candidates. Let the browser discard decoded pixels
 // until the foreground asks for them. A miss never prevents the real request.
 const retained = new Map<string, HTMLImageElement>();
-export function scenePicture(path: string) {
+export function scenePicture(path: string, priority: RequestPriority = "high") {
   const image = retained.get(path) ?? new Image();
-  image.fetchPriority = "high";
+  image.fetchPriority = priority;
   if (!image.src) image.src = asset(path);
   return image;
 }

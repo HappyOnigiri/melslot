@@ -37,17 +37,16 @@ async function finishTurn(page: Page, cuts: string[]) {
   for (let i = 0; i < cuts.length; i++) await page.clock.fastForward(6000);
   await expect(panel).toHaveAttribute("data-action", /^(start|replay)$/);
 }
-test("パロディの画像待ち・停止・再読み込み・次のレア小役でもびっくりナビを出さない", async ({
-  page,
-}) => {
-  await pauseAwardClock(page);
-  const order = page.locator("#bonusOrder");
-  const canvas = page.locator("#parody");
+async function holdNotebook(
+  page: Page,
+  key: "class" | "kime",
+  check: () => Promise<void>,
+) {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  const artwork = "**/" + library.notebook.img.class;
+  const artwork = "**/" + library.notebook.img[key];
   await page.route(artwork, async (route) => {
     await gate;
     await route.continue();
@@ -59,12 +58,23 @@ test("パロディの画像待ち・停止・再読み込み・次のレア小�
     await forceNext(page, "middleCherry");
     await page.keyboard.press("Space");
     await requested;
-    await expect(page.locator(".spinning")).toHaveCount(3);
-    await expect(order).toBeHidden();
-    await expect(canvas).toHaveCount(0);
+    await check();
   } finally {
     release();
   }
+}
+
+test("パロディの画像待ち・停止・再読み込み・次のレア小役でもびっくりナビを出さない", async ({
+  page,
+}) => {
+  await pauseAwardClock(page);
+  const order = page.locator("#bonusOrder");
+  const canvas = page.locator("#parody");
+  await holdNotebook(page, "class", async () => {
+    await expect(page.locator(".spinning")).toHaveCount(3);
+    await expect(order).toBeHidden();
+    await expect(canvas).toHaveCount(0);
+  });
   await expect(canvas).toBeVisible();
   await expect(order).toBeHidden();
   await press(page, "1");
@@ -83,6 +93,40 @@ test("パロディの画像待ち・停止・再読み込み・次のレア小�
   await forceNext(page, "miss");
   await page.keyboard.press("Space");
   await expect(order).toBeHidden();
+});
+
+test("メルノート5G目の画像が未着でも1G目を見終えると2G目に進める", async ({
+  page,
+}) => {
+  await pauseAwardClock(page);
+  await holdNotebook(page, "kime", async () => {
+    const canvas = page.locator("#parody");
+    await expect(canvas).toHaveAttribute("data-turn", "1");
+    await press(page);
+    await finishTurn(page, library.notebook.games[0]);
+    await page.keyboard.press("Space");
+    await expect(canvas).toHaveAttribute("data-turn", "2");
+  });
+});
+
+test("現在のパロディ画像が届かなくても待機を打ち切り、遅着で再生し直さない", async ({
+  page,
+}) => {
+  await pauseAwardClock(page);
+  const canvas = page.locator("#parody");
+  await page.route("**/" + library.notebook.img.note, (route) => route.abort());
+  await holdNotebook(page, "class", async () => {
+    await press(page);
+    await expect(canvas).toHaveCount(0);
+    await page.clock.fastForward(20001);
+    await expect(canvas).toHaveAttribute("data-turn", "1");
+    await finishTurn(page, library.notebook.games[0]);
+    await page.keyboard.press("Space");
+    await expect(canvas).toHaveAttribute("data-turn", "2");
+  });
+  await press(page);
+  await finishTurn(page, library.notebook.games[1]);
+  await expect(canvas).toHaveAttribute("data-turn", "2");
 });
 
 test("上乗せパロディの押し順ナビと復帰時のMAX", async ({ page }) => {

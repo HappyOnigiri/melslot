@@ -7,6 +7,7 @@ import { element } from "../dom.ts";
 import { lastTurn, type Parody } from "../engine/parody.ts";
 import type { GameState } from "../engine/types.ts";
 import library from "./library.json";
+import { picturesByTurn } from "./pictures.ts";
 import { player } from "./player.js";
 import { titles } from "./titles.ts";
 import { returnToBonus } from "./shop-return.ts";
@@ -33,22 +34,51 @@ async function loadSound(
     ...Object.entries(data.bgm).map(([k, v]) => load(music, k, v[0])),
   ]);
 }
-async function prepare(canvas: HTMLCanvasElement, p: Parody) {
+function prepare(canvas: HTMLCanvasElement, p: Parody) {
   const data = library[p.id];
   const files = parodyFiles(p.id);
   const images: Record<string, HTMLImageElement> = {};
   const effects: Bank = {},
     music: Bank = {};
   const bus = parodyChannels();
-  // The drawing helpers skip missing pictures. Keep the other cuts playable.
-  await Promise.allSettled([
+  const turns = picturesByTurn[p.id].map((row) => row.split(" "));
+  const paths: Record<string, string> = files.pictures;
+  const decoding = new Map<string, Promise<void>>();
+  // Start in play order. Retain any in-flight preload before the next
+  // scene replaces it, but only promote the current game to high priority.
+  for (const key of new Set(turns.slice(p.turn - 1).flat())) {
+    const image = scenePicture(
+      paths[key],
+      turns[p.turn - 1].includes(key) ? "high" : "low",
+    );
+    images[key] = image;
+    decoding.set(
+      key,
+      image.decode().catch(() => undefined),
+    );
+  }
+  const common = Promise.allSettled([
     ...files.fonts.map(sceneFont),
-    ...Object.entries(files.pictures).map(([k, file]) => {
-      const image = (images[k] = scenePicture(file));
-      return image.decode();
-    }),
     bus.ac && loadSound(p.id, bus.ac, effects, music),
   ]);
+  let first = true;
+  async function wait(turn: number) {
+    const jobs = turns[turn - 1].map((key) => {
+      images[key].fetchPriority = "high";
+      return decoding.get(key);
+    });
+    // Match the first-view watchdog. Missing art is skipped by drawing.js.
+    // Do not charge a stalled sound or font to every subsequent lever.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      Promise.all([first && common, ...jobs]),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, 20000);
+      }),
+    ]);
+    clearTimeout(timer);
+    first = false;
+  }
   const film = player(canvas, data, p.route, images, effects, music, bus);
   // A restored or muted canvas can precede the gesture that opens Web Audio.
   // Connect the same player without replaying the cut or its opening effects.
@@ -61,7 +91,7 @@ async function prepare(canvas: HTMLCanvasElement, p: Parody) {
       film.resumeMusic(),
     );
   }
-  return { ...film, listen };
+  return { ...film, listen, wait };
 }
 const screen = element(".lcd");
 let endReturn: (() => void) | undefined;
@@ -71,7 +101,8 @@ let current:
       canvas: HTMLCanvasElement;
       p: Parody;
       ready: Promise<void>;
-      film?: Awaited<ReturnType<typeof prepare>>;
+      film: ReturnType<typeof prepare>;
+      waiting: boolean;
     }
   | undefined;
 // firstView can find DOM pictures, but not those drawn into the canvas.
@@ -81,7 +112,7 @@ export function parodyPainted() {
 // Include the first cut's loading time. A restored game starts on its
 // completed frame, so its first paint releases the lever immediately.
 export function parodyPlaying() {
-  return !!current && (current.film?.playing() ?? true);
+  return !!current && (current.waiting || current.film.playing());
 }
 export function showParody(
   s: GameState,
@@ -109,7 +140,7 @@ export function showParody(
   ) {
     if (aligning) {
       current.canvas.dataset.outgoing = "";
-      current.film?.mute();
+      current.film.mute();
       return undefined;
     }
     // Keep the painted pixels for a late award image, without encoding them.
@@ -123,16 +154,17 @@ export function showParody(
       current.p.id !== p.id ||
       current.p.route !== p.route)
   ) {
-    current.film?.stop();
+    current.film.stop();
     current.canvas.remove();
     if (
       !restore &&
       !p &&
       s.spin &&
       s.mode === "bonus" &&
+      !current.waiting &&
       current.p.id === "shop" &&
       lastTurn(current.p) &&
-      current.film?.rewardTag
+      current.film.rewardTag
     )
       endReturn = returnToBonus(
         screen,
@@ -144,32 +176,32 @@ export function showParody(
   }
   if (!visible) return finalCut;
   if (current) {
-    current.film?.listen();
-    if (current.p.turn !== p.turn) {
-      current.p = p;
-      current.canvas.dataset.turn = String(p.turn);
-      current.film?.play(p.turn, false, done);
-    }
-    return undefined;
+    current.film.listen();
+    if (current.p.turn === p.turn) return undefined;
+    current.film.pause(p.turn);
   }
-  const canvas = document.createElement("canvas");
-  canvas.width = 1600;
-  canvas.height = 900;
-  canvas.id = "parody";
-  canvas.dataset.id = p.id;
-  canvas.dataset.turn = String(p.turn);
-  canvas.setAttribute("aria-label", titles[p.id]);
-  const ready = prepare(canvas, p).then((film) => {
-    if (current?.canvas !== canvas) return;
-    current.film = film;
+  const canvas = current?.canvas ?? document.createElement("canvas");
+  if (!current) {
+    canvas.width = 1600;
+    canvas.height = 900;
+    canvas.id = "parody";
+    canvas.dataset.id = p.id;
+    canvas.setAttribute("aria-label", titles[p.id]);
+  }
+  const film = current?.film ?? prepare(canvas, p);
+  const ready = film.wait(p.turn).then(() => {
+    if (current?.canvas !== canvas || current.p !== p) return;
+    current.waiting = false;
+    canvas.dataset.turn = String(p.turn);
     const outgoing = canvas.hasAttribute("data-outgoing");
     if (outgoing) film.mute();
     else film.listen();
-    film.play(current.p.turn, outgoing || (restore && current.p === p), done);
+    film.play(p.turn, outgoing || restore, done);
+    if (canvas.isConnected) return;
     screen.append(canvas);
     if (!restore && !outgoing)
       canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140 });
   });
-  current = { canvas, p, ready };
+  current = { canvas, p, ready, film, waiting: true };
   return undefined;
 }
