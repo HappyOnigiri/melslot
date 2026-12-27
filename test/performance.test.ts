@@ -26,6 +26,7 @@ import {
   parts,
   perFrame,
   samples,
+  timingEvent,
   type TraceEvent,
   work,
 } from "../tools/performance/trace.ts";
@@ -66,6 +67,21 @@ await test("景品交換所は計測中の第3停止で初めて開く", () => {
   assert.equal(state.coins, unlockMedals);
   assert(unlockShop(state));
   assert.equal(state.prizes?.tutorial, "welcome");
+});
+
+await test("長い記録を絞っても、操作と描画、CPUの内訳を読む印が残る", () => {
+  const marks = [
+    "input:stop",
+    "thread_name",
+    "Profile",
+    "ProfileChunk",
+    "BeginMainThreadFrame",
+    "DrawFrame",
+    "Display::DrawAndSwap",
+    "Animation",
+  ].map((name) => event(name, 0));
+  const kept = [...marks, event("RunTask", 0, 500), event("Layout", 50, 80)];
+  assert.deepEqual([...kept, event("flow", 100)].filter(timingEvent), kept);
 });
 
 await test("入力の印を付けた処理は、前の操作でなく今の操作の区間に入る", () => {

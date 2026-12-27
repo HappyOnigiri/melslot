@@ -11,6 +11,22 @@ export interface TraceEvent {
   tdur?: number;
   args?: Record<string, unknown>;
 }
+/** Keep the tasks and all the marks used by the timing analysis. Frame
+ * flows and counters can otherwise take hundreds of MB per recording. */
+export function timingEvent({ name, ph }: TraceEvent) {
+  return (
+    ph === "X" ||
+    name === "thread_name" ||
+    name.startsWith("input:") ||
+    name === "Profile" ||
+    name === "ProfileChunk" ||
+    name === "BeginMainThreadFrame" ||
+    name === "DrawFrame" ||
+    name === "Display::DrawAndSwap" ||
+    name === "Animation"
+  );
+}
+
 export interface Span {
   from: number;
   to: number;

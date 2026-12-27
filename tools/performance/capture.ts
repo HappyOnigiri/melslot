@@ -17,7 +17,7 @@ import {
 } from "./page.ts";
 import { assemblies, type Assembly } from "./layers.ts";
 import type { Scene } from "./scenes.ts";
-import type { TraceEvent } from "./trace.ts";
+import { timingEvent, type TraceEvent } from "./trace.ts";
 
 export interface Machine {
   browser: string;
@@ -115,8 +115,19 @@ async function traced(
   run: () => Promise<unknown>,
 ) {
   const session = await browser.newBrowserCDPSession();
+  // A long film can exceed V8's string limit before it is even parsed.
+  // Chrome delivers these batches after Tracing.end, outside the timed run.
+  const events: TraceEvent[] = [];
+  let invalid = false;
+  session.on("Tracing.dataCollected", ({ value }) => {
+    for (const event of value) {
+      if (!isEvent(event)) invalid = true;
+      else if (includedCategories !== timing || timingEvent(event))
+        events.push(event);
+    }
+  });
   await session.send("Tracing.start", {
-    transferMode: "ReturnAsStream",
+    transferMode: "ReportEvents",
     traceConfig: {
       recordMode: "recordAsMuchAsPossible",
       traceBufferSizeInKb: 600000,
@@ -125,23 +136,32 @@ async function traced(
     },
   });
   await run();
-  const complete = new Promise<{ stream?: string }>((resolve) =>
+  const complete = new Promise<{ dataLossOccurred: boolean }>((resolve) =>
     session.once("Tracing.tracingComplete", resolve),
   );
   await session.send("Tracing.end");
-  const { stream } = await complete;
-  if (!stream) throw Error("トレースを受け取れませんでした");
-  const received: string[] = [];
-  for (let eof = false; !eof;) {
-    const chunk = await session.send("IO.read", { handle: stream });
-    received.push(chunk.data);
-    ({ eof } = chunk);
-  }
+  const { dataLossOccurred } = await complete;
   await session.detach();
-  const { traceEvents }: { traceEvents: TraceEvent[] } = JSON.parse(
-    received.join(""),
+  if (invalid) throw Error("トレースの形式が不正です");
+  if (dataLossOccurred) throw Error("トレースが一部欠けています");
+  return events;
+}
+
+function isEvent(event: unknown): event is TraceEvent {
+  return (
+    typeof event === "object" &&
+    event !== null &&
+    "name" in event &&
+    typeof event.name === "string" &&
+    "ph" in event &&
+    typeof event.ph === "string" &&
+    "ts" in event &&
+    typeof event.ts === "number" &&
+    "pid" in event &&
+    typeof event.pid === "number" &&
+    "tid" in event &&
+    typeof event.tid === "number"
   );
-  return traceEvents;
 }
 
 /** Where the game is served, and the quality chosen in its settings. */
