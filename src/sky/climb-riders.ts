@@ -1,7 +1,7 @@
 // The wind and climb share a loop. Each stop advances the other two
 // sheets to a pose it can hold for as long as the finger stays down.
 import type { World } from "./world.ts";
-import { clamp, span, mix, smooth } from "./motion.ts";
+import { clamp, mix, smooth } from "./motion.ts";
 
 export type Point = { x: number; y: number };
 export type Beat = {
@@ -18,6 +18,7 @@ export type Cue = {
   rise: number;
   hits: Beat[];
   pattern: number;
+  extra: boolean;
 };
 
 const keys = {
@@ -32,6 +33,11 @@ const keys = {
 };
 type Sheet = keyof typeof keys;
 type Pose = [Sheet, number];
+const resting: Pose[] = [
+  ["wind", 95],
+  ["beat", 0],
+  ["jump", 116],
+];
 function frame(clip: Sheet, n: number) {
   const times = keys[clip];
   const i = times.findIndex((t) => t >= n);
@@ -44,7 +50,7 @@ export function createRiders(world: World, cue: Cue) {
     lastTime = world.time,
     cursor = 0;
   let lastPose: Pose | undefined;
-  let landing: { at: number; n: number; duration: number } | undefined;
+  let landing: { n: number; rate: number } | undefined;
   function reset(stops: number, lever: boolean) {
     started = lastTime = world.time;
     cursor = stops === 1 ? 38 : stops === 2 ? 58 : 0;
@@ -52,7 +58,7 @@ export function createRiders(world: World, cue: Cue) {
     // Even if the next lever skips the sky, finish the visible jump.
     if (lever && lastPose?.[0] === "jump") {
       const n = lastPose[1];
-      landing = { at: world.time, n, duration: Math.min(0.54, (119 - n) / 45) };
+      landing = { n, rate: Math.max(45, (119 - n) / 0.54) };
     }
     lastPose = undefined;
   }
@@ -63,11 +69,12 @@ export function createRiders(world: World, cue: Cue) {
     lastTime = t;
     const age = t - pressed;
     const elapsed = t - jump;
-    if (landing && phase === 0) {
-      const f = span(t, landing.at, landing.duration);
-      if (f < 1) return ["jump", Math.round(mix(landing.n, 119, f))];
+    if (landing) {
+      // A quick stop speeds up the remaining landing before the new beat.
+      landing.n += dt * (phase ? 360 : landing.rate);
+      if (landing.n < 119) return ["jump", Math.round(landing.n)];
+      landing = undefined;
     }
-    landing = undefined;
     if (phase === 0 || elapsed > 1.05) {
       const f = phase === 0 ? t - started : elapsed - 1.05;
       const during = rise > 0 && t - rise < 2.95;
@@ -114,13 +121,17 @@ export function createRiders(world: World, cue: Cue) {
   return {
     reset,
     picture() {
-      const [name, n] = (lastPose = world.calm ? ["wind", 95] : pose());
-      // A slow transfer must not make the guitar disappear at a stop.
-      const clip = world.art.get(name) ? name : "wind";
-      const sheet = world.art.get(clip);
-      if (!sheet) return undefined;
+      // Each sheet has a resting pose. Keep the guitar even if the wind
+      // sheet itself is missing.
+      const wanted = world.calm ? resting[0] : pose();
+      lastPose = world.art.get(wanted[0])
+        ? wanted
+        : resting.find(([name]) => world.art.get(name));
+      if (!lastPose) return undefined;
+      const [clip, n] = lastPose;
+      const sheet = world.art.get(clip)!;
       const cols = clip === "wind" ? 4 : 5;
-      const index = frame(clip, name === clip ? n : 95);
+      const index = frame(clip, n);
       // Each cel has a 2px gutter. The guitar pivot is the centre of
       // the original 912 x 720 crop, identical in all three sheets.
       return world.painter.cell(

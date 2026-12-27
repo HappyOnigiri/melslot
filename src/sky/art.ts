@@ -49,28 +49,29 @@ function fetchArt(name: Picture) {
   }
   return job;
 }
+function isClimbSheet(name: Art): name is keyof typeof climbFiles.pictures {
+  return Object.hasOwn(climbFiles.pictures, name);
+}
 /**
  * Unpacks a picture away from the page. WebGL would unpack an image element
  * once more while the page waits, a fifth of a second for all that a stage
  * needs on a phone.
  */
 async function unpack(name: Art) {
-  if (
-    name === "wind" ||
-    name === "jewels" ||
-    name === "beat" ||
-    name === "jump"
-  ) {
-    const picture = scenePicture(climbFiles.pictures[name]);
-    await picture.decode();
-    return picture;
-  }
   try {
+    if (isClimbSheet(name)) {
+      const picture = scenePicture(climbFiles.pictures[name]);
+      await picture.decode();
+      return picture;
+    }
     const file = await fetchArt(name);
     return await createImageBitmap(file, { premultiplyAlpha: "premultiply" });
   } catch {
+    // Retry once with a fresh image, even if the preloaded sheet failed.
     const image = new Image();
-    image.src = asset("assets/" + files[name]);
+    image.src = asset(
+      isClimbSheet(name) ? climbFiles.pictures[name] : "assets/" + files[name],
+    );
     await image.decode();
     return image;
   }

@@ -192,19 +192,30 @@ export function createHud(world: World, climb = false) {
       } = {},
     ) {
       const text = "+" + value;
-      // Clear both rows for a large DUAL DRIVE award. Keep a number that
-      // is already flying on its path, shortening only the rest of it.
-      if (award && slam) {
-        for (const pop of pops) {
+      // DUAL DRIVE stacks awards from the top. Leave the upper row
+      // enough of a lead even when a smaller number has a shorter hold.
+      const previous = pops.at(-1);
+      const lead = 0.14;
+      if (award && previous && !slam) {
+        const arrival = previous.at + previous.hold + previous.travel;
+        hold = Math.max(hold, arrival + lead - at - travel);
+      }
+      if (award && previous && slam) {
+        // Clear both rows as the third number falls. Work backwards so
+        // even a quick third stop preserves the order of arrival.
+        let deadline = at - 0.08;
+        const gap = Math.min(lead, (deadline - world.time) / pops.length);
+        for (let i = pops.length - 1; i >= 0; i--, deadline -= gap) {
+          const pop = pops[i];
           const start = pop.at + pop.hold;
-          if (start + pop.travel <= at) continue;
-          const left = at - Math.max(pop.at, world.time);
+          if (start + pop.travel <= deadline) break;
+          const left = deadline - Math.max(pop.at, world.time);
           if (left <= 0) continue;
           const fly = span(world.time, start, pop.travel);
           pop.travel = fly
             ? left / (1 - fly)
             : Math.min(pop.travel, left * 0.75);
-          pop.hold = at - pop.travel - pop.at;
+          pop.hold = deadline - pop.travel - pop.at;
         }
       }
       pops.push({

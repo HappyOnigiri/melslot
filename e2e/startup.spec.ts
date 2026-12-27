@@ -5,8 +5,9 @@ import { productionSetting } from "../src/engine/rules.ts";
 import { productionURL } from "./ports.ts";
 import { addSaveInitScript } from "./save-script.ts";
 import { initial, start, stop as stopReel } from "../src/engine/game.ts";
+import { openJudge } from "../src/engine/live-judge.ts";
 import { enterDaily } from "../src/daily-stage.ts";
-import { seedSave } from "./save.ts";
+import { savedGame, seedSave } from "./save.ts";
 import { key } from "../src/storage.ts";
 import type { Page } from "@playwright/test";
 import { forceNext, openDebug } from "./debug.ts";
@@ -644,6 +645,44 @@ for (const file of [
     );
   });
 }
+
+test("DUAL DRIVEの絵が第3停止の長押し中に届いても合計は解放まで増えない", async ({
+  page,
+}) => {
+  const s = driveAward("miss", 0);
+  expect(openJudge(s)).toBe(true);
+  await seedSave(page, { s, sound: false }, 0.98);
+  const art = await hold(page, /\/climb-wind\.webp$/);
+  const stage = page.locator("#skyView");
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect.poll(() => art.requests.length).toBeGreaterThan(0);
+    await expect(page.locator("#startupLoading")).toHaveCount(0);
+    await page.keyboard.press("Space");
+    await expect(page.locator("#driveEntry")).toHaveCount(1);
+    await expect(page.locator("#driveEntry")).toHaveCount(0, { timeout: 8000 });
+    await page.keyboard.press("Space");
+    await expect(page.locator(".spinning")).toHaveCount(3);
+    await page.keyboard.press("1");
+    await page.keyboard.press("2");
+    const before = (await savedGame(page)).legend!.total;
+    await page.keyboard.down("3");
+    const after = (await savedGame(page)).legend!.total;
+    expect(after).toBeGreaterThan(before);
+    await expect(stage.locator("canvas")).not.toHaveAttribute("data-ready", "");
+    const status = stage.locator('[role="status"]');
+    await expect(status).not.toHaveText(`TOTAL ${after}枚`);
+    art.release();
+    await stageReady(page);
+    await expect(stage).toHaveAttribute("data-total", String(before));
+    await expect(status).not.toHaveText(`TOTAL ${after}枚`);
+    await page.keyboard.up("3");
+    await expect(stage).toHaveAttribute("data-total", String(after));
+    await expect(status).toHaveText(`TOTAL ${after}枚`);
+  } finally {
+    art.release();
+  }
+});
 
 test("上乗せの復元画像が届かなくても待機上限で操作できる", async ({ page }) => {
   const s = loadedTubes();

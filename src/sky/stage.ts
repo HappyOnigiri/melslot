@@ -140,7 +140,7 @@ function orderOf({ spin }: GameState, act: Act, prior: Seen | undefined) {
 }
 
 /** Shows the present state as it is, without playing the way there. */
-function settle() {
+function settle(interruptedByLever = false, held?: View) {
   layer.removeAttribute("data-lever");
   const view = seen?.act?.view;
   if (show) show.heldTotal = undefined;
@@ -154,9 +154,17 @@ function settle() {
   world.clear();
   world.still();
   closing.clear();
-  hud.set(view.total);
-  scene.rest(view);
-  if (view.over) closing.settle(view.total);
+  const restore = (state: View) => {
+    hud.set(state.total);
+    scene.rest(state, interruptedByLever);
+    if (state.over) closing.settle(state.total);
+  };
+  if (held && pressed()) {
+    // Art arrived while the third reel was held. Do not replay the stop
+    // sound or reveal the final sum, altitude or departure before release.
+    restore(held);
+    world.answer(world.time, () => restore(view));
+  } else restore(view);
   report();
 }
 
@@ -190,15 +198,16 @@ function pull(view: View, first: boolean) {
   layer.toggleAttribute("data-lever", true);
   report();
 }
-function stopReel(view: View, reel: number, previous: number) {
-  if (show && !show.parts && view.stops === 3 && pressed()) {
-    show.heldTotal = previous;
+function stopReel(view: View, reel: number, previous: View) {
+  const held = view.stops === 3 && pressed();
+  if (show && !show.parts && held) {
+    show.heldTotal = previous.total;
     request = requestAnimationFrame(waitForRelease);
   }
   if (!show?.parts) return report();
   if (!show.ready) {
     // Too fast to follow. The result is what counts then.
-    show.late = settle;
+    show.late = held ? () => settle(false, previous) : settle;
     return;
   }
   const { world, hud, scene } = show.parts;
@@ -245,7 +254,7 @@ export function showSky(s: GameState) {
     if (stops) settle();
     else pull(view, !last?.turn);
   } else if (last && stops === last.view.stops + 1)
-    stopReel(view, order[stops - 1], last.view.total);
+    stopReel(view, order[stops - 1], last.view);
   else settle();
   return true;
 }
@@ -366,7 +375,7 @@ export function settleSky() {
   const { world, closing } = show.parts;
   if (!playable() || !view.over) return false;
   if (!world.busy && closing.open) return false;
-  settle();
+  settle(true);
   world.flare([1, 1, 1], 0.42, 0.12);
   world.strike(seen?.zone.id === "climb" ? "climbSkip" : "mineSkip");
   world.wave(640, 420, 1);

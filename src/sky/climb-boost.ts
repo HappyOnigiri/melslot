@@ -28,6 +28,7 @@ export function createBoost(world: World) {
     rise: -80,
     hits: [],
     pattern: 1,
+    extra: false,
   };
   const riders = createRiders(world, cue);
   const tail = createFade(world);
@@ -351,11 +352,19 @@ export function createBoost(world: World) {
       cue.jump = Infinity;
       cue.hits.length = 0;
       cue.pattern = 1;
+      cue.extra = false;
     },
-    take(stops: number, pattern: number) {
+    take(stops: number, pattern: number, extra: boolean) {
       cue.phase = stops;
       cue.pressed = world.time;
       cue.pattern = pattern;
+      cue.extra = extra;
+    },
+    drawTail() {
+      tail.begin();
+      tail.enter(0);
+      tail.enter(1);
+      tail.enter(2);
     },
     beat(at: number, step: number, value: number, x: number, y: number) {
       const hit = { at, step, value, x, y };

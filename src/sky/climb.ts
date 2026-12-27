@@ -1,6 +1,6 @@
 // SKY CLIMB. The two ride a guitar up through the sky, from inside the clouds
 // to the moon. The camera only ever rises. Nothing takes them down again.
-import type { Climb, ClimbTurn } from "../engine/climb.ts";
+import { turnPattern, type Climb, type ClimbTurn } from "../engine/climb.ts";
 import { awardAmountTier } from "../engine/award-amount.ts";
 import { flightOver } from "../engine/legend.ts";
 import { cloudArt } from "./art.ts";
@@ -308,7 +308,8 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
 
   return {
     rest(next, interruptedByLever) {
-      if (!interruptedByLever) notes.reset(next.stops);
+      if (!interruptedByLever || next.over)
+        notes.reset(next.stops, interruptedByLever);
       enter(next);
       const before = alt;
       alt = goal = heightOf(next);
@@ -352,16 +353,16 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       });
     },
     stop(next, reel) {
-      enter(next);
       const { turn, stops } = next;
       if (!turn) return;
       const { gains, ends, rise: rises } = turn;
       const value = gains[stops - 1];
       const extra = !gains[0];
       // EXTRA holds the same pose until the release, even on departure.
-      notes.take(stops, turn.pattern ?? 1);
+      notes.take(stops, turnPattern(turn), extra);
       // The press itself never tells what the stop will bring.
       if (stops < 3) {
+        enter(next);
         world.strike("stop", () => {
           goal = heightOf(next);
           // Without a promise the engine only roars louder.
@@ -372,6 +373,8 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       }
       const struck = world.strike("stop", () => boost(0.8));
       world.answer(struck + 0.08, () => {
+        // LAST can already include the three games awarded on the moon.
+        enter(next);
         if (ends) {
           notes.reset(0, true);
           return depart();
@@ -494,8 +497,8 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       dust.draw(painter);
       warp.draw();
       const at = ride();
-      const picture = notes.picture();
-      if (!gone && picture) {
+      if (!gone) {
+        const picture = notes.picture();
         notes.back(at);
         if (heat > 1)
           painter.draw(shapes.glow, {
@@ -509,25 +512,30 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
           });
         jet.draw(painter);
         notes.ornaments(at);
-        const body = {
-          width: home.width,
-          height: (home.width * picture.height) / picture.width,
-          angle: at.angle,
-        };
-        warp.trail((x, y, alpha) =>
-          painter.draw(picture, {
-            ...body,
-            x: at.x + x,
-            y: at.y + y,
-            tint: [0.5, 0.85, 1.3],
-            fill: 1,
-            alpha,
-            add: 1,
-          }),
-        );
-        painter.draw(picture, { ...body, x: at.x, y: at.y });
+        if (picture) {
+          const body = {
+            width: home.width,
+            height: (home.width * picture.height) / picture.width,
+            angle: at.angle,
+          };
+          warp.trail((x, y, alpha) =>
+            painter.draw(picture, {
+              ...body,
+              x: at.x + x,
+              y: at.y + y,
+              tint: [0.5, 0.85, 1.3],
+              fill: 1,
+              alpha,
+              add: 1,
+            }),
+          );
+          painter.draw(picture, { ...body, x: at.x, y: at.y });
+        }
         notes.front(at);
-      } else jet.draw(painter);
+      } else {
+        jet.draw(painter);
+        notes.drawTail();
+      }
       hud.drawTitle();
       if (view) drawCount(view);
     },

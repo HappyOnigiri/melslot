@@ -36,6 +36,9 @@ export type ClimbTurn = {
       older one would be spent leaves the stock as it was. */
   stock: number;
 };
+/** Older saves use the twin rings for the rest of an unfinished turn. */
+export const turnPattern = (turn: ClimbTurn) => turn.pattern ?? 1;
+
 export type Climb = {
   /** Shared by the whole flight, including EXTRA and a comeback. */
   patterns?: PatternHistory;
@@ -242,13 +245,14 @@ export function flyOn(
   const { turn } = climb;
   if (!turn) throw new Error("Missing DUAL DRIVE turn");
   climb.games++;
-  if (turn.pattern) {
+  if (!turn.ends) {
+    const pattern = turnPattern(turn);
     const history = (climb.patterns ??= {
       counts: Array<number>(patternCount).fill(0),
-      last: turn.pattern,
+      last: pattern,
     });
-    history.counts[turn.pattern - 1]++;
-    history.last = turn.pattern;
+    history.counts[pattern - 1]++;
+    history.last = pattern;
   }
   climb.stock += turn.stock;
   climb.stay = turn.rise ? 0 : climb.stay + 1;

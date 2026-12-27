@@ -522,9 +522,12 @@ export function createScore(
       }
     }
   }
-  return (at: Point, { pattern, hits, phase, pressed, jump, rise }: Cue) => {
+  return (
+    at: Point,
+    { pattern, hits, phase, pressed, jump, rise, extra }: Cue,
+  ) => {
     // EXTRA never hints at an award before the finger leaves the last reel.
-    k = hits.length ? pattern : 1;
+    k = extra && world.time < jump ? 1 : pattern;
     layout = layouts[k - 1];
     clock = world.time;
     ox = at.x;
