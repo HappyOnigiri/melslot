@@ -254,8 +254,12 @@ for (const width of [320, 1440]) {
     // Opening skills can pause animated auto between any two stops.
     const { spin } = await savedGame(page);
     if (spin) {
-      for (let n = spin.stopped.length; n < 3; n++)
-        await page.click("#lowerPanel");
+      // The auto stop can leave the reels behind a reveal. Wait for each
+      // remaining reel to accept a stop before opening the debug panel.
+      for (const i of [0, 1, 2]) {
+        if (spin.stopped.includes(i)) continue;
+        await page.locator(".stops button").nth(i).click();
+      }
       expect((await savedGame(page)).spin).toBeNull();
     }
     await openDebug(page, "run");
