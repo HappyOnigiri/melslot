@@ -313,9 +313,9 @@ V 確定は画像モデルの世代が表示されなかった。V 確定の背�
 
 ## 上乗せの装飾数字
 
-SKY BONUS・DUAL DRIVE・DUAL BONUS の上乗せと、SKY BONUS・DUAL DRIVE のリザルトで数字画像を共用する。
+SKY BONUS・DUAL DRIVE・DUAL BONUS の上乗せと、SKY BONUS・DUAL DRIVE の途中・終了時の合計で数字画像を共用する。
 3色とも鋳造した金属の質感、荒々しい筆文字と厚い黒縁で統一する。既存のデザインを参照して生成し、文字ごとに背景を透過して切り出す。プラスの素材は数字と同じ高さに揃え、表示側で70%の高さに縮める。
-[液晶の描画](/src/sky/numerals.ts)で、100枚未満は `public/assets/drive-diamond-*.webp`、100枚以上は `public/assets/drive-gold-*.webp`、300枚以上は `public/assets/drive-prism-*.webp` を使い分ける。
+[液晶の描画](/src/sky/numerals.ts)では、表示中の枚数が100枚未満なら銀の `public/assets/drive-diamond-*.webp`、100〜299枚なら金の `public/assets/drive-gold-*.webp`、300枚以上なら虹の `public/assets/drive-prism-*.webp` を使う。
 
 SKY BONUS の[終了画面](/public/assets/bonus-result-sky.jpg)は空を背景に、地上で空を見上げる二人の上半身を描いた。
 総払い出し枚数は画面下中央に重ねる。

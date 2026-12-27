@@ -14,7 +14,7 @@ import {
   random,
   span,
 } from "./motion.ts";
-import { drawNumber, type Finish } from "./numerals.ts";
+import { drawNumber } from "./numerals.ts";
 import type { World } from "./world.ts";
 
 type Tier = ReturnType<typeof awardAmountTier>;
@@ -29,11 +29,6 @@ type Desk = {
   shine: (tier?: Tier) => void;
 };
 
-const foils: Record<Tier, Finish> = {
-  small: "diamond",
-  medium: "gold",
-  large: "prism",
-};
 const silver: Rgb = [0.55, 0.85, 1.25];
 const gold: Rgb = [1.25, 0.84, 0.3];
 /** The number stands below the faces of the two players. */
@@ -347,7 +342,6 @@ export function createNotes(world: World, desk: Desk) {
       const before = steps[steps.indexOf(step) - 1];
       const age = time - step.at;
       const tier = awardAmountTier(step.value);
-      const finish = foils[tier];
       const text = "+" + step.value;
       const height = heightOf(step.value);
 
@@ -403,7 +397,6 @@ export function createNotes(world: World, desk: Desk) {
         x,
         y,
         height: size,
-        finish,
         look: { alpha, skew: fly * 0.18 },
         each(i) {
           const gleam =

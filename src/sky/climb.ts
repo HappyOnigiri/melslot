@@ -25,7 +25,6 @@ import {
   smooth,
   span,
 } from "./motion.ts";
-import type { Finish } from "./numerals.ts";
 import { createGrains } from "./particles.ts";
 import type { Scene, View, Zone } from "./scene.ts";
 import type { World } from "./world.ts";
@@ -41,8 +40,6 @@ export type ClimbView = View & {
   turn: Readonly<ClimbTurn> | null;
 };
 
-const finishes = { small: "diamond", medium: "gold", large: "prism" } as const;
-const foil = (value: number): Finish => finishes[awardAmountTier(value)];
 /** Semitones into the key of the song. */
 const tune = (steps: number) => 2 ** (steps / 12);
 const chord = tune(6);
@@ -178,7 +175,6 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       at,
       height: small ? 124 + Math.min(value, 50) * 0.5 : 152,
       hold: small ? 0.34 : 0.62,
-      finish: foil(value),
       bend: 40,
     });
     world.at(at, () => {
@@ -211,7 +207,6 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       slam: true,
       height: loud ? 224 : tier === "medium" ? 200 : 176,
       hold: loud ? 1 : tier === "medium" ? 0.66 : 0.46,
-      finish: foil(value),
       bend: 40,
     });
     return at;

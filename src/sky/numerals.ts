@@ -5,6 +5,11 @@ import { glyphQuad, lineStart, type GlyphLine } from "./glyph.ts";
 
 export const finishes = ["diamond", "gold", "prism"] as const;
 export type Finish = (typeof finishes)[number];
+/** The displayed amount sets the colour of both gains and running totals. */
+function foil(value: number): Finish {
+  if (value >= 300) return "prism";
+  return value >= 100 ? "gold" : "diamond";
+}
 const glyphs = "+0123456789";
 // The plus is the widest glyph at 230 pixels.
 const column = 240;
@@ -60,7 +65,6 @@ export const numberLength = (text: string, height: number) =>
 
 type NumberLook = GlyphLine & {
   height: number;
-  finish: Finish;
 };
 
 export function drawNumber(
@@ -70,11 +74,12 @@ export function drawNumber(
   at: NumberLook,
 ) {
   const { height } = at;
+  const finish = foil(Number(text));
   const length = numberLength(text, height);
   let x = lineStart(at, length);
   const count = text.length;
   for (const [i, glyph] of Array.from(text).entries()) {
-    const sprite = numerals.sheet.get(at.finish + glyph);
+    const sprite = numerals.sheet.get(finish + glyph);
     const advance = advanceOf(glyph, height);
     if (sprite) {
       // The plus is cut a little smaller than the digits.

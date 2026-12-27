@@ -1,10 +1,9 @@
 // The running total, the games left and the numbers that fly into the total.
-import { awardAmountTier } from "../engine/award-amount.ts";
 import { createClimbAward } from "./climb-award.ts";
 import { stageWidth, type Rgb } from "./gl.ts";
 import { measure, write } from "./lettering.ts";
 import { backOut, clamp, decay, easeIn, mix, smooth, span } from "./motion.ts";
-import { drawNumber, numberLength, type Finish } from "./numerals.ts";
+import { drawNumber, numberLength } from "./numerals.ts";
 import type { World } from "./world.ts";
 
 export const heatTint: readonly Rgb[] = [
@@ -21,12 +20,6 @@ export function heatColour(heat: number, time: number): Rgb {
     0.62 + 0.38 * Math.sin(time * 5 + (shift * Math.PI * 2) / 3);
   return [wave(0), wave(1), wave(2)];
 }
-/** From 300 on, one gain and a total alike shine in every colour. */
-const rich = (value: number) => awardAmountTier(value) === "large";
-/** Silver, gold and rainbow foil for small, middle and large numbers. */
-export const foil = (value: number): Finish =>
-  rich(value) ? "prism" : value >= 50 ? "gold" : "diamond";
-
 // The total waits in its corner and comes to the middle when the zone closes.
 const corner = { x: stageWidth - 34, y: 88, height: 98 };
 const centre = { x: stageWidth / 2, height: 270 };
@@ -51,7 +44,6 @@ export type Pop = {
   at: number;
   /** Seconds on the spot before it leaves for the total. */
   hold: number;
-  finish: Finish;
   /** Falls onto its place and lands exactly at `at`. */
   slam: boolean;
   credited: boolean;
@@ -195,7 +187,6 @@ export function createHud(world: World, climb = false) {
         height = 150,
         hold = 0.34,
         slam = false,
-        finish = foil(value),
         travel = 0.36,
         bend = 120,
       } = {},
@@ -224,7 +215,6 @@ export function createHud(world: World, climb = false) {
         height,
         at,
         hold,
-        finish,
         slam,
         credited: false,
         travel,
@@ -289,7 +279,6 @@ export function createHud(world: World, climb = false) {
           x,
           y,
           height: size,
-          finish: pop.finish,
           look: {
             // It melts into the total instead of covering it.
             alpha:
@@ -343,7 +332,6 @@ export function createHud(world: World, climb = false) {
         x,
         y,
         height: height * (1 + hit * mix(0.16, 0.1, share)),
-        finish: rich(Number(text)) ? "prism" : "gold",
         look: { alpha: clear, tint: [1 + hit * 1.4, 1 + hit * 1.2, 1 + hit] },
       });
     },

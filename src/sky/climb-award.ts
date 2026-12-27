@@ -93,7 +93,7 @@ export function createClimbAward(world: World) {
       size: number,
       glow: number,
     ) {
-      const { value, text, finish, slam } = pop;
+      const { value, text, slam } = pop;
       const large = value >= 300;
       const strength = large
         ? 1
@@ -138,7 +138,6 @@ export function createClimbAward(world: World) {
           x: tx,
           y: ty,
           height: h * (1.02 + age * 0.38),
-          finish,
           look: { alpha: a * 0.32, add: 1, tint: [1.45, 1.25, 1.25] },
         });
       }
@@ -148,7 +147,6 @@ export function createClimbAward(world: World) {
             x: tx,
             y: ty + (3 - n) * 3,
             height: h,
-            finish,
             look: {
               alpha: alpha * 0.95,
               fill: 1,
@@ -160,7 +158,6 @@ export function createClimbAward(world: World) {
         x: tx,
         y: ty,
         height: h,
-        finish,
         look: {
           alpha,
           tint: [1 + glow * 0.85, 1 + glow * 0.8, 1 + glow * 0.75],

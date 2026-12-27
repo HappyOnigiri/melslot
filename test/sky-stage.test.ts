@@ -18,7 +18,7 @@ import {
 import type { Role } from "../src/engine/types.ts";
 import { type ClimbView, climbZone } from "../src/sky/climb.ts";
 import { createClosing } from "../src/sky/closing.ts";
-import { createHud, foil, inside } from "../src/sky/hud.ts";
+import { createHud, inside } from "../src/sky/hud.ts";
 import { numberLength } from "../src/sky/numerals.ts";
 import { mineZone, type MineView } from "../src/sky/mine.ts";
 import type { Zone } from "../src/sky/scene.ts";
@@ -219,9 +219,28 @@ await test("4桁の上乗せも液晶からはみ出さず、収まる数字の�
   assert.equal(inside("+500", 940, 224), 940);
 });
 
-await test("上乗せの数字は300枚から虹になる", () => {
-  assert.deepEqual([200, 250, 299].map(foil), ["gold", "gold", "gold"]);
-  assert.deepEqual([300, 500, 1000].map(foil), ["prism", "prism", "prism"]);
+await test("加算と合計の数字は100枚から金、300枚から虹になる", () => {
+  const { world, hud } = open();
+  const keys: string[] = [];
+  Object.defineProperty(world, "numerals", {
+    value: { sheet: { get: (key: string) => void keys.push(key) } },
+  });
+  hud.step(0.25);
+  for (const [value, colour] of [
+    [50, "diamond"],
+    [99, "diamond"],
+    [100, "gold"],
+    [299, "gold"],
+    [300, "prism"],
+  ] as const) {
+    hud.set(value);
+    hud.pop(value, 640, 344);
+    hud.drawPops();
+    hud.drawTotal();
+    const digits = Array.from(String(value), (digit) => colour + digit);
+    assert.deepEqual(keys, [colour + "+", ...digits, ...digits]);
+    keys.length = 0;
+  }
 });
 
 await test("上乗せの合計は、ゾーンと枚数にかかわらず専用の1音だけで鳴る", () => {
