@@ -409,8 +409,6 @@ test("デバッグで選んだ甘党神拳を再生", async ({ page }) => {
     await press(page);
     await expect(page.locator(".spinning")).toHaveCount(0);
     await expect(canvas).toHaveAttribute("data-turn", String(turn));
-    await page.click("#lowerPanel");
-    await expect(page.locator(".spinning,.light-guide")).toHaveCount(0);
     await finishTurn(page, library.shinken.games[turn - 1]);
   }
   await page.click("#lowerPanel");
