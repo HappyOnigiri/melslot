@@ -60,8 +60,29 @@ test("3Dループはボーナス専用。メニュー・2倍オートで映像�
   await expect(stage).toHaveCSS("--beat", "500ms");
   await page.waitForTimeout(520);
   await screenshot(page, info, "bonusLoop");
+  const original = await bg.elementHandle();
+  await page.click("#menu");
+  await expect(bg).toHaveCount(0);
+  expect(
+    await original.evaluate(
+      (video) =>
+        video instanceof HTMLVideoElement &&
+        video.paused &&
+        !!video.getAttribute("src"),
+    ),
+  ).toBe(true);
+  await page.click("#ok");
+  await expect(bg).toHaveJSProperty("paused", false);
+  expect(await bg.evaluate((video, first) => video === first, original)).toBe(
+    true,
+  );
+  await page.clock.install();
   await page.click("#data");
   await expect(bg).toHaveCount(0);
+  await page.clock.fastForward(15001);
+  expect(await original.evaluate((video) => video.hasAttribute("src"))).toBe(
+    false,
+  );
   await page.keyboard.press("Escape");
   await expect(bg).toHaveClass(/ready/);
   await openDebug(page, "run");

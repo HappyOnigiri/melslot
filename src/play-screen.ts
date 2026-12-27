@@ -82,11 +82,10 @@ export function renderPlayScreen(
     !!s.amount ||
     !!s.amountResult ||
     !!s.legend?.climb ||
-    panelOpen ||
     recap ||
     skipEffects ||
     speed > 1;
-  stageFilm(view, filmCovered);
+  stageFilm(view, filmCovered, panelOpen);
   showPerformance(s, view, reveal.active);
   return fresh;
 }

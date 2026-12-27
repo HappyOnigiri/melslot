@@ -44,7 +44,8 @@ function camera(s: GameState, busy: boolean) {
 let view: string | null | undefined,
   film: HTMLVideoElement | null,
   solo: HTMLCanvasElement | undefined,
-  timer: ReturnType<typeof setInterval> | null,
+  timer: ReturnType<typeof setInterval> | undefined,
+  release: ReturnType<typeof setTimeout> | undefined,
   lastState: GameState;
 const seconds = (s: GameState) => (((beat(s).phase % 8) + 8) % 8) * 0.5;
 function align() {
@@ -74,7 +75,10 @@ function holdCamera() {
 function clear() {
   deck.querySelector(".stage-still")?.remove();
   solo = undefined;
-  if (timer !== null) clearInterval(timer);
+  clearTimeout(release);
+  release = undefined;
+  clearInterval(timer);
+  timer = undefined;
   if (film) releaseVideo(film);
   view = film = null;
 }
@@ -124,7 +128,8 @@ function frameStill(s: GameState, busy: boolean, prologue: boolean) {
   } else delete lcd.dataset.stagePan;
 }
 
-export function stageFilm(s: GameState, busy: boolean) {
+export function stageFilm(s: GameState, covered: boolean, panelOpen: boolean) {
+  const busy = covered || panelOpen;
   lastState = s;
   const prologue = s.mode === "bonus" && s.bonusType === "opening";
   frameStill(s, busy, prologue);
@@ -132,19 +137,37 @@ export function stageFilm(s: GameState, busy: boolean) {
   showRushScenes(s, busy || document.hidden);
   showSessionStage(s);
 
-  const next = camera(s, busy || document.hidden);
-  if (!next) {
+  const next = camera(s, covered || document.hidden);
+  if (panelOpen && next && next === view && film?.classList.contains("ready")) {
+    // Only keep a playing angle through a brief visit to the panel.
+    if (!release) {
+      clearInterval(timer);
+      timer = undefined;
+      deck.querySelector(".stage-still")?.remove();
+      film.pause();
+      film.remove();
+      release = setTimeout(clear, 15000);
+    }
+    return;
+  }
+  if (!next || panelOpen) {
     if (view) clear();
     return;
   }
   const rate = performanceRate(beat(s).ms);
   if (next === view) {
     if (film && film.playbackRate !== rate) film.playbackRate = rate;
+    if (release && film) {
+      clearTimeout(release);
+      release = undefined;
+      deck.append(film);
+      play(film);
+    }
     return;
   }
   // Hold the last decoded frame of a solo while the duet buffers. Release
   // its decoder now, then dissolve into the new angle once it is playing.
-  const still = holdCamera();
+  const still = release ? undefined : holdCamera();
   clear();
   if (still) {
     still.className = "stage-still";
@@ -167,24 +190,31 @@ export function stageFilm(s: GameState, busy: boolean) {
       once: true,
     });
   video.onplaying = () => {
-    if (film !== video) return;
+    if (film !== video || release) return;
     // WebKit may reset muted as playback starts at the score’s non-unit rate.
     video.muted = true;
     video.classList.add("ready");
-    if (timer === null) {
+    if (!timer) {
       align();
       timer = setInterval(align, 1200);
     }
   };
-  function fallback() {
-    if (film !== video) return;
-    clear();
-    // Avoid retrying a broken movie on every reel stop.
-    view = next;
-  }
-  video.onerror = fallback;
+  video.onerror = () => fallback(video);
   deck.append(video);
-  timer = null;
   video.src = asset("assets/stage-" + next + ".mp4");
-  video.play().catch(fallback);
+  play(video);
+}
+
+function play(video: HTMLVideoElement) {
+  void video.play().catch(() => {
+    // Opening the panel again can interrupt a pending play().
+    if (!release) fallback(video);
+  });
+}
+function fallback(video: HTMLVideoElement) {
+  if (film !== video) return;
+  const angle = view;
+  clear();
+  // Avoid retrying a broken movie on every reel stop.
+  view = angle;
 }
