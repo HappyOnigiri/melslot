@@ -141,6 +141,18 @@ for (const [track, cue] of [
     page,
   }) => {
     await open(page);
+    // Keep the short fill alive until the next lever. Its natural end can
+    // otherwise precede the stop on a busy worker, even on a quick spin.
+    await page.evaluate((entry) => {
+      const nodes = AudioBufferSourceNode.prototype;
+      nodes.start = new Proxy(Reflect.get(nodes, "start"), {
+        apply(start, node: AudioBufferSourceNode, args: number[]) {
+          if (window.takes.name(node.buffer) === entry)
+            node.playbackRate.value = 0;
+          return Reflect.apply(start, node, args);
+        },
+      });
+    }, cue);
     const song = await challenge(page, track);
     const { cues } = await read(page);
     const entrance = cues.filter(({ key }) => key === cue);
