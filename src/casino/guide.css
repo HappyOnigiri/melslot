@@ -48,104 +48,106 @@
 #content #shopScreen.casino .bar .medal-balance b {
   font-size: clamp(10px, min(4.2cqw, calc(51cqw / var(--digits))), 17px);
 }
-#content #shopScreen.secretShop #market {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  padding: 0;
-  overflow: auto;
-}
-#content .guidePhoto {
-  position: relative;
-  flex: 1 0 min(51cqh, 122cqw);
-  width: 100%;
-  min-height: 0;
-  overflow: hidden;
-  border-bottom: 2px solid #5c3d25;
-  background: #fff1cf;
-}
-#content .guidePhoto img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 52%;
-  display: block;
-}
-#content .guidePhoto img:last-child {
-  animation: showGuide 0.46s ease-out both;
-}
-#content .guidePhoto img:nth-child(2) {
-  object-position: 50% 62%;
-  animation-duration: 0.66s;
-}
-#content .guideTalk {
-  padding: 0 var(--side) clamp(12px, 2.5cqh, 22px);
-  flex: none;
-  color: #292f46;
-}
-#content .guideNews {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: clamp(40px, 7.2cqh, 62px);
-  margin-bottom: 7px;
-  font-size: clamp(11px, 3.55cqw, 15px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-#content .tokenArt {
-  width: 17%;
-  transform: rotate(-6deg);
-  filter: drop-shadow(0 2px 1px #38172c33);
-}
-#content .tokenArt img {
-  display: block;
-  width: 100%;
-}
-#content .words {
-  position: relative;
-  background: #fffefa;
-  border: 2px solid #392f36;
-  border-radius: 17px;
-  padding: clamp(18px, 3cqh, 24px) 12px clamp(12px, 2.2cqh, 19px);
-  box-shadow: 0 3px #433239;
-  animation: guideWord 0.28s ease-out both;
-}
-#content .who {
-  position: absolute;
-  left: 14px;
-  top: -13px;
-  background: #147869;
-  color: white;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  line-height: 1.4;
-  font-weight: 800;
-  padding: 3px 12px;
-  border-radius: 20px;
-  transform: rotate(-3deg);
-}
-#content .who .ico {
-  width: 14px;
-  height: 14px;
-}
-#content .words p {
-  font-size: clamp(13px, 4cqw, 16px);
-  font-weight: 750;
-  line-height: 1.85;
-  margin: 0;
-  text-align: center;
-  letter-spacing: -0.015em;
-}
-#content .words strong {
-  background: linear-gradient(transparent 62%, #ffda87 62%);
-  font-weight: 900;
+#content #shopScreen.secretShop {
+  #market {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+    overflow: auto;
+  }
+  .guidePhoto {
+    position: relative;
+    flex: 1 0 min(51cqh, 122cqw);
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-bottom: 2px solid #5c3d25;
+    background: #fff1cf;
+  }
+  .guidePhoto img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 52%;
+    display: block;
+  }
+  .guidePhoto img:last-child {
+    animation: showGuide 0.46s ease-out both;
+  }
+  .guidePhoto img:nth-child(2) {
+    object-position: 50% 62%;
+    animation-duration: 0.66s;
+  }
+  .guideTalk {
+    padding: 0 var(--side) clamp(12px, 2.5cqh, 22px);
+    flex: none;
+    color: #292f46;
+  }
+  .guideNews {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: clamp(40px, 7.2cqh, 62px);
+    margin-bottom: 7px;
+    font-size: clamp(11px, 3.55cqw, 15px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .tokenArt {
+    width: 17%;
+    transform: rotate(-6deg);
+    filter: drop-shadow(0 2px 1px #38172c33);
+  }
+  .tokenArt img {
+    display: block;
+    width: 100%;
+  }
+  .words {
+    position: relative;
+    background: #fffefa;
+    border: 2px solid #392f36;
+    border-radius: 17px;
+    padding: clamp(18px, 3cqh, 24px) 12px clamp(12px, 2.2cqh, 19px);
+    box-shadow: 0 3px #433239;
+    animation: guideWord 0.28s ease-out both;
+  }
+  .who {
+    position: absolute;
+    left: 14px;
+    top: -13px;
+    background: #147869;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 20px;
+    transform: rotate(-3deg);
+  }
+  .who .ico {
+    width: 14px;
+    height: 14px;
+  }
+  .words p {
+    font-size: clamp(13px, 4cqw, 16px);
+    font-weight: 750;
+    line-height: 1.85;
+    margin: 0;
+    text-align: center;
+    letter-spacing: -0.015em;
+  }
+  .words strong {
+    background: linear-gradient(transparent 62%, #ffda87 62%);
+    font-weight: 900;
+  }
 }
 @keyframes showGuide {
   from {
@@ -166,8 +168,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #content .guidePhoto img:last-child,
-  #content .words {
+  #content #shopScreen.secretShop .guidePhoto img:last-child,
+  #content #shopScreen.secretShop .words {
     animation: none;
   }
 }
