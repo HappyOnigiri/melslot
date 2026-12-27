@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expectedGain, observeTakes } from "./takes.ts";
+import { expectedGain, observeTakes, readyTakes } from "./takes.ts";
 import {
   bonusUnlock,
   flowerLanding,
@@ -378,6 +378,8 @@ for (const [phase, left, upper] of [
         state,
       );
       await page.reload();
+      // The opening belongs to the effects pack fetched after the cabinet.
+      await readyTakes(page);
       await page.keyboard.press("b");
       await tally(page).toEqual([]);
       await lever(page);
