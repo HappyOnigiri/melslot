@@ -64,3 +64,31 @@ test("スキルと実績を別ページで開きブラウザの戻る操作で�
   await expect(page).toHaveURL(/#skills$/);
   await expect(page.locator("#result h2").first()).toContainText("スキル");
 });
+
+test("全分類で表内スクロールがなく画面幅に収まる", async ({ page }) => {
+  await page.setContent(await report(10));
+  await page.getByRole("button", { name: "すべて", exact: true }).click();
+  for (const width of [390, 820, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const issues = await page.evaluate(() => {
+      const errors: string[] = [];
+      if (document.documentElement.scrollWidth > innerWidth)
+        errors.push("ページ幅");
+      for (const node of document.querySelectorAll<HTMLElement>(
+        "#result,article,article > div,table,thead,tbody,tr,th,td",
+      )) {
+        const css = getComputedStyle(node);
+        if (
+          [css.overflowX, css.overflowY].some(
+            (v) => v === "scroll" || v === "auto",
+          ) ||
+          node.scrollWidth > node.clientWidth + 1 ||
+          node.scrollHeight > node.clientHeight + 1
+        )
+          errors.push(node.tagName + " " + node.textContent?.slice(0, 35));
+      }
+      return errors.slice(0, 5);
+    });
+    expect(issues, String(width)).toEqual([]);
+  }
+});

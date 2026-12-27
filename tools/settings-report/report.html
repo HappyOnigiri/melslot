@@ -101,7 +101,8 @@
         background: white;
         margin: 20px 0;
         border-radius: 12px;
-        overflow: hidden;
+        overflow: clip;
+        overflow-wrap: anywhere;
         border: 1px solid #dce4e9;
       }
       .intro {
@@ -117,22 +118,16 @@
         background: #fafcfd;
         overflow-wrap: anywhere;
       }
-      .scroll {
-        overflow: auto;
-        max-height: 72vh;
-      }
       table {
         width: 100%;
         border-spacing: 0;
       }
       th,
       td {
-        padding: 11px 15px;
+        padding: 11px clamp(8px, 1vw, 15px);
         border-bottom: 1px solid #e4ebef;
         text-align: left;
         background: white;
-        min-width: 86px;
-        max-width: 680px;
         overflow-wrap: anywhere;
         white-space: pre-line;
       }
@@ -141,28 +136,34 @@
         position: sticky;
         top: 0;
         z-index: 2;
-        white-space: nowrap;
       }
       td:first-child,
       th:first-child {
-        position: sticky;
-        left: 0;
         font-weight: 650;
         box-shadow: 1px 0 #e4ebef;
-        min-width: 130px;
-        max-width: 225px;
-        z-index: 1;
       }
-      th:first-child {
-        z-index: 3;
+      .matrix,
+      .raw {
+        table-layout: fixed;
       }
       .matrix :is(td, th):not(:first-child) {
         text-align: right;
-        white-space: nowrap;
-        min-width: 104px;
+        padding-inline: 6px;
       }
-      .matrix td:first-child {
+      .matrix th:first-child {
         width: 19%;
+      }
+      .raw th:first-child {
+        width: 25%;
+      }
+      .catalog th:first-child {
+        width: 20%;
+      }
+      .catalog th:nth-child(5) {
+        width: 38%;
+      }
+      .skills th:nth-child(4) {
+        width: 28%;
       }
       td small {
         display: block;
@@ -185,9 +186,6 @@
           monospace;
         white-space: pre-wrap;
       }
-      .raw td:first-child {
-        width: 25%;
-      }
       #empty {
         margin: 28px 0;
       }
@@ -196,20 +194,91 @@
           font-size: 12px;
           padding: 7px 9px;
         }
-        td,
-        th {
-          padding: 9px;
-        }
-        td:first-child,
-        th:first-child {
-          min-width: 108px;
-          max-width: 122px;
-        }
         .intro {
           padding: 14px;
         }
         body {
           font-size: 13px;
+        }
+      }
+      @media screen and (max-width: 1120px) {
+        .matrix {
+          --row-layout: grid;
+          --head-layout: none;
+          --label-layout: block;
+          --columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      @media screen and (max-width: 960px) {
+        .skills,
+        .catalog {
+          --row-layout: grid;
+          --head-layout: none;
+          --label-layout: block;
+          --columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media screen and (max-width: 650px) {
+        table {
+          --row-layout: grid;
+          --head-layout: none;
+          --label-layout: block;
+          --columns: minmax(0, 1fr);
+        }
+        .matrix {
+          --columns: repeat(2, minmax(0, 1fr));
+        }
+        .skills,
+        .catalog {
+          --columns: minmax(0, 1fr);
+        }
+      }
+      table {
+        display: var(--row-layout, table);
+        grid-template-columns: minmax(0, 1fr);
+      }
+      thead {
+        display: var(--head-layout, table-header-group);
+      }
+      tbody {
+        display: var(--row-layout, table-row-group);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        background: #f3f6f8;
+      }
+      tbody tr {
+        display: var(--row-layout, table-row);
+        grid-template-columns: var(--columns);
+        background: white;
+      }
+      td:first-child {
+        grid-column: 1/-1;
+      }
+      td::before {
+        content: attr(data-label);
+        display: var(--label-layout, none);
+        color: #526678;
+        font:
+          600 12px/1.6 system-ui,
+          sans-serif;
+        margin-bottom: 3px;
+      }
+      @media screen and (max-width: 1120px) {
+        .matrix td:first-child {
+          background: #e9eff4;
+        }
+        .matrix td:not(:first-child) {
+          text-align: center;
+        }
+      }
+      @media screen and (max-width: 960px) {
+        :is(.skills, .catalog) td:first-child {
+          background: #e9eff4;
+        }
+      }
+      @media screen and (max-width: 650px) {
+        td:first-child {
+          background: #e9eff4;
         }
       }
       @media print {
@@ -220,10 +289,6 @@
         .tools,
         nav {
           display: none;
-        }
-        .scroll {
-          max-height: none;
-          overflow: visible;
         }
         td,
         th,
@@ -448,9 +513,8 @@
             intro.className = "intro";
             add(intro, "h2", title);
             add(intro, "p", note);
-            const scroll = add(article, "div");
-            scroll.className = "scroll";
-            const table = add(scroll, "table");
+            const table = add(article, "table");
+            if (group === "スキル") table.className = "skills";
             const current = columns.indexOf("設定" + productionSetting);
             if (products) table.className = "catalog";
             if (current >= 0) table.className = "matrix";
@@ -465,6 +529,7 @@
               const tr = add(body, "tr");
               row.forEach((value, i) => {
                 const td = add(tr, "td");
+                td.dataset.label = columns[i];
                 if (i === current) td.className = "current";
                 if (products && i === 0) {
                   const button = add(td, "button");
