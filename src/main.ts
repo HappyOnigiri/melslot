@@ -83,7 +83,7 @@ import {
 import { browserWrites, tabSave, key } from "./storage.ts";
 import { offerShrine, visitingShrine } from "./engine/shrine.ts";
 import { showShrine, shrine } from "./shrine.ts";
-import { installDataPanels } from "./panels.ts";
+import { installDataPanels } from "./data-panels.ts";
 import { installMachineMenu } from "./machine-menu.ts";
 import { screenPlace } from "./story.ts";
 import { songTracks } from "./tracks.ts";
