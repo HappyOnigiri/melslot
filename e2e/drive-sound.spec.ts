@@ -306,10 +306,9 @@ for (const clip of ["legend", "finale"] as const) {
       expect(s.bonusResult?.kind).toBe("legend");
       if (clip === "finale") {
         expect(s.mode).toBe("finale");
-        // The climb to the moon already took us past 200G and 2,000 medals.
         s.skills = afterSkillIntro();
-        s.prizes = afterShopIntro();
       } else expect(s.verdict).toMatchObject({ kind: "legend", clip });
+      s.prizes = afterShopIntro();
       await enter(page, s);
       await lever(page);
       await expect(page.locator("#bonusResult")).toBeVisible();

@@ -1,3 +1,4 @@
+import { afterShopIntro } from "./save.ts";
 import { aimReel } from "./aim-reel.ts";
 import { finishDriveJudge, flyDrive } from "../test/support.ts";
 import type { Page } from "@playwright/test";
@@ -12,6 +13,7 @@ function settle(s: GameState, flag: Flag, rate = 0.99) {
   for (const i of s.spin!.nav ?? [0, 1, 2]) expect(stop(s, i)).toBe(true);
 }
 async function load(page: Page, state: GameState) {
+  state.prizes ??= afterShopIntro();
   await page.goto("/");
   await page.evaluate((s) => {
     window.testSave.setItem(
