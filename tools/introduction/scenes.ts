@@ -331,7 +331,10 @@ export const scenes: Scene[] = [
       assert(decideJudge(s, () => 0.93, "blue"));
       progress(s).levels.rainbowShell = 1;
       for (let i = 0; i < mineLoads; i++) turn("miss");
-      assert.equal(s.amount?.stock.flat().filter((value) => value === 200).length, 1);
+      assert.equal(
+        s.amount?.stock.flat().filter((value) => value === 200).length,
+        1,
+      );
       return seed;
     },
     async prepare(game) {
