@@ -1,5 +1,7 @@
 import { test, expect } from "./fixtures.ts";
 import { initial } from "../src/engine/game.ts";
+import { setSkills } from "../src/debug/skills.ts";
+import { useFlag } from "../src/skills/progress.ts";
 import {
   afterShopIntro,
   afterSkillIntro,
@@ -9,6 +11,29 @@ import {
 import { openDebug } from "./debug.ts";
 import { productionURL } from "./ports.ts";
 import { key as primaryKey } from "../src/storage.ts";
+
+test("直撃スキルはレバーオンで確定画面を出し、停止後も問いを挟まない", async ({
+  page,
+}) => {
+  const s = initial();
+  s.games = 900;
+  setSkills(s, true);
+  expect(useFlag(s, "flagRed7")).toBe(true);
+  await seedSave(page, { s, sound: false }, 0.98);
+  await page.goto("/");
+  await page.keyboard.press("Space");
+  const suspense = page.locator("#suspense");
+  await expect(suspense).toBeHidden();
+  await expect(page.locator("#awardArt strong")).toHaveText("ボーナス確定");
+  await page.reload();
+  await expect(page.locator("#awardArt")).toBeVisible();
+  for (const key of ["1", "2", "3"]) await page.keyboard.press(key);
+  await expect
+    .poll(async () => (await savedGame(page)).judge?.step)
+    .toBe("win");
+  await expect(suspense).toBeHidden();
+  await expect(page.locator("#awardArt")).toBeVisible();
+});
 
 test("スキルの購入・台移動・使用で保存失敗を知らせ、次の保存成功で解除する", async ({
   page,

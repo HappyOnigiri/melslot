@@ -36,6 +36,7 @@ import {
 import { entersShrinePark } from "./shrine.ts";
 import { sessionWin } from "./session-signal.ts";
 import { takeCZ } from "./session-cz.ts";
+import { showVerdict, strikeNotice } from "./verdict.ts";
 import type {
   BellAnswer,
   Flag,
@@ -320,7 +321,11 @@ export function drawSpin(
   };
   if (role === "bell" && common) s.spin.common = true;
   if (pledge) s.spin.pledge = pledge;
-  if (verdict) s.spin.verdict = verdict;
+  if (strike) {
+    const notice = strikeNotice(s.spin)!;
+    s.spin.verdict = notice;
+    showVerdict(s, notice);
+  } else if (verdict) s.spin.verdict = verdict;
   if (idle) {
     s.spin.idle = true;
     return;

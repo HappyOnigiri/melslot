@@ -1,7 +1,7 @@
 import { maxPayout } from "./parameters/roles.ts";
 import { isBonus } from "./rules.ts";
 import type { BonusNotice, BonusResult, GameState, Spin } from "./types.ts";
-import { checkedAward, isBonusNotice } from "./verdict.ts";
+import { checkedAward, isBonusNotice, strikeNotice } from "./verdict.ts";
 
 type Zone = Pick<GameState, "mode" | "bonusType">;
 
@@ -121,7 +121,10 @@ export function restoreBonus(s: GameState, saved: GameState) {
   // infer a result from the current balance, mode or last movie.
   s.bonusResult = saved.spin ? null : readResult(s, s.bonusResult);
   const judging = s.judge?.step === "win" && s.bonusNotice?.kind === "judge";
-  if (s.bonusResult || (!judging && s.bonusNotice?.kind !== kind))
+  if (
+    s.bonusResult ||
+    (!judging && !strikeNotice(s.spin) && s.bonusNotice?.kind !== kind)
+  )
     s.bonusNotice = null;
   if (s.bonusResult || s.bonusNotice) s.resultNotice = null;
 }

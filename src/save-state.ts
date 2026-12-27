@@ -57,7 +57,7 @@ import {
 } from "./engine/results.ts";
 import { initial, roles, symbols } from "./engine/game.ts";
 import { restoreBonus } from "./engine/bonus-result.ts";
-import { restoreVerdict } from "./engine/verdict.ts";
+import { restoreVerdict, strikeNotice } from "./engine/verdict.ts";
 import { restoreRun } from "./engine/session-run.ts";
 import { restoreSession } from "./engine/session-signal.ts";
 import { validReels } from "./engine/reels.ts";
@@ -278,6 +278,7 @@ function restoreProgress(s: GameState, saved: GameState) {
   if (typeof s.lastClip !== "string") s.lastClip = "";
   if (
     !s.judge &&
+    strikeNotice(s.spin)?.kind !== "judge" &&
     (s.verdict?.kind === "judge" ||
       s.bonusNotice?.kind === "judge" ||
       s.spin?.verdict?.kind === "judge")

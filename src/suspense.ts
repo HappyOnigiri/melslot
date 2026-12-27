@@ -1,4 +1,5 @@
 import { pendingSession } from "./engine/session-signal.ts";
+import { strikeNotice } from "./engine/verdict.ts";
 import { shout } from "./st-shout.ts";
 import { playingResult, rememberFraming } from "./verdict-still.ts";
 import { questionCut } from "./question-cut.ts";
@@ -15,6 +16,7 @@ export function showSuspense(s: GameState, aligning: boolean, auto = false) {
   previous = s;
   if (
     s.parody ||
+    strikeNotice(s.spin) ||
     pendingSession(s.verdict) ||
     (aligning && s.spin?.verdict?.won && s.spin.verdict.session) ||
     s.resultBet ||

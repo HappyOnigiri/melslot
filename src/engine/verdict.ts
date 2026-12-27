@@ -4,6 +4,17 @@ import { isHoldStory, isMove, performer } from "./hold-story.ts";
 import type { BonusNotice, Clip, GameState, Spin, Verdict } from "./types.ts";
 
 type Win = Extract<Verdict, { won: true }>;
+// A strike announces its own draw, before the reels settle the award.
+export function strikeNotice(spin: Spin | null): BonusNotice | null {
+  if (spin?.skillFlag === "flagDual" && spin.event === "legend")
+    return { won: true, kind: "legend", clip: "legend" };
+  if (
+    (spin?.skillFlag === "flagRed7" || spin?.skillFlag === "flagBlue7") &&
+    spin.event === "judge"
+  )
+    return { won: true, kind: "judge", clip: "bonus" };
+  return null;
+}
 export function alignsReels(verdict: Verdict | null | undefined) {
   return !!verdict?.won;
 }
@@ -139,7 +150,7 @@ export function showVerdict(s: GameState, active: Verdict | null) {
 export function restoreVerdict(s: GameState, saved: GameState) {
   // In-flight saves already have the result.
   // Settled cards are independent of the new mode and any pending verdict.
-  const active = readVerdict(saved.spin?.verdict);
+  const active = strikeNotice(s.spin) ?? readVerdict(saved.spin?.verdict);
   if (saved.spin) showVerdict(s, active);
   else {
     const bonus = readVerdict(saved.bonusNotice);

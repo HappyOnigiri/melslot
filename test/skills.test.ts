@@ -275,18 +275,21 @@ for (const id of ["flagRed7", "flagBlue7", "flagDual"] as const) {
       assert(start(s, "", highRoll));
       s = restore(s);
       assert.equal(s.spin?.skillFlag, id);
+      const kind = id === "flagDual" ? "legend" : "judge";
+      assert.equal(s.spin?.verdict?.kind, kind);
+      assert.equal(s.bonusNotice?.kind, kind);
       for (const i of [0, 1, 2]) assert(stop(s, i));
       assert.equal(s.forced, 0);
       assert.equal(s.skills?.flag, undefined);
       assert.equal(s.skills?.charging[id], byId[id].charge);
       s = restore(s);
-      spinOnce(s);
-      s = restore(s);
+      assert.equal(s.verdict, null);
+      assert.equal(s.bonusNotice?.kind, kind);
       assert(openJudge(s));
       s = restore(s);
       assert(decideJudge(s, highRoll));
-      assert.equal(s.games, 2);
-      assert.equal(s.skills?.charging[id], byId[id].charge! - 1);
+      assert.equal(s.games, 1);
+      assert.equal(s.skills?.charging[id], byId[id].charge);
       assert.equal(
         restore(s).bonusType,
         id === "flagDual" ? "legend" : id === "flagRed7" ? "bonus" : "blue",

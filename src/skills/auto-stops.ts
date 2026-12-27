@@ -1,5 +1,5 @@
 import type { GameState } from "../engine/types.ts";
-import { isBonusNotice } from "../engine/verdict.ts";
+import { isBonusNotice, strikeNotice } from "../engine/verdict.ts";
 
 export const stopOptions = {
   bonus: "ボーナス当選",
@@ -31,7 +31,7 @@ export function pauseOnLever(s: GameState) {
     (win.clip === "live" ||
       !!win.session ||
       ((win.kind === "judge" || win.kind === "legend") &&
-        s.live?.game === s.games))
+        (s.live?.game === s.games || !!strikeNotice(s.spin))))
   );
 }
 

@@ -15,6 +15,7 @@ import { bonusNames } from "./bonus-names.ts";
 import { sevenPositions, symbolAt } from "./reels.ts";
 import { validRight, blueRate, doubleRate } from "./judge-right.ts";
 import { rushGames } from "./rush.ts";
+import { strikeNotice } from "./verdict.ts";
 import type {
   GameState,
   JudgeRight,
@@ -223,7 +224,8 @@ export function validJudge(s: GameState) {
     return (
       j === null &&
       !Object.values(s.meters).some((meter) => meter.judging) &&
-      s.bonusNotice?.kind !== "judge" &&
+      (s.bonusNotice?.kind !== "judge" ||
+        strikeNotice(s.spin)?.kind === "judge") &&
       s.verdict?.kind !== "judge"
     );
   if (

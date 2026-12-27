@@ -270,6 +270,14 @@ function finishSpin(
     if (s.top > top && !(returning && s.at > result.at))
       s.judge!.pendingTop = true;
   }
+  // The strike already showed this award on the lever.
+  if (
+    spin.skillFlag &&
+    s.verdict?.won &&
+    spin.verdict === s.bonusNotice &&
+    s.verdict.kind === s.bonusNotice?.kind
+  )
+    s.verdict = null;
   afterSettlement?.(s);
   if (s.shrine && (s.at || s.hits)) delete s.shrine;
   recordGraph(s);

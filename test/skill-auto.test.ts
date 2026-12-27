@@ -44,13 +44,12 @@ await test("RUSH突入は各直撃スキルによる初当たりの告知で停�
     progress(s).autoStops = ["rush"];
     assert(useFlag(s, id));
     assert(start(s, "", () => 0.98));
-    assert(!pauseOnLever(s));
+    assert(pauseOnLever(s));
     for (const reel of [0, 1, 2]) assert(stop(s, reel));
     assert.equal(s.at, 1);
     assert(!pauseOnLever(s));
     const saved = restoreGameState(structuredClone(s));
-    assert(start(saved, "", () => 0.98));
-    assert(pauseOnLever(saved));
+    assert(!pauseOnLever(saved));
   }
 });
 
