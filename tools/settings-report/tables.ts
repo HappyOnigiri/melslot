@@ -1,3 +1,4 @@
+import { wager } from "../../src/engine/medals.ts";
 import { settings, type Setting } from "../../src/engine/settings.ts";
 import { sample, seed } from "./sample.ts";
 
@@ -91,6 +92,19 @@ export function estimates(games: number): Table[] {
         pass("通常セッション", "clearance", "attempts"),
         pass("超セッション", "highClear", "highAttempts"),
         pass("和楽器セッション", "extraClear", "extraAttempts"),
+      ],
+    ),
+    matrix(
+      "機械割の試算",
+      "シミュレーターと同じく全ゲームを規定BETで換算。短期試行の参考値で、調整判定には使いません。",
+      source,
+      [
+        metric("機械割", (m) =>
+          pct(1 + (m.paid - m.spent) / (m.games * wager)),
+        ),
+        metric("差枚", (m) => fmt(m.paid - m.spent) + "枚"),
+        metric("実投入", (m) => fmt(m.spent) + "枚"),
+        metric("払出", (m) => fmt(m.paid) + "枚"),
       ],
     ),
   ];
