@@ -344,14 +344,15 @@ export async function play({
     );
     // The panel can already say "stop" while the RUSH entry card is still
     // holding the reels. Wait for the stop buttons before recording a press.
-    while (
-      action === "stop" &&
-      document.querySelector(".stops:not(:has(button:enabled))") &&
-      panel.dataset.action === action &&
-      !dialog() &&
-      performance.now() < end
-    )
-      await wait(50);
+    if (action === "stop") {
+      while (
+        document.querySelector(".stops:not(:has(button:enabled))") &&
+        panel.dataset.action === "stop" &&
+        !dialog() &&
+        performance.now() < end
+      )
+        await wait(50);
+    }
     if (performance.now() >= end) break;
     // A scene can take over or end by itself during the pause.
     if (panel.disabled || panel.dataset.action !== action) {
