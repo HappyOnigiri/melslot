@@ -389,6 +389,53 @@ test("所持と払出の数字は、桁数が変わっても枠の右端にそ�
   for (const { right } of await gaps()) expect(right).toBeLessThan(1);
 });
 
+test("所持8桁と払出4桁まで標準サイズで、以降は右端を保って縮小する", async ({
+  page,
+}) => {
+  for (const [coins, pay] of [
+    [99_999_999, 9_999],
+    [100_000_000, 10_000],
+    [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+  ]) {
+    const s = { ...initial(), coins, pay, prizes: afterShopIntro() };
+    await page.evaluate((snapshot) => {
+      window.testSave.setItem(
+        "melslot.v3",
+        JSON.stringify({ s: snapshot, sound: false, levels: {} }),
+      );
+    }, s);
+    await page.reload();
+    await expect(page.locator("#coins")).toHaveText(String(coins));
+    await expect(page.locator("#pay")).toHaveText(String(pay));
+    const readings = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const width = document
+        .querySelector("main")!
+        .getBoundingClientRect().width;
+      return ["#coins", "#pay"].map((selector) => {
+        const el = document.querySelector(selector)!;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const text = range.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          size: parseFloat(style.fontSize) / width,
+          left: text.left - box.left,
+          right: box.right - text.right - parseFloat(style.paddingRight),
+        };
+      });
+    });
+    for (const [index, { size, left, right }] of readings.entries()) {
+      const digits = String(index === 0 ? coins : pay).length;
+      const limit = index === 0 ? 8 : 4;
+      expect(size).toBeCloseTo(0.0308 * Math.min(1, limit / digits), 4);
+      expect(left).toBeGreaterThan(0);
+      expect(Math.abs(right)).toBeLessThan(1);
+    }
+  }
+});
+
 test("残像をメニュー・次レバー・再読込に持ち越さない", async ({ page }) => {
   const rail = page.locator(".payout-rail");
   for (const mode of ["dialog", "next", "reload"] as const) {

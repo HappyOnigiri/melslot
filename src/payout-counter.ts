@@ -54,7 +54,10 @@ function paint(coins: number, pay: number) {
     wallet.style.setProperty("--characters", String(amount.length));
   }
   const paid = String(pay);
-  if (payout.textContent !== paid) payout.textContent = paid;
+  if (payout.textContent !== paid) {
+    payout.textContent = paid;
+    payout.style.setProperty("--characters", String(paid.length));
+  }
 }
 
 // Only the two readouts count up. Settlement, saving and the next wager

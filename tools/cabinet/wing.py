@@ -446,10 +446,10 @@ def deck(kit, paint):
     ]
     kit.tube(low, 0.3, 0, paint.smoked)
 
-    counter = poly([(28.5, 105.6), (71.5, 105.6), (74.5, 113.0), (25.5, 113.0)], 1.2)
+    counter = poly([(22.5, 105.6), (77.5, 105.6), (80.5, 113.0), (19.5, 113.0)], 1.2)
     kit.extrude(counter, 0.6, 2.6, paint.black, 0.35)
     kit.tube([(x, y, 0) for x, y in counter], 0.2, 3.1, paint.smoked, closed=True)
-    for x, w in ((37.6, 15.4), (63.6, 7.6)):
+    for x, w in ((30.6, 22.5), (64.7, 13.5)):
         kit.extrude(box(x, 107.1, w, 4.4, 0.5), 3.3, 0.12, paint.glass, 0.05)
 
     for side in SIDES:

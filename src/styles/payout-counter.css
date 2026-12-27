@@ -1,37 +1,41 @@
 /* Seven-segment readouts in the two windows of the desk. Digits sit on the
    right so the ones place never moves. */
 .meter {
-  inset: 107.22cqw 28.67cqw auto 37.52cqw;
+  inset: 107.22cqw 21.8cqw auto 30.6cqw;
   height: 4.43cqw;
   white-space: nowrap;
 }
 .meter > div {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 15.49cqw;
+  width: 22.5cqw;
 }
 .meter > div:last-child {
   inset: 0 0 0 auto;
-  width: 7.65cqw;
+  width: 13.5cqw;
 }
 .meter div > span {
   position: absolute;
-  right: calc(100% + 1cqw);
+  right: calc(100% + 0.8cqw);
   color: #dde1e6;
-  font: 700 2.1cqw/4.43cqw var(--font-caption);
+  font: 700 1.85cqw/4.43cqw var(--font-caption);
 }
 .meter b {
+  --full-size-digits: 4;
   display: grid;
   place-items: center end;
   height: 100%;
   padding-right: 1.05cqw;
   font: 400 3.08cqw/1 var(--font-segment);
+  font-size: min(
+    3.08cqw,
+    calc(3.08cqw * var(--full-size-digits) / var(--characters, 1))
+  );
   color: #ff8a55;
   text-shadow: 0 0 1.1cqw #ff8a5599;
 }
-/* A long balance shrinks to stay inside its window. */
 .meter #coins {
-  font-size: min(3.08cqw, calc(16cqw / var(--characters, 1)));
+  --full-size-digits: 8;
   color: #ffb964;
   text-shadow: 0 0 1.1cqw #ffb96499;
 }
