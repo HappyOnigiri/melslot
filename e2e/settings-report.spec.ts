@@ -24,6 +24,18 @@ test("設定レポートは全商品の画像を内蔵し、検索後も拡大�
       ),
     ),
   ).toEqual(prizes.map((p) => p.id));
+  const panels = cards.locator(".plate-art span img");
+  await expect(panels).toHaveCount(
+    prizes.filter((p) => p.kind === "panel").length,
+  );
+  for (const image of await panels.all()) {
+    const bounds = await image.evaluate((img) => {
+      const frame = img.parentElement!.getBoundingClientRect();
+      const picture = img.getBoundingClientRect();
+      return Math.abs(picture.top - frame.top);
+    });
+    expect(bounds).toBeLessThan(1);
+  }
   const plush = prizes.find((p) => p.kind === "plush");
   if (!plush) throw Error("ぬいぐるみがありません");
   await page.getByRole("searchbox").fill(plush.name);
