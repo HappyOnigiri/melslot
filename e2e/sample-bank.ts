@@ -64,15 +64,6 @@ function recordBank() {
       return buffer;
     },
   });
-  ctx.decodeAudioData = new Proxy(Reflect.get(ctx, "decodeAudioData"), {
-    apply(fn, context: OfflineAudioContext, args: [ArrayBuffer]) {
-      const task: Promise<AudioBuffer> = Reflect.apply(fn, context, args);
-      return task.then((buffer) => {
-        audio.loaded.push(buffer.duration);
-        return buffer;
-      });
-    },
-  });
   const sources = AudioBufferSourceNode.prototype;
   sources.start = new Proxy(Reflect.get(sources, "start"), {
     apply(start, node: AudioBufferSourceNode, args: number[]) {
@@ -115,8 +106,8 @@ export async function expectBank(page: Page) {
     Math.random = () => draws.shift() ?? 0.99;
   });
   const read = () => page.evaluate(() => window.cabinetAudio);
-  await expect.poll(async () => (await read()).loaded.length).toBe(cues.length);
   await readyTakes(page);
+  await expect.poll(async () => (await read()).loaded).toEqual([2]);
   const decoded = await page.evaluate(() => window.takes.decoded);
   const expectStereo = (key: string, seconds: number) => {
     expect(decoded).toHaveProperty([key, "rate"], 44100);
@@ -146,11 +137,15 @@ export async function expectBank(page: Page) {
     expect(decoded).not.toHaveProperty(absent);
   await readyChimes(page);
   const before = await read();
-  expect(before.loaded[0]).toBe(2);
+  const loaded = [
+    ...before.loaded,
+    ...Object.values(decoded).map(({ seconds }) => seconds),
+  ];
+  expect(loaded).toHaveLength(cues.length);
   for (const seconds of [1.279, 3.97, 4.726]) {
-    expect(
-      before.loaded.some((n) => n !== 4 && Math.abs(n - seconds) < 0.07),
-    ).toBe(true);
+    expect(loaded.some((n) => n !== 4 && Math.abs(n - seconds) < 0.07)).toBe(
+      true,
+    );
   }
   for (const [seconds, total] of [
     [2, 9],
@@ -161,10 +156,10 @@ export async function expectBank(page: Page) {
     [10, 2],
   ])
     expect(
-      before.loaded.filter((n) => Math.abs(n - seconds) < 0.011),
+      loaded.filter((n) => Math.abs(n - seconds) < 0.011),
       seconds + "秒の音",
     ).toHaveLength(total);
-  expect(before.loaded.some((n) => Math.abs(n - 4.465) < 0.07)).toBe(false);
+  expect(loaded.some((n) => Math.abs(n - 4.465) < 0.07)).toBe(false);
   expect(before.boosts).toBe(0);
   for (let game = 1; game <= 16; game++) {
     await page.keyboard.press("Space");
