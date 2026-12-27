@@ -26,10 +26,13 @@ function restoreSeat(
   const game = raw.game === undefined ? undefined : restore(raw.game, true);
   check(!game?.spin);
   const cabinet = active ?? game;
-  check(
-    !cabinet ||
-      (cabinet.setting === setting && !cabinet.skills && !cabinet.shrine),
-  );
+  check(!cabinet || (cabinet.setting === setting && !cabinet.shrine));
+  // The old auto fold button could create empty skill progress on a casino seat.
+  if (cabinet?.skills) {
+    const { levels, spent } = cabinet.skills;
+    check(!Object.keys(levels).length && spent === 0);
+    delete cabinet.skills;
+  }
   const { games, hits, cz, at, graph, high, low } = h;
   check(
     count(games) &&

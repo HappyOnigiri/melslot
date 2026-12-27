@@ -1,12 +1,18 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures.ts";
 import { productionURL } from "./ports.ts";
-import { afterShopIntro, savedGame, seedSave } from "./save.ts";
+import {
+  afterShopIntro,
+  afterSkillIntro,
+  savedGame,
+  seedSave,
+} from "./save.ts";
 import { addSaveInitScript } from "./save-script.ts";
 import { initial } from "../src/engine/game.ts";
 import { productionSetting } from "../src/engine/rules.ts";
 import { prizes } from "../src/prizes/catalog.ts";
 import { exchange } from "../src/prizes/collection.ts";
+import { progress } from "../src/skills/progress.ts";
 import { admit, sit, unlock } from "../src/casino/floors.ts";
 import { settings, localDay } from "../src/casino/rules.ts";
 import { key } from "../src/storage.ts";
@@ -60,6 +66,8 @@ test("怪しいチケットの交換、案内の再開、フロア選択、台�
   page,
 }) => {
   const s = wallet(150000);
+  s.games = 600;
+  s.skills = { ...afterSkillIntro(), levels: { waitCut: 5, autoPlay: 1 } };
   await page.setViewportSize({ width: 360, height: 665 });
   await addSaveInitScript(
     page,
@@ -83,6 +91,11 @@ test("怪しいチケットの交換、案内の再開、フロア選択、台�
   await expect(page.locator("#respond")).toBeVisible();
   await page.click("#later");
   await page.reload();
+  await page.click("#spinFold");
+  await expect(page.locator("#spinFold")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
   await page.click("#shop");
   await page.getByRole("button", { name: "店主に話しかける" }).click();
   await page.click("#respond");
@@ -117,6 +130,7 @@ test("怪しいチケットの交換、案内の再開、フロア選択、台�
   await expect(page.locator("#seatSelect")).toBeDisabled();
   await page.reload();
   await expect(page.locator("#coins")).toHaveText("149700");
+  await expect(page.locator("#spinControls")).toBeHidden();
   for (const i of [0, 1, 2]) await page.locator(".stops button").nth(i).click();
   const played = await savedGame(page);
   expect(played.games).toBe(1);
@@ -129,6 +143,7 @@ test("怪しいチケットの交換、案内の再開、フロア選択、台�
   await page.click('[data-seat="1"]');
   await page.click("#sit");
   await expect(page.locator("#games")).toHaveText("0");
+  await expect(page.locator("#spinControls")).toBeHidden();
   await page.click("#seatSelect");
   await page.reload();
   await expect(page.locator(".seatRates")).toContainText("9,999G");
@@ -149,9 +164,30 @@ test("怪しいチケットの交換、案内の再開、フロア選択、台�
     "true",
   );
   await page.click("#ok");
-  await expect(page.locator("#games")).toHaveText("0");
+  await expect(page.locator("#games")).toHaveText(String(s.games));
+  await expect(page.locator("#spinFold")).toBeVisible();
+  await expect(page.locator("#spinRun")).toBeHidden();
+  await page.click("#spinFold");
+  await expect(page.locator("#spinRun")).toBeVisible();
   await expect(page.locator("#rateTag")).toBeHidden();
   await expect(page.locator("#coins")).toHaveText(String(played.coins));
+});
+
+test("旧版で裏カジノ左上のオートボタンを押した後のセーブから遊技を再開できる", async ({
+  page,
+}) => {
+  const s = seated();
+  progress(s).autoCompact = true;
+  await seedSave(page, { s, sound: false }, 0.98);
+  await page.goto(productionURL);
+  await expect(page.locator("#seatSelect")).toBeVisible();
+  await expect(page.locator("#spinControls")).toBeHidden();
+  await expect(page.locator("#coins")).toHaveText("150000");
+  await spin(page);
+  expect((await savedGame(page)).skills).toBeUndefined();
+  await page.reload();
+  await expect(page.locator("#games")).toHaveText("1");
+  await expect(page.locator("#seatSelect")).toBeVisible();
 });
 
 test("0時以降も遊技を続け、離席して初めて入れ替える", async ({ page }) => {

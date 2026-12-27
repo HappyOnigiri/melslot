@@ -233,6 +233,27 @@ await test("参考履歴は各設定1台、2,000〜8,000G。途中で離れた�
   assert.equal(played(n.casino!.floors[0]!), 26);
 });
 
+await test("旧オートボタンで裏の台に残った空のスキル情報だけを取り除いて復元する", () => {
+  const s = shop();
+  s.games = 600;
+  progress(s).levels = { waitCut: 5, autoPlay: 1 };
+  progress(s).autoCompact = true;
+  assert(admit(s, 0));
+  const first = sit(s, 0)!;
+  progress(first).autoCompact = true;
+  playGame(first, "miss", 0.98);
+  const second = sit(leave(first)!, 1)!;
+  progress(second);
+  const restored = restoreGameState(second);
+  assert.equal(restored.skills, undefined);
+  assert.equal(restored.coins, second.coins);
+  const normal = leave(restored)!;
+  assert.deepEqual(normal.skills, s.skills);
+  const resumed = sit(normal, 0)!;
+  assert.equal(resumed.skills, undefined);
+  assert.equal(resumed.games, 1);
+});
+
 await test("復元時に設定の重複、不正な台番号、進行と異なるグラフ、チケットの欠落を拒否", () => {
   const s = shop();
   admit(s, 1);
@@ -252,6 +273,12 @@ await test("復元時に設定の重複、不正な台番号、進行と異な�
     },
     (b: typeof a) => {
       b.setting = 3;
+    },
+    (b: typeof a) => {
+      progress(b).levels.waitCut = 1;
+    },
+    (b: typeof a) => {
+      progress(b).spent = 1;
     },
   ]) {
     const bad = structuredClone(a);

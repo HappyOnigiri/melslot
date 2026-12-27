@@ -79,7 +79,7 @@
 #spinFold svg {
   stroke-width: 3;
 }
-#spinControls:has(#spinFold[aria-expanded="false"]) {
+#spinControls:not([hidden]):has(#spinFold[aria-expanded="false"]) {
   display: block;
   padding: 0;
   border-radius: 0 2.8cqw 2.8cqw 0;

@@ -2,7 +2,7 @@ import { AutoPace, autoInterval } from "../auto-pace.ts";
 import { $, type Dialog } from "../dom.ts";
 import type { GameState } from "../engine/types.ts";
 import { showAutoSettings } from "./auto-settings.ts";
-import { levelOf, progress } from "./progress.ts";
+import { levelOf } from "./progress.ts";
 
 // The speed selector never grants an unearned speed. Running is per-tab and
 // deliberately stops on a reload, a menu, a credit request or a hidden tab.
@@ -20,7 +20,8 @@ export class SkillAuto extends AutoPace {
     super();
     $("spinSettings").onclick = () => showAutoSettings(state(), dialog, save);
     $("spinFold").onclick = () => {
-      const p = progress(state());
+      const p = state().skills;
+      if (!p?.levels.autoPlay) return;
       if (p.autoCompact) delete p.autoCompact;
       else p.autoCompact = true;
       save();
