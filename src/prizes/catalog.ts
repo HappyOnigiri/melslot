@@ -266,6 +266,22 @@ export const prizes = [
     tint: "violet",
     desc: "三日月から、細い鎖が垂れている。先の星だけ、いつも床を向いている。",
   },
+  {
+    id: "nagiStatue",
+    kind: "plush",
+    name: "銀のナギ像",
+    cost: 1000000,
+    tint: "aqua",
+    desc: "銀色に輝くボブと交差ピン。ちょこんと座って、ナギがほほえみます。",
+  },
+  {
+    id: "melStatue",
+    kind: "plush",
+    name: "金のめるちゃも像",
+    cost: 3000000,
+    tint: "sun",
+    desc: "ツインテールから靴底まで金色に輝く、めるちゃもの笑顔の記念像。",
+  },
 ] as const;
 
 export type Prize = (typeof prizes)[number];

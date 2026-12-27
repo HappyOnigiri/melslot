@@ -261,10 +261,10 @@ test("フィナーレ中に1,000枚を超えても映像は中断せず、未完
   await expect(page.locator("#shopPreviewWait")).toBeHidden();
 });
 
-test("最後の入荷後も交換所を閉じるまで新入荷を残し、非公式攻略情報を再読できる", async ({
+test("最後の入荷後も交換所を閉じるまで新入荷を残し、金のめるちゃも像で全33点がそろう。再読もできる", async ({
   page,
 }) => {
-  const s = wallet(1005150);
+  const s = wallet(5305150);
   s.prizes = afterShopIntro();
   for (const p of prizes.slice(0, 25)) expect(exchange(s, p.id)).toBe(true);
   await open(page, s);
@@ -272,17 +272,17 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、非�
   for (const id of ["sentaiRabbit", "encore", "sentaiPigeon"] as const) {
     await choose(page, id);
     await page.click("#commit");
-    const arrival =
-      id === "sentaiRabbit"
-        ? "nagiMoon"
-        : id === "encore"
-          ? "strategy"
-          : "ticket";
+    const arrival = {
+      sentaiRabbit: "nagiMoon",
+      encore: "strategy",
+      sentaiPigeon: "ticket",
+    }[id];
     await expect(page.locator(`[data-item=${arrival}] .new`)).toBeVisible();
   }
   await expect(page.locator("[data-item=nagiMoon]")).toContainText("94,000");
   await choose(page, "nagiMoon");
   await page.click("#commit");
+  await expect(page.locator("[data-item=nagiStatue] .new")).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });
   await choose(page, "strategy");
   await expect(page.locator("#slotText")).toHaveText(
@@ -291,15 +291,45 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、非�
   await page.click("#commit");
   await expect(page.locator("#prizeTitle")).toHaveText("非公式攻略情報");
   await page.click("#readClose");
-  await expect(page.locator("#catalog")).toContainText("怪しいチケット");
+  await expect(page.locator("[data-item=melStatue] .new")).toBeVisible();
+  await choose(page, "ticket");
+  await page.click("#commit");
+  await page.reload();
+  await page.click("#shop");
+  for (const [id, price] of [
+    ["nagiStatue", "1,000,000"],
+    ["melStatue", "3,000,000"],
+  ] as const) {
+    await expect(page.locator(`[data-item=${id}]`)).toContainText(price);
+    await page.click(`[data-item=${id}]`);
+    await page.click("#expand");
+    for (const angle of ["side", "back"]) {
+      await page.click(`[data-view=${angle}]`);
+      const image = page.locator("#prizePopup img");
+      await expect(image).toHaveAttribute(
+        "src",
+        new RegExp(`${id}-${angle}\\.webp$`),
+      );
+      await expect(image).toHaveJSProperty("naturalWidth", 720);
+    }
+    await page.keyboard.press("Escape");
+    await page.click("#buy");
+    if (id === "nagiStatue") await page.click("input[value=plushRight]");
+    await page.click("#commit");
+  }
+  await expect(page.locator("#catalog")).toContainText(
+    "すべての景品がそろいました",
+  );
   await expect(page.locator("#funds")).toHaveText("14,500");
   await page.reload();
-  await expect(
-    page.locator("#decorations [data-placed=nagiMoon] img"),
-  ).not.toHaveJSProperty("naturalWidth", 0);
+  for (const id of ["nagiStatue", "melStatue"]) {
+    await expect(
+      page.locator(`#decorations [data-placed=${id}] img`),
+    ).toHaveJSProperty("naturalWidth", 720);
+  }
   await page.click("#shop");
   await page.click("#inventory");
-  await expect(page.locator("#catalog button")).toHaveCount(30);
+  await expect(page.locator("#catalog button")).toHaveCount(33);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.click("[data-item=strategy]");
   const book = page.locator("#prizePopup article");

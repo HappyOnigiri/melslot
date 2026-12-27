@@ -62,6 +62,7 @@ export function suggestedSlot(equipped: Display, item: Prize) {
     item.id === "nagiPlush" ||
     item.id === "nagiGuitar" ||
     item.id === "nagiMoon" ||
+    item.id === "nagiStatue" ||
     item.id === "shamisen"
       ? choices[1]
       : choices[0];
