@@ -14,7 +14,7 @@ export const bonusVersion = 0x4d424731; // MBG1
 export const bonusHeader = 16;
 
 export async function readBonusRecording(
-  data: ArrayBuffer,
+  data: ArrayBuffer | Blob,
   mode: BonusMusic = "originalBonus",
 ) {
   const { title, bpm } = bonusTracks[mode];
@@ -60,7 +60,7 @@ async function decodeBonus(mode: BonusMusic, signal: AbortSignal) {
   const response = await fetch(url, { signal });
   signal.throwIfAborted();
   if (!response.ok) throw Error("bonus track unavailable");
-  const packed = await response.arrayBuffer();
+  const packed = await response.blob();
   signal.throwIfAborted();
   const recording = await readBonusRecording(packed, mode);
   signal.throwIfAborted();

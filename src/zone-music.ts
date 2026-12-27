@@ -28,7 +28,7 @@ import {
 } from "./zone-score.ts";
 import { decode } from "./decode.ts";
 import { asset } from "./files.ts";
-import { takeFile } from "./sound-files.ts";
+import { takeFile, takePackage } from "./sound-files.ts";
 
 const loops = new Map<
   Track,
@@ -217,7 +217,7 @@ export function retryScore() {
 /** The songs of the zones, which arrive together. */
 export function score() {
   if (sheet) return sheet;
-  sheet = takeFile(scoreURL())
+  sheet = takePackage(scoreURL())
     .then(readScore)
     .catch((error) => {
       // A failed transfer should not download the entire score on every reel stop.

@@ -40,7 +40,7 @@ interface Section {
   encoded: Uint8Array<ArrayBuffer>;
 }
 
-export async function readScore(data: ArrayBuffer) {
+export async function readScore(data: ArrayBuffer | Blob) {
   const file = await inflate(data);
   const view = new DataView(file);
   if (view.getUint32(0) !== 0x4d535331) throw Error("score version");

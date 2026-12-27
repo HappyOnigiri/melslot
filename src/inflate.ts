@@ -3,16 +3,16 @@
  * where the package begins. The worker gets this function as text, so it cannot
  * use anything from outside.
  */
-async function unpack(packed: ArrayBuffer | string, from = 0) {
-  let bytes: Uint8Array<ArrayBuffer>;
+async function unpack(packed: Blob | ArrayBuffer | string, from = 0) {
+  let input: Blob;
   if (typeof packed === "string") {
     const raw = atob(packed);
-    bytes = new Uint8Array(raw.length - from);
+    const bytes = new Uint8Array(raw.length - from);
     for (let i = 0; i < bytes.length; i++) bytes[i] = raw.charCodeAt(from + i);
-  } else bytes = new Uint8Array(packed, from);
-  const stream = new Blob([bytes])
-    .stream()
-    .pipeThrough(new DecompressionStream("deflate"));
+    input = new Blob([bytes]);
+  } else if (packed instanceof Blob) input = from ? packed.slice(from) : packed;
+  else input = new Blob([new Uint8Array(packed, from)]);
+  const stream = input.stream().pipeThrough(new DecompressionStream("deflate"));
   return new Response(stream).arrayBuffer();
 }
 type Question = Parameters<typeof unpack>;

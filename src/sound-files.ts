@@ -12,7 +12,10 @@ export function arrived(url: string) {
   return file?.total ? Math.min(1, file.loaded / file.total) : 0;
 }
 
-async function download(url: string, priority: RequestPriority = "auto") {
+async function countedResponse(
+  url: string,
+  priority: RequestPriority = "auto",
+) {
   const response = await fetch(url, { priority });
   if (!response.ok || !response.body) throw Error("sound file unavailable");
   const file: Transfer = {
@@ -28,7 +31,18 @@ async function download(url: string, priority: RequestPriority = "auto") {
       },
     }),
   );
-  return new Response(counted).arrayBuffer();
+  return new Response(counted);
+}
+
+async function download(url: string, priority?: RequestPriority) {
+  return (await countedResponse(url, priority)).arrayBuffer();
+}
+
+// A Blob can be shared with the worker and still be read here if it fails.
+// Honour a preloaded buffer without fetching the package a second time.
+export async function takePackage(url: string) {
+  if (ahead.has(url)) return new Blob([await takeFile(url)]);
+  return (await countedResponse(url)).blob();
 }
 
 const ahead = new Map<string, Promise<ArrayBuffer>>();
