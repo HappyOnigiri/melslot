@@ -232,6 +232,8 @@ export function markup() {
     "</div>" +
     drawSheet() +
     talkSheet() +
+    '<div class="debug-undo" id="undoRow" role="status" hidden><span id="undoText"></span>' +
+    '<button type="button" id="undoReset">元に戻す</button></div>' +
     '</div><div class="debug-footer">' +
     footerMarkup() +
     '<div class="debug-auto-actions"><button id="auto" aria-pressed="false"><span>オート開始</span></button>' +

@@ -33,6 +33,9 @@ const preset = (id: Preset) => key("stock-" + id, presets[id]);
 const pair = (first: string, second: string) =>
   `<div class="market-pair">${first}${second}</div>`;
 
+const busyNote = (id: string) =>
+  `<p id="${id}" role="status" hidden>オート・回転・演出の終了後に変更できます。</p>`;
+
 export function walletSection() {
   return `<section id="debugBalance"><div class="debug-heading"><h3>所持メダル</h3><span id="currentMedals"></span></div>
     <form id="debugWallet"><input id="walletAmount" inputmode="numeric" autocomplete="off" aria-label="変更後の所持メダル" placeholder="枚数を入力">
@@ -42,13 +45,18 @@ export function walletSection() {
         (n) =>
           `<button class="debug-key" type="button" data-wallet="${n}">${n ? n / 10000 + "万" : "0枚"}</button>`,
       )
-      .join(
-        "",
-      )}</div><p id="walletError" hidden>0〜999,999,999,999の整数を入力してください。</p><p id="walletBusy" role="status" hidden>オート・回転・演出の終了後に変更できます。</p></section>`;
+      .join("")}</div>
+    <div class="debug-notice">
+      <p id="walletError" hidden>0〜999,999,999,999の整数を入力してください。</p>
+      ${busyNote("walletBusy")}
+    </div></section>`;
 }
 
 export function marketPane() {
-  return `<p id="marketBusy" role="status" hidden>オート・回転・演出の終了後に変更できます。</p>
+  return `<div class="debug-notice">
+      ${busyNote("marketBusy")}
+      <p>変更はローカル版に保存されます。</p>
+    </div>
     <section id="debugStock"><div class="debug-heading"><h3>景品交換所</h3><span id="stockCount"></span></div>
     ${pair(preset("all"), preset("reset"))}
     <h3>怪しいチケット</h3>${pair(preset("before"), preset("ready"))}
@@ -66,8 +74,7 @@ export function marketPane() {
     ${pair(key("forceMidnight", "0時を再現"), key("nearTurnover", "残り1Gにする"))}
     <p id="turnoverNote"></p>
     <button class="debug-key debug-wide" type="button" id="showSettings" aria-expanded="false" aria-controls="seatSettings">設定を表示</button>
-    <div id="seatSettings" hidden></div></section>
-    <p>変更はローカル版に保存されます。</p>`;
+    <div id="seatSettings" hidden></div></section>`;
 }
 
 export function setupMarket(host: MarketHost, settle: Action, close: Action) {
@@ -104,7 +111,7 @@ export function setupMarket(host: MarketHost, settle: Action, close: Action) {
   }
   function validate() {
     const valid = balance(field.value) !== undefined;
-    $("walletError").hidden = valid || !field.value;
+    $("walletError").hidden = blocked || valid || !field.value;
     submit.disabled = blocked || !valid;
   }
   field.oninput = validate;

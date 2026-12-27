@@ -124,7 +124,7 @@
 .debug-now {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;
   gap: 8px;
 }
 #debugPanel .debug-now p {

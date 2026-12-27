@@ -16,8 +16,6 @@ import { resetMark } from "./tiles.ts";
 
 export function footerMarkup() {
   return (
-    '<div class="debug-undo" id="undoRow" role="status" hidden><span id="undoText"></span>' +
-    '<button type="button" id="undoReset">元に戻す</button></div>' +
     '<div class="debug-next" data-state="idle"><img id="nextImage" alt="" hidden>' +
     '<div class="next-text"><small id="nextNote"></small><output id="debugQueue"></output><p id="drawSummary"></p></div>' +
     '<div class="debug-recents" id="recentDraws" role="group" aria-label="最近使った項目"></div>' +

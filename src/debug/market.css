@@ -1,3 +1,19 @@
+/* 同じ枠に重ね、折り返した場合も長い方の高さを保つ。 */
+.debug-notice {
+  display: grid;
+}
+#debugPanel .debug-notice p {
+  grid-area: 1 / 1;
+}
+#debugPanel .debug-notice p[hidden],
+#marketBusy:not([hidden]) + p {
+  display: block;
+  visibility: hidden;
+}
+#debugPanel .debug-notice [id] {
+  color: var(--gold);
+}
+
 #debugWallet button {
   background: linear-gradient(#ffe8a7, #fec65b);
   color: #382337;
@@ -33,10 +49,6 @@
   }
   .wallet-presets button {
     min-height: 30px;
-  }
-  #walletError,
-  #walletBusy {
-    color: var(--gold);
   }
 }
 
@@ -80,8 +92,8 @@
     color: #ffdcde;
     margin: 0 0 6px;
   }
-  #marketBusy {
-    color: var(--gold);
+  &[data-seated] #turnoverNote {
+    min-height: 2lh;
   }
   #showSettings,
   .segments + .market-pair,

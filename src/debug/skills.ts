@@ -37,7 +37,7 @@ export function setupSkillDebug(state: () => GameState, commit: Action) {
     $("skillStatus").textContent = s.casino?.normal
       ? "裏カジノではスキル無効"
       : busy
-        ? "回転・当選の確定後に操作できます"
+        ? "回転・当選の確定後に操作可"
         : "取得済み " +
           Object.keys(s.skills?.levels ?? {}).length +
           "／" +
