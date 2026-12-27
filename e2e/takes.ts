@@ -152,6 +152,21 @@ function observe(signatures: Catalog) {
     },
   });
   const nodes = AudioBufferSourceNode.prototype;
+  // The player reads currentTime immediately before scheduling a source.
+  // A second read in the observer can already be a render quantum later.
+  const clocks = new WeakMap<BaseAudioContext, number>();
+  const clock = Object.getOwnPropertyDescriptor(
+    BaseAudioContext.prototype,
+    "currentTime",
+  )!;
+  Object.defineProperty(BaseAudioContext.prototype, "currentTime", {
+    ...clock,
+    get(this: BaseAudioContext) {
+      const time = clock.get!.call(this);
+      clocks.set(this, time);
+      return time;
+    },
+  });
   nodes.connect = new Proxy(Reflect.get(nodes, "connect"), {
     apply(fn, node: AudioBufferSourceNode, args: [AudioNode]) {
       if (args[0] instanceof GainNode) {
@@ -169,7 +184,13 @@ function observe(signatures: Catalog) {
         const dest = node.context.destination;
         trace.muted &&= dest instanceof GainNode && dest.gain.value === 0;
       }
-      const delay = Math.max(0, (args[0] ?? 0) - node.context.currentTime);
+      const scheduled = args[0] ?? 0;
+      const delay = scheduled
+        ? Math.max(
+            0,
+            scheduled - (clocks.get(node.context) ?? node.context.currentTime),
+          )
+        : 0;
       const at = performance.now() + delay * 1000;
       if (cue) trace.strikes.push({ cue, at });
       if (key && !node.loop) {
