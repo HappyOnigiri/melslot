@@ -5,6 +5,7 @@ import { guideDuration } from "../src/guide-timing.ts";
 import { openDebug } from "./debug.ts";
 import { expectEngraving } from "./engraving.ts";
 import { expect, test } from "./fixtures.ts";
+import { diagnose } from "./diagnostics.ts";
 
 // Count the zero-delay startup tasks, and on request hold every later
 // timer. Held timers never fire, so the reel clock cannot take the plate
@@ -163,6 +164,20 @@ for (const fallback of [false, true]) {
       // them one task at a time.
       await page.addInitScript(controlTimers);
       await page.addInitScript(countPictures);
+      diagnose("firstLever", (target) =>
+        target.evaluate(() => ({
+          pictures: Reflect.get(window, "pictures"),
+          pending: Reflect.get(window, "pendingSoon"),
+          timing: performance
+            .getEntriesByType("measure")
+            .filter(({ name }) => name.startsWith("guide-"))
+            .map(({ name, startTime, duration }) => ({
+              name,
+              startTime,
+              duration,
+            })),
+        })),
+      );
       await page.goto("/");
       await expect(page.locator("#suspense")).toBeVisible();
       await expect(page.locator(".light-guide")).toHaveCount(0);
@@ -179,9 +194,11 @@ for (const fallback of [false, true]) {
         const panel = document.querySelector<HTMLButtonElement>("#lowerPanel")!;
         // Keep this plate on the LCD however long the etching takes.
         Reflect.set(window, "holdTimers", true);
+        performance.mark("guide-before");
         const before = performance.now();
         panel.click();
         const elapsed = performance.now() - before;
+        performance.measure("guide-lever", "guide-before");
         const plate = document.querySelector('.light-guide[data-tone="cyan"]')!;
         const core = plate.querySelector<HTMLCanvasElement>(".guide-core")!;
         const ctx = core.getContext("2d")!;
