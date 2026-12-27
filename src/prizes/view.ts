@@ -212,6 +212,7 @@ function mountControl(item: Prize, equipped: Display) {
 }
 
 export function hint(item: Prize, equipped: Display, slot?: Slot) {
+  if (item.id === "strategy") return item.desc;
   if (item.kind === "book")
     return "交換すると設定画が開きます。あとで「持ちもの」から何度でも読めます。";
   if (!slot) return "持ちものに追加します。あとで好きなときに飾れます。";

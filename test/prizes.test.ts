@@ -1,3 +1,5 @@
+import { bonusPicture, curtainPicture } from "../src/premiere.ts";
+import { rates } from "../src/prizes/strategy.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { initial } from "../src/engine/game.ts";
@@ -55,9 +57,9 @@ await test("所持2,000枚以上で一度だけ解放し、案内の途中でも
   assert.equal(restored.prizes?.tutorial, undefined);
 });
 
-await test("29点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
-  const s = openShop(1102500);
-  assert.equal(prizes.length, 29);
+await test("30点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
+  const s = openShop(1202500);
+  assert.equal(prizes.length, 30);
   assert.equal(new Set(prizes.map((p) => p.id)).size, prizes.length);
   assert.deepEqual(lineup(s), ["nagi", "walk", "melPlush"]);
   assert.deepEqual(
@@ -82,8 +84,8 @@ await test("29点は価格が異なる昇順で同ジャンルの3連続なし�
     assert(exchange(s, item.id, suggestedSlot(s.prizes!.equipped, item)));
   }
   assert.equal(s.coins, 14500);
-  assert.equal(s.prizes?.spent, 1088000);
-  assert.equal(prizes.at(-1)?.cost, 95000);
+  assert.equal(s.prizes?.spent, 1188000);
+  assert.equal(prizes.at(-1)?.cost, 100000);
   assert.deepEqual(stock(s), []);
   assert.equal(s.prizes?.equipped.panel, "encore");
   assert(!decorate(s, "guide", "panel"));
@@ -194,4 +196,37 @@ await test("不正な所持・重複・不正な装着位置・支払額と案�
     Object.assign(bad.prizes!, change);
     assert.throws(() => restoreGameState(bad));
   }
+});
+
+await test("非公式攻略情報の設定1〜6の出現率は通常絵を含めて抽選と一致する", () => {
+  for (const setting of [1, 2, 3, 4, 5, 6] as const) {
+    const counts = new Map<string, number>();
+    for (let i = 0; i < 1000; i++) {
+      const rng = () => (i + 0.5) / 1000;
+      for (const id of [
+        bonusPicture(setting, rng) ?? "bonus",
+        curtainPicture(setting, rng) ?? "end",
+      ])
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    for (const [id, row] of Object.entries(rates)) {
+      assert.equal(row.length, 6);
+      assert.equal(row[setting - 1], (counts.get(id) ?? 0) / 10, id);
+    }
+  }
+});
+
+await test("旧全29点の所持者は1枚不足なら交換できず、借入込み10万枚で冊子を交換できる", () => {
+  const s = openShop(1187999);
+  for (const item of prizes.slice(0, 29)) assert(exchange(s, item.id));
+  const restored = transfer(s);
+  assert.deepEqual(lineup(restored), ["strategy"]);
+  assert.equal(restored.coins, 99999);
+  assert(!exchange(restored, "strategy"));
+  restored.coins++;
+  restored.loan++;
+  assert(exchange(restored, "strategy"));
+  assert.equal(restored.coins, 0);
+  assert.equal(restored.prizes?.paid.strategy, 100000);
+  assert(!exchange(restored, "strategy"));
 });

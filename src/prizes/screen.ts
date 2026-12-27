@@ -11,6 +11,7 @@ import {
   type Slot,
 } from "./collection.ts";
 import { icon } from "./icons.ts";
+import { readStrategy } from "./strategy.ts";
 import { readGuide } from "./reader.ts";
 import {
   arrows,
@@ -71,7 +72,7 @@ function openShop(host: Host, panel: HTMLDialogElement) {
   }
   function draw() {
     const items = visible();
-    const book = !!s.prizes?.owned.includes("guide");
+    const book = !!s.prizes?.owned.some((id) => prizeById(id)?.kind === "book");
     const remaining = prizes.length - (s.prizes?.owned.length ?? 0);
     const funds = $("funds");
     const digits = number(s.coins);
@@ -190,12 +191,17 @@ function openShop(host: Host, panel: HTMLDialogElement) {
     if (button.hasAttribute("data-switch")) return changeTab(!mine);
     const item = prizeById(button.dataset.item);
     if (!item) return;
-    if (mine && item.kind === "book") return readGuide(popup);
+    if (mine && item.kind === "book") return readBook(item);
     select(item);
     const target =
       sheet.querySelector<HTMLElement>(".primary:enabled") ?? $("dismiss");
     target.focus({ preventScroll: true });
   };
+
+  function readBook(item: Prize) {
+    if (item.id === "strategy") readStrategy(popup);
+    else readGuide(popup);
+  }
 
   function modal(name: string, title: string, html: string) {
     popup.className = name;
@@ -289,7 +295,7 @@ function openShop(host: Host, panel: HTMLDialogElement) {
           ? side[slot] + "に飾りました"
           : "交換して装着しました";
       announce(`「${item.name}」を${verb}`);
-      if (item.kind === "book") readGuide(popup);
+      if (item.kind === "book") readBook(item);
     };
   }
 
@@ -337,14 +343,14 @@ function openShop(host: Host, panel: HTMLDialogElement) {
       });
     } else if (button.id === "expand") enlarge(selected);
     else if (button.id === "buy") confirm(selected);
-    else if (read !== undefined && mine) readGuide(popup);
+    else if (read !== undefined && mine) readBook(selected);
     else if (slot) {
       const to = slots.find((key) => key === slot);
       if (to) dress(selected, to);
     }
   };
   popup.onclick = (e) => {
-    if (e.target !== popup || popup.className === "reader") return;
+    if (e.target !== popup || popup.classList.contains("reader")) return;
     const r = popup.getBoundingClientRect();
     if (
       e.clientX < r.left ||

@@ -250,6 +250,14 @@ export const prizes = [
     tint: "aqua",
     desc: "水色の三日月のまくらを抱いて、ナギもひと休み。",
   },
+  {
+    id: "strategy",
+    kind: "book",
+    name: "非公式攻略情報",
+    cost: 100000,
+    tint: "violet",
+    desc: "設定判別に役立つ情報をまとめた冊子です。",
+  },
 ] as const;
 
 export type Prize = (typeof prizes)[number];

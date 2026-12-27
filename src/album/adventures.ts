@@ -326,7 +326,7 @@ export const adventures = [
   [
     46,
     "満員御礼！",
-    "景品を全18種類交換する",
+    "景品を全種類交換する",
     "live-toys.jpg",
     "ナギ",
     3,

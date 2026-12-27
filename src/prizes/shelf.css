@@ -235,7 +235,8 @@
     border-radius: 5px;
     rotate: -4deg;
   }
-  #catalog.on-sale .poor .new {
+  #catalog.on-sale .poor .new,
+  #catalog.on-sale [data-item="strategy"] .new {
     position: absolute;
     left: 1.1cqw;
     top: 0.9cqw;
@@ -243,6 +244,10 @@
     z-index: 1;
   }
 
+  #catalog.on-sale [data-item="strategy"] .new {
+    left: auto;
+    right: 2cqw;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .arrival {
       animation: stock-arrive 0.42s cubic-bezier(0.18, 0.83, 0.32, 1.18);

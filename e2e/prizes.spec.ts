@@ -260,10 +260,10 @@ test("フィナーレ中に2,000枚を超えても映像は中断せず、未完
   await expect(page.locator("#shopPreviewWait")).toBeHidden();
 });
 
-test("最後の入荷後も交換所を閉じるまで新入荷を残し、9万5千枚のぬいぐるみで全29点がそろう", async ({
+test("最後の入荷後も交換所を閉じるまで新入荷を残し、非公式攻略情報で全30点がそろう。再読もできる", async ({
   page,
 }) => {
-  const s = wallet(1102500);
+  const s = wallet(1202500);
   s.prizes = afterShopIntro();
   for (const p of prizes.slice(0, 25)) expect(exchange(s, p.id)).toBe(true);
   await open(page, s);
@@ -271,11 +271,20 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、9万5
   for (const id of ["sentaiRabbit", "encore", "sentaiPigeon"] as const) {
     await choose(page, id);
     await page.click("#commit");
-    await expect(page.locator("[data-item=nagiMoon] .new")).toBeVisible();
+    const arrival = id === "sentaiRabbit" ? "nagiMoon" : "strategy";
+    await expect(page.locator(`[data-item=${arrival}] .new`)).toBeVisible();
   }
   await expect(page.locator("[data-item=nagiMoon]")).toContainText("95,000");
   await choose(page, "nagiMoon");
   await page.click("#commit");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await choose(page, "strategy");
+  await expect(page.locator("#slotText")).toHaveText(
+    "設定判別に役立つ情報をまとめた冊子です。",
+  );
+  await page.click("#commit");
+  await expect(page.locator("#prizeTitle")).toHaveText("非公式攻略情報");
+  await page.click("#readClose");
   await expect(page.locator("#catalog")).toContainText(
     "すべての景品がそろいました",
   );
@@ -286,7 +295,59 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、9万5
   ).not.toHaveJSProperty("naturalWidth", 0);
   await page.click("#shop");
   await page.click("#inventory");
-  await expect(page.locator("#catalog button")).toHaveCount(29);
+  await expect(page.locator("#catalog button")).toHaveCount(30);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.click("[data-item=strategy]");
+  const book = page.locator("#prizePopup article");
+  await expect(book.locator("img")).toHaveCount(9);
+  await book.getByText("夢の構図").click();
+  await expect(book.locator("td")).toHaveText([
+    "0.2%",
+    "0.3%",
+    "0.5%",
+    "2%",
+    "3%",
+    "4%",
+  ]);
+  await book.getByRole("button", { name: "拡大" }).click();
+  await expect(page.locator(".full-picture img")).not.toHaveJSProperty(
+    "naturalWidth",
+    0,
+  );
+  const picture = page.locator(".full-picture");
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() =>
+        picture.evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth &&
+            el.scrollHeight <= el.clientHeight,
+        ),
+      )
+      .toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.click("#contents");
+  await book.getByText("ボーナス確定の出現率").click();
+  await expect(book.locator("table")).toHaveCount(2);
+  await page.click("#nextPage");
+  await expect(book.locator("tbody tr").last().locator("td")).toHaveText([
+    "88%",
+    "6%",
+    "3%",
+    "3%",
+  ]);
+  expect(await book.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await expect(page.locator("#nextPage")).toBeDisabled();
+  await page.click("#readClose");
+  await expect(page.locator("#funds")).toHaveText("14,500");
 });
 
 test("横向きのノッチとホームバーを避けて公式設定資料の操作ボタンを表示する", async ({
