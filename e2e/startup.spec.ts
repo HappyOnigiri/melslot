@@ -363,7 +363,7 @@ test("筐体の操作解禁まで復元した回転の停止キーを無視す�
   await expect(stops).toHaveCount(2);
 });
 
-async function watchFirstView(page: Page, held: string) {
+async function watchFirstView(page: Page, heldPath: string) {
   // Each completed first-view image restarts the inactivity timer. Keep
   // the held image out of the count and let the other decodes settle first.
   await page.addInitScript((held) => {
@@ -381,7 +381,7 @@ async function watchFirstView(page: Page, held: string) {
     Object.defineProperty(window, "pendingPictures", {
       get: () => pending.size,
     });
-  }, held);
+  }, heldPath);
 }
 
 test("筐体の画像が届かなくても20秒間進展がなければ遊べる", async ({ page }) => {
