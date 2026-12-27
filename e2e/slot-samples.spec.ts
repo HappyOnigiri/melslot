@@ -76,7 +76,11 @@ function observeSamples() {
     apply(fn, node: AudioBufferSourceNode, args: number[]) {
       if (window.takes.name(node.buffer) === "reveal") {
         const now = node.context.currentTime;
-        revealStops.push((args[0] ?? now) - now);
+        // Muting can cut a fade short before the scheduled stop fires.
+        // Count the original stop once, even if the gain is disconnected
+        // and the same source is stopped immediately on suspension.
+        if (args[0] !== undefined || !revealStops.length)
+          revealStops.push((args[0] ?? now) - now);
       }
       return Reflect.apply(fn, node, args);
     },
