@@ -218,7 +218,8 @@ test("夜の公園は二人の掛け声で寄り、次の一言まで同じ絵�
   await stop(page, "3");
   await restored(page, "park", "reply");
   await lever(page);
-  await expect(page.locator(shot)).toHaveCount(0);
+  // The new daily conversation may already have its own close-up.
+  await expect(page.locator(shot + '[data-kind="park"]')).toHaveCount(0);
   await expect(page.locator(".spinning")).toHaveCount(3);
 });
 
