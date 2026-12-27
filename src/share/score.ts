@@ -83,10 +83,10 @@ export function validPost(value: unknown): value is Post {
   );
 }
 
-export function score(s: GameState, live?: Pick<LiveSummary, "paid">) {
+export function gamePost(s: GameState): Post {
   const home = s.casino?.normal ?? s;
   const net = playNet(s);
-  return formatPost({
+  return {
     net,
     games: totalGames(s),
     skills: skills.filter(({ id }) => levelOf(home, id) > 0).length,
@@ -94,8 +94,13 @@ export function score(s: GameState, live?: Pick<LiveSummary, "paid">) {
     achievements: s.album?.unlocked.length ?? 0,
     line: shareLine(s, net),
     moon: s.prizes?.owned.includes("ticket") ?? false,
-    ...(live ? { live: live.paid * rateOf(s) } : {}),
-  });
+  };
+}
+
+export function score(s: GameState, live?: Pick<LiveSummary, "paid">) {
+  const post = gamePost(s);
+  if (live) post.live = live.paid * rateOf(s);
+  return formatPost(post);
 }
 
 export function formatPost(post: Post) {
@@ -121,7 +126,10 @@ export function formatPost(post: Post) {
     "#" + shortTitle,
   ].join("\n");
   return {
-    ...post,
+    net,
+    games,
+    line,
+    moon: post.moon,
     stats,
     text,
     name,

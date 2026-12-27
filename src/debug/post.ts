@@ -1,7 +1,7 @@
 import { $, element, type Action, type Dialog } from "../dom.ts";
 import type { GameState } from "../engine/types.ts";
 import { isExpression, moods } from "../expression.ts";
-import { postFields, score, validPost } from "../share/score.ts";
+import { postFields, gamePost, validPost } from "../share/score.ts";
 import type { DebugPreferences } from "./preferences.ts";
 
 const faces = [
@@ -41,7 +41,7 @@ export function setupPost(
   preferences: DebugPreferences,
 ) {
   $("editPost").onclick = () => {
-    const post = preferences.post ?? score(structuredClone(host.state()));
+    const post = preferences.post ?? gamePost(structuredClone(host.state()));
     const max = Number.MAX_SAFE_INTEGER;
     host.dialog(
       "Xポストを作成",
