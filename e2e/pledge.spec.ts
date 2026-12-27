@@ -374,7 +374,7 @@ test("RPGのドット文字は格子に合わせるとき1文字につき1回だ
   const reads = await page.evaluateHandle(() => {
     const letters: string[] = [];
     const context = CanvasRenderingContext2D.prototype;
-    const draw = context.fillText;
+    const draw: typeof context.fillText = Reflect.get(context, "fillText");
     context.fillText = function (...args) {
       if (this.font.includes("KitDot")) letters.push(args[0]);
       draw.apply(this, args);
