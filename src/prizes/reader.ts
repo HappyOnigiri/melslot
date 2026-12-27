@@ -1,11 +1,11 @@
 import { $, element } from "../dom.ts";
 import { asset } from "../files.ts";
 import { icon } from "./icons.ts";
+import type { Readable } from "./catalog.ts";
 
 type Point = [number, number];
 const clamp = (v: number, low: number, high: number) =>
   Math.min(high, Math.max(low, v));
-const ratio = 1940 / 3000;
 const arrows: Record<string, Point> = {
   ArrowRight: [-72, 0],
   ArrowLeft: [72, 0],
@@ -13,19 +13,30 @@ const arrows: Record<string, Point> = {
   ArrowDown: [0, -72],
 };
 
-// Only load the full sheet when its owner reads it. All presets frame
-// the same 3000 × 1940 illustration, including the notes at the bottom.
-export function readGuide(popup: HTMLDialogElement) {
+// Only request the full image when its owner opens it.
+export function readImage(
+  popup: HTMLDialogElement,
+  item: Exclude<Readable, { id: "strategy" }>,
+) {
+  const photo = item.kind === "photo";
+  const ratio = photo ? 9 / 16 : 1940 / 3000;
+  const file = photo ? item.id + "-full.webp" : "official.webp";
+  const alt = photo
+    ? item.desc
+    : "メルとナギの基本衣装と楽器、髪飾りや演奏の設定画";
+  const focus = photo
+    ? ""
+    : '<button data-focus="mel">メル</button><button data-focus="nagi">ナギ</button>';
   popup.className = "reader";
-  popup.innerHTML = `<div class="reader-bar">${icon("book")}<h2 id="prizeTitle">公式設定資料</h2>
-      <button class="x" id="readClose" aria-label="資料を閉じる">${icon("cross")}</button>
+  popup.innerHTML = `<div class="reader-bar">${icon(photo ? "expand" : "book")}<h2 id="prizeTitle">${item.name}</h2>
+      <button class="x" id="readClose" aria-label="${photo ? "写真" : "資料"}を閉じる">${icon("cross")}</button>
     </div>
     <div id="referenceView" tabindex="0" aria-label="拡大したらドラッグか矢印キーで移動できます">
-      <img src="${asset("assets/prizes/official.webp")}" alt="メルとナギの基本衣装と楽器、髪飾りや演奏の設定画" draggable="false">
+      <img src="${asset("assets/prizes/" + file)}" alt="${alt}" draggable="false">
     </div>
     <div class="reader-tools">
       <div class="presets" role="group" aria-label="見る位置">
-        <button data-focus="all">全体</button><button data-focus="mel">メル</button><button data-focus="nagi">ナギ</button>
+        <button data-focus="all">全体</button>${focus}
       </div>
       <span>拡大したら、ドラッグで移動できます</span>
       <div class="scale-tools">

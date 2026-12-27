@@ -57,9 +57,9 @@ await test("所持1,000枚以上で一度だけ解放し、案内の途中でも
   assert.equal(restored.prizes?.tutorial, undefined);
 });
 
-await test("33点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
-  const s = openShop(5305150);
-  assert.equal(prizes.length, 33);
+await test("35点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
+  const s = openShop(5313650);
+  assert.equal(prizes.length, 35);
   assert.equal(new Set(prizes.map((p) => p.id)).size, prizes.length);
   assert.deepEqual(lineup(s), ["nagi", "walk", "melPlush"]);
   assert.deepEqual(
@@ -85,7 +85,7 @@ await test("33点は価格が異なる昇順で同ジャンルの3連続なし�
     assert(exchange(s, item.id, suggestedSlot(s.prizes!.equipped, item)));
   }
   assert.equal(s.coins, 14500);
-  assert.equal(s.prizes?.spent, 5290650);
+  assert.equal(s.prizes?.spent, 5299150);
   assert.equal(prizes.at(-1)?.cost, 3000000);
   assert.equal(s.prizes?.paid.nagiStatue, 1000000);
   assert.equal(s.prizes?.equipped.plush, "melStatue");
@@ -224,9 +224,9 @@ await test("非公式攻略情報の設定1〜6の出現率は通常絵を含め
   }
 });
 
-await test("旧全29点の所持者は1枚不足なら交換できず、借入込み10万枚で冊子を交換できる", () => {
-  const s = openShop(990649);
-  for (const item of prizes.slice(0, 29)) assert(exchange(s, item.id));
+await test("先頭31点の所持者は1枚不足なら交換できず、借入込み10万枚で冊子を交換できる", () => {
+  const s = openShop(999149);
+  for (const item of prizes.slice(0, 31)) assert(exchange(s, item.id));
   const restored = transfer(s);
   assert.deepEqual(lineup(restored), ["strategy", "ticket", "nagiStatue"]);
   assert.equal(restored.coins, 99999);
@@ -237,4 +237,19 @@ await test("旧全29点の所持者は1枚不足なら交換できず、借入�
   assert.equal(restored.coins, 0);
   assert.equal(restored.prizes?.paid.strategy, 100000);
   assert(!exchange(restored, "strategy"));
+});
+
+await test("従来の全景品を所持していても写真は順不同で交換でき、筐体には装着できない", () => {
+  const s = openShop(5299150);
+  for (const item of prizes)
+    if (item.kind !== "photo") assert(exchange(s, item.id));
+  const restored = transfer(s);
+  assert.deepEqual(lineup(restored), ["nagiPhoto", "melPhoto"]);
+  assert(!exchange(restored, "melPhoto", "panel"));
+  assert(exchange(restored, "melPhoto"));
+  assert.equal(restored.coins, 3000);
+  assert(!decorate(restored, "melPhoto", "panel"));
+  assert(exchange(restored, "nagiPhoto"));
+  assert.equal(restored.coins, 0);
+  assert.deepEqual(transfer(restored).prizes, restored.prizes);
 });

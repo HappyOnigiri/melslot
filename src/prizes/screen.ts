@@ -1,7 +1,13 @@
 import { $, element } from "../dom.ts";
 import type { GameState } from "../engine/types.ts";
 import { illustration, product } from "./art.ts";
-import { prizes, prizeById, type Prize } from "./catalog.ts";
+import {
+  isReadable,
+  prizes,
+  prizeById,
+  type Prize,
+  type Readable,
+} from "./catalog.ts";
 import {
   decorate,
   exchange,
@@ -12,7 +18,7 @@ import {
 } from "./collection.ts";
 import { icon } from "./icons.ts";
 import { readStrategy } from "./strategy.ts";
-import { readGuide } from "./reader.ts";
+import { readImage } from "./reader.ts";
 import {
   arrows,
   card,
@@ -66,7 +72,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
   }
   function draw() {
     const items = visible();
-    const book = !!s.prizes?.owned.some((id) => prizeById(id)?.kind === "book");
+    const readable = mine && items.some(isReadable);
     const remaining = prizes.length - (s.prizes?.owned.length ?? 0);
     const funds = $("funds");
     const digits = number(s.coins);
@@ -75,12 +81,12 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
     funds.style.setProperty("--digits", String(digits.length));
     $("storefront").setAttribute("aria-pressed", String(!mine));
     $("inventory").setAttribute("aria-pressed", String(mine));
-    $("greeting").innerHTML = greeting(mine, items.length, !!fresh, book);
+    $("greeting").innerHTML = greeting(mine, items.length, !!fresh, readable);
     $("shelfTitle").innerHTML = mine
       ? icon("bag") + "持ちもの"
       : icon("note") + "品ぞろえ";
     $("shelfHint").textContent = mine
-      ? items.length && !book
+      ? items.length && !readable
         ? "選んで着け替えられます"
         : ""
       : remaining && remaining <= 3
@@ -217,16 +223,16 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
     if (button.hasAttribute("data-switch")) return changeTab(!mine);
     const item = prizeById(button.dataset.item);
     if (!item) return;
-    if (mine && item.kind === "book") return readBook(item);
+    if (mine && isReadable(item)) return openReader(item);
     select(item);
     const target =
       sheet.querySelector<HTMLElement>(".primary:enabled") ?? $("dismiss");
     target.focus({ preventScroll: true });
   };
 
-  function readBook(item: Prize) {
+  function openReader(item: Readable) {
     if (item.id === "strategy") readStrategy(popup);
-    else readGuide(popup);
+    else readImage(popup, item);
   }
 
   function modal(name: string, title: string, html: string) {
@@ -286,13 +292,15 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
       if (choices) choices.hidden = !slot;
       $("slotText").textContent = hint(item, equipped(), slot);
       commit.textContent =
-        item.kind === "book"
-          ? "交換して読む"
-          : !slot
-            ? "交換する"
-            : item.kind === "plush"
-              ? "交換して飾る"
-              : "交換して装着";
+        item.kind === "photo"
+          ? "交換して見る"
+          : item.kind === "book"
+            ? "交換して読む"
+            : !slot
+              ? "交換する"
+              : item.kind === "plush"
+                ? "交換して飾る"
+                : "交換して装着";
     }
     update();
     if (wear) wear.onchange = update;
@@ -307,7 +315,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
       fresh =
         remaining.find((next) => !offered.includes(next)) ??
         remaining.find((next) => next === fresh);
-      if (item.kind !== "book") popup.close();
+      if (!isReadable(item)) popup.close();
       dismiss(false);
       if (item.kind === "ticket") return enter();
       draw();
@@ -322,7 +330,7 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
           ? side[slot] + "に飾りました"
           : "交換して装着しました";
       announce(`「${item.name}」を${verb}`);
-      if (item.kind === "book") readBook(item);
+      if (isReadable(item)) openReader(item);
     };
   }
 
@@ -371,7 +379,8 @@ function openShop(host: Host, panel: HTMLDialogElement, inventory: boolean) {
     } else if (button.id === "expand") enlarge(selected);
     else if (button.id === "buy") confirm(selected);
     else if (button.hasAttribute("data-enter") && mine) enter();
-    else if (read !== undefined && mine) readBook(selected);
+    else if (read !== undefined && mine && isReadable(selected))
+      openReader(selected);
     else if (slot) {
       const to = slots.find((key) => key === slot);
       if (to) dress(selected, to);

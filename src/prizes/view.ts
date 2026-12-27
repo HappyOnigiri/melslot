@@ -1,6 +1,6 @@
 import { asset } from "../files.ts";
 import { product } from "./art.ts";
-import { prizeById, type Prize } from "./catalog.ts";
+import { isReadable, prizeById, type Prize } from "./catalog.ts";
 import {
   placed,
   positions,
@@ -15,6 +15,7 @@ const price = (item: Prize) =>
   `<span class="price">${coin}<b>${number(item.cost)}</b>枚</span>`;
 const place = {
   ticket: "ふしぎな品",
+  photo: "持ちものから見られる写真",
   book: "持ちものから読める資料",
   plush: "ボタン奥のぬいぐるみ",
   badge: "下部パネルの缶バッジ",
@@ -72,12 +73,12 @@ export function greeting(
   mine: boolean,
   count: number,
   fresh: boolean,
-  book: boolean,
+  readable: boolean,
 ) {
   if (mine) {
     if (!count) return "交換した景品は<br>ここに並ぶよ！";
-    return book
-      ? "どれにする？<br>資料も読めるよ！"
+    return readable
+      ? "どれにする？<br>好きなものを選んでね"
       : "どれを飾ろうか？<br>着け替えは無料だよ";
   }
   if (!count) return "全部そろったね！<br>ありがとう！";
@@ -97,6 +98,8 @@ export function empty(mine: boolean) {
 function status(item: Prize, current?: Slot, guided = false) {
   if (item.kind === "ticket")
     return `<span class="owned">${guided ? "入場する" : "店主に見せる"}${icon("next")}</span>`;
+  if (item.kind === "photo")
+    return `<span class="owned">${icon("expand")}写真を見る</span>`;
   const doll = item.kind === "plush";
   const label = current
     ? (side[current] ? side[current] + "に" : "") + (doll ? "設置中" : "装着中")
@@ -118,7 +121,7 @@ export function card(
 ) {
   const poor = !mine && coins < item.cost;
   const action =
-    mine && item.kind === "book"
+    mine && isReadable(item)
       ? 'aria-haspopup="dialog"'
       : 'aria-expanded="false" aria-controls="showcase"';
   return `<button class="card ${item.kind}${poor ? " poor" : ""}${arrived ? " arrival" : ""}" data-tone="${item.tint}" data-item="${item.id}" ${action}>
@@ -179,6 +182,8 @@ export function detail(
   const current = placed(equipped, item);
   const sided = mine && positions[item.kind].length === 2;
   const poor = item.cost > coins;
+  const symbol =
+    item.kind === "photo" ? "expand" : item.kind === "book" ? "book" : "hanger";
   const actions = !mine
     ? `${price(item)}
     <button class="primary" id="buy" ${poor ? "disabled" : ""}>${poor ? `あと ${number(item.cost - coins)}枚必要です` : icon("bag") + "交換する"}</button>`
@@ -188,12 +193,12 @@ export function detail(
         ? positions[item.kind]
             .map((slot) => sideButton(item, equipped, slot, current))
             .join("")
-        : item.kind === "book"
-          ? `<button class="primary" data-read>${icon("book")}資料を読む</button>`
+        : isReadable(item)
+          ? `<button class="primary" data-read>${icon(symbol)}${item.kind === "photo" ? "写真を見る" : "資料を読む"}</button>`
           : `<button class="primary ${current ? "unmount" : ""}" data-slot="panel">${icon("hanger")}${current ? "標準パネルに戻す" : "装着する"}</button>`;
   return `<div class="detail-head">
       <h2 aria-live="polite">${item.name}</h2>
-      <div class="kind-line"><span>${icon(item.kind === "book" ? "book" : "hanger")}${place[item.kind]}</span>${mine ? status(item, current, guided) : ""}</div>
+      <div class="kind-line"><span>${icon(symbol)}${place[item.kind]}</span>${mine ? status(item, current, guided) : ""}</div>
     </div>
     <div class="theater">
       <div class="big-art ${item.kind}">${product(item, guided)}</div>${arrows(multiple)}
@@ -206,7 +211,7 @@ export function detail(
 }
 
 function mountControl(item: Prize, equipped: Display) {
-  if (item.kind === "book" || item.kind === "ticket") return "";
+  if (!positions[item.kind].length) return "";
   const options = positions[item.kind];
   const suggested = suggestedSlot(equipped, item);
   const choices = options
@@ -224,6 +229,8 @@ function mountControl(item: Prize, equipped: Display) {
 
 export function hint(item: Prize, equipped: Display, slot?: Slot) {
   if (item.kind === "ticket") return "交換すると「持ちもの」に追加されます。";
+  if (item.kind === "photo")
+    return "交換すると写真が開きます。「持ちもの」から何度でも拡大して見られます。";
   if (item.id === "strategy") return item.desc;
   if (item.kind === "book")
     return "交換すると設定画が開きます。あとで「持ちもの」から何度でも読めます。";

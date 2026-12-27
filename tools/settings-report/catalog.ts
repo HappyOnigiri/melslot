@@ -25,6 +25,7 @@ export const shop: Table[] = [
         plush: "ぬいぐるみ",
         ticket: "チケット",
         book: "冊子",
+        photo: "写真",
       }[p.kind],
       p.desc,
       p.id,

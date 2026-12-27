@@ -48,7 +48,7 @@
   .large-stage .next {
     right: 0;
   }
-  .large-stage:has(.panel) .step {
+  .large-stage:has(.panel, .photo) .step {
     top: 82%;
   }
   .zoomed p {

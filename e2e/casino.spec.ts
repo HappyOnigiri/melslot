@@ -22,9 +22,9 @@ function wallet(coins: number) {
   s.setting = productionSetting;
   s.prizes = afterShopIntro();
   s.coins =
-    coins + 300000 + prizes.slice(0, 28).reduce((sum, p) => sum + p.cost, 0);
+    coins + 300000 + prizes.slice(0, 30).reduce((sum, p) => sum + p.cost, 0);
   s.totalOut = s.coins - 500;
-  for (const p of prizes.slice(0, 28)) expect(exchange(s, p.id)).toBe(true);
+  for (const p of prizes.slice(0, 30)) expect(exchange(s, p.id)).toBe(true);
   return s;
 }
 

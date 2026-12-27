@@ -135,7 +135,7 @@
     white-space: normal;
     text-align: center;
   }
-  .cabinet-items .book .owned {
+  .cabinet-items :is(.book, .photo) .owned {
     color: #135b65;
     background: #d7efef;
   }

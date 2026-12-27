@@ -73,7 +73,7 @@ await test("残高は整数で指定し、変更や景品の取得で差枚を�
 await test("入荷の1点前ではどの商品を選んでも次にチケットが並び、購入後に全階へ入れる", () => {
   const s = initial();
   assert(setPrizes(s, "before"));
-  assert.equal(s.prizes?.owned.length, 27);
+  assert.equal(s.prizes?.owned.length, 29);
   assert(!stock(s).some((p) => p.id === "ticket"));
   for (const item of stock(s)) {
     const a = structuredClone(s);
@@ -84,7 +84,7 @@ await test("入荷の1点前ではどの商品を選んでも次にチケット�
   }
   s.coins = 10000000;
   assert(setPrizes(s, "ready"));
-  assert.equal(s.prizes?.owned.length, 28);
+  assert.equal(s.prizes?.owned.length, 30);
   assert.equal(s.coins, 10000000);
   assert(exchange(s, "ticket"));
   assert.equal(restoreGameState(s).coins, 9700000);

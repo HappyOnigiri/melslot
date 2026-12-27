@@ -57,11 +57,11 @@ function shop(coins = 3000000) {
   const s = initial();
   assert.equal(unlock(s), undefined);
   s.coins =
-    coins + 300000 + prizes.slice(0, 28).reduce((sum, p) => sum + p.cost, 0);
+    coins + 300000 + prizes.slice(0, 30).reduce((sum, p) => sum + p.cost, 0);
   s.totalOut = s.coins - 500;
   assert(unlockShop(s));
   delete s.prizes!.tutorial;
-  for (const p of prizes.slice(0, 28)) assert(exchange(s, p.id));
+  for (const p of prizes.slice(0, 30)) assert(exchange(s, p.id));
   assert(exchange(s, "ticket"));
   const c = unlock(s)!;
   c.floors = floors.map(row);

@@ -12,6 +12,7 @@ export const positions = {
   badge: ["badge", "badgeRight"],
   plush: ["plush", "plushRight"],
   book: [],
+  photo: [],
   ticket: [],
 } as const satisfies Record<Kind, readonly string[]>;
 export type Slot = (typeof positions)[Kind][number];

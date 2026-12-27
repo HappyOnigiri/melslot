@@ -71,6 +71,14 @@ export const prizes = [
     desc: "レコードのジャケットを顔に重ねて、今日だけメルとナギが入れ替わり。",
   },
   {
+    id: "nagiPhoto",
+    kind: "photo",
+    name: "ナギのオフショット",
+    cost: 3000,
+    tint: "aqua",
+    desc: "海まで、あと少し。あじさいの坂道で、麦わら帽子を押さえて振り返るナギ。",
+  },
+  {
     id: "shades",
     kind: "badge",
     name: "サングラスのメル",
@@ -95,6 +103,14 @@ export const prizes = [
     file: "premiere-plush.jpg",
     position: "50% 5%",
     desc: "くまもうさぎも最前列。ぬいぐるみで満席のホールへようこそ。",
+  },
+  {
+    id: "melPhoto",
+    kind: "photo",
+    name: "メルのオフショット",
+    cost: 5500,
+    tint: "rose",
+    desc: "あと５分だけ。机には空のカップ麺。ベッドからずり落ちても、まだ夢の中。",
   },
   {
     id: "softServe",
@@ -287,6 +303,12 @@ export const prizes = [
 export type Prize = (typeof prizes)[number];
 export type PrizeId = Prize["id"];
 export type Kind = Prize["kind"];
+
+export type Readable = Extract<Prize, { kind: "book" | "photo" }>;
+
+export function isReadable(item: Prize): item is Readable {
+  return item.kind === "book" || item.kind === "photo";
+}
 
 export function prizeById(id: unknown) {
   return prizes.find((item) => item.id === id);

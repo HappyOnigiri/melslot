@@ -140,9 +140,10 @@ test("両方のぬいぐるみを置き、左右を交換。公式設定資料�
   await page.click("#buy");
   await expect(page.locator("input[value=plushRight]")).toBeChecked();
   await page.click("#commit");
-  for (const p of prizes.slice(6, 14)) {
+  for (const p of prizes.slice(6, 16)) {
     await choose(page, p.id);
     await page.click("#commit");
+    if (p.kind === "photo") await page.click("#readClose");
   }
   for (const id of ["melDrum", "duo", "nagiGuitar", "sakura"] as const) {
     await choose(page, id);
@@ -261,12 +262,12 @@ test("フィナーレ中に1,000枚を超えても映像は中断せず、未完
   await expect(page.locator("#shopPreviewWait")).toBeHidden();
 });
 
-test("最後の入荷後も交換所を閉じるまで新入荷を残し、金のめるちゃも像で全33点がそろう。再読もできる", async ({
+test("最後の入荷後も交換所を閉じるまで新入荷を残し、金のめるちゃも像で全35点がそろう。再読もできる", async ({
   page,
 }) => {
-  const s = wallet(5305150);
+  const s = wallet(5313650);
   s.prizes = afterShopIntro();
-  for (const p of prizes.slice(0, 25)) expect(exchange(s, p.id)).toBe(true);
+  for (const p of prizes.slice(0, 27)) expect(exchange(s, p.id)).toBe(true);
   await open(page, s);
   await page.click("#shop");
   for (const id of ["sentaiRabbit", "encore", "sentaiPigeon"] as const) {
@@ -329,7 +330,7 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、金�
   }
   await page.click("#shop");
   await page.click("#inventory");
-  await expect(page.locator("#catalog button")).toHaveCount(33);
+  await expect(page.locator("#catalog button")).toHaveCount(35);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.click("[data-item=strategy]");
   const book = page.locator("#prizePopup article");
@@ -394,7 +395,7 @@ test("横向きのノッチとホームバーを避けて公式設定資料の�
   );
   const s = wallet(500000);
   s.prizes = afterShopIntro();
-  for (const p of prizes.slice(0, 19)) expect(exchange(s, p.id)).toBe(true);
+  for (const p of prizes.slice(0, 21)) expect(exchange(s, p.id)).toBe(true);
   await open(page, s);
   await page.click("#shop");
   await page.click("#inventory");
@@ -516,4 +517,45 @@ test("旧版の案内2ページ目からも解放条件を出さず、縦横ど�
   }
   await page.click("#shopEnter");
   await expect(page.locator("#funds")).toHaveText("1,000");
+});
+
+test("オフショットは交換後に拡大でき、再読み込み後も持ちものから開ける", async ({
+  page,
+}) => {
+  const s = wallet(50000);
+  s.prizes = afterShopIntro();
+  for (const item of prizes.slice(0, 12))
+    if (item.kind !== "photo") expect(exchange(s, item.id)).toBe(true);
+  await open(page, s);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click("#shop");
+  for (const [id, price] of [
+    ["nagiPhoto", 3000],
+    ["melPhoto", 5500],
+  ] as const) {
+    await choose(page, id);
+    await expect(page.locator("#wearNow")).toHaveCount(0);
+    await page.click("#commit");
+    const img = page.locator("#referenceView img");
+    await expect(img).toHaveJSProperty("naturalWidth", 2688);
+    await expect(img).toHaveJSProperty("naturalHeight", 1512);
+    await page.click("#more");
+    await expect(page.locator("#scaleText")).toHaveText("1.5倍");
+    await page.click("#readClose");
+    s.coins -= price;
+    await expect(page.locator("#funds")).toHaveText(
+      s.coins.toLocaleString("ja-JP"),
+    );
+  }
+  await page.reload();
+  await page.click("#shop");
+  await page.click("#inventory");
+  for (const id of ["nagiPhoto", "melPhoto"]) {
+    await page.click(`[data-item="${id}"]`);
+    await expect(page.locator("#referenceView img")).toHaveAttribute(
+      "src",
+      new RegExp(id + "-full.webp$"),
+    );
+    await page.click("#readClose");
+  }
 });
