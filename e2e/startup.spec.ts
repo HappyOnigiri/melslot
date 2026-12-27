@@ -701,10 +701,29 @@ test("上乗せの復元画像が届かなくても待機上限で操作でき�
   await seedSave(page, { s, sound: false }, 0.98);
   const art = await hold(page, /\/sky-duo-five\.webp$/);
   await page.clock.install();
+  // Each completed first-view image restarts the inactivity timer. Keep
+  // the held image out of the count and let the other decodes settle first.
+  await page.addInitScript(() => {
+    const pending = new Set<HTMLImageElement>();
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      const task = decode.call(this);
+      if (this.src.endsWith("/sky-duo-five.webp")) return task;
+      pending.add(this);
+      return task.finally(() => pending.delete(this));
+    };
+    Object.defineProperty(window, "pendingPictures", {
+      get: () => pending.size,
+    });
+  });
   await page.goto("/", { waitUntil: "commit" });
   await expect.poll(() => art.requests.length).toBeGreaterThan(0);
+  await expect(page.locator("main")).toHaveAttribute("data-zone", /.+/);
+  await page.waitForFunction(
+    () => Reflect.get(window, "pendingPictures") === 0,
+  );
   await expect(page.locator("#cabinet")).toHaveAttribute("inert", "");
-  await page.clock.fastForward(21000);
+  await page.clock.fastForward(20000);
   await expect(page.locator("#cabinet")).not.toHaveAttribute("inert", "");
   await page.keyboard.press("Space");
   await expect(page.locator("#bonusStart")).toBeVisible();
