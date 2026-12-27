@@ -25,7 +25,7 @@ export interface Collection {
 }
 type Wallet = Pick<GameState, "coins" | "prizes">;
 
-export const unlockMedals = 2000;
+export const unlockMedals = 1000;
 
 // A collection is created once, even if spending later drops the balance
 // below the threshold. A pending introduction can wait for a safe break.

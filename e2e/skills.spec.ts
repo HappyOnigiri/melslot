@@ -155,6 +155,7 @@ test("スキル画面で消したバッジは再読み込み後も消えたま�
         at: 1,
         games: 249,
         coins: 1100,
+        prizes: afterShopIntro(),
         totalOut: 600,
       },
       sound: false,

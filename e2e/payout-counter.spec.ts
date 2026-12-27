@@ -21,7 +21,12 @@ async function ready(
   role: Flag = "common",
   state: Partial<GameState> = {},
 ) {
-  const s: GameState = { ...initial(), games: 80, ...state };
+  const s: GameState = {
+    ...initial(),
+    games: 80,
+    prizes: afterShopIntro(),
+    ...state,
+  };
   expect(start(s, role, () => 0.98)).toBe(true);
   for (const reel of [0, 1]) expect(stop(s, reel)).toBe(true);
   await page.evaluate(

@@ -30,11 +30,11 @@ const transfer = (s: ReturnType<typeof initial>) =>
   readTransfer(writeTransfer(snapshot(s))).s;
 const lineup = (s: ReturnType<typeof initial>) => stock(s).map((p) => p.id);
 
-await test("所持2,000枚以上で一度だけ解放し、案内の途中でも引き継げる", () => {
+await test("所持1,000枚以上で一度だけ解放し、案内の途中でも引き継げる", () => {
   const s = transfer(initial());
   assert.equal("prizes" in s, false);
-  s.coins = 1999;
-  s.totalOut = 1499;
+  s.coins = 999;
+  s.totalOut = 499;
   assert(!unlockShop(s));
   assert.deepEqual(stock(s), []);
   assert(!exchange(s, "nagi"));
@@ -48,7 +48,7 @@ await test("所持2,000枚以上で一度だけ解放し、案内の途中でも
   delete s.prizes!.tutorial;
   assert(exchange(s, "nagi"));
   assert(!unlockShop(s));
-  assert.equal(s.coins, 1000);
+  assert.equal(s.coins, 400);
   const restored = transfer(s);
   assert.deepEqual(restored.prizes, s.prizes);
   assert(!unlockShop(restored));
@@ -58,24 +58,25 @@ await test("所持2,000枚以上で一度だけ解放し、案内の途中でも
 });
 
 await test("30点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
-  const s = openShop(1202500);
+  const s = openShop(1005150);
   assert.equal(prizes.length, 30);
   assert.equal(new Set(prizes.map((p) => p.id)).size, prizes.length);
   assert.deepEqual(lineup(s), ["nagi", "walk", "melPlush"]);
   assert.deepEqual(
     stock(s).map((p) => [p.kind, p.cost]),
     [
-      ["badge", 1000],
-      ["panel", 2000],
-      ["plush", 4000],
+      ["badge", 600],
+      ["panel", 800],
+      ["plush", 1000],
     ],
   );
   assert.deepEqual(
     prizes
       .filter((p) => ["nagiPlush", "guide", "encore"].includes(p.id))
       .map((p) => p.cost),
-    [30000, 50000, 86000],
+    [1800, 43000, 83000],
   );
+  assert.equal(prizes[5].id, "nagiPlush");
   for (const [i, item] of prizes.entries()) {
     if (i) assert(item.cost > prizes[i - 1].cost);
     if (i >= 2)
@@ -84,7 +85,7 @@ await test("30点は価格が異なる昇順で同ジャンルの3連続なし�
     assert(exchange(s, item.id, suggestedSlot(s.prizes!.equipped, item)));
   }
   assert.equal(s.coins, 14500);
-  assert.equal(s.prizes?.spent, 1188000);
+  assert.equal(s.prizes?.spent, 990650);
   assert.equal(prizes.at(-1)?.cost, 100000);
   assert.deepEqual(stock(s), []);
   assert.equal(s.prizes?.equipped.panel, "encore");
@@ -93,20 +94,21 @@ await test("30点は価格が異なる昇順で同ジャンルの3連続なし�
 });
 
 await test("借りた分も交換でき、差枚と遊技の投入・払出はスキルと合算しても変わらない", () => {
-  const s = openShop(2000);
+  const s = openShop(1000);
+  s.coins = 800;
   s.loan = 500;
   progress(s).spent = 1800;
-  s.totalOut = 2800;
+  s.totalOut = 1600;
   const before = medalDifference(s);
   assert(!exchange(s, "melPlush"));
   assert(!exchange(s, "mel"));
   assert(!exchange(s, "walk", "badge"));
   assert(!decorate(s, "nagi", "badge"));
-  assert.equal(s.coins, 2000);
+  assert.equal(s.coins, 800);
   assert(exchange(s, "walk", "panel"));
   assert.equal(s.coins, 0);
   assert.equal(s.loan, 500);
-  assert.equal(s.totalOut, 2800);
+  assert.equal(s.totalOut, 1600);
   assert.equal(s.totalIn, 0);
   assert.equal(medalDifference(s), before);
   assert.equal(medalDifference(resetSeat(s)), before);
@@ -120,7 +122,7 @@ await test("順不同で交換しても二重購入なし。左右の移動・�
   assert(!exchange(s, "melPlush"));
   assert(exchange(s, "mel", "badgeRight"));
   assert(exchange(s, "nagi", "badge"));
-  for (const p of prizes.slice(0, 13))
+  for (const p of prizes.slice(0, 5))
     if (!s.prizes!.owned.includes(p.id)) assert(exchange(s, p.id));
   const nagi = prizes.find((p) => p.id === "nagiPlush")!;
   assert.equal(suggestedSlot(s.prizes!.equipped, nagi), "plush");
@@ -154,6 +156,9 @@ await test("順不同で交換しても二重購入なし。左右の移動・�
 await test("景品の価格や並び順が変わっても、IDと交換時の支払額で復元する", () => {
   const s = openShop();
   assert(exchange(s, "nagi", "badge"));
+  s.prizes!.paid.nagi = 1000;
+  s.prizes!.spent = 1000;
+  s.coins -= 400;
   const item = prizes[0];
   const price = item.cost;
   try {
@@ -165,7 +170,7 @@ await test("景品の価格や並び順が変わっても、IDと交換時の支
     assert.equal(restored.prizes?.spent, 1000);
     assert.equal(restored.coins, s.coins);
     assert(exchange(restored, "walk"));
-    assert.equal(transfer(restored).prizes?.spent, 3000);
+    assert.equal(transfer(restored).prizes?.spent, 1800);
   } finally {
     Reflect.set(prizes, 4, prizes[0]);
     Reflect.set(prizes, 0, item);
@@ -217,7 +222,7 @@ await test("非公式攻略情報の設定1〜6の出現率は通常絵を含め
 });
 
 await test("旧全29点の所持者は1枚不足なら交換できず、借入込み10万枚で冊子を交換できる", () => {
-  const s = openShop(1187999);
+  const s = openShop(990649);
   for (const item of prizes.slice(0, 29)) assert(exchange(s, item.id));
   const restored = transfer(s);
   assert.deepEqual(lineup(restored), ["strategy"]);
