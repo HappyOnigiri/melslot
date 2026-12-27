@@ -195,26 +195,36 @@ test("プロローグからSTを経て赤7シングルへ。区間ごとの曲�
   expect(await played(page)).toEqual(heard);
 });
 
-test("通信失敗後は無音にし、各停止で再取得せず、復帰時に指定曲へ戻る", async ({
-  page,
-}) => {
+// The cabinet starts fetching the score as soon as it opens. Install the
+// failed response before that first request, even on a fast connection.
+async function failFirstScore(page: Page) {
   let requests = 0;
   await page.route(/\.score(?:[?#]|$)/, async (route) => {
     requests++;
     if (requests === 1) await route.abort();
     else await route.continue();
   });
+  await page.reload();
+  await page.click("#menu");
+  await page.click("#ok");
+  return () => requests;
+}
+
+test("通信失敗後は無音にし、各停止で再取得せず、復帰時に指定曲へ戻る", async ({
+  page,
+}) => {
+  const requests = await failFirstScore(page);
   await turn(page, "cz");
   await turn(page);
   const before = await played(page);
   await expect.poll(() => silent(page)).toBe(true);
   await turn(page, "miss");
   expect(await played(page)).toEqual(before);
-  expect(requests).toBe(1);
+  expect(requests()).toBe(1);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await turn(page, "miss");
   await verifyLoop(page, 1881600);
-  expect(requests).toBe(2);
+  expect(requests()).toBe(2);
 });
 
 test("課題曲の取得に失敗しても練習曲を止め、通信復帰後に課題曲を再開する", async ({
@@ -386,21 +396,17 @@ test("夜の公園では会話や停止で曲を戻さず、再読込後も公�
 test("公園で通信に失敗した場合は無音、オンライン復帰で専用曲へ移る", async ({
   page,
 }) => {
-  let requests = 0;
-  await page.route(/\.score(?:[?#]|$)/, async (route) => {
-    if (++requests === 1) await route.abort();
-    else await route.continue();
-  });
+  const requests = await failFirstScore(page);
   await turn(page, "park");
-  await expect.poll(() => requests).toBe(1);
+  await expect.poll(requests).toBe(1);
   const before = await played(page);
   await expect.poll(() => silent(page)).toBe(true);
   await turn(page);
   expect(await played(page)).toEqual(before);
-  expect(requests).toBe(1);
+  expect(requests()).toBe(1);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await turn(page);
   await verifyLoop(page, 2194245);
   await mix(page, 0.34);
-  expect(requests).toBe(2);
+  expect(requests()).toBe(2);
 });
