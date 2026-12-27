@@ -4,6 +4,31 @@ import { startingMedals } from "../src/engine/medals.ts";
 import { fallback, key } from "../src/storage.ts";
 import { openDebug, choose } from "./debug.ts";
 import { savedGame, seedSave } from "./save.ts";
+import { photos } from "../src/album/catalog.ts";
+
+test("実績アルバムの未解除分だけを新着にして全開放し、再読み込み後も保持する", async ({
+  page,
+}) => {
+  const ids = [...photos.keys()];
+  await seedSave(page, {
+    s: { ...initial(), album: { unlocked: ids.slice(0, 1), unread: [] } },
+    sound: false,
+  });
+  await page.goto("/");
+  await openDebug(page, "run");
+  await page.click("#unlockAlbum");
+  await expect(page.locator("#debugPanel")).toBeHidden();
+  await page.reload();
+  await page.click("#album");
+  await expect(page.locator(".album-row:enabled")).toHaveCount(photos.size);
+  await expect(page.locator(".album-thumb em")).toHaveCount(photos.size - 1);
+  const album = (await savedGame(page)).album!;
+  expect(new Set(album.unlocked)).toEqual(new Set(ids));
+  expect(new Set(album.unread)).toEqual(new Set(ids.slice(1)));
+  await page.click("#ok");
+  await openDebug(page, "run");
+  await expect(page.locator("#unlockAlbum")).toBeDisabled();
+});
 
 test("総回転数だけを追加し、200Gの解放を経て250Gで目押しを取得できる", async ({
   page,

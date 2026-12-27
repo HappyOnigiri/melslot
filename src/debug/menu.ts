@@ -1,5 +1,7 @@
 import { setupMarket, type MarketHost } from "./market-view.ts";
 import { setupSkillDebug } from "./skills.ts";
+import { photos } from "../album/catalog.ts";
+import { collect } from "../album/progress.ts";
 import { setupDataDebug } from "./data.ts";
 import { prepareParody } from "./parody.ts";
 import { beforeSettlement, holdScene } from "../scene-view.ts";
@@ -105,6 +107,12 @@ export function setupDebug(host: Cabinet) {
     auto.stop();
     commitDraw();
   });
+  const unlockAlbum = $("unlockAlbum");
+  unlockAlbum.onclick = () => {
+    auto.stop();
+    collect(host.state(), [...photos.keys()]);
+    commitDraw();
+  };
   const previews =
     document.querySelectorAll<HTMLButtonElement>("[data-preview]");
   const setting = segment("setting");
@@ -529,6 +537,10 @@ export function setupDebug(host: Cabinet) {
     $("debug-parody").inert = pace.reveal;
     const s = host.state();
     refreshSkills();
+    unlockAlbum.toggleAttribute(
+      "disabled",
+      !!rehearsal || s.album?.unlocked.length === photos.size,
+    );
     market(pace.reveal || !!pace.auto || !!preview);
     refreshShopPreview(s);
     setting.group.disabled = !!s.casino?.normal;
