@@ -45,32 +45,6 @@
     box-shadow: inset 0 -1px #49344921;
     container-type: size;
   }
-  .product:before,
-  .product:after {
-    content: "";
-    position: absolute;
-    left: 9%;
-    top: 20%;
-    width: 8%;
-    aspect-ratio: 0.76;
-    background: white;
-    clip-path: polygon(
-      50% 0,
-      64% 32%,
-      100% 50%,
-      64% 62%,
-      50% 100%,
-      36% 62%,
-      0 50%,
-      36% 32%
-    );
-    opacity: 0.94;
-  }
-  .product:after {
-    width: 6%;
-    top: 61%;
-    left: 84%;
-  }
   .card-caption {
     display: flex;
     align-items: center;

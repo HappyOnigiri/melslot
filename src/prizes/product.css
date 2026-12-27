@@ -183,15 +183,11 @@
   .theater .big-art.plush:before {
     position: absolute;
     content: "";
-    clip-path: none;
     inset: auto auto 1% 50%;
     transform: translateX(-50%);
     width: min(55cqh, 62cqw);
     height: 8%;
     background: radial-gradient(ellipse, #3922373d, transparent 69%);
-  }
-  .card.plush .product:after {
-    content: none;
   }
   .big-art .plush-art {
     --plush: min(89cqh, 75cqw);
