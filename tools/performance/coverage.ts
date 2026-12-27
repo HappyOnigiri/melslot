@@ -13,8 +13,11 @@ import { choices } from "../../src/debug/parody.ts";
 import { startDebug } from "../../src/debug/draw.ts";
 import type { Scene } from "./scenes.ts";
 
-// A new stage does not compile until its results are listed here.
-const stages: Record<StageId, [string, Record<string, string>]> = {
+// The guarantee tile starts a fixed scene without a selectable outcome.
+const stages: Record<
+  Exclude<StageId, "guarantee">,
+  [string, Record<string, string>]
+> = {
   sky: ["SKY BONUS", skyLucks],
   climb: ["DUAL DRIVE", climbLucks],
   pay: ["DUAL BONUS", payLucks],
