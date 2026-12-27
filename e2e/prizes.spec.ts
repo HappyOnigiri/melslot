@@ -332,8 +332,8 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、レ�
   );
   await page.click("#lowerPanel");
   await expect(page.locator(".spinning")).toHaveCount(3);
-  for (const stop of await page.locator(".stops button").all())
-    await stop.click();
+  for (const button of await page.locator(".stops button").all())
+    await button.click();
   await expect(page.locator(".spinning")).toHaveCount(0);
   for (const id of ["nagiStatue", "melStatue"]) {
     await expect(
@@ -345,8 +345,10 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、レ�
   await expect(page.locator("#catalog button")).toHaveCount(36);
   await page.click("[data-item=rainbowDuo]");
   await page.click("#prizeDetail [data-slot=front]");
+  await page.click("#ok");
   await expect(page.locator("#frontDecoration img")).toHaveCount(0);
-  await page.click("#dismiss");
+  await page.click("#shop");
+  await page.click("#inventory");
   await page.setViewportSize({ width: 320, height: 568 });
   await page.click("[data-item=strategy]");
   const book = page.locator("#prizePopup article");
