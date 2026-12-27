@@ -190,7 +190,7 @@ test("小さい画面でも筐体と遊び方・設定の操作ボタンを切�
   await expect(page.locator("#panel")).toBeHidden();
 });
 
-test("所持メダルの窓は幅を保ち、6桁からは数字を縮めて収める", async ({
+test("所持メダルの窓は幅を保ち、9桁からは数字を縮めて収める", async ({
   page,
 }) => {
   await page.goto("/");
@@ -219,21 +219,21 @@ test("所持メダルの窓は幅を保ち、6桁からは数字を縮めて収�
   };
 
   await expect(coins).toHaveText("500");
-  const fiveDigits = await size();
-  expect(await setBalance(10_000, "10000")).toEqual(fiveDigits);
-  expect(await setBalance(9_999, "9999")).toEqual(fiveDigits);
+  const standard = await size();
+  expect(await setBalance(99_999_999, "99999999")).toEqual(standard);
+  expect(await setBalance(100_000, "100000")).toEqual(standard);
   for (const [balance, text] of [
     [Number.MAX_SAFE_INTEGER, "9007199254740991"],
-    [100_000, "100000"],
+    [100_000_000, "100000000"],
   ] as const) {
     const { width, font } = await setBalance(balance, text);
-    expect(width).toBe(fiveDigits.width);
-    expect(font).toBeLessThan(fiveDigits.font);
+    expect(width).toBe(standard.width);
+    expect(font).toBeLessThan(standard.font);
   }
 
   await page.keyboard.press("b");
-  await expect(coins).toHaveText("99997");
-  expect(await size()).toEqual(fiveDigits);
+  await expect(coins).toHaveText("99999997");
+  expect(await size()).toEqual(standard);
 });
 
 test("メダル帯はリール・3灯の下、ボタンの上。大きな枚数と払出15枚が重ならない", async ({
