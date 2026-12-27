@@ -1,6 +1,11 @@
 import type { Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
-import { heartbeatTag, watchContext, watchPage } from "./diagnostics.ts";
+import {
+  heartbeatTag,
+  recordContextTimeout,
+  watchContext,
+  watchPage,
+} from "./diagnostics.ts";
 import { saveScript } from "./save-script.ts";
 import { waitKey } from "../src/debug/wait.ts";
 
@@ -73,7 +78,21 @@ export function cutWait(key: string) {
   }
 }
 
-export const test = base.extend<{ startupMotion: boolean }>({
+export const test = base.extend<{
+  startupMotion: boolean;
+  contextDiagnostics: void;
+}>({
+  contextDiagnostics: [
+    async ({ browserName }, use, info) => {
+      await use();
+      try {
+        recordContextTimeout(info, browserName);
+      } catch (error) {
+        console.warn("context diagnostics were not recorded:", error);
+      }
+    },
+    { auto: true, box: true },
+  ],
   startupMotion: [false, { option: true }],
   context: async ({ context, startupMotion }, use, info) => {
     if (!startupMotion) await context.addInitScript(stillStartup);

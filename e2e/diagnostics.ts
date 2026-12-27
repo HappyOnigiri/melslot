@@ -357,6 +357,34 @@ type PageLog = {
   closed?: number;
 };
 
+// The context fixture cannot collect anything if browser.newContext hangs.
+// Run from an automatic fixture before the worker closes the browser.
+export function recordContextTimeout(info: TestInfo, browserName: string) {
+  if (
+    !info.errors.some((error) =>
+      error.message?.includes('while setting up "context"'),
+    )
+  )
+    return;
+  const dir = process.env.E2E_DIAGNOSTICS_DIR
+    ? join(process.env.E2E_DIAGNOSTICS_DIR, attemptName(info))
+    : info.outputPath("diagnostics");
+  mkdirSync(dir, { recursive: true });
+  const report = {
+    test: info.titlePath.join(" › "),
+    project: info.project.name,
+    retry: info.retry,
+    status: info.status,
+    worker: info.workerIndex,
+    atFailure: host(),
+    browserName,
+    browser: stuckBrowser(),
+    browserLog,
+    pages: [],
+  };
+  writeFileSync(join(dir, "diagnostics.json"), JSON.stringify(report, null, 2));
+}
+
 export function watchContext(context: BrowserContext) {
   const start = Date.now();
   const atStart = { loadavg: loadavg() };
