@@ -153,11 +153,12 @@ await test("設定ごとのCZの表示確率で実際のパート抽選の当落
   assert.ok(rows);
   for (const [i, setting] of settings.entries()) {
     for (const [index, kind] of (["cz", "high", "extra"] as const).entries()) {
-      const rate = Number(String(rows[index][i + 1]).replace("%", "")) / 100;
+      const rate: number =
+        Number(String(rows[index][i + 1]).replace("%", "")) / 100;
       assert.ok(rate >= 0 && rate <= 1);
-      for (const roll of [rate - 1e-8, rate + 1e-8].filter(
-        (v) => v >= 0 && v < 1,
-      )) {
+      const rolls: number[] = [rate - 1e-8, rate + 1e-8];
+      for (const roll of rolls) {
+        if (roll < 0 || roll >= 1) continue;
         const s = initial();
         s.mode = kind === "extra" ? "extra" : "cz";
         s.high = kind === "high";
