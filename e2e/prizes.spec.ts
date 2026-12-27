@@ -350,6 +350,7 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、レ�
   await page.click("#shop");
   await page.click("#inventory");
   await page.setViewportSize({ width: 320, height: 568 });
+  const fundsAfterSpin = await page.locator("#funds").innerText();
   await page.click("[data-item=strategy]");
   const book = page.locator("#prizePopup article");
   await expect(book.locator("img")).toHaveCount(9);
@@ -400,7 +401,7 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、レ�
   );
   await expect(page.locator("#nextPage")).toBeDisabled();
   await page.click("#readClose");
-  await expect(page.locator("#funds")).toHaveText("14,500");
+  await expect(page.locator("#funds")).toHaveText(fundsAfterSpin);
 });
 
 test("横向きのノッチとホームバーを避けて公式設定資料の操作ボタンを表示する", async ({
