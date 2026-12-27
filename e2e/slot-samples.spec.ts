@@ -33,6 +33,24 @@ function observeSamples() {
   const revealStops: number[] = [];
   let muted = true;
   const source = AudioBufferSourceNode.prototype;
+  // Muting disconnects the gain before suspending the context. Firefox
+  // can defer the ended event until the context runs again.
+  const outputs = new WeakMap<GainNode, AudioBufferSourceNode>();
+  source.connect = new Proxy(Reflect.get(source, "connect"), {
+    apply(fn, node: AudioBufferSourceNode, args: [AudioNode]) {
+      if (args[0] instanceof GainNode) outputs.set(args[0], node);
+      return Reflect.apply(fn, node, args);
+    },
+  });
+  const gains = GainNode.prototype;
+  gains.disconnect = new Proxy(Reflect.get(gains, "disconnect"), {
+    apply(fn, gain: GainNode, args: unknown[]) {
+      const result = Reflect.apply(fn, gain, args);
+      const node = outputs.get(gain);
+      if (node && !args.length) playing.delete(node);
+      return result;
+    },
+  });
   source.start = new Proxy(Reflect.get(source, "start"), {
     apply(fn, node: AudioBufferSourceNode, args: number[]) {
       const key = window.takes.name(node.buffer);
@@ -56,7 +74,7 @@ function observeSamples() {
   // A check for silence alone would pass after the 4.7 s clip ends naturally.
   source.stop = new Proxy(Reflect.get(source, "stop"), {
     apply(fn, node: AudioBufferSourceNode, args: number[]) {
-      if (playing.get(node) === "reveal") {
+      if (window.takes.name(node.buffer) === "reveal") {
         const now = node.context.currentTime;
         revealStops.push((args[0] ?? now) - now);
       }
