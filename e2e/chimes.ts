@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 import { expect } from "./fixtures.ts";
+import { cues } from "../src/sample-bank.ts";
 
 declare global {
   interface Window {
     chimes: {
       name: (sample: AudioBuffer) => string | undefined;
-      ready: string[];
       played: string[];
       beforeAttack: number[];
       muted: boolean;
@@ -13,52 +13,30 @@ declare global {
   }
 }
 
-// Encoded lengths distinguish the exact bank entries even when a decoder
-// pads two short cues to almost the same duration.
-// Label the original AudioBuffers, without replacing the decoder or mixer.
+// Use the same decoded samples as the playback trace, including any
+// replacement buffer created when the decoder retains MP3 padding.
 export function observeChimes() {
-  const sizes: Record<number, string> = {
-    8455: "dialogue",
-    30483: "bell",
-    53341: "orderBell",
-    43842: "melon",
-    49375: "cherry",
-    31888: "practiceBlue",
-    41467: "fullCombo",
-    69260: "practiceRed",
-    16911: "hotDialogue",
-  };
-  const names = new WeakMap<AudioBuffer, string>();
   const log: Window["chimes"] = (window.chimes = {
-    name: (buffer: AudioBuffer) => names.get(buffer),
-    ready: [] as string[],
-    played: [] as string[],
-    beforeAttack: [] as number[],
+    name: (buffer) => window.takes.name(buffer),
+    played: [],
+    beforeAttack: [],
     muted: true,
   });
-  const decoder = OfflineAudioContext.prototype;
-  decoder.decodeAudioData = new Proxy(Reflect.get(decoder, "decodeAudioData"), {
-    apply(fn, context: OfflineAudioContext, args: [ArrayBuffer]) {
-      const cue = sizes[args[0].byteLength];
-      const task: Promise<AudioBuffer> = Reflect.apply(fn, context, args);
-      if (!cue) return task;
-      return task.then((buffer) => {
-        names.set(buffer, cue);
-        if (
-          buffer.numberOfChannels === (cue === "dialogue" ? 1 : 2) &&
-          buffer.sampleRate === 44100
-        )
-          log.ready.push(cue);
-        return buffer;
-      });
-    },
-  });
+  const sounds = new Set([
+    "bell",
+    "orderBell",
+    "melon",
+    "cherry",
+    "practiceBlue",
+    "fullCombo",
+    "practiceRed",
+  ]);
   const source = AudioBufferSourceNode.prototype;
   source.start = new Proxy(Reflect.get(source, "start"), {
     apply(fn, node: AudioBufferSourceNode, args: number[]) {
       const sample = node.buffer;
-      const cue = sample && names.get(sample);
-      if (cue && cue !== "dialogue" && cue !== "hotDialogue") {
+      const cue = sample && log.name(sample);
+      if (sample && cue && sounds.has(cue)) {
         const output = node.context.destination;
         log.muted &&= output instanceof GainNode && output.gain.value === 0;
         log.played.push(cue);
@@ -90,13 +68,25 @@ export async function readyChimes(page: Page) {
     "practiceRed",
   ];
   // The later cues arrive in the separate effects pack, even on a reload.
-  const ready = await page.waitForFunction(
-    (count) =>
-      window.chimes.ready.length >= count && window.chimes.ready.slice().sort(),
-    expected.length,
-    { polling: 100 },
-  );
-  expect(await ready.jsonValue()).toEqual(expected);
+  const keys = cues.filter((key) => expected.includes(key));
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          (names) =>
+            names.filter((key) => {
+              const sample = window.takes.decoded[key];
+              return (
+                sample?.rate === 44100 &&
+                sample.channels === (key === "dialogue" ? 1 : 2)
+              );
+            }),
+          keys,
+        ),
+      { timeout: 20000 },
+    )
+    .toEqual(keys);
+  expect(keys).toHaveLength(expected.length);
 }
 
 export async function expectChimes(page: Page, ...expected: string[]) {

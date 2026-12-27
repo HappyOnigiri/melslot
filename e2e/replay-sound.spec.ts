@@ -1,3 +1,4 @@
+import { observeTakes } from "./takes.ts";
 import { expectChimes, observeChimes, readyChimes } from "./chimes.ts";
 import { forceNext } from "./debug.ts";
 import { toggleSound, expect, test } from "./fixtures.ts";
@@ -11,6 +12,7 @@ declare global {
 test("リプレイは第3停止だけで高い3音が上り、ベル・消音・SEゼロと区別できる", async ({
   page,
 }) => {
+  await observeTakes(page);
   await page.addInitScript(observeChimes);
   await page.addInitScript(() => {
     Math.random = () => 0.99;

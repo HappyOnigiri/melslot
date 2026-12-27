@@ -54,6 +54,7 @@ function recordBank() {
       )
         queueMicrotask(() => {
           if (
+            window.takes.name(buffer) === "reelStop" &&
             [0, 1].every((i) =>
               buffer.getChannelData(i).some((v) => Math.abs(v) > 0.5),
             )

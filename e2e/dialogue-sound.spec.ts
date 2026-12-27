@@ -1,3 +1,4 @@
+import { observeTakes } from "./takes.ts";
 import { initial } from "../src/engine/game.ts";
 import { acceptAward } from "./award-controls.ts";
 import { observeChimes, readyChimes } from "./chimes.ts";
@@ -74,6 +75,7 @@ async function movie(page: Page) {
   await page.click('[data-preview="live"]');
 }
 test.beforeEach(async ({ page }) => {
+  await observeTakes(page);
   await page.addInitScript(observeChimes);
   await page.addInitScript(observeBubbles);
   await page.addInitScript(() => {

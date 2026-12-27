@@ -1,3 +1,4 @@
+import { observeTakes } from "./takes.ts";
 import { addSaveInitScript } from "./save-script.ts";
 import type { Page } from "@playwright/test";
 import { initial } from "../src/engine/game.ts";
@@ -13,6 +14,7 @@ async function startStage(
 ) {
   await page.setViewportSize({ width: 320, height: 568 });
   if (sound) {
+    await observeTakes(page);
     await page.addInitScript(observeChimes);
     await page.addInitScript(() => {
       const sources = AudioBufferSourceNode.prototype;
