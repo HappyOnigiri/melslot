@@ -5,7 +5,7 @@ import { progress } from "../src/skills/progress.ts";
 import { forceDetails, forceNext } from "./debug.ts";
 import { savedGame, seedSave } from "./save.ts";
 import { productionURL } from "./ports.ts";
-import { finishReveal } from "./award-controls.ts";
+import { finishReveal, pauseAwardClock } from "./award-controls.ts";
 
 async function init(page: Page, prod = false) {
   const s = initial();
@@ -203,11 +203,15 @@ test("プレミア演出だけを選ぶと高速オートがパロディ1G目で
 test("上乗せステージ突入を選ぶと通常の告知を通過してDUAL DRIVE突入で止まる", async ({
   page,
 }) => {
+  await pauseAwardClock(page);
   await init(page);
   await configure(page, "drive");
   await forceNext(page, "legend");
   await page.click("#spinRate");
   await page.click("#spinRun");
+  // At double speed two games take 430ms each. The opening and decision
+  // levers then take 160ms and 725ms, before the blackout starts.
+  await page.clock.runFor(2000);
   await expect(page.locator("#spinRun")).toHaveAttribute(
     "aria-pressed",
     "false",
