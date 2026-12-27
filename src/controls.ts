@@ -81,7 +81,7 @@ export function feedback(s: GameState, mode: "stop" | "lever" | "bet" | "win") {
 
 // Use pointer capture for a lever pull even when the finger leaves the key.
 // A pull or a press during the wait must not stop a reel on release.
-export function bindCabinetControl(
+function bindCabinetControl(
   button: HTMLButtonElement,
   play: Action,
   onWait: Action,
@@ -136,4 +136,40 @@ export function bindCabinetControl(
     }
     play();
   };
+}
+
+export function bindCabinetInputs(
+  cabinet: HTMLElement,
+  state: () => GameState,
+  action: () => ReturnType<typeof buttonAction>,
+  play: () => "settled" | void,
+  reserveLever: Action,
+  takeControl: Action,
+) {
+  // Cancel the timer on contact, before a lever drag or long press can be
+  // overtaken by another automatic stop. Click covers keyboard activation.
+  for (const type of ["pointerdown", "click"] as const)
+    cabinet.addEventListener(
+      type,
+      (event) => {
+        if (
+          event.button === 0 &&
+          event.target instanceof Element &&
+          event.target.closest("#lever, #lowerPanel, .stops button, .reel")
+        )
+          takeControl();
+      },
+      true,
+    );
+  bindCabinetControl($("lever"), play, reserveLever);
+  const lowerPanel = $("lowerPanel");
+  bindCabinetControl(
+    lowerPanel,
+    () => {
+      const command = action();
+      const accepted = panelInput(state(), command, play);
+      if (accepted) lowerPanel.dataset.accepted = accepted;
+    },
+    reserveLever,
+  );
 }

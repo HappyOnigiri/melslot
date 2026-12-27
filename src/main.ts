@@ -63,8 +63,7 @@ import { leverReveal, leverRevealTiming } from "./lever-reveal.ts";
 import { revealGuard } from "./reveal-guard.ts";
 import { leverAccent } from "./reveal-timing.ts";
 import {
-  bindCabinetControl,
-  panelInput,
+  bindCabinetInputs,
   strikeLever,
   buttonAction,
   paintControls,
@@ -918,32 +917,7 @@ function takeControl() {
   debug?.auto.stop("手動操作で停止");
   update();
 }
-// Cancel the timer on contact, before a lever drag or long press can be
-// overtaken by another automatic stop. Click covers keyboard activation.
-for (const type of ["pointerdown", "click"] as const)
-  cabinet.addEventListener(
-    type,
-    (event) => {
-      if (
-        event.button === 0 &&
-        event.target instanceof Element &&
-        event.target.closest("#lever, #lowerPanel, .stops button, .reel")
-      )
-        takeControl();
-    },
-    true,
-  );
-bindCabinetControl($("lever"), play, reserveLever);
-const lowerPanel = $("lowerPanel");
-bindCabinetControl(
-  lowerPanel,
-  () => {
-    const command = action();
-    const accepted = panelInput(s, command, play);
-    if (accepted) lowerPanel.dataset.accepted = accepted;
-  },
-  reserveLever,
-);
+bindCabinetInputs(cabinet, () => s, action, play, reserveLever, takeControl);
 function bet() {
   if (
     document.hidden ||
