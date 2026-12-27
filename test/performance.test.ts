@@ -420,6 +420,7 @@ async function playPanel(
   id: string,
   options: {
     blocked?: boolean;
+    heldUntil?: number;
     dialog?: boolean;
     change?: boolean;
     settle?: boolean;
@@ -442,7 +443,8 @@ async function playPanel(
       const command = action();
       clicks.push(command);
       const accepted = panelInput(s, command, (): "settled" | void => {
-        if (blocked) return;
+        if (blocked || (command === "stop" && now < (options.heldUntil ?? 0)))
+          return;
         if (settle && s.legend?.climb?.revived && command === "start") {
           settle = false;
           return "settled";
@@ -461,7 +463,14 @@ async function playPanel(
     HTMLButtonElement: Button,
     document: {
       getElementById: () => panel,
-      querySelector: () => (dialog ? {} : null),
+      querySelector: (selector: string) =>
+        (
+          selector.startsWith(".stops")
+            ? now < (options.heldUntil ?? 0)
+            : dialog
+        )
+          ? {}
+          : null,
     },
     performance: { now: () => now, mark: () => {} },
     setTimeout: (done: () => void, ms: number) => {
@@ -513,6 +522,15 @@ await test("計測は無反応のレバーや案内中の操作を完了にし�
   const missing = await playPanel("shrine");
   assert.equal(missing.pulled, 1);
   assert.equal(missing.finished, false);
+});
+
+await test("RUSH突入の見出しがリールを覆う間は停止を押さず、解除後に3回止める", async () => {
+  const result = await playPanel("rush", { heldUntil: 5000, levers: 1 });
+  assert.equal(result.finished, true);
+  assert.deepEqual(result.clicks, ["start", "stop", "stop", "stop"]);
+  const locked = await playPanel("rush", { heldUntil: Infinity, levers: 1 });
+  assert.equal(locked.finished, false);
+  assert.deepEqual(locked.clicks, ["start"]);
 });
 
 await test("計測は回転と判定だけを数え、演出の終了や停止を除く", async () => {
