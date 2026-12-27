@@ -22,7 +22,7 @@ function ramp(
 }
 
 /** Ruled paper, a little yellow at the bottom and worn along both folds. */
-function paper(brush: Brush) {
+function* paper(brush: Brush) {
   brush.fillStyle = "#fffaea";
   brush.fillRect(0, 0, width, height);
   brush.fillStyle = ramp(brush.createLinearGradient(0, 0, 0, height), [
@@ -33,6 +33,7 @@ function paper(brush: Brush) {
   brush.fillStyle = "#5a8cbe57";
   for (let y = 46; y < height; y += 44) brush.fillRect(0, y - 1, width, 2);
   for (let i = 0; i < 2600; i++) {
+    if (i && i % 128 === 0) yield;
     const chance = (k: number) => scatter(4, i, k);
     brush.globalAlpha = 0.07 * chance(1);
     brush.fillStyle = chance(2) < 0.5 ? "#7a5a2a" : "#fff";
@@ -55,7 +56,7 @@ function paper(brush: Brush) {
   }
 }
 /** The words in red pencil: the grain of the paper shows through. */
-function pencil() {
+function* pencil() {
   const { canvas, brush } = sheet(width);
   if (!brush) return canvas;
   brush.fillStyle = "#cf2f1c";
@@ -80,6 +81,7 @@ function pencil() {
   });
   brush.globalCompositeOperation = "destination-out";
   for (let i = 0; i < 620; i++) {
+    if (i % 64 === 0) yield;
     const chance = (k: number) => scatter(6, i, k);
     brush.globalAlpha = 0.1 + 0.25 * chance(1);
     brush.lineWidth = 1 + 1.4 * chance(2);
@@ -132,11 +134,14 @@ function doodles(brush: Brush) {
 }
 
 /** The note as three leaves. The middle one reaches under both folds. */
-function fold() {
+function* fold() {
   const { canvas: note, brush } = sheet(width);
   if (brush) {
-    paper(brush);
-    brush.drawImage(pencil(), 0, 0);
+    yield* paper(brush);
+    yield;
+    const words = yield* pencil();
+    yield;
+    brush.drawImage(words, 0, 0);
     doodles(brush);
   }
   const under = 4;
@@ -153,12 +158,22 @@ function fold() {
     return leaf;
   });
 }
+// Yield between batches of paper fibres and pencil marks so the cabinet
+// can paint and accept input. An early visit finishes the same drawing.
+const writing = fold();
 let leaves: HTMLElement[] | undefined;
+function advance() {
+  if (leaves) return leaves;
+  const next = writing.next();
+  if (next.done) leaves = next.value;
+  return leaves;
+}
 /** Writes the note in advance. Its typeface has to be there. */
 export function prepareMemo() {
-  setTimeout(() => {
-    leaves ??= fold();
-  });
+  function step() {
+    if (!advance()) setTimeout(step);
+  }
+  setTimeout(step);
 }
 
 /** A note folded in three opens leaf by leaf over the training room. */
@@ -167,7 +182,9 @@ export function memoTitle(): PassingCard {
   card.className = "title-card memo-title";
   card.setAttribute("aria-hidden", "true"); // Already announced by the HUD.
   const note = document.createElement("div");
-  note.append(...(leaves ??= fold()));
+  let pages = advance();
+  while (!pages) pages = advance();
+  note.append(...pages);
   card.append(note);
   const still = calm();
   const ms = still ? stillMs : movingMs;
