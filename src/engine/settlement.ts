@@ -26,6 +26,9 @@ import {
   openLive,
   closeLive,
   finaleThreshold,
+  earlyFinale,
+  preparingUpper,
+  upperCutThreshold,
   lossThreshold,
 } from "./results.ts";
 import { baseStLamps, rushGames, settleHold } from "./rush.ts";
@@ -86,6 +89,13 @@ export function rewriteStoryFailure(s: GameState, verdict: Verdict | null) {
 }
 function upperAward(s: GameState, drive = false) {
   if (!s.live) openLive(s);
+  if (s.intervalNet !== null && s.intervalNet >= upperCutThreshold) {
+    cutInterval(s);
+    s.mode = "rush";
+    s.left = 1;
+    s.ceiling = normalCeiling;
+    return announce(s, "live", "和楽器セッション成功　上位RUSH準備中");
+  }
   if (drive) {
     startLegend(s);
     return announce(s, "legend", "DUAL DRIVE！");
@@ -243,26 +253,29 @@ function playFinale(s: GameState, track: Instrument) {
 }
 
 // There is no saved win from the old interval. Draw the new upper route
-// once, on the first accepted lever after the fifth game.
-export function leaveFinale(s: GameState, rng: Random) {
-  if (s.mode !== "finale" || s.left) return;
+// once, after the five finale games or the single preparation game.
+export function startUpperInterval(s: GameState, rng: Random) {
+  if (s.left || (s.mode !== "finale" && !preparingUpper(s))) return;
+  const finale = s.mode === "finale";
+  const origin = finale ? "フィナーレ" : "準備中";
   s.intervalNet = 0;
+  if (!finale) s.resume = rushGames.main;
   s.phase = "main";
   if (rng() >= driveRate(s, false)) {
     s.top++;
     s.upper = true;
     s.mode = "rush";
     s.left = s.resume;
-    log(s, "フィナーレ → 上位ライブ！");
+    log(s, origin + " → 上位ライブ！");
     return;
   }
   startLegend(s);
-  log(s, "フィナーレ → DUAL DRIVE！");
+  log(s, origin + " → DUAL DRIVE！");
   // This award occurs outside the usual third-stop accounting.
   const meter = (s.meters[s.setting] ??= emptyMeter());
   meter.hits++;
   meter.legend++;
-  s.verdict = { won: true, kind: "legend", clip: "finale" };
+  s.verdict = { won: true, kind: "legend", clip: finale ? "finale" : "legend" };
   prepareDriveJudge(s, s.setting);
 }
 export function prepareDriveJudge(s: GameState, setting: GameState["setting"]) {
@@ -306,7 +319,7 @@ function advanceBonus(s: GameState, spin: Spin) {
 }
 
 export function advanceGame(s: GameState, spin: Spin) {
-  if (s.mode === "finale") {
+  if (s.mode === "finale" || preparingUpper(s)) {
     s.left--;
     return;
   }
@@ -315,7 +328,20 @@ export function advanceGame(s: GameState, spin: Spin) {
     s.intervalNet = 0;
     return;
   }
-  if (s.intervalNet >= finaleThreshold || spin.event === "finale")
+  // Pay the current bonus through its last guided bell. Resolve the cut
+  // before gifts, a ticket to the upper live, or a DUAL DRIVE repeat.
+  const lastBell =
+    s.mode === "bonus" &&
+    !!spin.nav &&
+    s.left + (spin.value ?? 0) <= bonusConsumption(spin);
+  const betweenBonuses =
+    s.mode === "rush" || s.mode === "extra" || s.mode === "cz";
+  if (
+    s.intervalNet >= finaleThreshold ||
+    spin.event === "finale" ||
+    (lastBell && s.finaleLocked) ||
+    (s.intervalNet >= earlyFinale && (betweenBonuses || lastBell))
+  )
     return playFinale(s, spin.track);
   if (spin.idle) return;
   // The success announcement settles its payout before the new ST starts.

@@ -97,7 +97,7 @@ await test("ナビ無視の1枚を補填しない。遊技データは区間と�
       () => {},
     );
     assert(html.includes("有利区間差枚</dt><dd>-8 枚"));
-    assert(html.includes("次の完走まで</dt><dd>2,394 枚"));
+    assert(html.includes("強制完走まで</dt><dd>2,394 枚"));
     assert(html.includes("今回のライブ差枚</dt><dd>-5 枚"));
   }
 });
@@ -365,5 +365,207 @@ await test("初回STで見送ったマイナス切断は予約せず、次回の
     if (recovered)
       assert.equal(s.intervalNet, -1103 - 6 + (11 + 14) * 12 - 60 * 3);
     else assert.equal(s.intervalNet, null);
+  }
+});
+
+await test("ボーナス消化は続け、最後のベルの実差枚で早期完走と1,000ptの処理を分ける", () => {
+  for (const upper of [false, true])
+    for (const net of [1999, 2000]) {
+      const s = initial();
+      enterBonus(s, "double");
+      s.intervalNet = net - 24;
+      s.left = 30;
+      s.phase = "st";
+      s.upper = upper;
+      s.points = 1000;
+      playGame(s, "bell", 0.98);
+      assert.equal(s.mode, "bonus");
+      assert.equal(s.left, 15);
+      playGame(s, "bell", 0.98);
+      const t = restore(s);
+      assert.equal(t.bonusResult?.paid, 30);
+      assert.equal(t.mode, net === 2000 ? "finale" : upper ? "rush" : "extra");
+      assert.equal(t.intervalNet, net === 2000 ? null : net);
+      assert.equal(t.extra, Number(net < 2000 && !upper));
+      assert.equal(t.left, net === 2000 ? 5 : upper ? 50 : 8);
+    }
+});
+
+await test("STと各CZで＋2,000枚に到達したら次の当選より完走を優先する", () => {
+  for (const flag of ["rush", "cz", "extra"] as const) {
+    const s = flag === "rush" ? lastST(0) : initial();
+    if (flag !== "rush") playGame(s, flag, 0.98);
+    s.intervalNet = 1988;
+    playGame(s, "common", 0.98);
+    assert.equal(restore(s).mode, "finale");
+    assert.equal(s.legends, 0);
+  }
+});
+
+await test("残り枚数の80%で完走保証。投入で条件を外れても復元後の押し順ミスでも保証し、再演しない", () => {
+  let s = initial();
+  playGame(s, "legend", 0.98);
+  playGame(s, "miss", 0.98);
+  finishDriveJudge(s);
+  flyDrive(s, 0.4);
+  s.left = 500;
+  delete s.finaleLocked;
+  s.intervalNet = 1973;
+  playGame(s, "common", 0.98);
+  assert.equal(s.intervalNet, 1985);
+  assert.equal(s.finaleLocked, undefined);
+  s.intervalNet = 1974;
+  playGame(s, "common", 0.98);
+  assert.equal(s.intervalNet, 1986);
+  assert.equal(s.finaleLocked, true);
+  playGame(s, "miss", 0.98);
+  assert.equal(s.intervalNet, 1983);
+  s = restore(s);
+  assert(s.finaleLocked);
+  while (s.mode === "bonus") {
+    borrow(s);
+    assert(start(s, "bell", () => 0.01));
+    const order = s.spin!.nav!;
+    if (s.left <= 15) {
+      assert.equal(s.spin!.repeat, false);
+      s = restore(s);
+    }
+    finish(s, [order[1], order[0], order[2]]);
+    assert.equal(s.pay, 1);
+  }
+  assert.equal(s.mode, "finale");
+  assert.equal(s.bonusResult?.kind, "legend");
+  assert.equal(s.finaleLocked, undefined);
+  assert.equal(s.legends, 1);
+  for (let i = 0; i < 5; i++) playGame(s, "miss", 0.98);
+  playGame(s, "miss", 0.98);
+  assert(s.upper);
+  assert.equal(s.mode, "rush");
+  assert.equal(s.extra, 0);
+});
+
+await test("DUAL BONUSの最終ベルで＋2,000枚になると再演に当選する出目でも完走する", () => {
+  const s = initial();
+  playGame(s, "legend", 0.98);
+  playGame(s, "miss", 0.98);
+  finishDriveJudge(s);
+  flyDrive(s, 0.4);
+  s.left = 15;
+  s.intervalNet = 1988;
+  playGame(s, "bell", 0.01);
+  assert.equal(s.mode, "finale");
+  assert.equal(s.legends, 1);
+  assert.equal(s.bonusResult?.kind, "legend");
+});
+
+await test("通常時やフィナーレへ完走保証を持ち込むセーブを拒否する", () => {
+  const s = initial();
+  for (const mode of ["normal", "finale"]) {
+    if (mode === "finale") playGame(s, "finale", 0.98);
+    assert.throws(() =>
+      readTransfer(malformed({ s: { ...s, finaleLocked: true } })),
+    );
+  }
+});
+
+await test("＋2,000枚を超えても消化途中なら続行し、保証がなければ最終ベルの取りこぼしを反映する", () => {
+  const s = initial();
+  enterBonus(s, "double");
+  s.intervalNet = 1988;
+  s.left = 30;
+  playGame(s, "bell", 0.98);
+  assert.equal(s.intervalNet, 2000);
+  assert.equal(s.mode, "bonus");
+  assert.equal(s.finaleLocked, undefined);
+  assert(start(s, "bell", () => 0.98));
+  const [a, b, c] = s.spin!.nav!;
+  finish(s, [b, a, c]);
+  assert.equal(s.intervalNet, 1998);
+  assert.equal(s.mode, "rush");
+});
+
+await test("和楽器成功の精算後が＋999枚なら継続、＋1,000枚なら準備中1Gの後に新しい区間で上位を抽選", () => {
+  for (const net of [999, 1000])
+    for (const roll of [0, 0.98]) {
+      let s = initial();
+      playGame(s, "extra", 0.98);
+      playGame(s, "miss", 0.98);
+      s.run = { part: 3, clear: false, locked: true, drive: false };
+      s.intervalNet = net - 12;
+      playGame(s, "common", 0.98);
+      s = restore(s);
+      assert.equal(s.verdict?.kind, "upper");
+      assert.equal(s.finales, 0);
+      if (net === 999) {
+        assert.equal(s.intervalNet, net);
+        assert.equal(s.left, 50);
+        assert(s.upper);
+        continue;
+      }
+      assert.equal(s.intervalNet, null);
+      assert.equal(s.left, 1);
+      assert.equal(s.upper, false);
+      assert(start(s, "bell", () => roll));
+      assert.equal(s.spin?.nav, null);
+      assert.equal(s.spin?.verdict?.kind, "upper");
+      s = restore(s);
+      finish(s);
+      s = restore(s);
+      assert.equal(s.intervalNet, null);
+      assert.equal(s.left, 0);
+      assert.equal(s.top, 0);
+      assert(start(s, "miss", () => roll));
+      assert(s.upper);
+      assert.equal(s.intervalNet, 0);
+      assert.equal(s.mode, roll ? "rush" : "legend");
+      assert.equal(s.left, roll ? 50 : 10);
+      assert.equal(s.top, 1);
+      assert.equal(restore(s).mode, s.mode);
+    }
+});
+
+await test("和楽器のV保証でも準備中を経由し、切断前のストックは破棄する", () => {
+  const s = lastST(1003);
+  s.points = 1000;
+  s.upperTicket = true;
+  s.doubleNext = true;
+  s.stLamps = [1, 2, 1, 2];
+  playGame(s, "miss", 0.98);
+  assert.equal(s.intervalNet, null);
+  assert.equal(s.extra, 1);
+  assert.equal(totalMeter(s.meters).extraClear, 1);
+  assert.equal(s.doubleNext, false);
+  assert.deepEqual(s.stLamps, [0, 0, 0, 0]);
+  assert.equal(s.verdict?.kind, "upper");
+  for (const bad of [
+    { left: 2 },
+    { resume: 50 },
+    { phase: "main" },
+    { upper: true },
+    { upperTicket: true },
+  ])
+    assert.throws(() => readTransfer(malformed({ s: { ...s, ...bad } })));
+});
+
+await test("和楽器の成功前に決まったDUAL DRIVEは切断した場合だけ新しく抽選する", () => {
+  for (const net of [999, 1000, 2000]) {
+    const s = initial();
+    playGame(s, "extra", 0.98);
+    playGame(s, "miss", 0.98);
+    s.run = { part: 3, clear: false, locked: true, drive: true };
+    s.intervalNet = net - 12;
+    playGame(s, "common", 0.98);
+    assert.equal(
+      s.mode,
+      net === 999 ? "legend" : net === 1000 ? "rush" : "finale",
+    );
+    assert.equal(s.legends, Number(net === 999));
+    if (net === 1000) {
+      playGame(s, "miss", 0.98);
+      assert(start(s, "miss", () => 0.98));
+      assert.equal(s.mode, "rush");
+      assert.equal(s.legends, 0);
+      assert.equal(s.left, 50);
+    }
   }
 });

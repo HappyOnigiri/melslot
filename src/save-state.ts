@@ -51,6 +51,8 @@ import { isInstrument } from "./engine/instruments.ts";
 import { ceilings } from "./engine/ceiling.ts";
 import {
   finaleThreshold,
+  lockFinale,
+  preparingUpper,
   hasBetResult,
   validLive,
   validSummary,
@@ -223,8 +225,15 @@ function restoreProgress(s: GameState, saved: GameState) {
     throw Error("invalid finale");
   if (s.intervalNet === null) {
     if (
-      (s.mode !== "finale" &&
-        (s.mode !== "normal" || s.left || s.since || s.ceiling !== null)) ||
+      (preparingUpper(s)
+        ? !small(s.left, 2) ||
+          !!s.phase ||
+          !!s.resume ||
+          !!s.bonusType ||
+          !s.live ||
+          (s.spin && !s.left)
+        : s.mode !== "finale" &&
+          (s.mode !== "normal" || s.left || s.since || s.ceiling !== null)) ||
       s.upper ||
       s.returning ||
       s.judge ||
@@ -250,6 +259,17 @@ function restoreProgress(s: GameState, saved: GameState) {
     s.intervalNet >= finaleThreshold
   )
     throw Error("invalid interval balance");
+  if (saved.finaleLocked !== undefined) {
+    if (
+      !enabled(saved.finaleLocked) ||
+      s.mode !== "bonus" ||
+      !(s.left > 0) ||
+      s.amount
+    )
+      throw Error("invalid finale guarantee");
+    s.finaleLocked = true;
+  }
+  lockFinale(s);
   if (!validLegend(s)) throw Error("invalid legend");
   restoreLiveHistory(s);
   s.upperTicket = enabled(s.upperTicket);

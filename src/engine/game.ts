@@ -30,7 +30,7 @@ import { countPreset } from "./session-cz.ts";
 import type { Flag, Random, GameState, Spin } from "./types.ts";
 import { beforeStop, afterStop } from "./counters.ts";
 import { awaitsJudge } from "./live-judge.ts";
-import { hasBetResult, recordRecap } from "./results.ts";
+import { hasBetResult, lockFinale, recordRecap } from "./results.ts";
 import { baseStLamps } from "./rush.ts";
 import { announcedVictory, moveRim } from "./hold-story.ts";
 import {
@@ -50,7 +50,7 @@ import {
 } from "./bonus-result.ts";
 import {
   advanceGame,
-  leaveFinale,
+  startUpperInterval,
   paySpin,
   prepareDriveJudge,
   rewriteStoryFailure,
@@ -171,9 +171,10 @@ export function start(
   )
     return false;
   recordRecap(s);
+  lockFinale(s);
   const award = openingAward(s);
   prepareDaily(s);
-  leaveFinale(s, rng);
+  startUpperInterval(s, rng);
   const draw = prepareSpinDraw(s, requested, parkPreset, skipParkGate);
   const betCost = s.replay ? 0 : wager;
   if (!s.replay && !s.bet) {
@@ -245,6 +246,7 @@ function finishSpin(
   const { top, returning } = s;
   paySpin(s, spin);
   advanceGame(s, spin);
+  lockFinale(s);
   s.verdict = s.mode === "finale" ? null : settleVerdict(s, contest, stamp);
   if (s.verdict?.won && spin.signal) {
     s.verdict.session = spin.signal;

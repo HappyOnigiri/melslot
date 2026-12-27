@@ -1,6 +1,7 @@
 import { maxPayout } from "./parameters/roles.ts";
 import { settings } from "./settings.ts";
 import { wager } from "./medals.ts";
+import { preparingUpper } from "./results.ts";
 import { alignsReels } from "./verdict.ts";
 import type { Meter, Meters, Spin, GameState } from "./types.ts";
 // Counters use the setting and the actual wager from lever time, even if
@@ -105,7 +106,7 @@ export function afterStop(
       r[s.bonusType === "bonus" ? "red" : s.bonusType]++;
     }
   }
-  if (s.extra > previous.extra && s.upper) {
+  if (s.extra > previous.extra && (s.upper || preparingUpper(s))) {
     // The ticket cleared the extra CZ on entry, without a CZ wager.
     r.extraAttempts++;
     r.extraClear++;

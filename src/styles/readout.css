@@ -44,6 +44,15 @@ main:is([data-mode="bonus"], [data-mode="finale"]) :is(#stage, #count) {
     0 1px 3px #000,
     0 0 4px #000;
 }
+main[data-mode="bonus"] #count.finale-locked {
+  color: #fff6c4;
+  background: linear-gradient(110deg, #57104c, #441d7a 55%, #074b7e);
+  border-image: linear-gradient(90deg, #ff779c, #ffdf56, #71ffd7, #a6baff) 1;
+  text-shadow:
+    0 0.15em 0.1em #391452,
+    0 0 0.42em #ffa153;
+  font-size: 2.85cqw;
+}
 #count [data-digit] {
   --lacquer: #13306b;
   --glint: #2fdfff;

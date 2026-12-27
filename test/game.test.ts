@@ -96,13 +96,17 @@ await test("1000ptから上位CZを経て上位AT、虹の再セット", () => {
   for (let i = 0; i < 7; i++) round(s, "bell");
   s.points = 1000;
   s.left = 1;
+  const net = s.intervalNet!;
+  const balance = s.totalOut - s.totalIn;
   round(s, "miss");
   assert.equal(s.mode, "extra");
+  assert.equal(s.intervalNet, net - 3);
   assert.equal(s.left, 8);
   round(s, "miss");
   round(s, "strong");
   for (let i = 0; i < 3; i++) round(s, "miss");
   assert(s.upper);
+  assert.equal(s.intervalNet, net + (s.totalOut - s.totalIn - balance));
   round(s, "miss");
   assert.equal(s.left, 50);
   s.points = 1000;

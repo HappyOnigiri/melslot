@@ -1,4 +1,5 @@
 import { extraNotes, middleGain } from "./parameters/drive.ts";
+import { earlyFinale } from "./results.ts";
 import { driveRate } from "../skills/progress.ts";
 import {
   climbGames,
@@ -7,7 +8,7 @@ import {
   openClimb,
   validClimb,
 } from "./climb.ts";
-import { bonusConsumption, lotteryRole } from "./rules.ts";
+import { bonusConsumption, lotteryRole, spilledBell } from "./rules.ts";
 import { baseStLamps, rushGames } from "./rush.ts";
 import { resetGifts } from "./gifts.ts";
 import { sum } from "./sky.ts";
@@ -63,7 +64,10 @@ export function rollLegend(s: GameState, spin: Spin, rng: Random) {
       ? 0
       : extraNote(spin.role, rng()) + (released ? middleGain : 0);
     if (s.left + spin.value <= bonusConsumption(spin))
-      spin.repeat = rng() < driveRate(s, false);
+      spin.repeat =
+        !s.finaleLocked &&
+        (s.intervalNet ?? 0) - spin.betCost + spilledBell < earlyFinale &&
+        rng() < driveRate(s, false);
   }
 }
 /** During the flight every stop adds its medals at once. */

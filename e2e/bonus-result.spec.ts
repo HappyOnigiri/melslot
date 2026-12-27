@@ -199,7 +199,7 @@ test("ボーナス途中の共通ベルで完走し、結果画面の次レバ�
   s.intervalNet = 2374;
   start(s, "common", () => 0.99);
   await load(page, s);
-  await expect(page.locator("#count")).toHaveText("完走まで 12 枚");
+  await expect(page.locator("#count")).toHaveText("GRAND FINALE 確定");
   const stage = page.locator("#backdrop .stageFilm");
   await expect(stage).toHaveJSProperty("paused", false);
   await finish(page, [0, 1, 2]);

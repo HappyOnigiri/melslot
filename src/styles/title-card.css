@@ -223,6 +223,10 @@
     font-size: 0.54em;
   }
 }
+[data-title="finaleFixed"] > strong {
+  --size: 15cqw;
+  --y: 44%;
+}
 [data-title="driveFixed"] > strong {
   --size: 11.9cqw;
   --x: 50%;

@@ -79,7 +79,7 @@ export function showStats(s: GameState, dialog: DataDialog, transfer: Action) {
         : "") +
       (s.intervalNet !== null
         ? stat(
-            "次の完走まで",
+            "強制完走まで",
             number(remainingForFinale(s) * rateOf(s)) + " 枚",
           )
         : "") +

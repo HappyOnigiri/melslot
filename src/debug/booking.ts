@@ -161,6 +161,7 @@ export function setupBooking(desk: Desk) {
         sky: "STAR MINE の直前",
         climb: "DUAL DRIVE の直前",
         pay: "DUAL BONUS",
+        guarantee: "フィナーレ確定の直前",
       };
       keep(places[id] + "へ移動しました");
       clearRunning(prefs);

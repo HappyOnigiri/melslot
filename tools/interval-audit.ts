@@ -8,13 +8,23 @@ export class IntervalAudit {
   private net = 0;
   private closed = 0;
   private outside = 0;
-  private gap: "finale" | "normal" | null = null;
+  private gap: "finale" | "rush" | "normal" | null = null;
   private remaining = 0;
   private game = 0;
   private mode: Mode = "normal";
   private upper = false;
   private intro = false;
   private pending = false;
+  private locked = false;
+  private lastBell = false;
+  private extra = 0;
+  upperCuts = 0;
+  earlyCuts = 0;
+  guaranteedCuts = 0;
+  driveLost = 0;
+  driveCuts = 0;
+  driveHigh = 0;
+  private driveLeft = 0;
   private readonly seed: number;
 
   constructor(seed: number) {
@@ -31,17 +41,28 @@ export class IntervalAudit {
   start(s: GameState, spin: Spin) {
     this.game = s.games + 1;
     this.mode = s.mode;
+    this.extra = s.extra;
     this.upper = s.upper;
+    this.lastBell =
+      s.mode === "bonus" && !!spin.nav && s.left + (spin.value ?? 0) <= 15;
+    this.driveLeft =
+      s.mode === "bonus" && s.legend
+        ? Math.max(0, s.left + (spin.value ?? 0) - (spin.nav ? 15 : 0))
+        : 0;
+    if (s.mode === "bonus" && s.left * 4 >= (2386 - this.net) * 5 && s.left > 0)
+      this.locked = true;
+    if (!!s.finaleLocked !== this.locked)
+      this.fail(s, "レバー時の完走保証が一致しません");
     this.intro = s.phase === "intro";
     this.pending = !!s.cherryStock || !!s.pledge;
     if (this.gap && this.remaining === 0) {
-      if (this.gap === "finale") {
+      if (this.gap !== "normal") {
         const upperST =
           s.mode === "rush" && s.phase === "main" && s.left === 50;
         if (!s.upper || !(upperST || s.mode === "legend"))
           this.fail(
             s,
-            "フィナーレ後に上位ST 50GかDUAL DRIVEへ直行していません",
+            "非有利区間後に上位ST 50GかDUAL DRIVEへ直行していません",
           );
       } else if (s.mode !== "normal" || s.since || s.ceiling === null) {
         this.fail(s, "マイナス切断後の通常時が新しい天井で始まっていません");
@@ -56,7 +77,7 @@ export class IntervalAudit {
     if (!this.gap) return;
     if (
       s.mode !== this.gap ||
-      (s.mode === "finale" && s.left !== this.remaining)
+      (s.mode !== "normal" && s.left !== this.remaining)
     )
       this.fail(s, "非有利区間の途中で状態が変わりました");
     if (spin.nav) this.fail(s, "非有利区間で押し順ナビが出ました");
@@ -65,11 +86,20 @@ export class IntervalAudit {
   }
 
   private checkGap(s: GameState) {
-    if (this.gap === "finale") {
+    if (this.gap === "rush") {
+      if (
+        s.mode !== "rush" ||
+        s.intervalNet !== null ||
+        s.left !== this.remaining ||
+        s.resume ||
+        s.phase
+      )
+        this.fail(s, "和楽器成功後の準備中は非有利区間1Gです");
+    } else if (this.gap === "finale") {
       if (s.mode !== "finale" || s.intervalNet !== null)
         this.fail(
           s,
-          "＋2,386枚以上で即切断しフィナーレへ移行する必要があります",
+          "完走条件成立時に即切断しフィナーレへ移行する必要があります",
         );
       if (s.left !== this.remaining)
         this.fail(
@@ -85,6 +115,7 @@ export class IntervalAudit {
       this.fail(s, "マイナス切断時は天井を数えず非有利区間を1G消化します");
     }
     if (
+      s.finaleLocked ||
       s.points ||
       s.boxes.length ||
       s.stLamps.some(Boolean) ||
@@ -139,9 +170,31 @@ export class IntervalAudit {
     this.net += change;
     this.maxInterval = Math.max(this.maxInterval, this.net);
     if (this.net > 2400) this.fail(s, "区間差枚が＋2,400枚を超えました");
-    if (this.net >= 2386) {
+    const between =
+      this.mode === "rush" || this.mode === "cz" || this.mode === "extra";
+    if (
+      this.net >= 2386 ||
+      (this.net >= 2000 && (between || this.lastBell)) ||
+      (this.locked && this.lastBell)
+    ) {
+      if (this.net < 2000) this.guaranteedCuts++;
+      else if (this.net < 2386) this.earlyCuts++;
+      if (this.driveLeft) {
+        this.driveLost += this.driveLeft;
+        this.driveCuts++;
+      }
+      this.locked = false;
       this.gap = "finale";
       this.remaining = 5;
+    } else if (
+      this.net >= 1000 &&
+      ((this.mode === "extra" &&
+        (spin.event === "pass" || spin.event === "legend")) ||
+        (s.extra > this.extra && s.mode !== "extra"))
+    ) {
+      this.gap = "rush";
+      this.remaining = 1;
+      this.upperCuts++;
     } else if (this.lossCut(s)) {
       this.gap = "normal";
       this.remaining = 1;
@@ -149,6 +202,16 @@ export class IntervalAudit {
     } else {
       if (s.intervalNet === null || s.mode === "finale")
         this.fail(s, "切断条件を満たす前に切断しました");
+      if (s.mode === "legend" && this.mode !== "legend" && this.net >= 2000)
+        this.driveHigh++;
+      if (
+        s.mode === "bonus" &&
+        s.left > 0 &&
+        s.left * 4 >= (2386 - this.net) * 5
+      )
+        this.locked = true;
+      if (!!s.finaleLocked !== this.locked)
+        this.fail(s, "精算後の完走保証が一致しません");
       if (s.intervalNet !== this.net)
         this.fail(
           s,

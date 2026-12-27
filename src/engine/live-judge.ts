@@ -4,6 +4,7 @@ import {
   blue7Up,
   red7Double,
 } from "./parameters/bonus.ts";
+import { lockFinale } from "./results.ts";
 import { levelOf } from "../skills/progress.ts";
 import { isSetting } from "./settings.ts";
 import { lastTurn } from "./parody.ts";
@@ -131,6 +132,7 @@ export function decideJudge(
   if (s.phase === "intro") s.phase = "main";
   s.bonusType = kind;
   s.left = sevenAmount(kind);
+  lockFinale(s);
   beginRewards(s);
   s.lastClip = kind;
   s.message = "";

@@ -107,3 +107,35 @@ await test("AT終了時に−1,000枚以下なら切断漏れと短縮天井の�
     /短縮天井/,
   );
 });
+
+await test("測定中にCZでの早期完走漏れとボーナス中の保証消失を検出する", () => {
+  const early = session();
+  for (let i = 0; i < 166; i++) early.play("common");
+  early.play("cz");
+  assert.throws(() => early.play("common", { stop: { mode: "cz" } }), /即切断/);
+  const locked = session();
+  for (let i = 0; i < 193; i++) locked.play("common");
+  assert.throws(
+    () => locked.play("at", { stop: { finaleLocked: undefined } }),
+    /完走保証/,
+  );
+});
+
+await test("和楽器成功後の準備中は1Gだけ。準備中の払い出しを次の差枚から除く", () => {
+  function success() {
+    const run = session();
+    for (let i = 0; i < 85; i++) run.play("common");
+    run.play("extra");
+    run.play("miss");
+    run.s.run = { part: 3, clear: false, locked: true, drive: false };
+    run.play("common");
+    assert.equal(run.audit.upperCuts, 1);
+    return run;
+  }
+  const { s, audit, play } = success();
+  play("common");
+  play("miss");
+  assert.equal(s.intervalNet, -3);
+  audit.finish(s);
+  assert.throws(() => success().play("miss", { stop: { left: 1 } }), /準備中/);
+});

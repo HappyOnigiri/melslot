@@ -38,7 +38,7 @@ const panes = {
   },
 } as const;
 
-function pane(id: StageId) {
+function pane(id: keyof typeof panes) {
   const { title, tile, art, lucks, note } = panes[id];
   return (
     `<section><h3>${title}</h3>` +
@@ -51,7 +51,21 @@ function pane(id: StageId) {
     `</div><p>${note}</p></section>`
   );
 }
-export const stagePanes = () => pane("sky") + pane("climb") + pane("pay");
+export const stagePanes = () =>
+  pane("sky") +
+  pane("climb") +
+  pane("pay") +
+  "<section><h3>グランドフィナーレ</h3>" +
+  tileGrid(
+    1,
+    filmTile(
+      'id="guaranteeStart"',
+      "DUAL BONUS・完走確定",
+      asset("assets/finale.jpg"),
+      resetMark,
+    ),
+  ) +
+  "<p>DUAL DRIVEの合計を表示します。次のレバーでフィナーレ確定を告知します。</p></section>";
 
 export function setupStages(
   prefs: DebugPreferences,
@@ -69,6 +83,7 @@ export function setupStages(
   tiles.sky.onclick = () => take("sky");
   tiles.climb.onclick = () => take("climb");
   tiles.pay.onclick = () => take("pay");
+  tile("guarantee").onclick = () => take("guarantee");
   // A choice made with the pointer leaves the keys to the cabinet.
   const settle = () => {
     commit();

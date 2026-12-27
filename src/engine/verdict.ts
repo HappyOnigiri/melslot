@@ -1,3 +1,4 @@
+import { preparingUpper } from "./results.ts";
 import { finalSong, inPractice } from "./practice.ts";
 import { isBonus } from "./rules.ts";
 import { isHoldStory, isMove, performer } from "./hold-story.ts";
@@ -66,7 +67,8 @@ export function winningVerdict(s: GameState): Win | null {
   const { mode, bonusType, lastClip: clip } = s;
   if (mode === "rush" && s.judge?.step === "win")
     return checkedAward("judge", clip);
-  if (mode === "rush" && s.upper) return checkedAward("upper", clip);
+  if (mode === "rush" && (s.upper || preparingUpper(s)))
+    return checkedAward("upper", clip);
   if (mode === "cz") return checkedAward(s.high ? "high" : "cz", clip);
   if (mode === "extra" || mode === "legend") return checkedAward(mode, clip);
   if (mode === "bonus" && (bonusType === "opening" || isBonus(bonusType)))

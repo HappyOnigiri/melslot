@@ -357,3 +357,38 @@ test("突入画に説明を重ねず、リール左下にSESSIONランプを置�
   await press(page);
   await expect(lamp).toHaveCount(0);
 });
+
+test("和楽器成功後の準備中はナビなし1Gで、復元後の次レバーから上位ST", async ({
+  page,
+}) => {
+  await forceDetails(page, "extra", { result: "prepare", role: "miss" });
+  await pullLever(page);
+  await press(page);
+  expect((await read(page)).intervalNet).toBeNull();
+  await forceNext(page, "redBell");
+  await pullLever(page);
+  await finishReveal(page);
+  const caption = page.locator("#awardArt .award-caption");
+  await expect(caption).toHaveText("準備中");
+  await expect(page.locator(".stops button[data-nav]")).toHaveCount(0);
+  await press(page, "1");
+  await page.reload();
+  await expect(caption).toBeVisible();
+  await expect(page.locator("#awardArt strong")).toHaveText(
+    "上位ライブRUSH確定",
+  );
+  await press(page, "23");
+  expect(await read(page)).toMatchObject({
+    intervalNet: null,
+    left: 0,
+    finales: 0,
+  });
+  await pullLever(page);
+  expect(await read(page)).toMatchObject({
+    intervalNet: 0,
+    mode: "rush",
+    upper: true,
+    left: 50,
+    finales: 0,
+  });
+});

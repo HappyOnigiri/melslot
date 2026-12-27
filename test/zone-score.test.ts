@@ -151,6 +151,9 @@ await test("練習・セッション・STの選曲と表示保留を維持し、
   s.mode = "bonus";
   s.bonusType = "blue";
   assert.equal(next(), "blueBonus");
+  s.finaleLocked = true;
+  assert.equal(next(), "driveBonus");
+  delete s.finaleLocked;
   s.mode = "legend";
   assert.equal(next(), "driveBonus");
   assert.equal(musicPlan(s).bpm, 165);

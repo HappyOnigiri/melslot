@@ -139,7 +139,7 @@ export function musicPlan(state: GameState) {
 }
 
 type MusicScene = Partial<
-  Pick<GameState, "amount" | "amountResult" | "bonusNotice">
+  Pick<GameState, "amount" | "amountResult" | "bonusNotice" | "finaleLocked">
 > &
   Pick<
     GameState,
@@ -164,7 +164,12 @@ export function sceneMusic(s: MusicScene) {
   // Every confirmed card shares its song, whichever bonus follows it.
   if (s.bonusNotice) mode = "judgeIntro";
   else if (s.mode === "bonus")
-    mode = s.amount || s.amountResult ? "starMine" : bonusMode(s.bonusType);
+    mode =
+      s.amount || s.amountResult
+        ? "starMine"
+        : s.finaleLocked
+          ? "driveBonus"
+          : bonusMode(s.bonusType);
   else if (track === "legend") mode = "driveBonus";
   else if (track === "normal" && parkDisplay(s)) mode = "park";
   // Only the painted room has its own song. The calls before it do not.

@@ -117,3 +117,23 @@ test("DUAL DRIVE の「終了」は払い出しへ移り、「復活」は同じ
     }
   }
 });
+
+test("完走確定は合計の次のレバーで告知し、復元後は右上の確定表示だけが残る", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openDebug(page, "gain");
+  await page.click("#guaranteeStart");
+  await expect(page.locator(flightView)).toHaveAttribute("data-state", "total");
+  const title = page.locator('[data-title="finaleFixed"]');
+  await expect(title).toHaveCount(0);
+  await page.click("#lowerPanel");
+  await expect(title).toBeVisible();
+  await expect(page.locator("#count")).toHaveText("GRAND FINALE 確定");
+  await expect(page.locator(".spinning")).toHaveCount(3);
+  await expect(page.locator(flightView)).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#count")).toHaveText("GRAND FINALE 確定");
+  await expect(title).toHaveCount(0);
+  expect((await savedGame(page)).finaleLocked).toBe(true);
+});

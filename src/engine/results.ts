@@ -1,4 +1,4 @@
-import { maxPayout } from "./parameters/roles.ts";
+import { maxPayout, roles, wager } from "./parameters/roles.ts";
 import type { LiveSummary, GameState } from "./types.ts";
 import { curtainPicture, recordPicture } from "../premiere.ts";
 // The opening spin is settled before the live starts. The closing spin is
@@ -16,6 +16,26 @@ export function liveNet(s: GameState) {
 // Even after a replay the next stop can add at most 15. Cut immediately at
 // 2,386 or above, so the last possible starting balance is 2,385.
 export const finaleThreshold = 2400 - maxPayout + 1;
+export const earlyFinale = 2000;
+export const upperCutThreshold = 1000;
+// One neutral game for the upper CZ success card, before the new ST is drawn.
+export function preparingUpper(s: Pick<GameState, "mode" | "intervalNet">) {
+  return s.mode === "rush" && s.intervalNet === null;
+}
+// Reserve one regular wager per 15 medals. Once announced, a missed bell
+// or a run of empty games cannot revoke the finale.
+export function lockFinale(s: GameState) {
+  if (s.mode !== "bonus") {
+    if (s.finaleLocked) delete s.finaleLocked;
+    return;
+  }
+  if (
+    s.left > 0 &&
+    s.intervalNet !== null &&
+    s.left * (roles.bell[1] - wager) >= remainingForFinale(s) * roles.bell[1]
+  )
+    s.finaleLocked = true;
+}
 export const lossThreshold = -1000;
 export function remainingForFinale(s: GameState) {
   return Math.max(0, finaleThreshold - (s.intervalNet ?? 0));

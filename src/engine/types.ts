@@ -358,6 +358,7 @@ export interface GameState {
   finales: number;
   /** Settled payouts minus actual bets. Null while playing outside an interval. */
   intervalNet: number | null;
+  finaleLocked?: true;
   stamps: number | null;
   cue: Cue | null;
   bet: boolean;

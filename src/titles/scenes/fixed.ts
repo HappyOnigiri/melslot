@@ -121,7 +121,11 @@ type Words = {
   driven: readonly [readonly Letter[], readonly Letter[]];
 };
 /** A rare win. Two blows drive in its weight, and it rings on. */
-const fixed = (words: string, set: (stage: Stage) => Words): Scene => ({
+const fixed = (
+  words: string,
+  set: (stage: Stage) => Words,
+  ground = -2.6,
+): Scene => ({
   letters: { dela: words },
   seconds: Infinity,
   pose: 3,
@@ -136,7 +140,6 @@ const fixed = (words: string, set: (stage: Stage) => Words): Scene => ({
     const middles = driven.map(
       (part) => (part[0].x + part[part.length - 1].x) / 2,
     );
-    const ground = -2.6;
 
     function letters(t: number) {
       // Each blow kicks the letters next to it.
@@ -306,6 +309,30 @@ export const rushFixed = fixed("上位ライブRUSH確定", (stage) => {
     driven: [[sure], [sealed]],
   };
 });
+// Keep the two impacts above the stop-order panels during payout.
+export const finaleFixed = fixed(
+  "フィナーレ確定",
+  (stage) => {
+    const [firstSeal, secondSeal] = stage.line("確定", {
+      width: 5,
+      largest: 2.6,
+      x: 4.95,
+      y: 0.45,
+      gap: -0.02,
+    });
+    return {
+      lead: stage.line("フィナーレ", {
+        width: 9.5,
+        largest: 1.95,
+        x: -2.65,
+        y: 0.25,
+        gap: -0.02,
+      }),
+      driven: [[firstSeal], [secondSeal]],
+    };
+  },
+  0.45,
+);
 export const driveFixed = fixed("DUALDRIVE", (stage) => ({
   lead: [],
   driven: [

@@ -298,6 +298,8 @@ function presentAward(
   presented = win;
   if (!kept) prepare(win, s.premiere);
   const card = awardCard(win);
+  if (win.kind === "upper" && s.intervalNet === null)
+    card.heading = { ...card.heading, caption: "準備中" };
   // Only a card that is still to turn begins with the usual picture.
   const [image, later] =
     kept ?? (fresh && !calm() ? prepared : prepared.slice(-1));

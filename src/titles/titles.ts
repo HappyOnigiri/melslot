@@ -6,7 +6,12 @@ import { park } from "./scenes/park.ts";
 import * as opening from "./scenes/bonus-start.ts";
 import { session, superSession } from "./scenes/session.ts";
 import { wagakki } from "./scenes/wagakki.ts";
-import { bonusFixed, rushFixed, driveFixed } from "./scenes/fixed.ts";
+import {
+  finaleFixed,
+  bonusFixed,
+  rushFixed,
+  driveFixed,
+} from "./scenes/fixed.ts";
 import { practice } from "./scenes/practice.ts";
 import { dualDrive } from "./scenes/dual-drive.ts";
 import { retry } from "./scenes/retry.ts";
@@ -31,6 +36,7 @@ export const titles = {
   dualDrive,
   rushFixed,
   driveFixed,
+  finaleFixed,
 } satisfies Record<string, Scene>;
 export type TitleName = keyof typeof titles;
 const isTitle = (name: string): name is TitleName =>

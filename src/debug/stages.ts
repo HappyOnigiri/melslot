@@ -3,6 +3,7 @@
 // towards a chosen result.
 import { climbTop, drawClimb, type Climb } from "../engine/climb.ts";
 import { borrow, broke, start, stop } from "../engine/game.ts";
+import { earlyFinale, lockFinale } from "../engine/results.ts";
 import { decideJudge, openJudge } from "../engine/live-judge.ts";
 import {
   drawTurn,
@@ -46,7 +47,7 @@ export const payNote = (value: unknown) =>
 export const payLucks = Object.fromEntries(
   payNotes.map((medals) => [medals, String(medals)]),
 );
-export type StageId = "sky" | "climb" | "pay";
+export type StageId = "sky" | "climb" | "pay" | "guarantee";
 
 /** Plays real games up to the last lever before the stage, so that every
     record is right. */
@@ -65,9 +66,16 @@ export function prepareStage(own: GameState, id: StageId, rng = Math.random) {
   // DUAL DRIVE opens with the lever itself. The sevens line up first.
   if (id === "sky" && !decideJudge(state, rng, "blue")) return undefined;
   // DUAL BONUS follows the whole flight. Its first game is already paid.
-  if (id === "pay") {
+  if (id === "pay" || id === "guarantee") {
     if (!decideJudge(state, rng)) return undefined;
-    while (state.legend?.climb) if (!play()) return undefined;
+    while (state.mode === "legend") if (!play()) return undefined;
+    if (id === "pay") {
+      if (!play()) return undefined;
+    } else {
+      // Show the sum first. The next lever makes the same announcement as live play.
+      state.intervalNet = earlyFinale - 1;
+      lockFinale(state);
+    }
   }
   if (broke(state)) borrow(state);
   return state;

@@ -28,7 +28,7 @@ import { setupDebug } from "./debug/menu.ts";
 import { cancelAwardView, lightAward } from "./award-view.ts";
 import { holdingReels, liveStart, syncLiveEntry } from "./live-entry.ts";
 import { drawing, restoreQuality } from "./picture-quality.ts";
-import { bonusStart, syncBonusStart } from "./bonus-start.ts";
+import { announceFinale, bonusStart, syncBonusStart } from "./bonus-start.ts";
 import { openingAward } from "./engine/bonus-result.ts";
 import { beforeSettlement, displayedScene, holdScene } from "./scene-view.ts";
 import { renderPlayScreen } from "./play-screen.ts";
@@ -604,6 +604,7 @@ function play() {
 }
 function startPlay() {
   const amount = amountGoal(s);
+  const payingDrive = s.mode === "bonus" && !!s.legend?.climb;
   const practising = screenPlace(displayedScene(s)) === "training-room";
   const previousDaily = s.daily.place;
   const notice = openingAward(s);
@@ -751,7 +752,7 @@ function startPlay() {
   if ((entry || upperEntry) && !auto && !finale)
     liveStart(s, update, { upgrade: upperEntry, onset });
   update();
-  if (notice && !movie) bonusStart(s, notice, speed() > 1);
+  if (!movie) bonusStart(s, notice, payingDrive, speed() > 1);
   change?.();
   if (song && !movie && !auto) showChallengeIntro(song);
 }
@@ -793,6 +794,7 @@ function halt(i: number) {
   const reply = before && closingReply(s);
   const outgoing = outgoingCues(s);
   const strike = stopCue(s);
+  const locked = s.finaleLocked;
   if (!(debug ? debug.stopReel(i, elapsed) : stop(s, i, elapsed))) return;
   if (thirdStop && !resting) {
     settleShare(s);
@@ -811,10 +813,8 @@ function halt(i: number) {
   if (victory) playSample(victory);
   save();
   update(payout, elapsed === undefined ? undefined : { i, from, elapsed });
-  const storyCut = storyStopCut(
-    s,
-    () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
-  );
+  if (!locked && s.finaleLocked) announceFinale(s, speed() > 1);
+  const storyCut = storyStopCut(s);
   if (storyCut) {
     playStoryCut(storyCut.color, storyCut.face);
     playSample(storyCut.sound);

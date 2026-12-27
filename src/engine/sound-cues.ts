@@ -96,7 +96,10 @@ function firstCut(s: GameState, roll: number) {
 }
 
 // Only the first stop of a technique can trigger a portrait and its sound.
-export function storyStopCut(s: GameState, random: () => number) {
+export function storyStopCut(
+  s: GameState,
+  random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
+) {
   if (s.parody) return undefined;
   const h = s.hold;
   if (

@@ -1,5 +1,5 @@
 import { isRole, lotteryRole } from "../engine/rules.ts";
-import { latest } from "../engine/results.ts";
+import { latest, upperCutThreshold } from "../engine/results.ts";
 import { placeRush, placeTrack } from "../engine/entry.ts";
 import { maxStageGames } from "../engine/boost.ts";
 import type { Climb } from "../engine/climb.ts";
@@ -58,6 +58,9 @@ function setNote(s: GameState, note: PayNote) {
     s.parody.turn === 1 &&
     spin.role !== "middleCherry";
   spin.value = note + (released ? 500 : 0);
+}
+function prepareUpperCut(s: GameState) {
+  if (s.spin) s.intervalNet = upperCutThreshold + s.spin.betCost;
 }
 function markForced(s: GameState) {
   if (!s.spin || s.spin.forced) return;
@@ -146,6 +149,7 @@ export function startDebug(
   )
     return false;
   delete prefs.skipParkGate;
+  if (plan?.zone === "cz" && plan.prepare) prepareUpperCut(s);
   if (luck) steer(s, turn, luck, rng);
   if (flying && climbLuck) steerFlight(s, flying, climbLuck, rng);
   if (noted && note) setNote(s, note);

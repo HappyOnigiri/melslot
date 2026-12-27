@@ -219,3 +219,16 @@ await test("選んだ枚数を毎ゲーム上乗せし、払い出しの残り�
   assert.equal(debugPreferences({ debug: { payNote: 100 } }).payNote, 100);
   assert.equal(debugPreferences({ debug: { payNote: 70 } }).payNote, undefined);
 });
+
+await test("完走確定の予約は合計画面から復元でき、次のレバーで通常のDUAL BONUSを消化する", () => {
+  const stage = prepareStage(initial(), "guarantee", dice(5));
+  assert(stage?.legend?.climb);
+  assert.equal(stage.finaleLocked, true);
+  const { s } = readTransfer(
+    writeTransfer({ s: stage, sound: false, levels: {} }),
+  );
+  assert(start(s, "bell", dice(1)));
+  assert.equal(s.legend?.climb, undefined);
+  assert.equal(s.finaleLocked, true);
+  assert(s.spin?.nav);
+});

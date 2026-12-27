@@ -173,6 +173,7 @@ function session(kind: CZPreset["kind"], f: Form) {
   const choice = f.pick("result", "セッションの抽選", [
     ["auto", "通常抽選"],
     ["now", partLabels.at(-1) + "突破"],
+    ...(upper ? ([["prepare", "合奏突破・準備中"]] as const) : []),
     ["miss", "このGは再挑戦"],
     ["fail", "残り0Gで終了"],
   ]);
@@ -187,7 +188,8 @@ function session(kind: CZPreset["kind"], f: Form) {
             (_, i) => [i + 1, i + 1 + "Gから開始"] as const,
           ),
         );
-  const result = choice === "fail" ? "miss" : choice;
+  const result =
+    choice === "fail" ? "miss" : choice === "prepare" ? "now" : choice;
   const role =
     choice === "fail"
       ? "miss"
@@ -214,13 +216,13 @@ function session(kind: CZPreset["kind"], f: Form) {
         );
   const preset: CZPreset = { kind, result, game };
   if (choice === "fail") preset.overtime = true;
-  if (choice !== "now")
+  if (result !== "now")
     preset.part = f.pick(
       "part",
       "演奏パート",
       partLabels.map((name, i) => [i, name] as const),
     );
-  return { zone: "cz", preset, role } as const;
+  return { zone: "cz", preset, role, prepare: choice === "prepare" } as const;
 }
 
 function instrument(f: Form) {

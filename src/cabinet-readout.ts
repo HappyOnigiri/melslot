@@ -1,5 +1,4 @@
 import { $ } from "./dom.ts";
-import { remainingForFinale } from "./engine/results.ts";
 import { bonusNames } from "./engine/bonus-names.ts";
 import type { GameState } from "./engine/types.ts";
 import { shownOmen } from "./engine/pledge.ts";
@@ -55,6 +54,7 @@ export function cabinetReadout(
     $("stage").replaceChildren(mark, stageText.slice(1));
   }
   const step = s.judge?.step;
+  count.classList.remove("finale-locked");
   if (view.mode === "finale")
     count.textContent =
       "LAST " + Math.max(0, view.left - Number(!!view.spin)) + "G";
@@ -74,9 +74,9 @@ export function cabinetReadout(
     // looks over must not differ from one that is.
     count.textContent = "枚数決定";
   } else if (view.mode === "bonus") {
-    const remaining = remainingForFinale(view);
-    if (view.intervalNet !== null && remaining <= view.left) {
-      count.textContent = "完走まで " + remaining + " 枚";
+    if (view.finaleLocked || s.mode === "finale") {
+      count.classList.add("finale-locked");
+      count.textContent = "GRAND FINALE 確定";
       return;
     }
     ({ left } = view);

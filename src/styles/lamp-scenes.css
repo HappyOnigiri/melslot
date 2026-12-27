@@ -219,6 +219,7 @@ main:where([data-award="medium"]) {
 /* The rainbow. Three turns of it answer the landing of the blue sevens. */
 main:where(
   .rainbow,
+  :has(> .lcd > #count.finale-locked),
   [data-sky-heat="4"],
   [data-award="large"],
   :has(> * > #driveEntry[data-strike], > * > .light-guide[data-tone="rainbow"]),

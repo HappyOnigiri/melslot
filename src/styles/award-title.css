@@ -50,3 +50,12 @@
       title-part-out 60ms var(--moment) forwards;
   }
 }
+[data-title="rushFixed"] > .award-caption {
+  --x: 89%;
+  --ink: #521747;
+  top: 10%;
+  padding: 0.65cqw 1.6cqw;
+  border: 0.28cqw solid #ffe59a;
+  border-radius: 1cqw;
+  background: linear-gradient(#8e2846, #522061);
+}
