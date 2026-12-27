@@ -143,10 +143,30 @@ test("楽曲失敗中はカードを伏せ、次レバーの通常画面復帰�
   await expect(ticket).toHaveAttribute("data-pending", "");
   await expect(ticket).toHaveCSS("opacity", "0");
   await expect(notice(page)).toHaveCount(0);
+  await page.setViewportSize({ width: 568, height: 320 });
   await page.clock.runFor(379);
   await expect(page.locator(".scene-cut")).toHaveCount(1);
   await expect(notice(page)).toHaveCount(0);
+  const reads = await page.evaluateHandle(() => {
+    const seen: string[] = [];
+    for (const selector of [".lcd", "#stamp"]) {
+      const node = document.querySelector(selector)!;
+      const read = node.getBoundingClientRect.bind(node);
+      node.getBoundingClientRect = () => {
+        if (
+          document.querySelector(".stamp-award") ||
+          !document.querySelector(".scene-cut") ||
+          !document.querySelector("#stamp[data-pending]")
+        )
+          seen.push("DOM changed");
+        seen.push(selector);
+        return read();
+      };
+    }
+    return seen;
+  });
   await page.clock.runFor(1);
+  expect(await reads.jsonValue()).toEqual([".lcd", "#stamp"]);
   expect(await arrival(page)).toEqual({
     count: 1,
     delay: 400,
@@ -200,9 +220,10 @@ test("空のカードも同じ順で告知し、早い停止では即座に通�
   await pauseClock(page);
   await page.click("#lowerPanel");
   await check(page, 0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(ticket).toHaveCSS("opacity", "0");
   await page.clock.runFor(380);
-  expect(await arrival(page)).toMatchObject({ count: 1 });
+  expect(await arrival(page)).toMatchObject({ count: 1, last: "undefined" });
   await expect(notice(page)).toHaveCount(1);
   await page.keyboard.press("1");
   await expect(page.locator(".spinning")).toHaveCount(2);

@@ -94,10 +94,11 @@ export function presentTicket() {
   const hint = document.createElement("small");
   hint.textContent = `リプレイ${stampCapacity}回でチャンス！？`;
   notice.append(title, hint);
+  const frames = arrive();
   screen.append(notice);
   card.toggleAttribute("data-arriving", true);
   card.removeAttribute("data-pending");
-  const motion = card.animate(arrive(), { ...travel, fill: "both" });
+  const motion = card.animate(frames, { ...travel, fill: "both" });
   arrival = { notice, motion };
   playSample("stampCard", landing);
   motion.onfinish = () => {

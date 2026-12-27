@@ -67,9 +67,9 @@ function removeCut() {
 }
 // Only the natural end of the old frame reveals the normal screen.
 function finishCut() {
-  const follow = current?.follow;
+  // Measure the hidden ticket before removing the outgoing frame.
+  if (current?.follow === "stamp") presentTicket();
   removeCut();
-  if (follow === "stamp") presentTicket();
 }
 function startCut() {
   if (!current) return;
