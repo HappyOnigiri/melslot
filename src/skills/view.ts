@@ -27,6 +27,7 @@ function portrait(who: keyof typeof speaker, face: number) {
 }
 const COLUMNS = 5; // at の1つ目は 0.5〜4.5
 const ROW = 100; // at の2つ目が1増えるごとの px
+const BEND = 35; // 下のアイコンの中心から上へ。横線を上の価格表示より下に通す
 const TOP = 58;
 const BOTTOM = 72; // 最下段のアイコンと価格の下に余白を残す
 
@@ -350,7 +351,7 @@ export function presentation(s: GameState) {
           ? 'stroke="#aa9883" stroke-dasharray="4 6" opacity=".6"'
           : `stroke="${paper[skill.branch]}"`;
         const route =
-          a.y === b.y ? `H${b.x}` : `V${b.y - ROW / 2}H${b.x}V${b.y}`;
+          a.y === b.y ? `H${b.x}` : `V${b.y - BEND}H${b.x}V${b.y}`;
         glow += `<path class="${fresh === skill.id ? "now" : ""}" d="M${a.x} ${a.y}${route}" ${line} stroke-width="2.5"/>`;
       }
     return `<svg class="wires" width="${width}" height="${height}" fill="none" stroke-linecap="round" aria-hidden="true">${glow}</svg>`;
