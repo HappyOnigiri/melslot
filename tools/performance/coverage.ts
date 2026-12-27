@@ -13,11 +13,9 @@ import { choices } from "../../src/debug/parody.ts";
 import { startDebug } from "../../src/debug/draw.ts";
 import type { Scene } from "./scenes.ts";
 
-// The guarantee tile starts a fixed scene without a selectable outcome.
-const stages: Record<
-  Exclude<StageId, "guarantee">,
-  [string, Record<string, string>]
-> = {
+// A new stage needs either its selectable results or a single fixed scene.
+const stages: Record<StageId, [string, Record<string, string>]> = {
+  guarantee: ["DUAL BONUS", { fixed: "完走確定" }],
   sky: ["SKY BONUS", skyLucks],
   climb: ["DUAL DRIVE", climbLucks],
   pay: ["DUAL BONUS", payLucks],
@@ -49,6 +47,7 @@ export function started({ seed }: Pick<Scene, "seed">) {
     ...(tile ? [tile.key] : []),
     ...(skyLuck ? ["sky:" + skyLuck] : []),
     ...(climbLuck ? ["climb:" + climbLuck] : []),
+    ...(s.finaleLocked && s.legend?.climb ? ["guarantee:fixed"] : []),
     ...(payNote ? ["pay:" + payNote] : []),
   ];
 }

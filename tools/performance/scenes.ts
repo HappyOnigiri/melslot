@@ -303,6 +303,13 @@ export const scenes: Scene[] = [
     seed: () => stage("pay", { payNote: 300 }),
   },
   {
+    id: "guarantee",
+    label: "DUAL BONUS の合計から完走確定の告知",
+    levers: 1,
+    rest: 3000,
+    seed: () => stage("guarantee", {}),
+  },
+  {
     id: "finale",
     label: "グランドフィナーレ",
     levers: 4,
