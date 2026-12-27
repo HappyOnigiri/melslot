@@ -5,7 +5,7 @@ import {
   productionSetting,
   defaultSetting,
 } from "../../src/engine/parameters/roles.ts";
-import { shop, progression, definitions } from "./catalog.ts";
+import { shop, skillTables, achievements, definitions } from "./catalog.ts";
 import { basic, ordinary, live } from "./lottery.ts";
 import { bonus } from "./bonus.ts";
 import { estimates } from "./tables.ts";
@@ -18,7 +18,8 @@ export async function report(games: number) {
     "通常時・練習": ordinary,
     "CZ・ST・AT": live,
     "ボーナス・上乗せ": bonus,
-    "スキル・実績": progression,
+    スキル: skillTables,
+    実績: achievements,
     定義値一覧: await definitions(),
   };
   function revision() {

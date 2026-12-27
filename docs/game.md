@@ -682,6 +682,7 @@ WAV に書き出した音は、`node tools/encode-sample.ts <入力.wav> <出力
 
 Node.js 24 で `make settings-report` を実行し、出力された `tmp/settings-report/report.html` をブラウザで開きます。
 非公開音源や開発サーバーは不要です。再実行すると作業中のコードから同じファイルを更新します。
+スキルは `report.html#skills`、実績は `report.html#achievements` で直接開けます。
 
 - 「突入率の試算」は各設定10万Gを遊技した結果です。`make settings-report GAMES=1000000` で各100万Gに増やせます。
   通常時の分母はCZを含む通常G数、全ゲームの分母は総G数です。神社とスキルを使わず、ナビがないときは左から止めます。

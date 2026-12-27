@@ -5,8 +5,7 @@ import { byId, skills } from "../../src/skills/catalog.ts";
 import { unlockGames } from "../../src/skills/progress.ts";
 import { floors, limit, settings } from "../../src/casino/rules.ts";
 import { minimum } from "../../src/casino/floors.ts";
-import { adventures } from "../../src/album/adventures.ts";
-import { conversations } from "../../src/album/conversations.ts";
+import { photos } from "../../src/album/catalog.ts";
 import { fmt, type Table } from "./tables.ts";
 
 export const shop: Table[] = [
@@ -40,8 +39,8 @@ export const shop: Table[] = [
   },
 ];
 
-export const progression: Table[] = [
-  ...(["base", "role", "live"] as const).map((branch) => ({
+export const skillTables: Table[] = (["base", "role", "live"] as const).map(
+  (branch) => ({
     title: "スキル・" + { base: "基本", role: "小役", live: "ライブ" }[branch],
     source: "src/skills/" + branch + ".ts",
     note: `スキル開放は ${fmt(unlockGames)}G。費用は各レベルの購入枚数。チャージは短縮前。`,
@@ -73,15 +72,17 @@ export const progression: Table[] = [
           s.id,
         ]),
       ),
-  })),
+  }),
+);
+export const achievements: Table[] = [
   {
-    title: "アルバム",
+    title: "実績アルバム",
     note: "写真ごとの達成条件。",
-    source: "src/album/adventures.ts · conversations.ts",
+    source: "src/album/catalog.ts",
     columns: ["タイトル", "ID", "条件"],
-    rows: [...adventures, ...conversations]
-      .sort((a, b) => a[0] - b[0])
-      .map(([id, title, goal]) => [title, id, goal]),
+    rows: [...photos.values()]
+      .sort((a, b) => a.id - b.id)
+      .map(({ id, title, goal }) => [title, id, goal]),
   },
 ];
 

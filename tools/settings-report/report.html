@@ -339,7 +339,23 @@
       const input = document.querySelector("input"),
         result = document.querySelector("#result");
       const tabs = ["すべて", ...Object.keys(groups)];
-      let selected = tabs[1];
+      const routes = new Map(
+        tabs.map((tab) => [
+          tab,
+          tab === "スキル"
+            ? "skills"
+            : tab === "実績"
+              ? "achievements"
+              : encodeURIComponent(tab),
+        ]),
+      );
+      function currentPage() {
+        return (
+          tabs.find((tab) => routes.get(tab) === location.hash.slice(1)) ??
+          tabs[1]
+        );
+      }
+      let selected = currentPage();
       function add(parent, tag, text) {
         const node = document.createElement(tag);
         if (text !== undefined) node.textContent = text;
@@ -356,6 +372,7 @@
       const buttons = tabs.map((tab) => {
         const button = add(document.querySelector("nav"), "button", tab);
         button.onclick = () => {
+          location.hash = routes.get(tab);
           selected = tab;
           render();
         };
@@ -475,8 +492,13 @@
             "一致する項目がありません。検索語か分類を変更してください。",
           ).id = "empty";
       }
+      window.addEventListener("hashchange", () => {
+        if (currentPage() === selected) return;
+        selected = currentPage();
+        render();
+      });
       input.oninput = () => {
-        selected = input.value ? tabs[0] : tabs[1];
+        selected = input.value ? tabs[0] : currentPage();
         render();
       };
       render();

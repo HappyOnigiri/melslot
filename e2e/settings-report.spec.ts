@@ -42,3 +42,25 @@ test("設定レポートは全商品の画像を内蔵し、検索後も拡大�
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("searchbox")).toHaveValue(plush.name);
 });
+
+test("スキルと実績を別ページで開きブラウザの戻る操作で復帰する", async ({
+  page,
+}) => {
+  await page.route("https://report.invalid/", async (route) =>
+    route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: await report(1),
+    }),
+  );
+  await page.goto("https://report.invalid/#skills");
+  await expect(page.locator("#result h2").first()).toContainText("スキル");
+  await expect(page.getByRole("heading", { name: "実績アルバム" })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "実績", exact: true }).click();
+  await expect(page).toHaveURL(/#achievements$/);
+  await expect(page.locator("#result h2")).toHaveText(["実績アルバム"]);
+  await page.goBack();
+  await expect(page).toHaveURL(/#skills$/);
+  await expect(page.locator("#result h2").first()).toContainText("スキル");
+});

@@ -1,3 +1,4 @@
+import { photos } from "../src/album/catalog.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { product, illustration } from "../src/prizes/art.ts";
 import { artwork } from "../tools/settings-report/art.ts";
@@ -16,7 +17,8 @@ import {
 } from "../src/engine/parameters/normal.ts";
 import {
   shop,
-  progression,
+  skillTables,
+  achievements,
   definitions,
 } from "../tools/settings-report/catalog.ts";
 import { basic, ordinary, live } from "../tools/settings-report/lottery.ts";
@@ -30,9 +32,7 @@ await test("景品の入荷順と価格、全スキルの各レベルをカタ�
     prizes.map((p) => [p.name, fmt(p.cost)]),
   );
   assert.deepEqual(
-    progression
-      .slice(0, -1)
-      .flatMap((t) => t.rows.map((r) => [r[0], r[1], r[2]])),
+    skillTables.flatMap((t) => t.rows.map((r) => [r[0], r[1], r[2]])),
     skills.flatMap((s) => s.levels.map((l, i) => [s.name, i + 1, fmt(l.cost)])),
   );
 });
@@ -53,7 +53,8 @@ await test("全設定の比較表と公開定数を欠落なく表示し、未�
     ...live,
     ...bonus,
     ...shop,
-    ...progression,
+    ...skillTables,
+    ...achievements,
     ...raw,
   ]) {
     if (t.columns[0] === "項目")
@@ -171,4 +172,17 @@ await test("設定ごとのCZの表示確率で実際のパート抽選の当落
       }
     }
   }
+});
+
+await test("実績ページはアルバムの全件をID順に表示する", () => {
+  assert.deepEqual(
+    achievements.flatMap((t) => t.rows),
+    [...photos.keys()]
+      .sort((a, b) => a - b)
+      .map((id) => {
+        const item = photos.get(id);
+        assert.ok(item);
+        return [item.title, id, item.goal];
+      }),
+  );
 });
