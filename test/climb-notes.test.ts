@@ -321,24 +321,35 @@ await test("着地中に次の第1停止を押しても空中から待機姿勢�
 await test("失敗した画像だけ再取得し、風の絵が欠けても二人が残る", async (t) => {
   const { world, scene, draw, view, rider, beat, wait } = stage();
   const original = { Image, ImageBitmap: globalThis.ImageBitmap };
-  t.after(() => Object.assign(globalThis, original));
+  t.after(() => {
+    Object.assign(globalThis, original);
+    Reflect.deleteProperty(globalThis, "createImageBitmap");
+  });
   const counts = new Map<string, number>();
+  function decode(src: string) {
+    const n = (counts.get(src) ?? 0) + 1;
+    counts.set(src, n);
+    if (src.endsWith("-wind.webp") || (src.endsWith("-jewels.webp") && n === 1))
+      throw Error("unavailable");
+  }
+  class Bitmap {
+    width = 3440;
+    height = 2176;
+    close() {}
+  }
+  t.mock.method(globalThis, "fetch", async (url: string) => new Response(url));
   Object.assign(globalThis, {
-    ImageBitmap: class {
-      close() {}
+    ImageBitmap: Bitmap,
+    async createImageBitmap(file: Blob) {
+      decode(await file.text());
+      return new Bitmap();
     },
     Image: class {
       src = "";
       width = 3440;
       height = 2176;
       async decode() {
-        const n = (counts.get(this.src) ?? 0) + 1;
-        counts.set(this.src, n);
-        if (
-          this.src.endsWith("-wind.webp") ||
-          (this.src.endsWith("-jewels.webp") && n === 1)
-        )
-          throw Error("unavailable");
+        decode(this.src);
       }
     },
   });
