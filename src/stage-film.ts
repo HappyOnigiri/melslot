@@ -46,17 +46,31 @@ let view: string | null | undefined,
   solo: HTMLCanvasElement | undefined,
   timer: ReturnType<typeof setInterval> | undefined,
   release: ReturnType<typeof setTimeout> | undefined,
+  lastSeek: number | undefined,
   lastState: GameState;
 const seconds = (s: GameState) => (((beat(s).phase % 8) + 8) % 8) * 0.5;
 function align() {
   if (!film || film.readyState < 2 || film.seeking || film.paused) return;
+  // WebKit can report a completed seek and a full buffer while the decoder
+  // stays on the seek target. Reopen the stream on the same element, then
+  // let it play for one interval before attempting another correction.
+  if (lastSeek !== undefined && film.currentTime === lastSeek) {
+    lastSeek = undefined;
+    film.load();
+    play(film);
+    return;
+  }
+  lastSeek = undefined;
   const target = seconds(lastState);
   const error = ((target - film.currentTime + 6) % 4) - 2;
   const seek = Math.abs(error) > 0.145;
   // Setting currentTime can discard the decoder's surface immediately.
   // Keep one solo frame on entry and refresh it only before a real seek.
   if (view !== "duo" && (!solo || seek)) solo = lastFrame(film) ?? solo;
-  if (seek) film.currentTime = target;
+  if (seek) {
+    film.currentTime = target;
+    lastSeek = film.currentTime;
+  }
 }
 function holdCamera() {
   if (!film || !view) return undefined;
@@ -75,6 +89,7 @@ function holdCamera() {
 function clear() {
   deck.querySelector(".stage-still")?.remove();
   solo = undefined;
+  lastSeek = undefined;
   clearTimeout(release);
   release = undefined;
   clearInterval(timer);
@@ -141,6 +156,7 @@ export function stageFilm(s: GameState, covered: boolean, panelOpen: boolean) {
   if (panelOpen && next && next === view && film?.classList.contains("ready")) {
     // Only keep a playing angle through a brief visit to the panel.
     if (!release) {
+      lastSeek = undefined;
       clearInterval(timer);
       timer = undefined;
       deck.querySelector(".stage-still")?.remove();
