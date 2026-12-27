@@ -78,19 +78,25 @@ export function observeChimes() {
 }
 
 export async function readyChimes(page: Page) {
-  await expect
-    .poll(() => page.evaluate(() => window.chimes.ready.slice().sort()))
-    .toEqual([
-      "bell",
-      "cherry",
-      "dialogue",
-      "fullCombo",
-      "hotDialogue",
-      "melon",
-      "orderBell",
-      "practiceBlue",
-      "practiceRed",
-    ]);
+  const expected = [
+    "bell",
+    "cherry",
+    "dialogue",
+    "fullCombo",
+    "hotDialogue",
+    "melon",
+    "orderBell",
+    "practiceBlue",
+    "practiceRed",
+  ];
+  // The later cues arrive in the separate effects pack, even on a reload.
+  const ready = await page.waitForFunction(
+    (count) =>
+      window.chimes.ready.length >= count && window.chimes.ready.slice().sort(),
+    expected.length,
+    { polling: 100 },
+  );
+  expect(await ready.jsonValue()).toEqual(expected);
 }
 
 export async function expectChimes(page: Page, ...expected: string[]) {
