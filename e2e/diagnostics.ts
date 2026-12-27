@@ -165,7 +165,7 @@ async function deadBrowser() {
     if (browserLog.some((line) => line.includes("process did exit"))) break;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  const run = (args: string[]) => {
+  const run = (args: string[], match?: RegExp) => {
     try {
       return execFileSync("sudo", ["-n", ...args], {
         encoding: "utf8",
@@ -174,6 +174,7 @@ async function deadBrowser() {
       })
         .trim()
         .split("\n")
+        .filter((line) => !match || match.test(line))
         .slice(-20);
     } catch (error) {
       return "error: " + String(error).slice(0, 300);
@@ -183,6 +184,18 @@ async function deadBrowser() {
   return {
     log: browserLog,
     kernel: linux ? run(["dmesg", "-T"]) : undefined,
+    // Runner device events can push the fault address out of the last 20
+    // lines before the browser exits. Keep fault records separately.
+    faults: linux
+      ? run(
+          ["dmesg", "-T"],
+          /segfault|general protection|trap |out of memory|killed process/i,
+        )
+      : undefined,
+    chromeVersion:
+      linux && browserLog.some((line) => line.includes("/opt/google/chrome/"))
+        ? run(["dpkg-query", "-W", "google-chrome-stable"])
+        : undefined,
     apport: linux ? run(["cat", "/var/log/apport.log"]) : undefined,
   };
 }
