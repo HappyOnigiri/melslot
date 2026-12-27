@@ -10,10 +10,14 @@ test("実績アルバムの未解除分だけを新着にして全開放し、�
   page,
 }) => {
   const ids = [...photos.keys()];
-  await seedSave(page, {
-    s: { ...initial(), album: { unlocked: ids.slice(0, 1), unread: [] } },
-    sound: false,
-  });
+  await seedSave(
+    page,
+    {
+      s: { ...initial(), album: { unlocked: ids.slice(0, 1), unread: [] } },
+      sound: false,
+    },
+    0.98,
+  );
   await page.goto("/");
   await openDebug(page, "run");
   await page.click("#unlockAlbum");
