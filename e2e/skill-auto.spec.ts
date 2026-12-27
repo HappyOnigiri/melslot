@@ -5,6 +5,7 @@ import { progress } from "../src/skills/progress.ts";
 import { forceDetails, forceNext } from "./debug.ts";
 import { savedGame, seedSave } from "./save.ts";
 import { productionURL } from "./ports.ts";
+import { finishReveal } from "./award-controls.ts";
 
 async function init(page: Page, prod = false) {
   const s = initial();
@@ -153,6 +154,7 @@ for (const [speed, premiere, kind] of [
       "false",
     );
     await expect(page.locator(".frame[data-jackpot]")).toBeVisible();
+    await finishReveal(page);
     await expect(page.locator("#awardArt[data-confirmed] strong")).toHaveText(
       "ボーナス確定",
     );
