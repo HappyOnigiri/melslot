@@ -964,18 +964,10 @@ bindCabinetKeys({
     shrine.open ||
     !!debug?.handlesKeys(e) ||
     $("panel").open,
-  lever: () => {
-    takeControl();
-    play();
-  },
-  bet: () => {
-    takeControl();
-    bet();
-  },
-  halt: (i) => {
-    takeControl();
-    halt(i);
-  },
+  takeControl,
+  lever: play,
+  bet,
+  halt,
 });
 document.addEventListener("visibilitychange", () => {
   syncSound(sound, s);
