@@ -27,7 +27,11 @@ function announced() {
 
 async function enter(page: Page, s: GameState, fx = 55, music = 0) {
   await observeTakes(page);
-  await seedSave(page, { s, sound: true, levels: { fx, music } }, 0.2);
+  await seedSave(
+    page,
+    { s, sound: true, levels: { fx, music }, quality: "high" },
+    0.2,
+  );
   await page.goto("/");
   await readyTakes(page, fx ? undefined : basicCues);
 }

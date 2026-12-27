@@ -8,7 +8,8 @@ import { key } from "../src/storage.ts";
 
 export function seedSave(
   page: Page,
-  save: Pick<Snapshot, "s" | "sound"> & { levels?: Snapshot["levels"] },
+  save: Pick<Snapshot, "s" | "sound"> &
+    Partial<Pick<Snapshot, "levels" | "quality">>,
   roll: number,
 ) {
   return addSaveInitScript(
