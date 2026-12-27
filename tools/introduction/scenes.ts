@@ -6,15 +6,7 @@ import { debugPreferences } from "../../src/debug/preferences.ts";
 import { initial } from "../../src/engine/game.ts";
 import { decideJudge, openJudge } from "../../src/engine/live-judge.ts";
 import { mineLoads } from "../../src/engine/sky.ts";
-import {
-  land,
-  period,
-  sevenPositions,
-  stopCount,
-  symbolAt,
-  winningRows,
-} from "../../src/engine/reels.ts";
-import { roles } from "../../src/engine/rules.ts";
+import { sevenPositions } from "../../src/engine/reels.ts";
 import type { Flag, Snapshot } from "../../src/engine/types.ts";
 import { progress } from "../../src/skills/progress.ts";
 import { key } from "../../src/storage.ts";
@@ -156,57 +148,13 @@ export class Cabinet {
     await this.press("Space");
   }
 
-  async stops(order = [0, 2, 1], aimMelon = false) {
+  async stops(order = [0, 2, 1]) {
     const buttons = this.page.locator(".stops button");
     for (const reel of order) {
       await this.expect(buttons.nth(reel)).toBeEnabled();
-      if (aimMelon) await this.aimMelon(reel);
-      else await this.press(String(reel + 1));
+      await this.press(String(reel + 1));
       await this.wait(650);
     }
-  }
-
-  async aimMelon(reel: number) {
-    const saved = await this.state();
-    assert.equal(saved.spin?.role, "melon");
-    const row = winningRows("melon", false, reel)[0];
-    const interval = period / stopCount;
-    const phases: number[] = [];
-    for (let step = 1; step <= stopCount; step++) {
-      const candidate = structuredClone(saved);
-      land(candidate, reel, (step - 0.5) * interval);
-      if (symbolAt(reel, candidate.positions[reel], row) === roles.melon[2])
-        phases.push(step);
-    }
-    assert(phases.length, "No watermelon stop phase");
-    const reelNode = this.page.locator(".reel").nth(reel);
-    await this.until(
-      async () =>
-        reelNode.evaluate(
-          (
-            node,
-            { phases: allowed, period: revolutionMs, interval: stepMs },
-          ) => {
-            const animation = node.firstElementChild?.getAnimations()[0];
-            if (!animation || !(node instanceof HTMLElement))
-              throw Error("Reel is not spinning");
-            const time = animation.currentTime;
-            if (typeof time !== "number") return false;
-            const phase = Math.ceil((time % revolutionMs) / stepMs);
-            if (!allowed.includes(phase)) return false;
-            node.click();
-            return true;
-          },
-          { phases, period, interval },
-        ),
-      "watermelon stop phase",
-      3 * period,
-    );
-    this.operations.push({
-      frame: Math.round((this.now() * 30) / 1000),
-      key: String(reel + 1),
-    });
-    return this.now();
   }
 
   state() {
@@ -381,11 +329,13 @@ export const scenes: Scene[] = [
     seed() {
       const { s, seed, turn } = judge("blue");
       assert(decideJudge(s, () => 0.93, "blue"));
+      progress(s).levels.rainbowShell = 1;
       for (let i = 0; i < mineLoads; i++) turn("miss");
+      assert.equal(s.amount?.stock.flat().filter((value) => value === 200).length, 1);
       return seed;
     },
     async prepare(game) {
-      await game.reserve("melon", 0.93);
+      await game.reserve("miss", 0.93);
       await game.lever();
       await game
         .expect(game.page.locator("#skyView canvas"))
@@ -395,11 +345,10 @@ export const scenes: Scene[] = [
     async play(game) {
       const stage = game.page.locator("#skyView");
       await game.wait(1600);
-      await game.stops([0, 1, 2], true);
+      await game.stops([0, 1, 2]);
       await game.expect(stage).toHaveAttribute("data-state", "total");
       const settled = await game.state();
-      assert.equal(settled.lastRole, "melon");
-      assert.equal(settled.pay, roles.melon[1]);
+      assert.equal(settled.lastRole, "miss");
       const total = settled.amountResult?.value;
       assert(total);
       await game.expect(stage).toHaveAttribute("data-total", String(total));
