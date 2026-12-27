@@ -14,11 +14,12 @@
   align-items: center;
   justify-content: center;
   gap: 1.2cqw;
+  /* Leave the logo, panel centre and the auto controls available. */
   left: 50%;
   translate: -50%;
-  bottom: 3.14cqw;
+  bottom: 0.7cqw;
   width: max-content;
-  max-width: 87%;
+  max-width: 64%;
   height: 7.5cqw;
   padding: 0 2cqw 0 13cqw;
   border-radius: 1.3cqw;

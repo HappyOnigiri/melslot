@@ -27,6 +27,16 @@ test("アルバムは筐体から開き、未解除は開かず、既読と写�
   await page.goto("/");
   await expect(page.locator("#startupLoading")).toHaveCount(0);
   await expect(page.locator("#album")).toHaveAttribute("data-new", "");
+  const notice = page.locator("#albumNotice");
+  await expect(notice).toBeVisible();
+  await notice.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+  });
+  const logo = (await page.locator(".faceplate h1").boundingBox())!;
+  expect((await notice.boundingBox())!.y).toBeGreaterThan(logo.y + logo.height);
+  await page.screenshot({
+    path: "test-results/" + info.project.name + "/album-notice.png",
+  });
   await page.click("#albumNotice");
   await expect(page.locator("#panelTitle")).toHaveText("実績アルバム");
   const rows = page.locator(".album-row");
