@@ -639,9 +639,13 @@ for (const file of [
       }
     }
     await seedSave(page, { s, sound: false }, 0.98);
-    const art = await hold(page, new RegExp("/" + file + "$"));
+    const url = new RegExp("/" + file + "$");
+    const art = await hold(page, url);
+    const requested = page.waitForRequest(url);
     await page.goto("/", { waitUntil: "commit" });
-    await expect.poll(() => art.requests.length).toBeGreaterThan(0);
+    // The restored stage first creates its graphics context. Observe the
+    // image request itself, which may follow that work on a later frame.
+    await requested;
     await expect(page.locator("#cabinet")).toHaveAttribute("inert", "");
     await expect(page.locator("#skyView canvas")).not.toHaveAttribute(
       "data-ready",
