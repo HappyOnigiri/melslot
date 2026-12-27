@@ -269,6 +269,10 @@ test("最小化中も下部パネルの手動操作で高速オートを止め�
 test("手動のレバー・リール・停止ボタンとキー操作をその場で受け付けオートを解除", async ({
   page,
 }) => {
+  // A slow click must not give the automatic stop timer a turn first.
+  const now = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 60000);
   await init(page, true);
   const run = page.locator("#spinRun");
   const manual = async (action: () => Promise<unknown>) => {
