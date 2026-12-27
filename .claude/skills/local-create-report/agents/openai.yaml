@@ -1,0 +1,3 @@
+interface:
+  display_name: "HTML レポート"
+  short_description: "アプリ画面の試作、案の比較、調査項目の選択と対応管理に使える HTML レポートを作る"
