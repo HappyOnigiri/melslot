@@ -146,10 +146,10 @@ for (const [track, cue] of [
     await page.evaluate((entry) => {
       const nodes = AudioBufferSourceNode.prototype;
       nodes.start = new Proxy(Reflect.get(nodes, "start"), {
-        apply(start, node: AudioBufferSourceNode, args: number[]) {
+        apply(play, node: AudioBufferSourceNode, args: number[]) {
           if (window.takes.name(node.buffer) === entry)
             node.playbackRate.value = 0;
-          return Reflect.apply(start, node, args);
+          return Reflect.apply(play, node, args);
         },
       });
     }, cue);
