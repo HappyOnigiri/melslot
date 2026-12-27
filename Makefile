@@ -1,4 +1,4 @@
-.PHONY: run deploy audio-report introduction-movie
+.PHONY: run deploy settings-report audio-report introduction-movie
 
 # 依存関係と非公開音源をそろえてから開発サーバーを起動する。
 # 起動中に private-assets.sha が変わったら、サーバーが音源を復元する
@@ -16,6 +16,9 @@ deploy:
 
 introduction-movie: node_modules/.package-lock.json
 	node tools/introduction/run.ts
+
+settings-report: node_modules/.package-lock.json
+	node tools/settings-report/run.ts
 
 audio-report: node_modules/.package-lock.json
 	python3 tools/private-assets.py

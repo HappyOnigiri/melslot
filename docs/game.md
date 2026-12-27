@@ -678,6 +678,20 @@ DUAL DRIVEの「The BigFour」は、hitoshi（Senses Circuit）の楽曲です�
 WAV に書き出した音は、`node tools/encode-sample.ts <入力.wav> <出力.mp3>` で MP3 に圧縮します。
 圧縮しても、Chrome・Firefox・Safari で鳴り始めの位置が変わらないように書き出します。
 
+### 遊技設定を一覧で確認する
+
+Node.js 24 で `make settings-report` を実行し、出力された `tmp/settings-report/report.html` をブラウザで開きます。
+非公開音源や開発サーバーは不要です。再実行すると作業中のコードから同じファイルを更新します。
+
+- 「突入率の試算」は各設定10万Gを遊技した結果です。`make settings-report GAMES=1000000` で各100万Gに増やせます。
+  通常時の分母はCZを含む通常G数、全ゲームの分母は総G数です。神社とスキルを使わず、ナビがないときは左から止めます。
+  演出用の乱数は抽選シードと独立しているため、試行間で差が出ることがあります。
+- 高確、練習、CZ、ST、ボーナスなどの条件別の表はスキルなしの設定値です。
+  [抽選設定](/src/engine/parameters)の機能別ファイルを編集します。新しい定数を公開すると「定義値一覧」にも自動で載ります。
+  新しい抽選の条件を説明する表は [レポート生成処理](/tools/settings-report) に追加します。
+- [交換所の商品](/src/prizes/catalog.ts)と[スキル](/src/skills/catalog.ts)は各カタログを編集します。
+  新しい商品やレベルはカタログから自動で反映されます。
+
 ### 音源一覧を試聴する
 
 [非公開音源の準備](/docs/testing.md#非公開音源の準備)を済ませ、Node.js 24 と libmp3lame 対応の FFmpeg が使える環境で

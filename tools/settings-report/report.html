@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>めるちゃもスロット｜遊技設定一覧</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f6f8;
+        color: #142b40;
+        font:
+          14px/1.6 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header {
+        background: #102b41;
+        color: white;
+        border-bottom: 4px solid #1ccdb0;
+      }
+      .wrap,
+      main {
+        margin: auto;
+        width: min(94%, 1420px);
+      }
+      header .wrap {
+        padding: 27px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 3vw, 32px);
+        letter-spacing: 0.04em;
+      }
+      header small {
+        color: #6ee8d4;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+      }
+      #version {
+        color: #c6d9e9;
+        font-size: 13px;
+      }
+      #setting {
+        font-weight: 650;
+      }
+      .tools {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 22px 0 14px;
+      }
+      input,
+      button {
+        font: inherit;
+        color: inherit;
+        border-radius: 8px;
+        background: white;
+        border: 1px solid #cbd6de;
+        padding: 9px 14px;
+      }
+      input {
+        width: min(100%, 430px);
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover {
+        border-color: #008874;
+      }
+      button[aria-pressed="true"] {
+        background: #036e65;
+        color: white;
+        border-color: #036e65;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      #count,
+      p,
+      footer {
+        color: #526678;
+      }
+      article {
+        background: white;
+        margin: 20px 0;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #dce4e9;
+      }
+      .intro {
+        padding: 18px 20px;
+      }
+      h2 {
+        font-size: 19px;
+        margin-bottom: 4px;
+      }
+      footer {
+        padding: 10px 18px;
+        font-size: 12px;
+        background: #fafcfd;
+        overflow-wrap: anywhere;
+      }
+      .scroll {
+        overflow: auto;
+        max-height: 72vh;
+      }
+      table {
+        width: 100%;
+        border-spacing: 0;
+      }
+      th,
+      td {
+        padding: 11px 15px;
+        border-bottom: 1px solid #e4ebef;
+        text-align: left;
+        background: white;
+        min-width: 86px;
+        max-width: 680px;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+      }
+      th {
+        background: #e9eff4;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        white-space: nowrap;
+      }
+      td:first-child,
+      th:first-child {
+        position: sticky;
+        left: 0;
+        font-weight: 650;
+        box-shadow: 1px 0 #e4ebef;
+        min-width: 130px;
+        max-width: 225px;
+        z-index: 1;
+      }
+      th:first-child {
+        z-index: 3;
+      }
+      .matrix :is(td, th):not(:first-child) {
+        text-align: right;
+        white-space: nowrap;
+        min-width: 104px;
+      }
+      .matrix td:first-child {
+        width: 19%;
+      }
+      td small {
+        display: block;
+        color: #627889;
+        font-size: 12px;
+      }
+      .current {
+        background: #e4f7f1;
+        color: #005d52;
+      }
+      th.current {
+        background: #c4ede1;
+      }
+      tbody tr:hover td {
+        background: #f1faf8;
+      }
+      .raw td:nth-child(2) {
+        font:
+          13px/1.7 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+      }
+      .raw td:first-child {
+        width: 25%;
+      }
+      #empty {
+        margin: 28px 0;
+      }
+      @media (max-width: 650px) {
+        button {
+          font-size: 12px;
+          padding: 7px 9px;
+        }
+        td,
+        th {
+          padding: 9px;
+        }
+        td:first-child,
+        th:first-child {
+          min-width: 108px;
+          max-width: 122px;
+        }
+        .intro {
+          padding: 14px;
+        }
+        body {
+          font-size: 13px;
+        }
+      }
+      @media print {
+        header {
+          background: white;
+          color: black;
+        }
+        .tools,
+        nav {
+          display: none;
+        }
+        .scroll {
+          max-height: none;
+          overflow: visible;
+        }
+        td,
+        th,
+        .matrix :is(td, th):not(:first-child) {
+          min-width: 0;
+          position: static;
+          padding: 4px;
+          white-space: normal;
+          font-size: 9px;
+        }
+        tr {
+          break-inside: avoid;
+        }
+        article {
+          overflow: visible;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div>
+          <small>MELSLOT　/　PARAMETERS</small>
+          <h1>遊技設定一覧</h1>
+        </div>
+        <div>
+          <div id="setting"></div>
+          <div id="version"></div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="tools">
+        <input
+          type="search"
+          aria-label="全分類を検索"
+          placeholder="全分類を検索　商品名・ゾーン・定数名"
+        /><span id="count" aria-live="polite"></span>
+      </div>
+      <nav aria-label="分類"></nav>
+      <div id="result"></div>
+    </main>
+    <script id="data" type="application/json">
+      <!--DATA-->
+    </script>
+    <script>
+      const { groups, productionSetting, defaultSetting, revision, date } =
+        JSON.parse(document.querySelector("#data").textContent);
+      const input = document.querySelector("input"),
+        result = document.querySelector("#result");
+      const tabs = ["すべて", ...Object.keys(groups)];
+      let selected = tabs[1];
+      function add(parent, tag, text) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        parent.append(node);
+        return node;
+      }
+      document.querySelector("#setting").textContent =
+        "公開版の初期設定　" +
+        productionSetting +
+        "　 /　デバッグ版　" +
+        defaultSetting;
+      document.querySelector("#version").textContent =
+        date + "  ·  " + revision;
+      const buttons = tabs.map((tab) => {
+        const button = add(document.querySelector("nav"), "button", tab);
+        button.onclick = () => {
+          selected = tab;
+          render();
+        };
+        return button;
+      });
+      const normalize = (value) =>
+        String(value).normalize("NFKC").toLowerCase();
+      function render() {
+        const words = normalize(input.value).trim().split(/\s+/);
+        buttons.forEach((button, i) =>
+          button.setAttribute("aria-pressed", tabs[i] === selected),
+        );
+        result.replaceChildren();
+        let total = 0,
+          shown = 0;
+        for (const [group, tables] of Object.entries(groups)) {
+          if (selected !== tabs[0] && selected !== group) continue;
+          for (const { title, note, columns, source, rows } of tables) {
+            total += rows.length;
+            const prefix = [group, title, note, source, ...columns].join(" ");
+            const matches = rows.filter((row) => {
+              const text = normalize(prefix + " " + row.join(" ")).replace(
+                /(\d),(?=\d)/g,
+                "$1",
+              );
+              return words.every((w) =>
+                text.includes(w.replace(/(\d),(?=\d)/g, "$1")),
+              );
+            });
+            if (!matches.length) continue;
+            shown += matches.length;
+            const article = add(result, "article");
+            const intro = add(article, "div");
+            intro.className = "intro";
+            add(intro, "h2", title);
+            add(intro, "p", note);
+            const scroll = add(article, "div");
+            scroll.className = "scroll";
+            const table = add(scroll, "table");
+            const current = columns.indexOf("設定" + productionSetting);
+            if (current >= 0) table.className = "matrix";
+            if (columns[1] === "値") table.className = "raw";
+            const header = add(add(table, "thead"), "tr");
+            columns.forEach((label, i) => {
+              const th = add(header, "th", label);
+              if (i === current) th.className = "current";
+            });
+            const body = add(table, "tbody");
+            for (const row of matches) {
+              const tr = add(body, "tr");
+              row.forEach((value, i) => {
+                const td = add(tr, "td");
+                if (i === current) td.className = "current";
+                if (current >= 0 && String(value).includes("\n")) {
+                  const [main, sub] = value.split("\n");
+                  td.textContent = main;
+                  add(td, "small", sub);
+                } else td.textContent = value;
+              });
+            }
+            add(article, "footer", group + "　 /　" + source);
+          }
+        }
+        document.querySelector("#count").textContent =
+          shown + " / " + total + " 行";
+        if (!shown)
+          add(
+            result,
+            "p",
+            "一致する項目がありません。検索語か分類を変更してください。",
+          ).id = "empty";
+      }
+      input.oninput = () => {
+        selected = input.value ? tabs[0] : tabs[1];
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>
