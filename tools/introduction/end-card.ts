@@ -12,8 +12,11 @@ import { sampleRate } from "./audio.ts";
 import { fps, viewport } from "./record.ts";
 import { cabinetSeed } from "./scenes.ts";
 
-export const endCardSeconds = 14;
+// End on the last whole frame before the first verse of the W BONUS track.
+const introSeconds = 13.1;
 const musicLeadSeconds = 0.3;
+const endCardFrames = Math.round((introSeconds - musicLeadSeconds) * fps);
+export const endCardSeconds = endCardFrames / fps;
 const musicFadeSeconds = 0.3;
 
 // The game itself draws the machine, so the poster follows every change of it.
@@ -110,7 +113,6 @@ export async function makeEndCard(
 export function mixAudio(clipSeconds: number[], gain: number) {
   const gameSeconds = clipSeconds.reduce((sum, seconds) => sum + seconds, 0);
   const totalSeconds = gameSeconds + endCardSeconds;
-  const songSeconds = musicLeadSeconds + endCardSeconds;
   const delaySamples = Math.round(
     (gameSeconds - musicLeadSeconds) * sampleRate,
   );
@@ -121,8 +123,8 @@ export function mixAudio(clipSeconds: number[], gain: number) {
   const inputs = clipSeconds.map((_, index) => `[a${index}]`).join("");
   filters.push(
     `${inputs}concat=n=${clipSeconds.length}:v=0:a=1,apad=whole_dur=${totalSeconds}[game]`,
-    `[${clipSeconds.length + 1}:a]aresample=${sampleRate},atrim=duration=${songSeconds},asetpts=PTS-STARTPTS,volume=${gain},` +
-      `afade=t=out:st=${songSeconds - musicFadeSeconds}:d=${musicFadeSeconds},adelay=${delaySamples}S:all=1[song]`,
+    `[${clipSeconds.length + 1}:a]aresample=${sampleRate},atrim=duration=${introSeconds},asetpts=PTS-STARTPTS,volume=${gain},` +
+      `afade=t=out:st=${introSeconds - musicFadeSeconds}:d=${musicFadeSeconds},adelay=${delaySamples}S:all=1[song]`,
     "[game][song]amix=inputs=2:duration=first:normalize=0[audio]",
   );
   return filters.join(";");
