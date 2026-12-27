@@ -97,11 +97,15 @@ test("DUAL DRIVE の「終了」は払い出しへ移り、「復活」は同じ
       timeout: 15_000,
     });
     const { legend } = await savedGame(page);
+    expect(legend?.climb?.turn?.pattern).toBeUndefined();
     await page.click("#lowerPanel");
     await expect(page.locator(".spinning")).toHaveCount(3);
     const { left, mode } = await savedGame(page);
     if (luck === "back") {
       expect([mode, left]).toEqual(["legend", 3]);
+      expect(
+        (await savedGame(page)).legend?.climb?.turn?.pattern,
+      ).toBeDefined();
       expect((await savedGame(page)).legend!.climb!.stage).toBe(
         legend!.climb!.stage,
       );

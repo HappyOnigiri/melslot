@@ -1,6 +1,8 @@
 // Pictures of the stages in the sky. A scene lists what it needs and keeps
 // drawing without a picture until it has arrived.
 import { asset } from "../files.ts";
+import { climbFiles } from "../scene-files.ts";
+import { scenePicture } from "../scene-loading.ts";
 import {
   stageHeight,
   stageWidth,
@@ -20,7 +22,6 @@ const files = {
   back: "sky-duo-back.webp",
   tube: "sky-tube.webp",
   shell: "sky-shell.webp",
-  ride: "sky-duo-ride.webp",
   climbCall: "climb-call.webp",
   climbCloud: "climb-cloud.jpg",
   climbBlue: "climb-blue.webp",
@@ -29,12 +30,13 @@ const files = {
   climbEarth: "climb-earth.webp",
   climbMoon: "climb-moon.webp",
 } as const;
-export type Art = keyof typeof files;
+type Picture = keyof typeof files;
+export type Art = Picture | keyof typeof climbFiles.pictures;
 export const cloudArt = ["cloudA", "cloudB", "cloudC", "cloudD"] as const;
 
 /** Packed files, two megabytes together. */
 const packed = new Map<Art, Promise<Blob>>();
-function fetchArt(name: Art) {
+function fetchArt(name: Picture) {
   let job = packed.get(name);
   if (!job) {
     job = fetch(asset("assets/" + files[name])).then((answer) => {
@@ -53,6 +55,16 @@ function fetchArt(name: Art) {
  * needs on a phone.
  */
 async function unpack(name: Art) {
+  if (
+    name === "wind" ||
+    name === "jewels" ||
+    name === "beat" ||
+    name === "jump"
+  ) {
+    const picture = scenePicture(climbFiles.pictures[name]);
+    await picture.decode();
+    return picture;
+  }
   try {
     const file = await fetchArt(name);
     return await createImageBitmap(file, { premultiplyAlpha: "premultiply" });

@@ -18,7 +18,7 @@ export type View = {
 };
 export interface Scene<V extends View = View> {
   /** Puts a settled moment on the stage without playing the way there. */
-  rest(view: V): void;
+  rest(view: V, interruptedByLever?: boolean): void;
   /** The first lever of a zone also opens it. */
   lever(view: V, first: boolean): void;
   stop(view: V, reel: number): void;

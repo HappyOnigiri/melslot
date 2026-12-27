@@ -9,6 +9,14 @@ import { planScenes, type SceneFiles } from "./scene-loading.ts";
 export const shrineFiles = {
   pictures: { house: "assets/shrine.webp", mel: "assets/shrine-miko.webp" },
 };
+export const climbFiles = {
+  pictures: {
+    wind: "assets/climb-wind.webp",
+    jewels: "assets/climb-jewels.webp",
+    beat: "assets/climb-beat.webp",
+    jump: "assets/climb-jump.webp",
+  },
+};
 const parodyFonts = ["KitDela", "KitDot", "KitRock"];
 export function parodyFiles(id: ParodyId) {
   return {
@@ -32,6 +40,7 @@ export const curtainFiles = {
 
 // Add a selector in priority order. Use the same descriptors for rendering.
 const selectors: ((s: GameState) => SceneFiles | undefined)[] = [
+  (s) => (s.legend?.climb ? climbFiles : undefined),
   (s) => (approachingShrine(s) ? shrineFiles : undefined),
   (s) => {
     const id = nextParody(s);

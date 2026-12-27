@@ -65,11 +65,18 @@ function flight(last: Flag) {
     borrow(s);
     // The last miss must not bring them back.
     assert(start(s, flag, games < 13 ? rng : () => 0.5));
-    const { gains, ends } = s.legend!.climb!.turn!;
+    const { gains, ends, pattern } = s.legend!.climb!.turn!;
+    if (ends) assert.equal(pattern, undefined);
+    else assert(pattern && pattern >= 1 && pattern <= 8);
     if (left) assert(sum(gains) >= leastGain);
     for (const [i, reel] of (s.spin!.nav ?? [2, 1, 0]).entries()) {
       assert(stop(s, reel));
       s = reload(s);
+      assert.equal(s.legend!.climb!.turn!.pattern, pattern);
+      assert.equal(
+        sum(s.legend!.climb!.patterns?.counts ?? []),
+        games + Number(i === 2 && !ends),
+      );
       assert.equal(s.legend!.total, total + sum(gains.slice(0, i + 1)));
     }
     assert.equal(s.legend!.value, sum(gains));
@@ -290,18 +297,24 @@ await test("復活は1回限りで、終わったように見せてから3G続�
   finishDriveJudge(s);
   while (s.left) round(s, "bell");
   const { total } = s.legend!;
+  const history = structuredClone(s.legend!.climb!.patterns);
   round(s, "miss", 0.01);
   assert(flightOver(s));
   assert.equal(s.mode, "legend");
   assert.equal(s.left, comebackGames);
   assert.equal(s.legend!.total, total);
   const t = reload(s);
+  assert.deepEqual(t.legend!.climb!.patterns, history);
   for (let left = comebackGames; left; left--) {
     assert.equal(t.left, left);
     round(t, "miss");
     assert(t.legend!.value >= leastGain);
   }
   assert.equal(t.left, 0);
+  assert.equal(
+    sum(t.legend!.climb!.patterns!.counts),
+    climbGames + comebackGames,
+  );
   round(t, "bell");
   const extra = reload(t);
   round(extra, "miss", 0.01);
@@ -458,6 +471,12 @@ await test("特化ゾーンの保存値に欠落、矛盾や未定義の枚数�
   rejected(climbing({ stage: 7 }));
   rejected(climbing({ stock: -1 }));
   rejected(climbing({ turn: { ...turn, stock: 2 } }));
+  rejected(climbing({ turn: { ...turn, pattern: 9 } }));
+  rejected(climbing({ turn: { ...turn, pattern: 0 } }));
+  rejected(climbing({ patterns: { counts: [1], last: 1 } }));
+  rejected(
+    climbing({ patterns: { counts: [1, 0, 0, 0, 0, 0, 0, 0], last: 2 } }),
+  );
   rejected(climbing({ turn: { ...turn, gains: [10, 20] } }));
   rejected(climbing({ turn: { ...turn, gains: [10, 20, 126187] } }));
   rejected(climbing({ turn: { ...turn, ends: true } }));

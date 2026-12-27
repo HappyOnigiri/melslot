@@ -347,7 +347,13 @@ SKY BONUS の[終了画面](/public/assets/bonus-result-sky.jpg)は空を背景�
 
 ## DUAL DRIVE の絵
 
-[DUAL DRIVE の上乗せ](/docs/dual-drive.md)では、ギターに乗った二人 `public/assets/sky-duo-ride.webp` を、縦長の空の絵の前に重ねる。
+[DUAL DRIVE の上乗せ](/docs/dual-drive.md)では、ギターに乗った二人の動きを3枚の透過画像にまとめ、縦長の空の絵の前に重ねる。
+`public/assets/climb-wind.webp` は飛行中の16コマ。
+`climb-beat.webp` と `climb-jump.webp` は停止とジャンプの各20コマ。
+ギターの中心を揃え、各コマを684×540pxに縮めて四辺に2pxずつ余白を取る。
+各コマの時刻は [climb-riders.ts](/src/sky/climb-riders.ts) に記録する。
+音符は `climb-jewels.webp` にまとめてある。
+
 空の絵は `public/assets/climb-*` に置き、雲の中・雲の上・夕焼け・星空・大気圏・月の6枚を下から順に積み重ねる。
 
 - 縦長 9:16 で描き、上へ昇るほど次の場面の色に近づける

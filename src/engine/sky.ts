@@ -56,8 +56,7 @@ export const tierOf = (value: number, steps: readonly number[]) =>
   steps.filter((step) => value >= step).length;
 // Colours under the lever: none, blue, green, red, rainbow. A big result may
 // follow a weak colour. Red keeps a small doubt, and only rainbow is certain.
-export function showHeat(rng: Random, tier: number) {
-  const roll = rng();
+export function showHeat(roll: number, tier: number) {
   if (tier >= 4) return roll < 0.6 ? 4 : roll < 0.85 ? 3 : 0;
   if (tier > 0 && tier < 3 && roll > 0.994) return 3;
   return Math.max(0, roll < 0.56 ? tier : roll < 0.8 ? tier - 1 : 0);
@@ -137,7 +136,7 @@ export function drawTurn(
     a.turn = {
       gains: [[], [], [], []],
       load: list,
-      heat: showHeat(rng, tier),
+      heat: showHeat(rng(), tier),
       returns: false,
     };
     return;
@@ -151,7 +150,7 @@ export function drawTurn(
   const steps = encore ? [50, 100] : [leastFinale, 200, 250, 300];
   a.turn = {
     gains: [[], [], [], [finale]],
-    heat: showHeat(rng, tierOf(finale, steps)),
+    heat: showHeat(rng(), tierOf(finale, steps)),
     returns:
       !encore && rng() < [comeback, 0.2, 0.35, 0.5][levels.mineRevival ?? 0],
   };

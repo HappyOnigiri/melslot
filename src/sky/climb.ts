@@ -4,6 +4,7 @@ import type { Climb, ClimbTurn } from "../engine/climb.ts";
 import { awardAmountTier } from "../engine/award-amount.ts";
 import { flightOver } from "../engine/legend.ts";
 import { cloudArt } from "./art.ts";
+import { createBoost } from "./climb-boost.ts";
 import { createCall } from "./climb-call.ts";
 import { createClimbCard } from "./climb-card.ts";
 import { createCount } from "./climb-count.ts";
@@ -47,7 +48,7 @@ const tune = (steps: number) => 2 ** (steps / 12);
 const chord = tune(6);
 /** What the lever sounds like from green on. */
 const heats = ["climbGreen", "climbRed", "climbRainbow"] as const;
-const home = { x: 540, y: 404, width: 800 };
+const home = { x: 565, y: 404, width: 817 };
 /** Where the guitar burns, from its middle. */
 const nozzle = { x: -318, y: 214 };
 const big = { x: 968, y: 464 };
@@ -59,6 +60,7 @@ const approach = 760;
 export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
   const { painter, shapes, art } = world;
   const flight = createFlight(36);
+  const notes = createBoost(world);
   // These burn and drift behind the guitar, everything else in front of it.
   const jet = createGrains(460);
   const dust = createGrains(220);
@@ -163,19 +165,18 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       });
     }
   }
-  /** A number under the pressed button, a step higher with every stop. Its
-      sound starts with the finger, and it shows when that is heard. Only the
-      medals decide the sound, never which stop it is. */
+  /** The first two numbers stack above the rare-role plates. The upper
+      one flies to the total first, without crossing the next award. */
   function add(value: number, reel: number, step: number) {
     const tier = awardAmountTier(value);
     const small = tier === "small";
     const at = world.strike(tier);
-    const x = 900 + reel * 62;
-    // Even a quick hand never covers the number before.
-    const y = 660 - step * 112;
+    const x = 954 + reel * 42;
+    const y = 66 + step * 178;
+    notes.beat(at, step, value, x, y);
     hud.pop(value, x, y, {
       at,
-      height: small ? 124 + Math.min(value, 50) * 0.5 : 186,
+      height: small ? 124 + Math.min(value, 50) * 0.5 : 152,
       hold: small ? 0.34 : 0.62,
       finish: foil(value),
       bend: 40,
@@ -196,9 +197,10 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
     const loud = tier === "large";
     const beats = tier === "small" ? 1 : 0.5;
     const { at } = world.grid(world.time + 0.16, beats);
+    notes.beat(at, 3, value, big.x, big.y);
     world.land(at, tier, () => {
       boost(loud ? 2 : 1.3);
-      world.flare([1, 0.94, 0.78], loud ? 0.5 : 0.28, 0.12);
+      world.flare([1, 0.94, 0.78], loud ? 0.32 : 0.22, 0.088);
       world.wave(big.x, big.y, loud ? 1.8 : 1.1);
       world.shake(loud ? 24 : 14);
       world.burst(big.x, big.y, loud ? 90 : 40, { speed: 1300 });
@@ -242,6 +244,7 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
   }
   /** Through the ceiling and out into the next stage. */
   function rise(next: ClimbView) {
+    notes.ascend();
     const { stage } = next;
     const top = isTop(stage);
     // The run of notes up to the ceiling needs its time.
@@ -309,7 +312,8 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
   }
 
   return {
-    rest(next) {
+    rest(next, interruptedByLever) {
+      if (!interruptedByLever) notes.reset(next.stops);
       enter(next);
       const before = alt;
       alt = goal = heightOf(next);
@@ -327,6 +331,7 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       jet.clear();
     },
     lever(next, first) {
+      notes.reset(0, true);
       if (gone || exit < Infinity) {
         gone = false;
         exit = Infinity;
@@ -358,6 +363,8 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       const { gains, ends, rise: rises } = turn;
       const value = gains[stops - 1];
       const extra = !gains[0];
+      // EXTRA holds the same pose until the release, even on departure.
+      notes.take(stops, turn.pattern ?? 1);
       // The press itself never tells what the stop will bring.
       if (stops < 3) {
         world.strike("stop", () => {
@@ -370,7 +377,10 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       }
       const struck = world.strike("stop", () => boost(0.8));
       world.answer(struck + 0.08, () => {
-        if (ends) return depart();
+        if (ends) {
+          notes.reset(0, true);
+          return depart();
+        }
         if (rises) {
           const moon = isTop(next.stage);
           const great = value >= 100;
@@ -489,8 +499,9 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
       dust.draw(painter);
       warp.draw();
       const at = ride();
-      const picture = art.get("ride");
+      const picture = notes.picture();
       if (!gone && picture) {
+        notes.back(at);
         if (heat > 1)
           painter.draw(shapes.glow, {
             x: at.x,
@@ -502,6 +513,7 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
             add: 1,
           });
         jet.draw(painter);
+        notes.ornaments(at);
         const body = {
           width: home.width,
           height: (home.width * picture.height) / picture.width,
@@ -519,6 +531,7 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
           }),
         );
         painter.draw(picture, { ...body, x: at.x, y: at.y });
+        notes.front(at);
       } else jet.draw(painter);
       hud.drawTitle();
       if (view) drawCount(view);
@@ -530,8 +543,16 @@ export function createClimb(world: World, hud: Hud): Scene<ClimbView> {
 export const climbZone: Zone = {
   id: "climb",
   words: { title: "DUAL DRIVE", labels: "", calls: { saved: "復活！" } },
-  art: ["ride", "climbCall", "climbCloud", "climbBlue", ...cloudArt],
-  later: ["climbDusk", "climbStars", "climbEarth", "climbMoon"],
+  art: ["wind", "climbCall", "climbCloud", "climbBlue", ...cloudArt],
+  later: [
+    "jewels",
+    "beat",
+    "jump",
+    "climbDusk",
+    "climbStars",
+    "climbEarth",
+    "climbMoon",
+  ],
   coming: ({ judge }) => judge?.drive === true && judge.step === "ready",
   read(s) {
     const { legend, spin, judge, left } = s;

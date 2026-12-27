@@ -5,12 +5,25 @@ import { choices, prepareParody } from "../src/debug/parody.ts";
 import { initial, start } from "../src/engine/game.ts";
 import { lengths } from "../src/engine/parody-lengths.ts";
 import {
+  climbFiles,
   curtainFiles,
   premiereFiles,
   shrineFiles,
   upcoming,
 } from "../src/scene-files.ts";
+import { prepareStage } from "../src/debug/stages.ts";
 import { publishable } from "../tools/public-files.ts";
+
+await test("二人の動きと音符の絵はDUAL DRIVEの告知中から先読みし、払い出しでは外す", () => {
+  const s = initial();
+  assert(!upcoming(s).includes(climbFiles));
+  const ready = prepareStage(s, "climb", () => 0.98)!;
+  assert.equal(upcoming(ready)[0], climbFiles);
+  for (const file of Object.values(climbFiles.pictures))
+    assert(existsSync("public/" + file), file);
+  const paying = prepareStage(s, "pay", () => 0.98)!;
+  assert(!upcoming(paying).includes(climbFiles));
+});
 
 await test("全試写で抽選前の先読み候補と開始時の演出が一致し、未登録・欠落の画像がない", () => {
   const pictures = new Set<string>();

@@ -18,7 +18,7 @@ import { climbGames, climbTop, comebackGames } from "../src/engine/climb.ts";
 import { initial, start } from "../src/engine/game.ts";
 import { flightOver } from "../src/engine/legend.ts";
 import { decideJudge } from "../src/engine/live-judge.ts";
-import { skyFloor } from "../src/engine/sky.ts";
+import { skyFloor, sum } from "../src/engine/sky.ts";
 import type { GameState, Random } from "../src/engine/types.ts";
 import { readTransfer, writeTransfer } from "../src/storage.ts";
 import { dice } from "./support.ts";
@@ -155,6 +155,7 @@ await test("「月まで」は毎ゲーム1段ずつ昇り、月に着いたあ�
     for (let stage = 2; stage <= climbTop; stage++) {
       play(zone, rng);
       assert.equal(zone.s.legend?.climb?.stage, stage);
+      assert.equal(sum(zone.s.legend.climb.patterns!.counts), stage - 1);
     }
     for (let games = 0; zone.s.mode === "legend"; games++) {
       assert(games < 400);

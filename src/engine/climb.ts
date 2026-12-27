@@ -1,5 +1,10 @@
 import { type SkillProgress } from "../skills/progress.ts";
 import type { Random, Role } from "./types.ts";
+import {
+  drawPattern,
+  patternCount,
+  type PatternHistory,
+} from "./climb-pattern.ts";
 import { rareRole, showHeat, sum, type Table, draw, tierOf } from "./sky.ts";
 
 // DUAL DRIVE rides a guitar up through the sky. Ten games are certain. After
@@ -15,6 +20,8 @@ export const leastGain = 50;
 export const leastMoonGain = 100;
 
 export type ClimbTurn = {
+  /** One-based note pattern. Absent on departure and in older saves. */
+  pattern?: number;
   /** Medals added by the first, second and third stop. */
   gains: number[];
   /** Expectation the lever may show, 0 to 4. It may promise too little. */
@@ -30,6 +37,8 @@ export type ClimbTurn = {
   stock: number;
 };
 export type Climb = {
+  /** Shared by the whole flight, including EXTRA and a comeback. */
+  patterns?: PatternHistory;
   /** The layer they fly in, 1 to 6. */
   stage: number;
   /** Games since they entered it. */
@@ -154,7 +163,7 @@ const promises = [50, 100, 200, 300];
 const moonPromises = [150, 200, 250, 300];
 
 export function drawClimb(
-  { stage, stock, misses = 0, revived }: Climb,
+  { stage, stock, misses = 0, revived, patterns }: Climb,
   left: number,
   role: Role,
   rng: Random,
@@ -202,11 +211,17 @@ export function drawClimb(
   const best = top
     ? tierOf(sum(gains), moonPromises)
     : tierOf(Math.max(...gains), promises);
+  // Every colour threshold is a whole thousandth. The unused fraction
+  // selects the notes without consuming another draw from the game.
+  const hint = rng();
   return {
     gains,
+    ...(!ends && {
+      pattern: drawPattern(sum(gains), (hint * 1000) % 1, patterns, levels),
+    }),
     heat: ends
-      ? Number(rng() < 0.2)
-      : showHeat(rng, Math.max(rise ? 2 : 0, best)),
+      ? Number(hint < 0.2)
+      : showHeat(hint, Math.max(rise ? 2 : 0, best)),
     rise,
     ends,
     returns:
@@ -227,6 +242,14 @@ export function flyOn(
   const { turn } = climb;
   if (!turn) throw new Error("Missing DUAL DRIVE turn");
   climb.games++;
+  if (turn.pattern) {
+    const history = (climb.patterns ??= {
+      counts: Array<number>(patternCount).fill(0),
+      last: turn.pattern,
+    });
+    history.counts[turn.pattern - 1]++;
+    history.last = turn.pattern;
+  }
   climb.stock += turn.stock;
   climb.stay = turn.rise ? 0 : climb.stay + 1;
   if (turn.rise) {
@@ -250,6 +273,7 @@ const count = (value: unknown, limit: number) =>
   value <= limit;
 /** A saved flight keeps only numbers that the stage can show. */
 export function validClimb({
+  patterns,
   stage,
   stay,
   games,
@@ -262,9 +286,22 @@ export function validClimb({
   if (misses !== undefined && !count(misses, 2)) return false;
   if (!count(stage, climbTop) || !stage || turn === undefined) return false;
   if (![stay, games, stock].every((value) => count(value, 1e5))) return false;
+  if (
+    patterns !== undefined &&
+    (!patterns ||
+      !Array.isArray(patterns.counts) ||
+      patterns.counts.length !== patternCount ||
+      !patterns.counts.every((n) => count(n, games)) ||
+      sum(patterns.counts) > games ||
+      !count(patterns.last, patternCount) ||
+      !patterns.counts[patterns.last - 1])
+  )
+    return false;
   if (!turn) return true;
-  const { gains, heat, rise, ends, returns } = turn;
+  const { gains, heat, rise, ends, returns, pattern } = turn;
   return (
+    (pattern === undefined ||
+      (!ends && count(pattern, patternCount) && pattern > 0)) &&
     Array.isArray(gains) &&
     gains.length === 3 &&
     gains.every((gain) => count(gain, 1000) && gain % 10 === 0) &&

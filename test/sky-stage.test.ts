@@ -29,7 +29,7 @@ import { dice } from "./support.ts";
 function open(zone: Zone = mineZone) {
   const bench = openBench(zone.words);
   const { world, booked, cues, pressed, hold, frame: tick } = bench;
-  const hud = createHud(world);
+  const hud = createHud(world, zone === climbZone);
   const { scene, card } = zone.assemble(world, hud);
   const closing = createClosing(world, hud, card);
   const frame = () =>
@@ -405,11 +405,19 @@ await test("DUAL DRIVEのギターは、レバー・停止・演出の打ち切�
         flare: (_: unknown, power: number) => flares.push(power),
       });
       Object.assign(world.art, {
-        get: (name: string) => ({ name, width: 800, height: 450 }),
+        get: (name: string) => ({
+          texture: { name, width: 3440, height: 2176 },
+          width: 800,
+          height: 450,
+        }),
       });
       Object.assign(world.painter, {
-        draw: (sprite: { name?: string }, { y = 0, angle = 0 }) => {
-          if (sprite.name === "ride") guitar = { y, angle };
+        draw: (
+          sprite: { texture?: { name?: string } },
+          { y = 0, angle = 0 },
+        ) => {
+          if (["wind", "beat", "jump"].includes(sprite.texture?.name ?? ""))
+            guitar = { y, angle };
         },
       });
       const watch = (frames: number) => {
@@ -435,6 +443,7 @@ await test("DUAL DRIVEのギターは、レバー・停止・演出の打ち切�
       });
       scene.rest(view(0));
       scene.draw();
+      assert(guitar.y > 0);
       scene.lever(view(0), first);
       watch(40);
       assert.deepEqual(flares, []);
@@ -445,7 +454,7 @@ await test("DUAL DRIVEのギターは、レバー・停止・演出の打ち切�
       // The next lever cuts the rest of the show short.
       world.clear();
       world.still();
-      scene.rest(view(3));
+      scene.rest(view(3), true);
       scene.lever(view(0), false);
       watch(40);
     }

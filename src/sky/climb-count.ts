@@ -26,7 +26,8 @@ const scale = 2;
 const cell = { width: 460, height: 124 };
 /** The line inside its cell: its left end, its foot and the first figure. */
 const line = { x: 14, y: 88, figures: 166 };
-const place = { x: 20, y: 74 };
+// Keep the label above the drummer's raised sticks.
+const place = { x: 20, y: 76, scale: 0.65 };
 /** Seconds after a change until nothing else is likely to begin. */
 const quiet = 0.8;
 
@@ -140,11 +141,13 @@ export function createCount({ painter }: Pick<World, "painter">) {
         middle: spare.paint(left - 1, !left),
       };
     }
+    const width = cell.width * place.scale;
+    const height = cell.height * place.scale;
     painter.draw(sheet.frame, {
-      x: place.x + cell.width / 2,
-      y: place.y + cell.height / 2,
-      width: cell.width,
-      height: cell.height,
+      x: place.x + width / 2,
+      y: place.y + height / 2,
+      width,
+      height,
       alpha,
     });
     const late = extra || left <= 3 ? pulse : 0;
@@ -152,12 +155,12 @@ export function createCount({ painter }: Pick<World, "painter">) {
     const grow =
       mix(1.5, 1, backOut(span(time, changed, 0.18), 2)) + late * 0.06;
     painter.draw(sheet.figures, {
-      x: place.x + middle.x,
-      y: place.y + middle.y,
+      x: place.x + middle.x * place.scale,
+      y: place.y + middle.y * place.scale,
       ax: middle.x / cell.width,
       ay: middle.y / cell.height,
-      width: cell.width * grow,
-      height: cell.height * grow,
+      width: width * grow,
+      height: height * grow,
       alpha,
       tint: [lit, lit, lit],
     });

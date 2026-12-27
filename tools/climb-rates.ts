@@ -3,6 +3,7 @@
 // totals, the last stage and how often each colour under the lever keeps its
 // promise.
 import assert from "node:assert/strict";
+import { patternCount } from "../src/engine/climb-pattern.ts";
 import {
   climbGames,
   climbTop,
@@ -41,6 +42,12 @@ const reached = Array<number>(climbTop + 1).fill(0);
 // medals or more. On the moon the whole game has to add 200.
 const sky = Array.from({ length: 5 }, () => ({ shown: 0, kept: 0 }));
 const moon = structuredClone(sky);
+const patterns = Array.from({ length: patternCount }, () => ({
+  shown: 0,
+  medals: 0,
+  high: 0,
+}));
+let paid = 0;
 let games = 0,
   returned = 0;
 for (let i = 0; i < flights; i++) {
@@ -58,13 +65,21 @@ for (let i = 0; i < flights; i++) {
     const { gains, heat, rise, ends, returns } = turn;
     climb.turn = turn;
     left = flyOn(climb, left);
-    total += sum(gains);
+    const gain = sum(gains);
+    total += gain;
+    if (turn.pattern) {
+      const pattern = patterns[turn.pattern - 1];
+      paid++;
+      pattern.shown++;
+      pattern.medals += gain;
+      if (gain >= 100) pattern.high++;
+    }
     over = ends && !returns;
     back ||= returns;
     const top = stage === climbTop;
     const colour = (top ? moon : sky)[heat];
     colour.shown++;
-    const kept = top ? sum(gains) >= 200 : rise || Math.max(...gains) >= 100;
+    const kept = top ? gain >= 200 : rise || Math.max(...gains) >= 100;
     if (kept) colour.kept++;
   }
   games += climb.games;
@@ -98,6 +113,12 @@ console.log(
       reached: reached.slice(1).map((count) => share(count, flights)),
       sky: report(sky),
       moon: report(moon),
+      patterns: patterns.map(({ shown, medals, high }, i) => ({
+        pattern: i + 1,
+        share: share(shown, paid),
+        average: shown ? +(medals / shown).toFixed(1) : null,
+        atLeast100: share(high, shown),
+      })),
     },
     null,
     2,

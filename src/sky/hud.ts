@@ -1,5 +1,6 @@
 // The running total, the games left and the numbers that fly into the total.
 import { awardAmountTier } from "../engine/award-amount.ts";
+import { createClimbAward } from "./climb-award.ts";
 import { stageWidth, type Rgb } from "./gl.ts";
 import { measure, write } from "./lettering.ts";
 import { backOut, clamp, decay, easeIn, mix, smooth, span } from "./motion.ts";
@@ -41,7 +42,7 @@ export function inside(text: string, x: number, height: number) {
 export const above = (y: number, lane = 135) =>
   mix(y, corner.y, easeIn(0.5)) - lane;
 
-type Pop = {
+export type Pop = {
   text: string;
   value: number;
   x: number;
@@ -58,11 +59,13 @@ type Pop = {
   bend: number;
 };
 
-export function createHud(world: World) {
+export function createHud(world: World, climb = false) {
+  const award = climb ? createClimbAward(world) : undefined;
   const { title } = world.words;
   let goal = 0;
   let shown = 0;
   let bump = -9;
+  let landed = 0;
   let pops: Pop[] = [];
   let lift = { from: 0, to: 0, at: -9, length: 0 };
   /** Height at which the total stands in the middle. */
@@ -162,6 +165,7 @@ export function createHud(world: World) {
     add(value: number) {
       goal += value;
       bump = world.time;
+      landed = value;
     },
     /** Moves the total to a height in the middle, or back to its corner. */
     lift(to: number | null, length: number) {
@@ -197,6 +201,21 @@ export function createHud(world: World) {
       } = {},
     ) {
       const text = "+" + value;
+      // Clear both rows for a large DUAL DRIVE award. Keep a number that
+      // is already flying on its path, shortening only the rest of it.
+      if (award && slam) {
+        for (const pop of pops) {
+          const start = pop.at + pop.hold;
+          if (start + pop.travel <= at) continue;
+          const left = at - Math.max(pop.at, world.time);
+          if (left <= 0) continue;
+          const fly = span(world.time, start, pop.travel);
+          pop.travel = fly
+            ? left / (1 - fly)
+            : Math.min(pop.travel, left * 0.75);
+          pop.hold = at - pop.travel - pop.at;
+        }
+      }
       pops.push({
         text,
         value,
@@ -253,6 +272,10 @@ export function createHud(world: World) {
         const y =
           mix(pop.y, goalAt.y, pull) - Math.sin(fly * Math.PI) * pop.bend;
         const glow = decay(Math.max(0, age), 0.12);
+        if (award && !world.calm) {
+          award.number(numerals, pop, age, fly, pull, x, y, size, glow);
+          continue;
+        }
         painter.draw(shapes.glow, {
           x,
           y,
@@ -284,6 +307,7 @@ export function createHud(world: World) {
       const hit = decay(time - bump, 0.07);
       const text = String(Math.round(shown));
       const { share, x, y, height } = place(text);
+      if (!share) award?.total(bump, goal, landed);
       const length = numberLength(text, height);
       painter.draw(shapes.glow, {
         x,

@@ -76,6 +76,8 @@ test("DUAL DRIVEで途中復旧し、合計の画面から専用ボーナスへ"
   await expect(page.locator("#count")).toBeHidden();
   const { turn } = (await savedGame(page)).legend!.climb!;
   expect(turn).toMatchObject({ rise: true, ends: false, stock: 1 });
+  expect(turn!.pattern).toBeGreaterThanOrEqual(1);
+  expect(turn!.pattern).toBeLessThanOrEqual(8);
   for (const step of [1, 2, 3]) {
     await stopNext(page, step);
     await expect(flight).toHaveAttribute(
@@ -84,7 +86,7 @@ test("DUAL DRIVEで途中復旧し、合計の画面から専用ボーナスへ"
     );
   }
   expect((await savedGame(page)).legend).toMatchObject({
-    climb: { stage: 2, games: 1, stock: 1 },
+    climb: { stage: 2, games: 1, stock: 1, patterns: { last: turn!.pattern } },
     total: sum(turn!.gains),
   });
   await shot(page, info, "dual");
@@ -100,6 +102,7 @@ test("DUAL DRIVEで途中復旧し、合計の画面から専用ボーナスへ"
   await expect(order).toBeHidden();
   await shot(page, info, "dualspin");
   const halfway = await savedGame(page);
+  expect(halfway.legend!.climb!.turn!.pattern).toBeDefined();
   await page.reload();
   await expect(page.locator(".spinning")).toHaveCount(2);
   await expect(flight).toHaveAttribute("data-state", "play");

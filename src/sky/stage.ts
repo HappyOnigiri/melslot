@@ -91,7 +91,7 @@ function open(zone: Zone) {
   return own;
 }
 function assemble(world: World, zone: Zone) {
-  const hud = createHud(world);
+  const hud = createHud(world, zone.id === "climb");
   const { scene, card } = zone.assemble(world, hud);
   return { world, hud, scene, closing: createClosing(world, hud, card) };
 }
@@ -168,7 +168,7 @@ function pull(view: View, first: boolean) {
     world.clear();
     world.still();
     hud.set(view.total);
-    scene.rest(view);
+    scene.rest(view, true);
   } else sound.hush(0.24);
   if (first) {
     hud.set(view.total);
