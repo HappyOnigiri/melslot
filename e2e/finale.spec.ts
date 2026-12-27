@@ -22,7 +22,12 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
   await expect(page.locator("#auto")).toHaveAttribute("aria-pressed", "false");
   const game = () =>
     page.evaluate(() => JSON.parse(window.testSave.getItem("melslot.v3")!).s);
-  const live = await game();
+  // The display can advance while the save is still waiting for its write lock.
+  const spinning = async () => {
+    await expect.poll(async () => (await game()).spin?.nav).toHaveLength(3);
+    return game();
+  };
+  const live = await spinning();
   expect(live.finales).toBe(1);
   expect(live.mode).toBe("finale");
   expect(live.left).toBe(10);
@@ -68,7 +73,7 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
   expect(
     await film.evaluate((v: HTMLVideoElement) => v.currentTime),
   ).toBeGreaterThan(before);
-  const second = await game();
+  const second = await spinning();
   for (const i of second.spin.nav)
     await page.locator(".stops button").nth(i).click();
   const titleBox = page.locator('.filmTitle[data-film="finale"]');
@@ -136,7 +141,7 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
   await expect(film).toHaveJSProperty("ended", true);
   await expect(page.locator("#bonusOrder")).toBeVisible();
   await checkStill();
-  const third = await game();
+  const third = await spinning();
   for (const i of third.spin.nav)
     await page.locator(".stops button").nth(i).click();
   await checkStill();
@@ -154,7 +159,7 @@ test("完走は動画の終了前に保存。離席で一時停止し、字幕�
     await forceNext(page, "redBell");
     await page.click("#lowerPanel");
     await expect(page.locator("#count")).toHaveText("LAST " + left + "G");
-    const current = await game();
+    const current = await spinning();
     for (const i of current.spin.nav)
       await page.locator(".stops button").nth(i).click();
     await expect(page.locator("#count")).toHaveText("LAST " + left + "G");
