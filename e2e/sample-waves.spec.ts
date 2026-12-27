@@ -1,4 +1,4 @@
-import type { Cue } from "../src/sample-bank.ts";
+import { cues, type Cue } from "../src/sample-bank.ts";
 import { stMusicDelay } from "../src/st-music.ts";
 import { readBanks } from "../tools/read-banks.ts";
 import { expect, test } from "./fixtures.ts";
@@ -95,7 +95,11 @@ test("圧縮した長い効果音が、原音と同じ位置・長さ・重な�
           .map((side) => [...side.slice(0, hz)]),
       };
     },
-    { keys: Object.keys(originals) as Cue[], hz: rate, delay: stMusicDelay },
+    {
+      keys: cues.filter((key) => Object.hasOwn(originals, key)),
+      hz: rate,
+      delay: stMusicDelay,
+    },
   );
   for (const { key, first, frames } of heard.shapes) {
     const [start, length] = Object.entries(originals).find(

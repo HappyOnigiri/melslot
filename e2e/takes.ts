@@ -135,19 +135,21 @@ function observe({
   // Follow its channel data so the trace describes the samples actually used.
   const channels = new WeakMap<ArrayBufferLike, Cue>();
   const buffers = AudioBuffer.prototype;
-  const channel = buffers.getChannelData;
-  buffers.getChannelData = function (index) {
-    const data = channel.call(this, index);
-    const key = known.get(this);
-    if (key) channels.set(data.buffer, key);
-    return data;
-  };
-  const copy = buffers.copyToChannel;
-  buffers.copyToChannel = function (data, index, start) {
-    copy.call(this, data, index, start);
-    const key = channels.get(data.buffer);
-    if (key) record(key, this);
-  };
+  buffers.getChannelData = new Proxy(Reflect.get(buffers, "getChannelData"), {
+    apply(fn, buffer: AudioBuffer, args: [number]) {
+      const data: Float32Array = Reflect.apply(fn, buffer, args);
+      const key = known.get(buffer);
+      if (key) channels.set(data.buffer, key);
+      return data;
+    },
+  });
+  buffers.copyToChannel = new Proxy(Reflect.get(buffers, "copyToChannel"), {
+    apply(fn, buffer: AudioBuffer, args: [Float32Array, number, number?]) {
+      Reflect.apply(fn, buffer, args);
+      const key = channels.get(args[0].buffer);
+      if (key) record(key, buffer);
+    },
+  });
   const decoder = OfflineAudioContext.prototype;
   decoder.decodeAudioData = new Proxy(Reflect.get(decoder, "decodeAudioData"), {
     apply(fn, ctx: OfflineAudioContext, args: [ArrayBuffer]) {
