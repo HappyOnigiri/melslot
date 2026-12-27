@@ -70,6 +70,8 @@ test("精算後は旧背景を保ち、次のレバーでページをめくり�
   const outgoing = page.locator('.scene-cut[data-cut="place"]');
   await expect(outgoing).toHaveCSS("pointer-events", "none");
   await expect(outgoing).toHaveAttribute("aria-hidden", "true");
+  // A stop while the incoming picture is loading skips the wipe altogether.
+  await expect(outgoing).not.toHaveAttribute("data-waiting");
   await expect(outgoing.locator("[id],video,button")).toHaveCount(0);
   await expect(outgoing).toContainText("放課後");
   await expect(outgoing).toContainText("10 G");
