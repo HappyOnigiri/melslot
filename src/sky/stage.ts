@@ -47,6 +47,7 @@ type Show = {
   ready: boolean;
   painted?: Promise<void>;
   heldTotal?: number;
+  settled?: View;
   /** What the player did before the pictures had arrived. */
   late?: () => void;
 };
@@ -305,7 +306,10 @@ function paint(now: number) {
   closing.step(dt);
   // The title of DUAL DRIVE needs the whole glass until it flies off.
   hud.step(dt, !!document.getElementById("driveEntry"));
-  glass.begin();
+  // Always submit the settled total once, even on a skipped ending.
+  const settled = !world.busy && hud.settled ? view : undefined;
+  glass.begin(!!settled && show.settled !== settled);
+  show.settled = settled;
   if (!closing.covering) scene.draw();
   closing.draw();
   world.grains.draw(world.painter);

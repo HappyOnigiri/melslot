@@ -306,7 +306,12 @@ export function createPainter(canvas: HTMLCanvasElement, clear = false) {
     height,
   });
 
-  function begin() {
+  // Some scene drawing routines also emit particles for future frames.
+  // Run them on every tick, but build no GPU batches for a skipped frame.
+  let submitting = true;
+  function begin(submit = true) {
+    submitting = submit;
+    if (!submit) return;
     if (!scene) resize(stageWidth);
     if (!scene) return;
     count = 0;
@@ -339,6 +344,7 @@ export function createPainter(canvas: HTMLCanvasElement, clear = false) {
   // The camera only slides. Pictures grow by their own size, never pull back.
   const camera = { x: 0, y: 0 };
   function draw(sprite: Sprite, quad: Quad) {
+    if (!submitting) return;
     const alpha = quad.alpha ?? 1;
     if (alpha <= 0 || !quad.width || !quad.height) return;
     if (bound !== sprite.texture || count === maxQuads) {

@@ -92,6 +92,7 @@ export function openGlass(
   };
   const size = new ResizeObserver(resize);
   size.observe(room);
+  let submit = true;
   const open = new AbortController();
   const onLost = () => {
     losses++;
@@ -102,11 +103,13 @@ export function openGlass(
     canvas,
     world,
     /** A slow device gets a smaller picture instead of a slow one. */
-    begin() {
-      if (scale !== wanted()) resize();
-      world.begin();
+    begin(required = false) {
+      submit = !timing?.busy() || required;
+      if (submit && scale !== wanted()) resize();
+      world.begin(submit);
     },
     end() {
+      if (!submit) return;
       world.end();
       timing?.sent();
     },

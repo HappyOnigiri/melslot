@@ -132,9 +132,13 @@ export function pace(
     gl.deleteSync(pending.sync);
     pending = undefined;
   }
+  // A frame may retire a fence before the scheduled poll. Keep one poll
+  // chain even if it has already submitted the next frame by then.
+  let watching = false;
   function watch() {
     look();
     if (pending) wait(watch);
+    else watching = false;
   }
   return {
     get scale() {
@@ -148,14 +152,20 @@ export function pace(
       look();
       return !!pending;
     },
-    /** Follows the picture that was just drawn, unless one is under way. */
+    /** A mandatory final frame supersedes an unfinished intermediate one. */
     sent() {
-      if (pending) return;
+      if (pending) {
+        gl.deleteSync(pending.sync);
+        pending = undefined;
+      }
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       if (!sync) return;
       pending = { sync, since: clock(), late: false };
-      wait(watch);
+      if (!watching) {
+        watching = true;
+        wait(watch);
+      }
     },
   };
 }

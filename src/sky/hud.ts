@@ -141,6 +141,9 @@ export function createHud(world: World, climb = false) {
       });
   }
   const hud = {
+    get settled() {
+      return shown === goal && !pops.length;
+    },
     get goal() {
       return goal;
     },

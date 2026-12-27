@@ -99,14 +99,14 @@ function close() {
   delete layer.dataset.on;
 }
 
-function frame(now: number) {
+function frame(now: number, first = false) {
   request = 0;
   if (!show) return;
   const { glass, notes } = show;
   const { world } = glass;
   sync(world, now);
   notes.step();
-  glass.begin();
+  glass.begin(first || notes.idle);
   notes.drawLight();
   world.grains.draw(world.painter);
   notes.drawNumber();
@@ -120,7 +120,7 @@ function wake() {
   glass.world.calm = lessMotion.matches;
   sync(glass.world);
   layer.dataset.on = "";
-  if (!request) request = requestAnimationFrame(frame);
+  if (!request) request = requestAnimationFrame((now) => frame(now, true));
   return notes;
 }
 /** The readout alone shows the medals, for a menu or after a reload. */

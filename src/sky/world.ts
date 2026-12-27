@@ -275,12 +275,12 @@ export function createWorld(
       }
     },
 
-    begin() {
+    begin(submit = true) {
       const power =
         quake.power * decay(time - quake.at, 0.09) + world.strain ** 2 * 7;
       painter.camera.x = drift(time * 28, 3) * power;
       painter.camera.y = drift(time * 31, 9) * power;
-      painter.begin();
+      painter.begin(submit);
     },
     end() {
       const glare = flash.power * decay(time - flash.at, flash.half);
