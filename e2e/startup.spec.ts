@@ -126,6 +126,13 @@ test.describe("起動画面の切り替わり", () => {
       () =>
         new Promise<string[]>((resolve) => {
           const seen: string[] = [];
+          // Keep the hold in place until its computed style has been read.
+          // A busy renderer can otherwise finish it during the first flush.
+          const pause = new CSSStyleSheet();
+          pause.replaceSync(
+            "#startupLoading:not(.leaving) { animation-play-state: paused }",
+          );
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, pause];
           // Read each style when the screen is inserted or starts leaving.
           // Animation events can arrive after the style has already changed.
           const observer = new MutationObserver(() => {
@@ -143,11 +150,15 @@ test.describe("起動画面の切り替わり", () => {
             );
             observer.disconnect();
             if (screen.classList.contains("leaving")) resolve(seen);
-            else
+            else {
               observer.observe(screen, {
                 attributes: true,
                 attributeFilter: ["class"],
               });
+              document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+                (sheet) => sheet !== pause,
+              );
+            }
           });
           observer.observe(document.body, { childList: true });
         }),
