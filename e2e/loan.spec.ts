@@ -14,13 +14,18 @@ const total = 8_123_456_789_000_000;
 const portrait = /\/assets\/credit\.jpg$/;
 const read = (page: Page) =>
   page.evaluate((name) => JSON.parse(window.testSave.getItem(name)!).s, key);
-async function setup(page: Page, coins: number, setting?: Setting) {
+async function setup(
+  page: Page,
+  coins: number,
+  setting?: Setting,
+  loan = total,
+) {
   await page.setViewportSize({ width: 320, height: 568 });
   const state = {
     ...initial(),
     coins,
-    loan: total,
-    totalIn: 500 + total - coins,
+    loan,
+    totalIn: 500 + loan - coins,
     games: 50,
   };
   if (setting !== undefined) state.setting = setting;
@@ -103,6 +108,25 @@ async function checkLayout(page: Page) {
     touch: true,
   });
 }
+test("初回の借入でだけ写真を解除し、再読み込み後も残す", async ({ page }) => {
+  await setup(page, 2, productionSetting, 0);
+  await page.goto(productionURL);
+  await page.locator("#panel .close-button").tap();
+  expect((await read(page)).album?.unlocked).not.toContain(137);
+  await page.locator("#lowerPanel").tap();
+  await page.locator("#borrow").tap();
+  await expect(page.locator("#albumNotice")).toHaveAccessibleName(
+    /はじめての借金/,
+  );
+  await page.reload();
+  await expect(page.locator("#startupLoading")).toHaveCount(0);
+  const state = await read(page);
+  expect(state.album.unlocked.filter((id: number) => id === 137)).toHaveLength(
+    1,
+  );
+  expect(state.album.unread).toContain(137);
+});
+
 test("本番の貸出は絵が遅れても配置と残高を保ち、決定した時だけ500枚増える", async ({
   page,
 }) => {
@@ -153,6 +177,7 @@ test("本番の貸出は絵が遅れても配置と残高を保ち、決定し�
   await page.keyboard.press("Escape");
   await expect(page.locator("#panel")).toBeHidden();
   expect(await read(page)).toMatchObject({ coins: 2, loan: total });
+  expect((await read(page)).album.unlocked).toContain(137);
   await page.locator("#lowerPanel").tap();
   await action.focus();
   await page.keyboard.press("Enter");

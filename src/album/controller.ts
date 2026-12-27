@@ -133,7 +133,7 @@ export function installAlbum(host: {
         paint(false);
       }
     },
-    purchases: () => record(collectionGoals(host.state())),
+    collection: () => record(collectionGoals(host.state())),
     judge: (manual: boolean) => record(judgeGoals(host.state(), manual)),
   };
 }

@@ -848,7 +848,7 @@ const dialog = installCabinetPanel({
   },
 });
 function saveCollection() {
-  if (!resting) album.purchases();
+  if (!resting) album.collection();
   return saveResult();
 }
 installSkills({
@@ -869,6 +869,7 @@ function credit() {
   if (visitingShrine(s)) return;
   showLoan(dialog, s, () => {
     borrow(s);
+    album.collection();
     unlock(sound, s);
     save();
     $("panel").close();

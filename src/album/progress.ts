@@ -75,6 +75,7 @@ export function progress(
 }
 export function collectionGoals(s: GameState) {
   const ids: number[] = [];
+  if (s.loan > 0) ids.push(137);
   if (s.skills && skills.some((skill) => levelOf(s, skill.id) > 0))
     ids.push(16);
   if (s.prizes?.owned.length) ids.push(18);

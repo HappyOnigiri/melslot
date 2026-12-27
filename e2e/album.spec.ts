@@ -55,7 +55,7 @@ test("アルバムは筐体から開き、未解除は開かず、既読と写�
   await page.clock.resume();
   await expect(page.locator("#panelTitle")).toHaveText("実績アルバム");
   const rows = page.locator(".album-row");
-  await expect(rows).toHaveCount(126);
+  await expect(rows).toHaveCount(127);
   await expect(page.locator('[data-photo="14"]')).toContainText(
     "DUAL DRIVEに突入する",
   );
@@ -68,7 +68,7 @@ test("アルバムは筐体から開き、未解除は開かず、既読と写�
     path: "test-results/" + info.project.name + "/album-list.png",
   });
   await page.click('[data-filter="2"]');
-  await expect(rows).toHaveCount(125);
+  await expect(rows).toHaveCount(126);
   const tabs = page.locator("#albumFilters");
   const bounds = await tabs.boundingBox();
   await page.click('[data-filter="1"]');

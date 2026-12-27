@@ -27,7 +27,7 @@ import {
 
 await test("全写真が一度ずつ掲載され、対応する会話、カットと回想がある", () => {
   const ids = chapters.flatMap((chapter) => [...chapter.ids]);
-  assert.equal(ids.length, 126);
+  assert.equal(ids.length, 127);
   assert.equal(photos.size, ids.length);
   assert.deepEqual(new Set(ids), new Set(photos.keys()));
   for (const p of photos.values()) {
