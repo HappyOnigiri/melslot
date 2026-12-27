@@ -104,7 +104,11 @@ test("200Gでスキルを解放し、購入とフラグを本番セーブに記�
   await expect(page.locator("#skillFloor button")).toHaveCount(44);
   const aim = page.locator('[data-id="autoAim"]');
   await expect(aim).toHaveAccessibleName(/？？？/);
-  await page.click('[data-id="waitCut"]');
+  const waitCut = page.locator('[data-id="waitCut"]');
+  const button = await waitCut.elementHandle();
+  await waitCut.click();
+  await expect(waitCut).toHaveAttribute("aria-expanded", "true");
+  expect(await button?.evaluate((item) => item.isConnected)).toBe(true);
   await expect(page.locator("#skillDetail")).toContainText("速打ちの極意 Lv.1");
   await page.click('[data-do="buy"]');
   await expect(aim).toHaveAccessibleName(/おまかせ目押し/);

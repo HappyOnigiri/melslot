@@ -80,15 +80,19 @@ export function installSkills(host: Host) {
       floor.querySelector<HTMLElement>(`[data-id="${id}"]`);
     let open: SkillId | null = null;
     let dialed: Setting | null = null;
-    let geometry = layout(tree.clientWidth);
-    function draw(fresh: SkillId | null = null) {
-      const s = host.state();
-      const view = presentation(s);
+    let width = tree.clientWidth;
+    let geometry = layout(width);
+    function showSheet(view: ReturnType<typeof presentation>) {
       sheet.classList.toggle("up", !!open);
       sheet.inert = !open;
       if (open) detail.innerHTML = view.sheetHtml(byId[open], dialed);
       floor.style.height =
         geometry.height + (open ? sheet.offsetHeight : 0) + "px";
+    }
+    function draw(fresh: SkillId | null = null) {
+      const s = host.state();
+      const view = presentation(s);
+      showSheet(view);
       floor.innerHTML = view.treeHtml(geometry, { open, fresh });
       $("skillCoins").textContent = num(s.coins);
       $("skillTally").textContent =
@@ -96,12 +100,19 @@ export function installSkills(host: Host) {
         "／" +
         skills.length;
     }
-    function select(id: SkillId | null, fresh: SkillId | null = null) {
+    function select(id: SkillId | null) {
       const last = open;
       if (id !== last) sheet.scrollTop = 0;
       dialed = null;
       open = id;
-      draw(fresh);
+      for (const item of floor.querySelectorAll(".now, .new"))
+        item.classList.remove("now", "new");
+      if (last) node(last)?.setAttribute("aria-expanded", "false");
+      if (id) node(id)?.setAttribute("aria-expanded", "true");
+      showSheet(presentation(host.state()));
+      focus(id, last);
+    }
+    function focus(id: SkillId | null, last: SkillId | null) {
       if (!id) {
         if (last) node(last)?.focus({ preventScroll: true });
         return;
@@ -158,7 +169,7 @@ export function installSkills(host: Host) {
       const picked = Number(seat);
       if (isSetting(picked)) {
         dialed = picked;
-        draw();
+        showSheet(presentation(host.state()));
         element(`[data-seat="${picked}"]`, detail).focus({
           preventScroll: true,
         });
@@ -176,7 +187,9 @@ export function installSkills(host: Host) {
       else if (action === "use") useFlag(s, open);
       else return;
       save();
-      select(open, action === "buy" ? open : null);
+      dialed = null;
+      draw(action === "buy" ? open : null);
+      focus(open, open);
     };
     $("skillShut").onclick = () => select(null);
     const grip = element(".grip", sheet);
@@ -198,9 +211,16 @@ export function installSkills(host: Host) {
       if (moved > 60 || Math.abs(moved) < 4) select(null);
     };
     const resize = new ResizeObserver(() => {
-      if (!tree.clientWidth) return;
+      const next = tree.clientWidth;
+      if (!next) return;
+      if (next === width) {
+        if (open)
+          floor.style.height = geometry.height + sheet.offsetHeight + "px";
+        return;
+      }
+      width = next;
       const ratio = tree.scrollTop / geometry.height;
-      geometry = layout(tree.clientWidth);
+      geometry = layout(width);
       draw();
       tree.scrollTop = ratio * geometry.height;
     });
@@ -223,6 +243,6 @@ export function installSkills(host: Host) {
       { once: true },
     );
     draw();
-    tree.scrollTop = scroll;
+    if (scroll) tree.scrollTop = scroll;
   };
 }
