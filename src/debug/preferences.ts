@@ -1,3 +1,4 @@
+import { validPost, type Post } from "../share/score.ts";
 import { isCurtain, type Curtain } from "../premiere.ts";
 import type { Draft } from "./draw-fields.ts";
 import { describe } from "./draw-plans.ts";
@@ -14,7 +15,7 @@ import {
 } from "./stages.ts";
 
 export interface DebugPreferences {
-  postText?: string;
+  post?: Post;
   force: Flag | "";
   skipParkGate?: true;
   fixedStory?: true;
@@ -92,9 +93,7 @@ export function debugPreferences(saved?: SavedOptions): DebugPreferences {
     : undefined;
   return {
     force: selected,
-    ...(typeof props.postText === "string" && props.postText.trim()
-      ? { postText: props.postText }
-      : {}),
+    ...(validPost(props.post) ? { post: props.post } : {}),
     ...(props.skipParkGate === true ? { skipParkGate: true as const } : {}),
     ...(props.fixedStory === true ? { fixedStory: true as const } : {}),
     ...(details ? { details } : {}),

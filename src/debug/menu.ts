@@ -62,6 +62,7 @@ import styles from "./menu.css?inline";
 
 interface Cabinet extends MarketHost {
   dialog: PreviewDialog;
+  previewPost: Action;
   replaceState: (state: GameState) => void;
   changeScreen: (state: GameState, jump?: boolean) => void;
   credit: Action;
@@ -128,7 +129,7 @@ export function setupDebug(host: Cabinet) {
   }
   function restore(next?: DebugPreferences) {
     auto.stop();
-    delete preferences.postText;
+    delete preferences.post;
     delete preferences.skipParkGate;
     delete preferences.fixedStory;
     delete preferences.details;

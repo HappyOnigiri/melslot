@@ -4,35 +4,54 @@ import { afterSkillIntro, seedSave } from "./save.ts";
 import { initial, start } from "../src/engine/game.ts";
 import { chooseTalk } from "../src/talk-draw.ts";
 
-test("デバッグで投稿本文を保存し、再読み込み後もXに渡す。自動生成に戻せる", async ({
+test("デバッグで入力した成績から本文とPNGを作成し、再読み込み後も使える", async ({
   page,
 }) => {
   await seedSave(page, { s: initial(), sound: false }, 0.98);
   await page.goto("/");
   await openDebug(page, "run");
   await page.click("#editPost");
-  await expect(page.locator("#postText")).toHaveValue(
-    /^スロットめるちゃもで遊んだよ！/,
-  );
-  await page.fill("#postText", "  ");
-  await expect(page.locator("#applyPost")).toBeDisabled();
-  const custom = "テスト & <text>\n#投稿";
-  await page.fill("#postText", custom);
+  await page.fill("#post-net", "-1234");
+  await page.fill("#post-games", "5678");
+  await page.fill("#post-skills", "1");
+  await page.fill("#post-prizes", "2");
+  await page.fill("#post-achievements", "3");
+  await page.fill("#post-live", "400");
+  await page.selectOption("#post-player", "N");
+  await page.selectOption("#post-mood", "joy");
+  await page.fill("#post-line", "もう一曲いこう！");
+  await page.check("#post-moon");
   await page.click("#applyPost");
+  const preview = page.locator("#shareText");
+  const text = await preview.innerText();
+  expect(text).toContain("累計収支　-1,234枚");
+  expect(text).toContain("総回転数　5,678G");
+  expect(text).toContain("ライブRUSHで400枚獲得！");
+  expect(text).toContain("ナギ「もう一曲いこう！」");
+  const url = new URL((await page.locator("#shareX").getAttribute("href"))!);
+  expect(url.searchParams.get("text")).toBe(text);
+  const save = page.locator("#shareSave");
+  await expect(save).toBeVisible();
+  await expect(save).toHaveAttribute("download", "melslot-5678G.png");
+  const png = await save.getAttribute("href");
+  expect(png).toMatch(/^data:image\/png;base64,/);
   await page.reload();
+  await expect(page.locator("#games")).toHaveText("0");
   await page.click("#menu");
   await page.click("#shareTicket");
-  await expect(page.locator("#shareText")).toHaveText(custom);
-  const url = new URL((await page.locator("#shareX").getAttribute("href"))!);
-  expect(url.searchParams.get("text")).toBe(custom);
+  await expect(preview).toHaveText(text);
+  await expect(save).toBeVisible();
+  expect(await save.getAttribute("href")).toBe(png);
   await page.click("#shareClose");
   await openDebug(page, "run");
   await page.click("#editPost");
-  await expect(page.locator("#postText")).toHaveValue(custom);
+  await expect(page.locator("#post-net")).toHaveValue("-1234");
   await page.click("#resetPost");
   await page.click("#menu");
   await page.click("#shareTicket");
-  await expect(page.locator("#shareText")).toContainText("総回転数");
+  await expect(preview).toContainText("総回転数　0G");
+  await expect(save).toBeVisible();
+  expect(await save.getAttribute("href")).not.toBe(png);
 });
 
 test("第3停止後に液晶で1000Gを一度だけ祝い、投稿には収支に応じたひと言を添える", async ({

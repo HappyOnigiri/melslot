@@ -136,6 +136,7 @@ function installDebug() {
     state: () => s,
     dialog: (title, html, page) => dialog(title, html, page),
     save,
+    previewPost: () => share.fromDebug(),
     replaceState,
     market: () => ({ ...casino, saveCollection, sync: syncOtherTab }),
     changeScreen: (state, jump) => changeScreen(state, save, jump),
@@ -913,7 +914,7 @@ const { data, share } = installDataPanels({
   confirm: importSave,
   save,
   sync: syncOtherTab,
-  postText: () => debug?.preferences.postText,
+  post: () => debug?.preferences.post,
 });
 installMachineMenu({
   data,

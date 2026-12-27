@@ -6,7 +6,15 @@ import { latest } from "../engine/results.ts";
 import { installPhoto } from "./photo.ts";
 import { card } from "./card.ts";
 import { greeting } from "./milestones.ts";
-import { playNet, score, signed, icons, type Score } from "./score.ts";
+import {
+  playNet,
+  score,
+  signed,
+  icons,
+  formatPost,
+  type Post,
+  type Score,
+} from "./score.ts";
 
 const x = `<svg viewBox="0 0 24 24" aria-hidden="true">
 <path fill-rule="evenodd" d="M2.02 2H8.6l5.15 6.89L19.72 2h2.16l-7.15 8.22L23.35 22h-6.61l-5.62-7.55L4.55 22H2.38l7.75-8.9L2.02 2Z
@@ -101,11 +109,13 @@ export function installShare(
   dialog: DataDialog,
   sync: () => boolean,
   save: Action,
-  postText: () => string | undefined,
+  post: () => Post | undefined,
 ) {
   const prompt = $("sharePrompt");
   const recap = $("recap");
   function current(s: GameState, live = false) {
+    const custom = post();
+    if (custom) return formatPost(custom);
     const home = s.casino?.normal ?? s;
     const band = home.shareVoice?.band;
     const result = score(s, live ? (latest(s) ?? undefined) : undefined);
@@ -115,7 +125,6 @@ export function installShare(
   function open(source: "settings" | "photo" | "prompt") {
     if (sync()) return;
     const result = current(state(), source === "photo");
-    result.text = postText() ?? result.text;
     preview(result, dialog, source === "settings");
   }
   const photo = installPhoto(recap, x, () => open("photo"));
@@ -177,5 +186,9 @@ export function installShare(
     delete home.pendingShare;
     save();
   }
-  return { paint, fromSettings: () => open("settings") };
+  return {
+    paint,
+    fromSettings: () => open("settings"),
+    fromDebug: () => open("prompt"),
+  };
 }

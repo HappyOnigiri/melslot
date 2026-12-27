@@ -1,6 +1,6 @@
 import { backstage } from "../build.ts";
 import { $, element, type Action, type Dialog } from "../dom.ts";
-import { score } from "../share/score.ts";
+import { setupPost } from "./post.ts";
 import type { DebugPreferences } from "./preferences.ts";
 import { queueMilestone } from "../share/milestones.ts";
 import { initial } from "../engine/game.ts";
@@ -67,45 +67,17 @@ function resetData(clearSelection: Action) {
 }
 
 export function setupDataDebug(
-  host: { state: () => GameState; dialog: Dialog; save: Action },
+  host: {
+    state: () => GameState;
+    dialog: Dialog;
+    save: Action;
+    previewPost: Action;
+  },
   preferences: DebugPreferences,
   clearSelection: Action,
   commit: Action,
 ) {
-  $("editPost").onclick = () => {
-    host.dialog(
-      "Xポストの本文を編集",
-      `<form id="postForm">
-        <p>すべての投稿でこの本文を使います。成績が変わっても本文は固定されます。</p>
-        <label for="postText">投稿本文</label>
-        <textarea id="postText" rows="12" required></textarea>
-        <button type="submit" id="applyPost" class="primary">本文を保存</button>
-        <button type="button" id="resetPost">自動生成に戻す</button>
-      </form>`,
-    );
-    if (!$("panel").open || !document.getElementById("postForm")) return;
-    const field = element(HTMLTextAreaElement, "#postText");
-    const submit = element(HTMLButtonElement, "#applyPost");
-    const generated = score(structuredClone(host.state())).text;
-    field.value = preferences.postText ?? generated;
-    field.oninput = () => {
-      submit.disabled = !field.value.trim();
-    };
-    const finish = () => {
-      $("panel").close();
-      host.save();
-    };
-    $("postForm").onsubmit = (event) => {
-      event.preventDefault();
-      if (!field.value.trim()) return;
-      preferences.postText = field.value;
-      finish();
-    };
-    $("resetPost").onclick = () => {
-      delete preferences.postText;
-      finish();
-    };
-  };
+  setupPost(host, preferences);
   $("addGames").onclick = () => {
     host.dialog(
       "総回転数を追加",

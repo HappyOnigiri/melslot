@@ -177,7 +177,7 @@ function runPane() {
     '<section class="debug-inline"><h3>内部状態</h3>' +
     '<button type="button" class="debug-key debug-wide" id="resetState" aria-describedby="resetStateNote">通常時0Gにリセット</button>' +
     '<p id="resetStateNote">累計・メダル・履歴を残し、ボーナスと予約を解除。</p></section>' +
-    '<button type="button" class="debug-key debug-wide" id="editPost">Xポストの本文を編集</button>' +
+    '<button type="button" class="debug-key debug-wide" id="editPost">Xポストを作成</button>' +
     '<div class="debug-data"><button type="button" class="debug-key" id="addGames">総回転数を追加</button>' +
     '<button type="button" class="debug-key" id="resetData">データの完全リセット</button></div>'
   );

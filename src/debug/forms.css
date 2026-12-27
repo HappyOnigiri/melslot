@@ -424,21 +424,37 @@
   }
 }
 
-#postText {
-  display: block;
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #9789bc;
-  border-radius: 10px;
-  background: #130f29;
-  color: white;
-  font: 16px/1.45 var(--font-sans);
-  user-select: text;
-  -webkit-user-select: text;
-  resize: vertical;
-}
-#applyPost:disabled {
-  opacity: 0.55;
+#postForm {
+  .post-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  label {
+    font-size: 14px;
+  }
+  input:not([type="checkbox"]),
+  select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 7px;
+    border: 1px solid #9789bc;
+    border-radius: 8px;
+    background: #130f29;
+    color: white;
+    font: 16px/1.45 var(--font-sans);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .post-moon {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0;
+  }
 }
 #gameCountForm {
   position: static;
