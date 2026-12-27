@@ -57,8 +57,8 @@
     inset: 0;
   }
   .figure-art {
-    width: 92%;
-    height: 92%;
+    width: 92cqw;
+    height: 92cqh;
     object-fit: contain;
   }
   .envelope-art {
