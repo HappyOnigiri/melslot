@@ -90,7 +90,7 @@ export function createHud(world: World, climb = false) {
   const nest = () => place(String(Math.max(goal, 100)));
   function drawEntrance(home: number) {
     const { painter, faces, shapes, time } = world;
-    const { gold, label, shout } = faces;
+    const { gold, label, instruction } = faces;
     const age = time - entrance.at;
     if (!gold || !label || age < 0) return;
     const full = Math.min(176, 1120 / measure(gold, title, 1));
@@ -107,11 +107,17 @@ export function createHud(world: World, climb = false) {
       alpha: 0.5 * (1 - home) * span(age, 0, 0.12),
       add: 1,
     });
+    // Align both outlines as the gold letters take the wider spacing
+    // of the blue corner label.
+    const gap =
+      (measure(label, title, size) - measure(gold, title, size)) /
+      Math.max(1, title.length - 1);
     // The letters fall in one after the other.
     write(painter, gold, title, {
       x,
       y,
       size,
+      gap: gap * home,
       each(i, count) {
         const own = span(age, i * 0.022, 0.13);
         const flash = decay(age - i * 0.022 - 0.1, 0.09);
@@ -125,9 +131,15 @@ export function createHud(world: World, climb = false) {
         };
       },
     });
-    write(painter, label, title, { x, y, size, look: { alpha: home } });
-    if (shout)
-      write(painter, shout, entrance.words, {
+    write(painter, label, title, {
+      x,
+      y,
+      size,
+      gap: gap * (home - 1),
+      look: { alpha: home },
+    });
+    if (instruction)
+      write(painter, instruction, entrance.words, {
         x: centre.x,
         y: 486,
         size: 88,

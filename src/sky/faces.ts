@@ -7,11 +7,22 @@ export type Words = {
   title: string;
   /** Written in the face of the title, next to TOTAL. */
   labels: string;
+  /** Instructions shown under the gold title on entry. */
+  instructions?: string;
   /** Phrases that the stage calls out. */
   calls: Readonly<Record<string, string>> & { saved: string };
 };
 /** For a stage that shows nothing but medals. */
 export const wordless: Words = { title: "", labels: "", calls: { saved: "" } };
+
+const foil = {
+  em: 150,
+  edges: [
+    [0.076, "#fff8d0"],
+    [0.054, "#331039"],
+  ],
+  depth: [0.035, "#331039"],
+} as const;
 
 const styles = {
   label: {
@@ -32,21 +43,27 @@ const styles = {
     gloss: 0.2,
   },
   gold: {
+    ...foil,
     family: sign,
-    letters: ({ title }) => title,
-    em: 150,
+    letters: ({ title, instructions }) => (instructions ? title : ""),
     fill: [
-      [0, "#fffdea"],
-      [0.46, "#ffdf57"],
-      [0.5, "#ff9a16"],
-      [1, "#ffe788"],
+      [0, "#fffbe0"],
+      [0.45, "#ffdd45"],
+      [0.51, "#f6810d"],
+      [1, "#ffd837"],
     ],
-    edges: [
-      [0.14, "#5b1703"],
-      [0.075, "#fff7d8"],
+    space: 0.075,
+  },
+  instruction: {
+    ...foil,
+    family: "RocknRoll",
+    letters: ({ instructions }) => instructions ?? "",
+    fill: [
+      [0, "#ffffff"],
+      [1, "#ffe981"],
     ],
-    gloss: 0.18,
-    depth: [0.05, "#5b1703"],
+    slant: 0.0832,
+    space: 0.024,
   },
   shout: {
     family: "RocknRoll",
@@ -77,7 +94,7 @@ export async function createFaces(
   faces: Faces,
   words: Words,
 ) {
-  const names = ["label", "gold", "shout"] as const;
+  const names = ["label", "gold", "instruction", "shout"] as const;
   await Promise.allSettled(
     names.map(async (name) => {
       const { letters: list, ...style } = styles[name];

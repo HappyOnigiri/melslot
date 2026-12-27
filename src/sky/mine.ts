@@ -606,7 +606,12 @@ const isAmount = (run: object): run is SkyAmount => "stock" in run;
 
 export const mineZone: Zone = {
   id: "mine",
-  words: { title: "STAR MINE", labels: "", calls },
+  words: {
+    title: "STAR MINE",
+    labels: "",
+    instructions: calls.lead + calls.light,
+    calls: { light: calls.light, saved: calls.saved },
+  },
   art: mineArt,
   later: mineCardArt,
   prepare: () => void prepareSkySong().catch(() => undefined),
