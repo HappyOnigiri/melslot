@@ -690,7 +690,10 @@ Node.js 24 で `make settings-report` を実行し、出力された `tmp/settin
   [抽選設定](/src/engine/parameters)の機能別ファイルを編集します。新しい定数を公開すると「定義値一覧」にも自動で載ります。
   新しい抽選の条件を説明する表は [レポート生成処理](/tools/settings-report) に追加します。
 - [交換所の商品](/src/prizes/catalog.ts)と[スキル](/src/skills/catalog.ts)は各カタログを編集します。
-  新しい商品やレベルはカタログから自動で反映されます。
+  新しい商品やレベルはカタログから自動で反映されます。商品画像を押すと拡大でき、ぬいぐるみは正面・横・後ろを切り替えられます。
+  レポートにはゲームと同じ画像を埋め込むため、HTMLだけで表示できます。
+- `test/settings-report.test.ts` で設定値・商品画像・抽選の一致を確認します。
+  CI の `e2e/settings-report.spec.ts` は生成したHTMLで画像の読み込みと拡大を検証します。
 
 ### 音源一覧を試聴する
 

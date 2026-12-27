@@ -1,3 +1,9 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { product, illustration } from "../src/prizes/art.ts";
+import { artwork } from "../tools/settings-report/art.ts";
+import { initial } from "../src/engine/game.ts";
+import { sessionGames } from "../src/engine/session-cz.ts";
+import { drawSection } from "../src/engine/session-run.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { prizes } from "../src/prizes/catalog.ts";
@@ -74,5 +80,95 @@ await test("高確の長さと振り分けの境界は対応し、各設定の�
     assert.ok(m.normal > 0 && m.normal <= m.games);
     assert.ok(m.high <= m.cz);
     assert.equal(m.hits, m.red + m.double + m.blue + m.legend + m.judging);
+  }
+});
+
+await test("設定ファイルの全公開値とカタログの全項目を一覧に含める", async () => {
+  const raw = await definitions();
+  const path = new URL("../src/engine/parameters/", import.meta.url);
+  for (const file of readdirSync(path).filter((f) => f.endsWith(".ts"))) {
+    const values: Record<string, unknown> = await import(
+      new URL(file, path).href
+    );
+    const rows = raw.find((t) => t.title === file)?.rows;
+    assert.ok(rows, file);
+    assert.deepEqual(
+      rows.map((r) => r[0]),
+      Object.keys(values),
+      file,
+    );
+    for (const [name, value] of rows) {
+      const expected = JSON.stringify(values[name], (_k, v: unknown) =>
+        v === Infinity ? "Infinity" : v,
+      );
+      assert.equal(value, expected, file + " " + name);
+    }
+  }
+  for (const [title, items] of [
+    ["景品", prizes],
+    ["スキル", skills],
+  ] as const) {
+    const table = raw.find((t) => t.title === title + "の全項目");
+    for (const item of items)
+      assert.equal(
+        table?.rows.find((r) => r[0] === item.id)?.[1],
+        JSON.stringify(item),
+        item.id,
+      );
+  }
+});
+
+await test("全商品の正面とぬいぐるみの各方向がゲームの画像とバイト単位で一致する", () => {
+  const art = artwork();
+  assert.deepEqual(Object.keys(art).sort(), prizes.map((p) => p.id).sort());
+  for (const item of prizes) {
+    const pictures = art[item.id];
+    const views =
+      item.kind === "plush"
+        ? [
+            product(item),
+            illustration(item, "side"),
+            illustration(item, "back"),
+          ]
+        : [product(item)];
+    assert.equal(pictures.tint, item.tint);
+    assert.equal(pictures.views.length, views.length);
+    views.forEach((markup, i) => {
+      const source = markup.match(/src="\.\/([^"]+)"/)?.[1];
+      const bytes = pictures.views[i].match(/base64,([^"]+)"/)?.[1];
+      assert.ok(source && bytes, item.id);
+      assert.ok(
+        readFileSync(new URL("../public/" + source, import.meta.url)).equals(
+          Buffer.from(bytes, "base64"),
+        ),
+        item.id,
+      );
+    });
+  }
+});
+
+await test("設定ごとのCZの表示確率で実際のパート抽選の当落が切り替わる", () => {
+  const rows = live.find((t) => t.title === "CZ のパート突破率")?.rows;
+  assert.ok(rows);
+  for (const [i, setting] of settings.entries()) {
+    for (const [index, kind] of (["cz", "high", "extra"] as const).entries()) {
+      const rate = Number(String(rows[index][i + 1]).replace("%", "")) / 100;
+      assert.ok(rate >= 0 && rate <= 1);
+      for (const roll of [rate - 1e-8, rate + 1e-8].filter(
+        (v) => v >= 0 && v < 1,
+      )) {
+        const s = initial();
+        s.mode = kind === "extra" ? "extra" : "cz";
+        s.high = kind === "high";
+        s.setting = setting;
+        s.left = sessionGames[kind];
+        drawSection(s, "miss", () => roll);
+        assert.equal(
+          s.run?.clear,
+          roll < rate,
+          "設定" + setting + " / " + kind,
+        );
+      }
+    }
   }
 });

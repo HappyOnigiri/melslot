@@ -241,9 +241,63 @@
           overflow: visible;
         }
       }
+      /*PRODUCT*/
+      .product {
+        padding: 0;
+        background: linear-gradient(130deg, var(--pale), var(--skin));
+        border-radius: 10px;
+      }
+      .product img {
+        object-fit: contain;
+      }
+      .product .ticket-art {
+        width: 90%;
+      }
+      button.product {
+        width: clamp(90px, 10vw, 144px);
+        height: clamp(76px, 8vw, 110px);
+        cursor: zoom-in;
+        margin: 0 auto 6px;
+      }
+      .catalog td:first-child {
+        text-align: center;
+      }
+      dialog {
+        width: min(92vw, 710px);
+        max-height: 94dvh;
+        padding: 18px;
+        border: none;
+        border-radius: 16px;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: #102b4199;
+      }
+      dialog .product {
+        width: 100%;
+        height: min(55dvh, 480px);
+        margin: 12px 0;
+      }
+      dialog .ticket-art {
+        max-height: 90cqh;
+      }
+      dialog .bar,
+      #angles {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      #angles {
+        justify-content: center;
+        margin-top: 12px;
+      }
+      #angles:empty {
+        display: none;
+      }
     </style>
   </head>
-  <body>
+  <body id="content">
     <header>
       <div class="wrap">
         <div>
@@ -256,7 +310,7 @@
         </div>
       </div>
     </header>
-    <main>
+    <main id="shopScreen">
       <div class="tools">
         <input
           type="search"
@@ -266,12 +320,21 @@
       </div>
       <nav aria-label="分類"></nav>
       <div id="result"></div>
+      <dialog aria-labelledby="itemName">
+        <div class="bar">
+          <h2 id="itemName"></h2>
+          <button id="close">閉じる</button>
+        </div>
+        <div class="product"></div>
+        <p id="description"></p>
+        <div id="angles"></div>
+      </dialog>
     </main>
     <script id="data" type="application/json">
       <!--DATA-->
     </script>
     <script>
-      const { groups, productionSetting, defaultSetting, revision, date } =
+      const { art, groups, productionSetting, defaultSetting, revision, date } =
         JSON.parse(document.querySelector("#data").textContent);
       const input = document.querySelector("input"),
         result = document.querySelector("#result");
@@ -300,6 +363,38 @@
       });
       const normalize = (value) =>
         String(value).normalize("NFKC").toLowerCase();
+      const dialog = document.querySelector("dialog");
+      document.querySelector("#close").onclick = () => dialog.close();
+      dialog.onclick = (event) => {
+        if (event.target === dialog && !dialog.matches(":hover"))
+          dialog.close();
+      };
+      function paint(node, id, angle) {
+        node.dataset.item = id;
+        node.dataset.tone = art[id].tint;
+        node.dataset.angle = ["front", "side", "back"][angle];
+        node.innerHTML = art[id].views[angle];
+      }
+      function preview(row) {
+        const [name, price, , , desc, id] = row;
+        document.querySelector("#itemName").textContent =
+          name + "　" + price + "枚";
+        document.querySelector("#description").textContent = desc;
+        const angles = document.querySelector("#angles");
+        angles.replaceChildren();
+        function show(index) {
+          paint(dialog.querySelector(".product"), id, index);
+          Array.from(angles.children).forEach((button, i) =>
+            button.setAttribute("aria-pressed", i === index),
+          );
+        }
+        if (art[id].views.length > 1)
+          ["正面", "横", "後ろ"].forEach((label, i) => {
+            add(angles, "button", label).onclick = () => show(i);
+          });
+        show(0);
+        dialog.showModal();
+      }
       function render() {
         const words = normalize(input.value).trim().split(/\s+/);
         buttons.forEach((button, i) =>
@@ -310,7 +405,14 @@
           shown = 0;
         for (const [group, tables] of Object.entries(groups)) {
           if (selected !== tabs[0] && selected !== group) continue;
-          for (const { title, note, columns, source, rows } of tables) {
+          for (const {
+            title,
+            note,
+            columns,
+            source,
+            rows,
+            products,
+          } of tables) {
             total += rows.length;
             const prefix = [group, title, note, source, ...columns].join(" ");
             const matches = rows.filter((row) => {
@@ -333,6 +435,7 @@
             scroll.className = "scroll";
             const table = add(scroll, "table");
             const current = columns.indexOf("設定" + productionSetting);
+            if (products) table.className = "catalog";
             if (current >= 0) table.className = "matrix";
             if (columns[1] === "値") table.className = "raw";
             const header = add(add(table, "thead"), "tr");
@@ -346,7 +449,14 @@
               row.forEach((value, i) => {
                 const td = add(tr, "td");
                 if (i === current) td.className = "current";
-                if (current >= 0 && String(value).includes("\n")) {
+                if (products && i === 0) {
+                  const button = add(td, "button");
+                  button.className = "product";
+                  button.setAttribute("aria-label", value + "を拡大");
+                  paint(button, row.at(-1), 0);
+                  button.onclick = () => preview(row);
+                  add(td, "span", value);
+                } else if (current >= 0 && String(value).includes("\n")) {
                   const [main, sub] = value.split("\n");
                   td.textContent = main;
                   add(td, "small", sub);

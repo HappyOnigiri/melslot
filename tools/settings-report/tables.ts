@@ -5,6 +5,7 @@ import { sample, seed } from "./sample.ts";
 export type Cell = string | number;
 export interface Table {
   title: string;
+  products?: boolean;
   note: string;
   source: string;
   columns: string[];

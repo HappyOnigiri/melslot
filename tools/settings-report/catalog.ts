@@ -11,9 +11,10 @@ import { fmt, type Table } from "./tables.ts";
 
 export const shop: Table[] = [
   {
+    products: true,
     title: `景品交換所・全${prizes.length}点`,
     source: "src/prizes/catalog.ts · collection.ts",
-    note: `所持 ${fmt(unlockMedals)}枚で開放。入荷順に未交換の先頭 ${shelfSize}点を陳列。全品で ${fmt(prizes.reduce((sum, p) => sum + p.cost, 0))}枚。`,
+    note: `所持 ${fmt(unlockMedals)}枚で開放。入荷順に未交換の先頭 ${shelfSize}点を陳列。画像で拡大。全品で ${fmt(prizes.reduce((sum, p) => sum + p.cost, 0))}枚。`,
     columns: ["商品名", "交換枚数", "入荷順", "種類", "説明", "ID"],
     rows: prizes.map((p, i) => [
       p.name,

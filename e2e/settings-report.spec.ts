@@ -1,0 +1,44 @@
+import { expect, test } from "./fixtures.ts";
+import { prizes } from "../src/prizes/catalog.ts";
+import { report } from "../tools/settings-report/generate.ts";
+
+test("設定レポートは全商品の画像を内蔵し、検索後も拡大と向きの切替ができる", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setContent(await report(10));
+  await page.getByRole("button", { name: "交換所・カジノ" }).click();
+  const cards = page.locator(".catalog button.product");
+  await expect(cards).toHaveCount(prizes.length);
+  expect(
+    await cards.evaluateAll(async (buttons) =>
+      Promise.all(
+        buttons.map(async (button) => {
+          const image = button.querySelector("img");
+          if (!image || !image.src.startsWith("data:image/")) return null;
+          await image.decode();
+          return image.naturalWidth && image.getBoundingClientRect().width
+            ? button.getAttribute("data-item")
+            : null;
+        }),
+      ),
+    ),
+  ).toEqual(prizes.map((p) => p.id));
+  const plush = prizes.find((p) => p.kind === "plush");
+  if (!plush) throw Error("ぬいぐるみがありません");
+  await page.getByRole("searchbox").fill(plush.name);
+  await page.getByRole("button", { name: plush.name + "を拡大" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText(plush.name);
+  const views = new Set<string>();
+  for (const label of ["正面", "横", "後ろ"]) {
+    await dialog.getByRole("button", { name: label, exact: true }).click();
+    const image = dialog.locator("img");
+    await image.evaluate(async (element: HTMLImageElement) => element.decode());
+    views.add((await image.getAttribute("src")) ?? "");
+  }
+  expect(views.size).toBe(3);
+  await dialog.getByRole("button", { name: "閉じる" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("searchbox")).toHaveValue(plush.name);
+});
