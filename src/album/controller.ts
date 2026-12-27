@@ -3,7 +3,7 @@ import type { GameState, Spin, Verdict } from "../engine/types.ts";
 import { photos } from "./catalog.ts";
 import { albumOf, collect, collectionGoals } from "./progress.ts";
 import { arrivals, finalPhoto, judgeGoals, stampShown } from "./goals.ts";
-import { markUnread, showAlbum } from "./view.ts";
+import { showAlbum } from "./view.ts";
 
 export function installAlbum(host: {
   state: () => GameState;
@@ -33,7 +33,6 @@ export function installAlbum(host: {
     const added = collect(host.state(), ids);
     if (!added.length) return false;
     pending.push(...added);
-    markUnread(host.state());
     return true;
   }
   function paint(blocked: boolean) {
@@ -73,9 +72,8 @@ export function installAlbum(host: {
   function restore(checkGoals = true) {
     pending = [];
     hide();
-    const s = host.state();
-    markUnread(s);
     if (!checkGoals) return;
+    const s = host.state();
     const ids = collectionGoals(s);
     if (
       !s.spin &&

@@ -1,14 +1,3 @@
-#album[data-new]::after {
-  content: "";
-  position: absolute;
-  width: 2.45cqw;
-  height: 2.45cqw;
-  right: 1cqw;
-  top: 1.2cqw;
-  border-radius: 50%;
-  box-shadow: 0 0 0 0.5cqw #352349;
-  background: #ffdc50;
-}
 #albumNotice:not([hidden]) {
   display: flex;
   align-items: center;

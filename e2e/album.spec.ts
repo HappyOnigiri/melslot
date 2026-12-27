@@ -33,7 +33,9 @@ test("アルバムは筐体から開き、未解除は開かず、既読と写�
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator("#startupLoading")).toHaveCount(0);
-  await expect(page.locator("#album")).toHaveAttribute("data-new", "");
+  const album = page.locator("#album");
+  await expect(album).toHaveAccessibleName("実績アルバム");
+  await expect(album).not.toHaveAttribute("data-new");
   const notice = page.locator("#albumNotice");
   await expect(notice).toBeVisible();
   await notice.evaluate(async (el) => {
@@ -66,6 +68,7 @@ test("アルバムは筐体から開き、未解除は開かず、既読と写�
   await page.click('[data-filter="1"]');
   await expect(rows).toHaveCount(1);
   expect(await tabs.boundingBox()).toEqual(bounds);
+  await expect(rows.locator("em")).toHaveText("新着");
   await rows.click();
   const memory = page.locator(".photo-memory");
   await expect(memory).toBeVisible();
@@ -86,10 +89,13 @@ test("アルバムは筐体から開き、未解除は開かず、既読と写�
   await page.keyboard.press("Escape");
   await expect(page.locator("#photoSheet")).toBeHidden();
   await page.click("#ok");
-  await expect(page.locator("#album")).toBeFocused();
+  await expect(album).toBeFocused();
   await page.reload();
   await expect(page.locator("#startupLoading")).toHaveCount(0);
-  await expect(page.locator("#album")).not.toHaveAttribute("data-new", "");
+  await album.click();
+  await expect(page.locator("#panelTitle")).toHaveText("実績アルバム");
+  await expect(page.locator(".album-thumb em")).toHaveCount(0);
+  await page.click("#ok");
   await page.click("#menu");
   await page.click("#data");
   await expect(page.locator("#transfer")).toBeVisible();

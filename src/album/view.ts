@@ -10,15 +10,6 @@ const lock =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3M12 15v2"/></svg>';
 const camera =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>';
-export function markUnread(s: GameState) {
-  const count = s.album?.unread.length ?? 0;
-  const key = $("album");
-  key.toggleAttribute("data-new", count > 0);
-  key.setAttribute(
-    "aria-label",
-    count ? "実績アルバム（新着" + count + "件）" : "実績アルバム",
-  );
-}
 function entry(s: GameState, id: number) {
   const photo = photos.get(id)!;
   const open = unlocked(s, id);
@@ -114,7 +105,6 @@ export function showAlbum(
     if (s.album?.unread.includes(id)) {
       s.album.unread = s.album.unread.filter((n) => n !== id);
       row.querySelector("em")?.remove();
-      markUnread(s);
       save();
     }
     sheet.innerHTML = detail(photos.get(id)!);
