@@ -307,6 +307,7 @@ export const scenes: Scene[] = [
         holdTotal: "4",
         holdLeft: "1",
         kind: "double",
+        premiere: "none",
       });
       assert.equal(s.hold?.move, 6);
       assert.equal(s.hold.left, 1);
@@ -351,6 +352,10 @@ export const scenes: Scene[] = [
         '#awardArt[data-confirmed][data-kind="judge"]',
       );
       await game.expect(award).toBeVisible();
+      await game
+        .expect(award.locator('img[src$="/bonus-celebrate.jpg"]'))
+        .toBeVisible();
+      await game.expect(award.locator(".title-card > canvas")).toBeVisible();
       await game.expect(award.locator("strong")).toHaveText("ボーナス確定");
       await game.expect(story.locator(".st-win")).toHaveText("ユニゾン成功！");
       await game.wait(1450);

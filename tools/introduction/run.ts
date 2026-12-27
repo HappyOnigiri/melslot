@@ -98,6 +98,7 @@ async function shoot(origin: string) {
         await context.addInitScript({ content: await saveScript() });
         await context.addInitScript(
           ({ save, seed, wait }) => {
+            window.filmingIntroduction = true;
             localStorage.setItem(save, seed);
             // Every scene has its own timing.
             localStorage.setItem(wait, "0");
@@ -118,6 +119,13 @@ async function shoot(origin: string) {
           page.setDefaultTimeout(10000);
           await page.goto(origin);
           await page.locator("#startupLoading").waitFor({ state: "detached" });
+          await page.waitForFunction(
+            () =>
+              performance.getEntriesByName("introductionTitlesReady").length >
+              0,
+            undefined,
+            { timeout: 120000 },
+          );
           await page.addStyleTag({
             content:
               "#debugToggle,#debugPanel,#queued,#debugShade,#lowerPanel::after{display:none!important}",

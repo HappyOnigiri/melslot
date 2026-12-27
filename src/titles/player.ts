@@ -1,4 +1,5 @@
 import { element } from "../dom.ts";
+import { debugBuild } from "../build.ts";
 import { createLadder, pace } from "../pace.ts";
 import { drawing, visible } from "../picture-quality.ts";
 import { drawsInSoftware } from "./gl.ts";
@@ -11,6 +12,12 @@ import { titleNames, titles, type TitleName } from "./titles.ts";
 
 const lcd = element(".lcd");
 const canvas = blank();
+declare global {
+  interface Window {
+    filmingIntroduction?: boolean;
+  }
+}
+const filming = debugBuild && window.filmingIntroduction;
 const widest = 1600;
 /** Share of the width at which a title is drawn just to warm up the driver. */
 const rehearsal = 1 / 8;
@@ -88,7 +95,7 @@ async function drawAll(
           time,
           calm,
           shake: calm ? { x: 0, y: 0 } : shaking(time, shakes),
-          scale,
+          scale: filming ? 1 : scale,
         });
       // One still picture has no time to lose.
       const draw: Draw = (time, calm) =>
@@ -109,6 +116,7 @@ async function drawAll(
       await new Promise((resolve) => setTimeout(resolve));
       if (own !== build) return;
     }
+    if (filming) performance.mark("introductionTitlesReady");
   } finally {
     close();
   }
@@ -123,9 +131,9 @@ export async function prepareTitles() {
     antialias: false,
     depth: false,
     // Software drawing could not keep up with the fanfare.
-    failIfMajorPerformanceCaveat: true,
+    failIfMajorPerformanceCaveat: !filming,
   });
-  if (!gl || drawsInSoftware(gl)) return false;
+  if (!gl || (!filming && drawsInSoftware(gl))) return false;
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     build++;
@@ -226,9 +234,9 @@ export function playTitle(
       t = moment(now);
       const over = t === scene.seconds;
       if (!over) request = requestAnimationFrame(step);
-      if (!over && clock?.busy()) return;
+      if (!filming && !over && clock?.busy()) return;
       own.paint();
-      clock?.sent();
+      if (!filming) clock?.sent();
     };
     ladder.begin();
     request = requestAnimationFrame(step);
