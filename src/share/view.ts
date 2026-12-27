@@ -4,11 +4,21 @@ import { finished } from "../casino/rules.ts";
 import { faceIcon } from "../portrait-art.ts";
 import { card } from "./card.ts";
 import { greeting } from "./milestones.ts";
-import { playNet, score, signed } from "./score.ts";
+import { playNet, score, signed, slotEmoji } from "./score.ts";
 
 const x = `<svg viewBox="0 0 24 24" aria-hidden="true">
 <path fill-rule="evenodd" d="M2.02 2H8.6l5.15 6.89L19.72 2h2.16l-7.15 8.22L23.35 22h-6.61l-5.62-7.55L4.55 22H2.38l7.75-8.9L2.02 2Z
 m3.21 1.59L17.55 20.4h2.58L7.8 3.59Z"/></svg>`;
+
+const slotIcon = `<svg viewBox="0 0 24 24" aria-hidden="true">
+ <path d="M19 15h3V6" fill="none" stroke="#555572" stroke-width="2"/>
+ <circle cx="22" cy="5" r="2" fill="#ee3457"/>
+ <rect x="1" y="3" width="18" height="19" rx="3" fill="#be2345"/>
+ <rect x="1" y="3" width="18" height="16" rx="3" fill="#ff5a50"/>
+ <path fill="#fff" d="M2 7h16v9H2z"/>
+ <path stroke="#b72b4d" stroke-width="1.65" fill="none" d="M3 9h3l-2 6M8 9h3l-2 6M13 9h3l-2 6"/>
+ <path stroke="#ffdd59" stroke-width="2" d="M5 5h10"/>
+ </svg>`.replaceAll(/\s+</g, "<");
 
 export function ticket(s: GameState) {
   const amount = signed(playNet(s)) + "枚";
@@ -21,7 +31,7 @@ function preview(s: GameState, dialog: DataDialog, settings: boolean) {
   dialog(
     "投稿プレビュー",
     `<div id="sharePreview">
- <div id="shareText" tabindex="0"></div>
+ <div id="shareText" tabindex="0"><span>${slotEmoji}</span>${slotIcon}</div>
  <img id="shareImage" alt="遊技成績の投稿用画像" hidden>
  <p id="shareHint" role="status">画像を作成中…</p>
  <div><button type="button" id="shareCopy">本文をコピー</button>
@@ -44,7 +54,7 @@ function preview(s: GameState, dialog: DataDialog, settings: boolean) {
   if (!$("panel").open || !document.getElementById("sharePreview")) return;
   const text = $("shareText"),
     hint = $("shareHint");
-  text.textContent = result.text;
+  text.append(result.text.slice(slotEmoji.length));
   $("shareClose").onclick = () => $("panel").close();
   const copy = $("shareCopy");
   copy.onclick = async () => {

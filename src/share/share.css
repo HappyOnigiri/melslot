@@ -126,6 +126,14 @@
   user-select: text;
   -webkit-user-select: text;
 }
+/* Keep the actual emoji selectable even on devices without an emoji font. */
+#shareText span {
+  font-size: 0;
+}
+#shareText svg {
+  width: 1.15em;
+  vertical-align: -0.16em;
+}
 #shareImage {
   width: 100%;
   aspect-ratio: 16/9;

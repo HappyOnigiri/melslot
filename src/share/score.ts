@@ -8,6 +8,8 @@ import { skills } from "../skills/catalog.ts";
 import { levelOf } from "../skills/progress.ts";
 import { totalGames } from "./milestones.ts";
 
+// For X and the clipboard. The preview draws this symbol as an inline icon.
+export const slotEmoji = "\u{1F3B0}";
 export const format = (n: number) => n.toLocaleString("ja-JP");
 export const signed = (n: number) => (n > 0 ? "+" : "") + format(n);
 
@@ -36,7 +38,7 @@ export function score(s: GameState) {
   const net = playNet(s),
     games = totalGames(s);
   const text = [
-    "🎰 " + shortTitle,
+    slotEmoji + " " + shortTitle,
     "",
     "累計収支　" + signed(net) + "枚",
     "総回転数　" + format(games) + "G",
