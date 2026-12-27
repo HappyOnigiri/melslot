@@ -350,8 +350,7 @@ export function presentation(s: GameState) {
         const line = locked
           ? 'stroke="#aa9883" stroke-dasharray="4 6" opacity=".6"'
           : `stroke="${paper[skill.branch]}"`;
-        const route =
-          a.y === b.y ? `H${b.x}` : `V${b.y - BEND}H${b.x}V${b.y}`;
+        const route = a.y === b.y ? `H${b.x}` : `V${b.y - BEND}H${b.x}V${b.y}`;
         glow += `<path class="${fresh === skill.id ? "now" : ""}" d="M${a.x} ${a.y}${route}" ${line} stroke-width="2.5"/>`;
       }
     return `<svg class="wires" width="${width}" height="${height}" fill="none" stroke-linecap="round" aria-hidden="true">${glow}</svg>`;
