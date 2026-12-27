@@ -1,5 +1,6 @@
 @import "./tiles.css";
 @import "./forms.css";
+@import "./market.css";
 @import "./footer.css";
 @import "./queue.css";
 @import "./whole.css";
@@ -220,7 +221,7 @@ stroke-linecap='round' stroke-linejoin='round'%3E\
     padding-inline: 7px;
   }
 }
-@container (max-height: 520px) {
+@container (max-height: 610px) {
   .debug-title {
     min-height: 38px;
   }

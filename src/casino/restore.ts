@@ -1,6 +1,14 @@
+import { debugBuild } from "../build.ts";
 import type { GameState } from "../engine/types.ts";
 import { floorNet, net } from "./floors.ts";
-import { floors, interval, settings, type Casino, type Seat } from "./rules.ts";
+import {
+  floors,
+  interval,
+  limit,
+  settings,
+  type Casino,
+  type Seat,
+} from "./rules.ts";
 
 function check(ok: unknown): asserts ok {
   if (!ok) throw Error("invalid casino");
@@ -83,7 +91,12 @@ export function restoreCasino(s: GameState, raw: Casino, restore: Restore) {
     if (row.length)
       check(settings.every((n) => row.some((entry) => entry.setting === n)));
     difference += BigInt(floorNet(floor, k));
-    return { day, seats: row, reason };
+    const result = { day, seats: row, reason };
+    if (debugBuild && floor.debugGames !== undefined) {
+      check(count(floor.debugGames) && floor.debugGames < limit);
+      return { ...result, debugGames: floor.debugGames };
+    }
+    return result;
   });
   if (normal) difference += BigInt(net(s)) * BigInt(floors[inside!].rate);
   s.casino = { inside, seat, normal, retired, floors: restored };

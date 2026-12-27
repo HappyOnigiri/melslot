@@ -19,6 +19,8 @@ const paths = {
   gain: "M12 4v16M4 12h16",
   parody: "M3 5h18v14H3zM3 10h18M8 5l-3 5M14 5l-3 5M20 5l-3 5M10 13l4 2-4 2z",
   films: "M7 4v16l13-8z",
+  market:
+    "M4 10v11h16V10M2 10l3-7h14l3 7M2 10q2 5 5 0 2 5 5 0 2 5 5 0 2 5 5 0M9 21v-6h6v6",
   run: "M4 3v6m0 4v8M12 3v10m0 4v4M20 3v3m0 4v11M1 10h6m2 5h6m2-7h6",
   close: "m5 5 14 14M19 5 5 19",
   back: "M15 5l-7 7 7 7",

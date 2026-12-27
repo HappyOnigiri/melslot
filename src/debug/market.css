@@ -1,0 +1,117 @@
+#debug-market {
+  gap: 12px;
+  section + section {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  h3:not(:first-child) {
+    margin-top: 10px;
+  }
+  .debug-key {
+    padding-inline: 3px;
+  }
+  #debugWallet,
+  .wallet-presets,
+  .market-pair,
+  #seatSettings {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #debugWallet {
+    grid-template-columns: minmax(0, 1fr) 60px;
+  }
+  #walletAmount {
+    min-width: 0;
+    padding: 0 8px;
+    border: 1px solid #716a91;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    color: white;
+    background: #100e25;
+    font-variant-numeric: tabular-nums;
+  }
+  .wallet-presets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 5px;
+  }
+  .wallet-presets button {
+    min-height: 30px;
+  }
+  #directHall,
+  #stock-ready,
+  #debugWallet button {
+    background: linear-gradient(#ffe8a7, #fec65b);
+    color: #382337;
+    border-color: #ffdd78;
+  }
+  #stock-reset,
+  #applyStock {
+    color: #ffb8bf;
+    border-color: #a05e76;
+  }
+  #replaceStock {
+    margin-top: 8px;
+    padding: 8px;
+    background: #321c37;
+    border: 1px solid #a05e76;
+    border-radius: 8px;
+  }
+  #replaceStock p {
+    color: #ffdcde;
+    margin: 0 0 6px;
+  }
+  #marketBusy,
+  #walletError {
+    color: var(--gold);
+  }
+  #showSettings,
+  .segments + .market-pair,
+  p + .market-pair {
+    margin-top: 7px;
+  }
+  #seatSettings {
+    margin-top: 6px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  #seatSettings div {
+    text-align: center;
+    padding: 5px 0;
+    background: #140f2d;
+    border-radius: 5px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  #seatSettings b {
+    display: block;
+    margin-top: 3px;
+    color: var(--ice);
+  }
+  #seatSettings [aria-current] {
+    box-shadow: inset 0 0 0 1px var(--gold);
+  }
+  #seatSettings [aria-current] b {
+    color: var(--gold);
+  }
+}
+
+@container (max-height: 740px) {
+  #debug-market {
+    gap: 8px;
+    section + section {
+      padding-top: 7px;
+    }
+    .debug-key {
+      min-height: 32px;
+    }
+    h3:not(:first-child) {
+      margin-top: 6px;
+    }
+    &[data-seated] #debugStock,
+    &[data-seated] #debugFloor + .market-pair {
+      display: none;
+    }
+  }
+}

@@ -18,6 +18,7 @@ await test("総回転数を加算しても進行中のライブの長さ・天�
   openLive(s);
   s.games = 9;
   s.coins += 20;
+  s.totalOut += 20;
   const before = structuredClone(s);
   assert(addGames(s, 12));
   assert.deepEqual(s, {

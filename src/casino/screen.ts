@@ -228,5 +228,10 @@ export function installCasino(host: Host) {
     },
     true,
   );
-  return { shop, paint, restore, shortage };
+  function enter() {
+    mine = false;
+    if (state().casino?.inside === undefined) lobby();
+    else machines();
+  }
+  return { shop, enter, paint, restore, shortage };
 }

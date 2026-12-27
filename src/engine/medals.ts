@@ -18,18 +18,10 @@ export function payWager(s: Pick<GameState, "coins" | "totalIn" | "casino">) {
   s.totalIn += wager;
 }
 
+// Only wagers and payouts move the graph. A debug wallet edit, a loan,
+// or a change to the collection must never appear as a win.
 export function medalDifference(
-  s: Pick<
-    GameState,
-    "coins" | "loan" | "skills" | "prizes" | "casino" | "totalOut" | "totalIn"
-  >,
+  s: Pick<GameState, "casino" | "totalOut" | "totalIn">,
 ) {
-  if (s.casino) return (s.totalOut - s.totalIn) * rateOf(s);
-  return (
-    s.coins +
-    (s.skills?.spent ?? 0) +
-    (s.prizes?.spent ?? 0) -
-    startingMedals -
-    s.loan
-  );
+  return (s.totalOut - s.totalIn) * rateOf(s);
 }

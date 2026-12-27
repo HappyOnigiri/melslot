@@ -1,3 +1,4 @@
+import { marketPane } from "./market-view.ts";
 import { choices } from "./parody.ts";
 import { challengeArt, isChallenge } from "../challenge-intro.ts";
 import { challenges } from "../engine/practice.ts";
@@ -188,6 +189,7 @@ export const tabs = [
   ["gain", "上乗せ", stagePanes],
   ["films", "試写", filmPane],
   ["parody", "プレミア", parodyPane],
+  ["market", "交換所", marketPane],
   ["run", "台", runPane],
 ] as const;
 export type TabId = (typeof tabs)[number][0];

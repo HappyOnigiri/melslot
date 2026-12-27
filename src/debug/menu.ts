@@ -1,3 +1,4 @@
+import { setupMarket, type MarketHost } from "./market-view.ts";
 import { setupSkillDebug } from "./skills.ts";
 import { setupDataDebug } from "./data.ts";
 import { prepareParody } from "./parody.ts";
@@ -59,13 +60,10 @@ import { setupWait } from "./wait.ts";
 import { wholeCabinet } from "./whole.ts";
 import styles from "./menu.css?inline";
 
-interface Cabinet {
-  state: () => GameState;
+interface Cabinet extends MarketHost {
   dialog: PreviewDialog;
-  save: Action;
   replaceState: (state: GameState) => void;
   changeScreen: (state: GameState, jump?: boolean) => void;
-  update: Action;
   credit: Action;
   showCredit: (state: GameState, confirm: Action) => void;
   unlock: Action;
@@ -92,6 +90,7 @@ export function setupDebug(host: Cabinet) {
     if ((from === "films" || from === "parody") && to !== from && preview)
       endPreview();
     if (to === "talk") talkList.enter();
+    if (to === "market" || from === "market") market();
   });
   const auto = new AutoPlay();
   const preferences = debugPreferences();
@@ -272,6 +271,7 @@ export function setupDebug(host: Cabinet) {
     (id) => booking.takeStage(id),
     commit,
   );
+  const market = setupMarket(host, () => booking.settle(), toCabinet);
   const clearSelection = keepSelection();
   setupDataDebug(host, clearSelection, () => {
     booking.settle();
@@ -520,12 +520,13 @@ export function setupDebug(host: Cabinet) {
   }
 
   let lastFilm: Playing | null | undefined;
-  function refresh(pace: { reveal: boolean }) {
+  function refresh(pace: { reveal: boolean; auto?: boolean }) {
     $("debug-run").inert = pace.reveal;
     $("debug-films").inert = pace.reveal;
     $("debug-parody").inert = pace.reveal;
     const s = host.state();
     refreshSkills();
+    market(pace.reveal || !!pace.auto || !!preview);
     refreshShopPreview(s);
     setting.group.disabled = !!s.casino?.normal;
     if (s.casino?.normal) {

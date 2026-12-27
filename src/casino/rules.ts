@@ -1,3 +1,4 @@
+import { debugBuild } from "../build.ts";
 import type { GameState, Setting } from "../engine/types.ts";
 
 export const floors = [
@@ -24,6 +25,7 @@ export interface Seat {
 }
 export interface Floor {
   day: number;
+  debugGames?: number;
   seats: Seat[];
   reason?: "midnight" | "limit";
 }
@@ -49,7 +51,7 @@ export function rateOf({ casino }: Pick<GameState, "casino">) {
 export function played(floor: Floor) {
   return floor.seats.reduce(
     (total, seat) => total + (seat.game?.games ?? 0),
-    0,
+    debugBuild ? (floor.debugGames ?? 0) : 0,
   );
 }
 

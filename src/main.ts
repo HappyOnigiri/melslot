@@ -136,6 +136,7 @@ const debug = SLOT_LOCAL_DEBUG
       dialog: (title, html, page) => dialog(title, html, page),
       save,
       replaceState,
+      market: () => ({ ...casino, saveCollection, sync: syncOtherTab }),
       changeScreen: (state, jump) => changeScreen(state, save, jump),
       sandbox(state) {
         if (state) {
@@ -443,7 +444,7 @@ function updateControls(payout?: Role, landing?: ReelStop & { i: number }) {
   paintControls(action(), !!s.casino?.normal);
 }
 function scheduleAuto() {
-  debug?.refresh({ reveal: reveal.active });
+  debug?.refresh({ reveal: reveal.active, auto: automatic() });
   if (!automatic()) return;
   const auto = spinAuto.running ? spinAuto : debug?.auto;
   const next = spinAuto.skipping

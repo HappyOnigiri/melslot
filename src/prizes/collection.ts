@@ -42,8 +42,10 @@ export function unlockShop(s: Wallet) {
   return true;
 }
 
+export const shelfSize = 3;
+
 function nextThree(owned: PrizeId[]) {
-  return prizes.filter((item) => !owned.includes(item.id)).slice(0, 3);
+  return prizes.filter((item) => !owned.includes(item.id)).slice(0, shelfSize);
 }
 
 export function stock(s: Wallet) {
