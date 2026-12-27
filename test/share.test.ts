@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { initial } from "../src/engine/game.ts";
+import { initial, start, stop, maxBet } from "../src/engine/game.ts";
 import { buy } from "../src/skills/progress.ts";
 import { exchange, unlockShop } from "../src/prizes/collection.ts";
 import { restoreGameState } from "../src/save-state.ts";
@@ -9,7 +9,9 @@ import {
   isMilestone,
   queueMilestone,
 } from "../src/share/milestones.ts";
-import { score } from "../src/share/score.ts";
+import { bands } from "../src/share/lines.ts";
+import { shareLine } from "../src/share/voice.ts";
+import { liveResultShare, settleShare, score } from "../src/share/score.ts";
 
 await test("めるのひと声は100万Gまで25回、以降は100万G単位", () => {
   const reached = [];
@@ -58,16 +60,19 @@ await test("本文は遊技だけの差枚と5項目。スキルはレベルで�
   assert(exchange(s, "nagi"));
   assert(buy(s, "parkPromise"));
   assert.equal(s.coins, 380);
+  const result = score(s);
   assert.equal(
-    score(s).text,
+    result.text,
     [
-      "🎰 スロットめるちゃも",
+      "スロットめるちゃもで遊んだよ！",
       "",
-      "累計収支　+780枚",
-      "総回転数　701G",
-      "取得スキル　2/44種類",
-      "獲得景品　1/36点",
-      "実績解除　2/127件",
+      "💰 累計収支　+780枚",
+      "🎰 総回転数　701G",
+      "⚡ 取得スキル　2/44種類",
+      "🎁 獲得景品　1/36点",
+      "🏆 実績解除　2/127件",
+      "",
+      result.name + "「" + result.line.text + "」",
       "",
       "#スロットめるちゃも",
     ].join("\n"),
@@ -75,4 +80,87 @@ await test("本文は遊技だけの差枚と5項目。スキルはレベルで�
   assert(!score(s).moon);
   s.totalOut = 0;
   assert.match(score(s).text, /累計収支　-1,800枚/);
+});
+
+await test("収支11区間の境界と160本。区間ごとに一巡し、周回直後も重複しない", () => {
+  const s = initial();
+  const edges = [
+    1000000,
+    100000,
+    10000,
+    1000,
+    1,
+    0,
+    -999,
+    -9999,
+    -99999,
+    -999999,
+    -Infinity,
+  ];
+  assert.deepEqual(
+    bands.map((b) => b.min),
+    edges,
+  );
+  const all = new Set<string>();
+  for (const [i, { lines }] of bands.entries()) {
+    const count = [2, 3, 4, 6, 7].includes(i) ? 20 : 10;
+    assert.equal(lines.length, count);
+    assert.equal(lines.filter((l) => l.player === "M").length, count / 2);
+    const net = Math.max(-9999999999, edges[i]);
+    let current = shareLine(s, net);
+    assert(lines.includes(current));
+    assert.equal(shareLine(s, i ? edges[i - 1] - 1 : 9999999999), current);
+    const seen = new Set([current.text]);
+    for (let j = 1; j < count; j++) {
+      current = shareLine(s, net, true);
+      seen.add(current.text);
+    }
+    assert.equal(seen.size, count);
+    for (const t of seen) all.add(t);
+    assert.notEqual(shareLine(s, net, true), current);
+  }
+  assert.equal(all.size, 160);
+});
+
+await test("個別ボーナスのTOTALと最終停止では維持し、ライブのTOTALでだけ一度更新", () => {
+  const s = initial();
+  function spin(role: "at" | "bell" | "miss") {
+    assert(start(s, role, () => 0.99));
+    for (const r of s.spin!.nav ?? [0, 1, 2]) assert(stop(s, r));
+    settleShare(s);
+  }
+  spin("at");
+  for (let i = 0; i < 8; i++) spin("bell");
+  assert(s.bonusResult);
+  const first = score(s).line;
+  assert(maxBet(s, liveResultShare));
+  assert.equal(score(s).line, first);
+  for (let i = 0; i < 20; i++) spin("miss");
+  assert.equal(s.mode, "normal");
+  assert.equal(score(s).line, first);
+  const skipped = restoreGameState(s);
+  assert(start(skipped, "miss", () => 0.99));
+  assert.equal(score(skipped).line, first);
+  assert(maxBet(s, liveResultShare));
+  const next = score(s).line;
+  assert.notEqual(next, first);
+  assert(!maxBet(s, liveResultShare));
+  assert.equal(score(s).line, next);
+  const restored = restoreGameState(s);
+  assert.equal(score(restored).line, next);
+  assert.deepEqual(restored.shareVoice, s.shareVoice);
+});
+
+await test("開かずに別の収支表を経て戻った場合も更新し、壊れた履歴は捨てる", () => {
+  const s = initial();
+  s.totalOut = 999;
+  const line = score(s).line;
+  s.totalOut = 1000;
+  settleShare(s);
+  s.totalOut = 999;
+  settleShare(s);
+  assert.notEqual(score(s).line, line);
+  const voice = s.shareVoice!;
+  voice.used[voice.band] = [99];
+  assert.equal(restoreGameState(s).shareVoice, undefined);
 });

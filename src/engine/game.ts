@@ -134,7 +134,10 @@ export function initial(daily = newDaily()): GameState {
 function exclusive(s: GameState) {
   return s.judge?.step === "ready" || awaitsJudge(s);
 }
-export function maxBet(s: GameState) {
+export function maxBet(
+  s: GameState,
+  onLiveResult?: (state: GameState) => void,
+) {
   if (s.spin || finished(s) || visitingShrine(s) || exclusive(s) || s.resultBet)
     return false;
   const result = hasBetResult(s);
@@ -146,8 +149,9 @@ export function maxBet(s: GameState) {
     payWager(s);
     s.pay = 0;
   }
-  if (result) recordRecap(s);
+  const firstRecap = result && recordRecap(s);
   s.resultBet = result;
+  if (firstRecap) onLiveResult?.(s);
   return true;
 }
 export function start(

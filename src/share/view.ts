@@ -4,7 +4,7 @@ import { finished } from "../casino/rules.ts";
 import { faceIcon } from "../portrait-art.ts";
 import { card } from "./card.ts";
 import { greeting } from "./milestones.ts";
-import { playNet, score, signed, slotEmoji } from "./score.ts";
+import { playNet, score, signed, icons } from "./score.ts";
 
 const x = `<svg viewBox="0 0 24 24" aria-hidden="true">
 <path fill-rule="evenodd" d="M2.02 2H8.6l5.15 6.89L19.72 2h2.16l-7.15 8.22L23.35 22h-6.61l-5.62-7.55L4.55 22H2.38l7.75-8.9L2.02 2Z
@@ -26,12 +26,20 @@ export function ticket(s: GameState) {
  <span><small>${amount.length > 10 ? "" : "累計収支　"}${amount}</small>結果を投稿</span><i>${x}</i></button>`;
 }
 
-function preview(s: GameState, dialog: DataDialog, settings: boolean) {
+function preview(
+  s: GameState,
+  dialog: DataDialog,
+  settings: boolean,
+  save: Action,
+) {
+  const home = s.casino?.normal ?? s;
+  const band = home.shareVoice?.band;
   const result = score(s);
+  if (home.shareVoice?.band !== band) save();
   dialog(
     "投稿プレビュー",
     `<div id="sharePreview">
- <div id="shareText" tabindex="0"><span>${slotEmoji}</span>${slotIcon}</div>
+ <div id="shareText" tabindex="0"></div>
  <img id="shareImage" alt="遊技成績の投稿用画像" hidden>
  <p id="shareHint" role="status">画像を作成中…</p>
  <div><button type="button" id="shareCopy">本文をコピー</button>
@@ -54,7 +62,13 @@ function preview(s: GameState, dialog: DataDialog, settings: boolean) {
   if (!$("panel").open || !document.getElementById("sharePreview")) return;
   const text = $("shareText"),
     hint = $("shareHint");
-  text.append(result.text.slice(slotEmoji.length));
+  const [first, rest] = result.text.split(icons[1]);
+  text.append(first);
+  text.insertAdjacentHTML(
+    "beforeend",
+    "<span>" + icons[1] + "</span>" + slotIcon,
+  );
+  text.append(rest);
   $("shareClose").onclick = () => $("panel").close();
   const copy = $("shareCopy");
   copy.onclick = async () => {
@@ -93,7 +107,7 @@ export function installShare(
 ) {
   const prompt = $("sharePrompt");
   function open(settings: boolean) {
-    if (!sync()) preview(state(), dialog, settings);
+    if (!sync()) preview(state(), dialog, settings, save);
   }
   prompt.onclick = () => open(false);
   let visible: GameState | undefined;

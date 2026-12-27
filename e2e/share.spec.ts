@@ -4,7 +4,7 @@ import { afterSkillIntro, seedSave } from "./save.ts";
 import { initial, start } from "../src/engine/game.ts";
 import { chooseTalk } from "../src/talk-draw.ts";
 
-test("第3停止後に液晶で1000Gを一度だけ祝う。投稿本文は成績のみ", async ({
+test("第3停止後に液晶で1000Gを一度だけ祝い、投稿には収支に応じたひと言を添える", async ({
   page,
 }) => {
   const s = initial({ place: "walk", remaining: 40, pending: false });
@@ -26,6 +26,8 @@ test("第3停止後に液晶で1000Gを一度だけ祝う。投稿本文は成�
   const text = await page.locator("#shareText").innerText();
   expect(text).toContain("総回転数　1,000G");
   expect(text).not.toContain("達成");
+  expect(text).toMatch(/^スロットめるちゃもで遊んだよ！/);
+  expect(text).toMatch(/(メル|ナギ)「.+」\n\n#スロットめるちゃも$/);
   const url = new URL((await page.locator("#shareX").getAttribute("href"))!);
   expect(url.origin + url.pathname).toBe("https://x.com/intent/tweet");
   expect([...url.searchParams]).toEqual([["text", text]]);

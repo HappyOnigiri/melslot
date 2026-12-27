@@ -249,6 +249,7 @@ export interface SceneHold {
 }
 export interface GameState {
   pendingShare?: number;
+  shareVoice?: import("../share/voice.ts").ShareVoice;
   casino?: import("../casino/rules.ts").Casino;
   album?: import("../album/progress.ts").Album;
   skills?: import("../skills/progress.ts").SkillProgress;

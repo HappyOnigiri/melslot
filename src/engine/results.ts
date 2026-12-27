@@ -56,13 +56,15 @@ export function hasBetResult(s: GameState) {
 // A closed run may still be behind the losing CZ. Publish the picture on
 // MAX BET, or on the next accepted lever if auto skipped that screen.
 export function recordRecap(s: GameState) {
-  if (s.resultBet || s.bonusResult) return;
+  if (s.resultBet || s.bonusResult) return false;
   const run = latest(s);
-  if (!run) return;
+  if (!run) return false;
   // Leaving a casino seat refunds a prepayment, so MAX BET may show the same recap again.
   const last = s.pictures?.recent[0];
   const id = run.curtain ?? "end";
-  if (last?.g !== run.end || last.id !== id) recordPicture(s, id, run.end);
+  if (last?.g === run.end && last.id === id) return false;
+  recordPicture(s, id, run.end);
+  return true;
 }
 const uint = (n: number) => Number.isSafeInteger(n) && n >= 0;
 export function validLive(s: GameState) {

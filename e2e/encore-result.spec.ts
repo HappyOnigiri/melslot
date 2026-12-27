@@ -1,11 +1,12 @@
 import type { Page } from "@playwright/test";
 import { initial, start, stop } from "../src/engine/game.ts";
+import { score } from "../src/share/score.ts";
 import { openLive } from "../src/engine/results.ts";
 import type { GameState } from "../src/engine/types.ts";
 import { expect, fixQuestionRoll, test } from "./fixtures.ts";
 import { curtains } from "../src/premiere.ts";
 import { pressScene } from "./debug.ts";
-import { afterSkillIntro } from "./save.ts";
+import { afterSkillIntro, savedGame as saved } from "./save.ts";
 
 const tours = [
   {
@@ -68,11 +69,6 @@ async function load(page: Page, game: GameState) {
     );
   }, game);
   await page.reload({ waitUntil: "domcontentloaded" });
-}
-function saved(page: Page) {
-  return page.evaluate<GameState>(
-    () => JSON.parse(window.testSave.getItem("melslot.v3")!).s,
-  );
 }
 
 function fitCard(card: HTMLElement) {
@@ -318,6 +314,37 @@ test("終幕の一枚が遅れても金額は見え、次ゲームで画像が�
   await page.waitForLoadState();
   await expect(page.locator("#tourStill img")).toHaveCount(0);
   await expect(page.locator("#recap")).toBeHidden();
+});
+
+test("X投稿のひと言はライブのTOTAL表示で更新し、再表示や復元では保持する", async ({
+  page,
+}) => {
+  const s = lastReel(tours[0]);
+  const first = score(s).line;
+  await load(page, s);
+  await page.keyboard.press("2");
+  await expect(page.locator("#lowerPanel")).toHaveAttribute(
+    "data-action",
+    "bet",
+  );
+  await expect(page.locator("#recap")).toBeHidden();
+  expect((await saved(page)).shareVoice).toEqual(s.shareVoice);
+  await page.click("#lowerPanel");
+  await expect(page.locator("#tourValue")).toHaveText("105 枚");
+  const after = await saved(page);
+  expect(after.shareVoice).not.toEqual(s.shareVoice);
+  const result = score(after);
+  expect(result.line).not.toEqual(first);
+  for (let i = 0; i < 2; i++) {
+    await page.click("#menu");
+    await page.click("#shareTicket");
+    await expect(page.locator("#shareText")).toHaveText(result.text);
+    await expect(page.locator("#shareImage")).toBeVisible();
+    await page.click("#shareClose");
+    if (!i) await page.reload();
+    await expect(page.locator("#recap")).toBeVisible();
+    expect((await saved(page)).shareVoice).toEqual(after.shareVoice);
+  }
 });
 
 test("リプレイで終演したときは無料でリザルトを表示し、次のタップで回る", async ({

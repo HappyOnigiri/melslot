@@ -21,7 +21,7 @@ import { showPointGain } from "./gift-view.ts";
 import { showMedals } from "./payout-counter.ts";
 import { showLoan } from "./loan.ts";
 import { bindCabinetKeys } from "./cabinet-keys.ts";
-import { queueMilestone } from "./share/milestones.ts";
+import { liveResultShare, settleShare } from "./share/score.ts";
 import { installShare } from "./share/view.ts";
 import { installCabinetPanel, warn, clearWarning } from "./cabinet-panel.ts";
 import { setupDebug } from "./debug/menu.ts";
@@ -510,7 +510,7 @@ function settleSkippedSpin() {
   if (!s.spin) {
     holdScene(s, before);
     if (!resting && skipped) {
-      queueMilestone(s);
+      settleShare(s);
       album.settled(skipped, undefined, false);
       offerShrine(s);
     }
@@ -790,7 +790,7 @@ function halt(i: number) {
   const strike = stopCue(s);
   if (!(debug ? debug.stopReel(i, elapsed) : stop(s, i, elapsed))) return;
   if (thirdStop && !resting) {
-    queueMilestone(s);
+    settleShare(s);
     album.settled(spin, scenes, parodyPlaying());
   }
   // The SKY stage answers first. Its strike belongs to this very press.
@@ -937,7 +937,7 @@ function bet() {
     reelsHeld() ||
     (waitingForParody() && hasBetResult(s)) ||
     syncOtherTab() ||
-    !maxBet(s)
+    !maxBet(s, liveResultShare)
   )
     return;
   if (spinAuto.running) spinAuto.nextAt = 0;

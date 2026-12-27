@@ -65,6 +65,7 @@ export function resetSeat(s: GameState): GameState {
   return {
     ...initial(),
     ...(s.casino && { casino: structuredClone(s.casino) }),
+    ...(s.shareVoice && { shareVoice: structuredClone(s.shareVoice) }),
     ...(s.pictures && { pictures: structuredClone(s.pictures) }),
     ...(skills && { skills }),
     ...(s.album && {

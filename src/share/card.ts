@@ -1,3 +1,4 @@
+import { sheetFace } from "../expression.ts";
 import { scenePicture } from "../scene-loading.ts";
 import { format, signed, type Score } from "./score.ts";
 
@@ -5,7 +6,14 @@ import { format, signed, type Score } from "./score.ts";
 export async function card(score: Score) {
   const logo = scenePicture("assets/loading-logo.svg");
   const snapshot = scenePicture("assets/live-snapshot.jpg");
-  await Promise.all([logo.decode(), snapshot.decode(), document.fonts.ready]);
+  const { player, mood, text } = score.line;
+  const face = scenePicture("assets/" + sheetFace(player, mood).art + ".jpg");
+  await Promise.all([
+    logo.decode(),
+    snapshot.decode(),
+    face.decode(),
+    document.fonts.ready,
+  ]);
   const cv = document.createElement("canvas");
   cv.width = 1200;
   cv.height = 675;
@@ -113,7 +121,7 @@ export async function card(score: Score) {
     box(334, 0, 550, 500, fade(335, 0, 882, 0, "#0f1129", "#0f112900"));
     box(0, 0, 830, 500, fade(683, 0, 830, 0, "#0f1129e6", "#0f112900"));
   } else {
-    pic(snapshot, 0, 0, 1200, 675);
+    pic(snapshot, 0, -46, 1200, 675);
     box(0, 0, 670, 675, fade(0, 0, 670, 0, "#0c1027e6", "#20102e00"));
   }
   brand(49, 31, 330);
@@ -138,7 +146,7 @@ export async function card(score: Score) {
   c.font = '820 54px "Melslot Sans",sans-serif';
   const gameSize = Math.min(
     54,
-    Math.floor((54 * (wide ? 478 : 277)) / c.measureText(spins).width),
+    Math.floor((54 * 276) / c.measureText(spins).width),
   );
   txt(spins, 240, 442, gameSize, "white", 820);
   box(0, 494, 1200, 181, "#100e28f5");
@@ -180,5 +188,77 @@ export async function card(score: Score) {
     txt(String(value), start, 630, 54, "white", 850);
     txt(of, start + countWidth + 9, 628, 40, "#eeecff", 660);
   });
+  const hue = player === "N" ? "#6375e8" : "#da406b";
+  c.save();
+  c.shadowColor = "#0a092c7a";
+  c.shadowBlur = 18;
+  c.shadowOffsetY = 4;
+  box(575, 387, 597, 94, hue, 35);
+  c.restore();
+  box(580, 392, 587, 84, "#fffeff", 30);
+  dot(604, 430, 59, hue);
+  dot(604, 430, 54, "white");
+  c.save();
+  c.beginPath();
+  c.arc(604, 430, 50, 0, Math.PI * 2);
+  c.clip();
+  const crop = sheetFace(player, mood);
+  c.drawImage(
+    face,
+    554 + crop.left,
+    380 + crop.top,
+    crop.width,
+    (crop.width * face.naturalHeight) / face.naturalWidth,
+  );
+  c.restore();
+  box(561, 454, 86, 32, hue, 16);
+  txt(score.name, 604, 479, 25, "white", 850, "center");
+  c.font = '850 42px "Melslot Sans",sans-serif';
+  const fontSize = Math.min(
+    42,
+    Math.floor((42 * 479) / c.measureText(text).width),
+  );
+  const lines = fontSize < 33 ? wrap(text) : [text];
+  const lineSize =
+    lines.length === 1
+      ? fontSize
+      : Math.min(
+          36,
+          Math.floor(
+            (42 * 475) / Math.max(...lines.map((t) => c.measureText(t).width)),
+          ),
+        );
+  lines.forEach((t, i) =>
+    txt(
+      t,
+      909,
+      434 + lineSize * 0.35 + (i - (lines.length - 1) / 2) * 38,
+      lineSize,
+      "#191933",
+      850,
+      "center",
+    ),
+  );
   return cv.toDataURL("image/png");
+}
+
+// Prefer a pause near the midpoint, without starting a line on punctuation.
+function wrap(text: string) {
+  const mid = Math.ceil(text.length / 2);
+  let cut = mid,
+    best = -Infinity;
+  for (let i = 3; i < text.length - 2; i++) {
+    if ("、。！？ーっぁぃぅぇぉゃゅょ…".includes(text[i])) continue;
+    const pause = "、！。？　 ".includes(text[i - 1])
+      ? 9
+      : "がはにのてをもでとら".includes(text[i - 1])
+        ? 3
+        : 0;
+    const value = pause - 3 * Math.abs(i - mid);
+    if (value > best) {
+      cut = i;
+      best = value;
+    }
+  }
+  return [text.slice(0, cut).trim(), text.slice(cut).trim()];
 }
