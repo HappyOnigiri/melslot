@@ -19,6 +19,7 @@ export type Display = Partial<Record<Slot, PrizeId>>;
 export interface Collection {
   tutorial?: "welcome" | "decorate";
   owned: PrizeId[];
+  paid: Partial<Record<PrizeId, number>>;
   equipped: Display;
   spent: number;
 }
@@ -30,7 +31,13 @@ export const unlockMedals = 2000;
 // below the threshold. A pending introduction can wait for a safe break.
 export function unlockShop(s: Wallet) {
   if (s.prizes || s.coins < unlockMedals) return false;
-  s.prizes = { tutorial: "welcome", owned: [], equipped: {}, spent: 0 };
+  s.prizes = {
+    tutorial: "welcome",
+    owned: [],
+    paid: {},
+    equipped: {},
+    spent: 0,
+  };
   return true;
 }
 
@@ -49,7 +56,12 @@ export function placed(equipped: Display, item: Prize) {
 export function suggestedSlot(equipped: Display, item: Prize) {
   const choices = positions[item.kind];
   const preferred =
-    item.id === "nagiPlush" || item.id === "shamisen" ? choices[1] : choices[0];
+    item.id === "nagiPlush" ||
+    item.id === "nagiGuitar" ||
+    item.id === "nagiMoon" ||
+    item.id === "shamisen"
+      ? choices[1]
+      : choices[0];
   if (preferred && !equipped[preferred]) return preferred;
   return choices.find((slot) => !equipped[slot]) ?? preferred;
 }
@@ -84,6 +96,7 @@ export function exchange(s: Wallet, id: PrizeId, to?: Slot) {
   const collection = s.prizes;
   if (!collection || collection.tutorial) return false;
   collection.owned.push(id);
+  collection.paid[id] = item.cost;
   collection.spent += item.cost;
   s.coins -= item.cost;
   if (to !== undefined) decorate(s, id, to);
@@ -96,20 +109,37 @@ export function restorePrizes(s: Wallet, saved?: Collection) {
     !saved ||
     !Array.isArray(saved.owned) ||
     saved.owned.length > prizes.length ||
+    !saved.paid ||
+    typeof saved.paid !== "object" ||
+    Array.isArray(saved.paid) ||
+    Object.keys(saved.paid).length !== saved.owned.length ||
     !saved.equipped ||
     typeof saved.equipped !== "object" ||
     Array.isArray(saved.equipped)
   )
     throw Error("invalid prize collection");
   const owned: PrizeId[] = [];
+  const paid: Collection["paid"] = {};
   let spent = 0;
+  // The current shelf and prices can change after a purchase.
   for (const id of saved.owned) {
     const item = prizeById(id);
-    if (!item || !nextThree(owned).includes(item)) throw Error("invalid prize");
+    const cost = saved.paid[id];
+    if (
+      !item ||
+      owned.includes(item.id) ||
+      !Object.hasOwn(saved.paid, id) ||
+      typeof cost !== "number" ||
+      !Number.isSafeInteger(cost) ||
+      cost <= 0
+    )
+      throw Error("invalid prize");
     owned.push(item.id);
-    spent += item.cost;
+    paid[id] = cost;
+    spent += cost;
   }
-  if (spent !== saved.spent) throw Error("invalid exchange total");
+  if (!Number.isSafeInteger(spent) || spent !== saved.spent)
+    throw Error("invalid exchange total");
   const equipped: Display = {};
   for (const [name, id] of Object.entries(saved.equipped)) {
     const slot = slots.find((position) => position === name);
@@ -131,6 +161,6 @@ export function restorePrizes(s: Wallet, saved?: Collection) {
   )
     throw Error("invalid shop introduction");
   // Saves from the two-page introduction can be on either page.
-  s.prizes = { owned, equipped, spent };
+  s.prizes = { owned, paid, equipped, spent };
   if (tutorial) s.prizes.tutorial = "welcome";
 }

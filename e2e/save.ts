@@ -37,5 +37,5 @@ export function afterSkillIntro(): SkillProgress {
 }
 
 export function afterShopIntro(): Collection {
-  return { owned: [], equipped: {}, spent: 0 };
+  return { owned: [], paid: {}, equipped: {}, spent: 0 };
 }

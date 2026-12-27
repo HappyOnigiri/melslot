@@ -220,9 +220,11 @@ export function hint(item: Prize, equipped: Display, slot?: Slot) {
   if (prev)
     return `${name ? name + "の" : ""}「${prev.name}」と入れ替えます。外したグッズは持ちものに残ります。`;
   if (item.kind === "plush") {
-    const other = equipped[slot === "plush" ? "plushRight" : "plush"];
+    const other = prizeById(
+      equipped[slot === "plush" ? "plushRight" : "plush"],
+    );
     const note = other
-      ? (other === "melPlush" ? "める" : "ナギ") + "と並んで飾れます。"
+      ? `「${other.name}」と並んで飾れます。`
       : "あとで左右を入れ替えられます。";
     return `操作パネルの${name}奥に置きます。${note}`;
   }

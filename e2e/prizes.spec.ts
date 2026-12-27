@@ -128,7 +128,7 @@ test("両方のぬいぐるみを置き、左右を交換。公式設定資料�
 }) => {
   const s = wallet(500000);
   s.prizes = afterShopIntro();
-  for (const p of prizes.slice(0, 10))
+  for (const p of prizes.slice(0, 13))
     expect(exchange(s, p.id, suggestedSlot(s.prizes.equipped, p))).toBe(true);
   await open(page, s);
   await page.click("#shop");
@@ -143,6 +143,11 @@ test("両方のぬいぐるみを置き、左右を交換。公式設定資料�
   await page.click("#buy");
   await expect(page.locator("input[value=plushRight]")).toBeChecked();
   await page.click("#commit");
+  for (const id of ["melDrum", "duo", "nagiGuitar", "sakura"] as const) {
+    await choose(page, id);
+    await page.click("#wearNow");
+    await page.click("#commit");
+  }
   await expect(page.locator("[data-item=guide]")).toContainText("50,000");
   await choose(page, "guide");
   await page.click("#commit");
@@ -255,21 +260,21 @@ test("フィナーレ中に2,000枚を超えても映像は中断せず、未完
   await expect(page.locator("#shopPreviewWait")).toBeHidden();
 });
 
-test("最後の入荷後も交換所を閉じるまで新入荷を残し、8万枚のパネルで全18点がそろう", async ({
+test("最後の入荷後も交換所を閉じるまで新入荷を残し、9万5千枚のぬいぐるみで全29点がそろう", async ({
   page,
 }) => {
-  const s = wallet(500000);
+  const s = wallet(1102500);
   s.prizes = afterShopIntro();
-  for (const p of prizes.slice(0, 14)) expect(exchange(s, p.id)).toBe(true);
+  for (const p of prizes.slice(0, 25)) expect(exchange(s, p.id)).toBe(true);
   await open(page, s);
   await page.click("#shop");
-  for (const id of ["taiko", "roof", "shamisen"] as const) {
+  for (const id of ["sentaiRabbit", "encore", "sentaiPigeon"] as const) {
     await choose(page, id);
     await page.click("#commit");
-    await expect(page.locator("[data-item=encore] .new")).toBeVisible();
+    await expect(page.locator("[data-item=nagiMoon] .new")).toBeVisible();
   }
-  await expect(page.locator("[data-item=encore]")).toContainText("80,000");
-  await choose(page, "encore");
+  await expect(page.locator("[data-item=nagiMoon]")).toContainText("95,000");
+  await choose(page, "nagiMoon");
   await page.click("#commit");
   await expect(page.locator("#catalog")).toContainText(
     "すべての景品がそろいました",
@@ -277,11 +282,11 @@ test("最後の入荷後も交換所を閉じるまで新入荷を残し、8万�
   await expect(page.locator("#funds")).toHaveText("14,500");
   await page.reload();
   await expect(
-    page.locator("#decorations [data-placed=encore] img"),
+    page.locator("#decorations [data-placed=nagiMoon] img"),
   ).not.toHaveJSProperty("naturalWidth", 0);
   await page.click("#shop");
   await page.click("#inventory");
-  await expect(page.locator("#catalog button")).toHaveCount(18);
+  await expect(page.locator("#catalog button")).toHaveCount(29);
 });
 
 test("横向きのノッチとホームバーを避けて公式設定資料の操作ボタンを表示する", async ({
@@ -294,7 +299,7 @@ test("横向きのノッチとホームバーを避けて公式設定資料の�
   );
   const s = wallet(500000);
   s.prizes = afterShopIntro();
-  for (const p of prizes.slice(0, 14)) expect(exchange(s, p.id)).toBe(true);
+  for (const p of prizes.slice(0, 19)) expect(exchange(s, p.id)).toBe(true);
   await open(page, s);
   await page.click("#shop");
   await page.click("#inventory");

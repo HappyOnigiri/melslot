@@ -55,9 +55,9 @@ await test("所持2,000枚以上で一度だけ解放し、案内の途中でも
   assert.equal(restored.prizes?.tutorial, undefined);
 });
 
-await test("18点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
-  const s = openShop();
-  assert.equal(prizes.length, 18);
+await test("29点は価格が異なる昇順で同ジャンルの3連続なし。最初の3点と最大額、総額を固定", () => {
+  const s = openShop(1102500);
+  assert.equal(prizes.length, 29);
   assert.equal(new Set(prizes.map((p) => p.id)).size, prizes.length);
   assert.deepEqual(lineup(s), ["nagi", "walk", "melPlush"]);
   assert.deepEqual(
@@ -72,7 +72,7 @@ await test("18点は価格が異なる昇順で同ジャンルの3連続なし�
     prizes
       .filter((p) => ["nagiPlush", "guide", "encore"].includes(p.id))
       .map((p) => p.cost),
-    [30000, 50000, 80000],
+    [30000, 50000, 86000],
   );
   for (const [i, item] of prizes.entries()) {
     if (i) assert(item.cost > prizes[i - 1].cost);
@@ -82,7 +82,8 @@ await test("18点は価格が異なる昇順で同ジャンルの3連続なし�
     assert(exchange(s, item.id, suggestedSlot(s.prizes!.equipped, item)));
   }
   assert.equal(s.coins, 14500);
-  assert.equal(s.prizes?.spent, 485500);
+  assert.equal(s.prizes?.spent, 1088000);
+  assert.equal(prizes.at(-1)?.cost, 95000);
   assert.deepEqual(stock(s), []);
   assert.equal(s.prizes?.equipped.panel, "encore");
   assert(!decorate(s, "guide", "panel"));
@@ -117,7 +118,7 @@ await test("順不同で交換しても二重購入なし。左右の移動・�
   assert(!exchange(s, "melPlush"));
   assert(exchange(s, "mel", "badgeRight"));
   assert(exchange(s, "nagi", "badge"));
-  for (const p of prizes.slice(0, 10))
+  for (const p of prizes.slice(0, 13))
     if (!s.prizes!.owned.includes(p.id)) assert(exchange(s, p.id));
   const nagi = prizes.find((p) => p.id === "nagiPlush")!;
   assert.equal(suggestedSlot(s.prizes!.equipped, nagi), "plush");
@@ -148,17 +149,43 @@ await test("順不同で交換しても二重購入なし。左右の移動・�
   assert.equal(s.prizes?.equipped.panel, "river");
 });
 
-await test("不正な所持・重複・未入荷品・不正な装着位置・支払額と案内の矛盾は読み込まない", () => {
+await test("景品の価格や並び順が変わっても、IDと交換時の支払額で復元する", () => {
+  const s = openShop();
+  assert(exchange(s, "nagi", "badge"));
+  const item = prizes[0];
+  const price = item.cost;
+  try {
+    Reflect.set(item, "cost", 5500);
+    Reflect.set(prizes, 0, prizes[4]);
+    Reflect.set(prizes, 4, item);
+    const restored = transfer(s);
+    assert.deepEqual(restored.prizes, s.prizes);
+    assert.equal(restored.prizes?.spent, 1000);
+    assert.equal(restored.coins, s.coins);
+    assert(exchange(restored, "walk"));
+    assert.equal(transfer(restored).prizes?.spent, 3000);
+  } finally {
+    Reflect.set(prizes, 4, prizes[0]);
+    Reflect.set(prizes, 0, item);
+    Reflect.set(item, "cost", price);
+  }
+});
+
+await test("不正な所持・重複・不正な装着位置・支払額と案内の矛盾は読み込まない", () => {
   const s = openShop();
   assert(exchange(s, "nagi", "badge"));
   for (const change of [
     { owned: ["missing"] },
     { owned: ["nagi", "nagi"], spent: 2000 },
-    { owned: ["encore"], spent: 80000, equipped: {} },
+    { owned: ["encore"], paid: { nagi: 80000 }, spent: 80000, equipped: {} },
     { equipped: { badge: "mel" } },
     { equipped: { badge: "nagi", badgeRight: "nagi" } },
     { equipped: { panel: "nagi" } },
     { equipped: { shelf: "nagi" } },
+    { paid: {} },
+    { paid: { nagi: 1000, walk: 2000 } },
+    { paid: { nagi: -1 }, spent: -1 },
+    { paid: { nagi: 1.5 }, spent: 1.5 },
     { spent: 0 },
     { tutorial: "welcome" },
     { tutorial: "unknown", owned: [], spent: 0, equipped: {} },

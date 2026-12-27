@@ -68,7 +68,12 @@ await test("台移動と復元は取得・既読を引き継ぎ、存在しな�
 await test("最大レベルを一つ残したときと最後の景品を交換する前はコンプリートしない", () => {
   const s = initial();
   setSkills(s, true);
-  s.prizes = { owned: prizes.map((p) => p.id), equipped: {}, spent: 0 };
+  s.prizes = {
+    owned: prizes.map((p) => p.id),
+    paid: {},
+    equipped: {},
+    spent: 0,
+  };
   assert.deepEqual(collectionGoals(s), [16, 18, 45, 46]);
   s.skills!.levels.waitCut = 4;
   s.prizes.owned.pop();
