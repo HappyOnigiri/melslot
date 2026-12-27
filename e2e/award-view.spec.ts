@@ -1,4 +1,7 @@
 import type { Page } from "@playwright/test";
+import { initial } from "../src/engine/game.ts";
+import { playGame } from "../test/support.ts";
+import { seedSave } from "./save.ts";
 import {
   choose,
   forceDetails,
@@ -424,6 +427,49 @@ test("16Gの次のレバーで課題曲を開始し、イラストの読込中�
   await expect(film).toBeHidden();
   await expect(page.locator(".spinning")).toHaveCount(3);
 });
+
+for (const reload of [false, true]) {
+  test(
+    "完走後の確定画でフィナーレを再上映しない " +
+      (reload ? "再読込" : "連続進行"),
+    async ({ page }) => {
+      const s = initial();
+      playGame(s, "finale", 0.2);
+      s.finaleDrive = true;
+      while (s.left > 1) playGame(s, "miss", 0.2);
+      await seedSave(page, { s, sound: false }, 0.2);
+      await page.addInitScript(observeAwardVideo);
+      await pauseAwardClock(page);
+      await page.goto("/");
+      await page.click("#lowerPanel");
+      for (const key of "123") await page.keyboard.press(key);
+      await expect(page.locator(".spinning")).toHaveCount(0);
+      if (reload) await page.reload();
+      await page.click("#lowerPanel");
+      await page.clock.runFor(bonusUnlock);
+      const card = page.locator(
+        '#awardArt[data-kind="legend"][data-award-clip="finale"]',
+      );
+      await expect(card.locator("strong")).toHaveText("ボーナス確定");
+      await page.clock.runFor(2000);
+      await expect(card.locator("img")).toBeVisible();
+      await expect(page.locator(".spinning")).toHaveCount(3);
+      await expect(page.locator("html[data-award-video-added]")).toHaveCount(0);
+      await page.click("#menu");
+      await page.click("#ok");
+      await openDebug(page, "run");
+      await toggleAuto(page);
+      await expect(page.locator("main")).toHaveAttribute("data-calm", "");
+      await toggleAuto(page);
+      await expect(page.locator("main")).not.toHaveAttribute("data-calm", "");
+      await page.keyboard.press("1");
+      await expect(page.locator(".spinning")).toHaveCount(2);
+      await page.clock.runFor(2000);
+      await expect(card.locator("img")).toBeVisible();
+      await expect(page.locator("html[data-award-video-added]")).toHaveCount(0);
+    },
+  );
+}
 
 test("和楽器の突入は一枚絵と二段の見出しを保持する", async ({ page }) => {
   await page.goto("/");

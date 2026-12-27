@@ -362,7 +362,7 @@ function presentAward(
     !sessionEntry &&
     !win.session &&
     win.kind !== "judge" &&
-    win.clip !== "legend" &&
+    win.kind !== "legend" &&
     win.kind !== "upper"
   )
     queueAwardFilm(award, win.clip);
