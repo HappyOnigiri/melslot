@@ -95,10 +95,9 @@ test.describe("起動画面の切り替わり", () => {
 
     const seen = page.evaluate(
       () =>
-        new Promise<string[]>((resolve) => {
+        new Promise<{ name: string; end: number }[]>((resolve) => {
           const screen = document.getElementById("startupLoading");
           if (!screen) throw Error("起動画面がありません");
-          const names: string[] = [];
           // leaveStartup removes the screen as soon as finished settles.
           // WebKit can still have animationend queued at that point.
           const record = (animations: Animation[]) =>
@@ -108,8 +107,20 @@ test.describe("起動画面の切り替わり", () => {
                 animation.effect?.getTiming().iterations === Infinity
               )
                 return [];
+              // A single WebKit frame can settle both promises in DOM
+              // order. Compare the ends on the document timeline instead.
               return animation.finished.then(() => {
-                names.push(animation.animationName);
+                if (animation.startTime === null)
+                  throw Error(
+                    "開始時刻がありません: " + animation.animationName,
+                  );
+                const timing = animation.effect!.getComputedTiming();
+                return {
+                  name: animation.animationName,
+                  end:
+                    Number(animation.startTime) +
+                    Number(timing.endTime) / animation.playbackRate,
+                };
               });
             });
           const holding = record(screen.getAnimations());
@@ -117,7 +128,7 @@ test.describe("起動画面の切り替わり", () => {
             if (!screen.classList.contains("leaving")) return;
             observer.disconnect();
             const leaving = record(screen.getAnimations({ subtree: true }));
-            resolve(Promise.all([...holding, ...leaving]).then(() => names));
+            resolve(Promise.all([...holding, ...leaving]));
           });
           observer.observe(screen, {
             attributes: true,
@@ -126,11 +137,14 @@ test.describe("起動画面の切り替わり", () => {
           document.adoptedStyleSheets = [];
         }),
     );
-    expect(await seen).toEqual([
+    const sequence = (await seen).sort((a, b) => a.end - b.end);
+    expect(sequence.map(({ name }) => name)).toEqual([
       "startup-hold",
       "startup-jump",
       "startup-fade",
     ]);
+    expect(sequence[0].end).toBeLessThan(sequence[1].end);
+    expect(sequence[1].end).toBeLessThan(sequence[2].end);
     await expect(loading).toHaveCount(0);
     await expect(cabinet).toBeVisible();
     await cabinet.locator("#lowerPanel").click();
