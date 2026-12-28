@@ -6,6 +6,41 @@ import type { PlayReport } from "../src/usage/model.ts";
 
 test.use({ serviceWorkers: "block" });
 
+test("開発版はプライバシー設定を表示し、遊技データは送信しない", async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route("**/api/play", (route) => {
+    requests++;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+  await page.click("#menu");
+  const settings = page.getByRole("tabpanel", { name: "設定" });
+  await expect(
+    settings.getByRole("heading", { name: "プライバシー" }),
+  ).toBeVisible();
+  await expect(settings).toContainText("開発版では遊技データを送信しません");
+  await expect(settings).toContainText("ブラウザごとのランダムなID");
+  const toggle = settings.getByRole("checkbox", {
+    name: "匿名の遊技集計に協力する",
+  });
+  await toggle.scrollIntoViewIfNeeded();
+  await expect(toggle).toBeInViewport();
+  await expect(toggle).toBeDisabled();
+  await expect(toggle).not.toBeChecked();
+  await page.click("#ok");
+  await pullLever(page);
+  for (const stop of await page.locator(".stops button").all())
+    await stop.click();
+  await expect(page.locator("#games")).toHaveText("1");
+  expect(
+    await page.evaluate(() => localStorage.getItem("melslot.usage.v1")),
+  ).toBeNull();
+  await page.goto("about:blank");
+  expect(requests).toBe(0);
+});
+
 test("本番の画面は第三停止で初めて送信し、設定をオフにすると送信をやめる", async ({
   page,
 }) => {
@@ -40,6 +75,7 @@ test("本番の画面は第三停止で初めて送信し、設定をオフに�
   expect(reports[0].prior).toBe(0);
   expect(reports[0].days[0]).toMatchObject({ manual: 1, auto: 0, autoMs: 0 });
   await page.click("#menu");
+  await expect(page.locator("#settingsTabPanel")).not.toContainText("開発版");
   await expect(page.locator("#usage")).toBeChecked();
   await page.locator("#usage").uncheck();
   await page.reload();

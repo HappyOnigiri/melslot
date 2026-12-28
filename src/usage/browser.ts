@@ -68,10 +68,14 @@ function install() {
 export const usage = install();
 
 export function usageSetting() {
-  if (!usage) return "";
+  const preview = debugBuild && !globalThis.melslotFiles;
+  if (!usage && !preview) return "";
   return (
     "<h3>プライバシー</h3>" +
-    '<label class="switch">匿名の遊技集計に協力する<input id="usage" type="checkbox"></label>' +
+    (preview
+      ? '<p class="hint">開発版では遊技データを送信しません。以下は公開版の設定です。</p>'
+      : "") +
+    `<label class="switch">匿名の遊技集計に協力する<input id="usage" type="checkbox"${preview ? " disabled" : ""}></label>` +
     '<p class="hint">遊ばれ方を知るため、ブラウザごとのランダムなIDと日別の手動・自動のゲーム数、遊技時間、達成状況、集計前のゲーム数を送ります。オフにすると未送信分と端末の集計IDを消し、送信を停止します。</p>'
   );
 }
