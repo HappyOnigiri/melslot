@@ -170,10 +170,10 @@ export class IntervalAudit {
     this.net += change;
     this.maxInterval = Math.max(this.maxInterval, this.net);
     if (this.net > 2400) this.fail(s, "区間差枚が＋2,400枚を超えました");
-    const ticket = s.extra > this.extra && s.mode !== "extra";
+    const entered = s.extra > this.extra;
     const drive =
       (this.mode === "extra" && spin.event === "legend") ||
-      (ticket && spin.ticketDrive);
+      (entered && spin.ticketDrive);
     const between =
       this.mode === "rush" || this.mode === "cz" || this.mode === "extra";
     if (
@@ -193,7 +193,8 @@ export class IntervalAudit {
     } else if (
       this.net >= 1000 &&
       !drive &&
-      ((this.mode === "extra" && spin.event === "pass") || ticket)
+      ((this.mode === "extra" && spin.event === "pass") ||
+        (entered && s.mode !== "extra"))
     ) {
       this.gap = "rush";
       this.remaining = 1;

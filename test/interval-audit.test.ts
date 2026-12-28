@@ -158,3 +158,27 @@ await test("和楽器でDUAL DRIVEが決まった場合は準備中への誤切�
     /DUAL DRIVE確定権利/,
   );
 });
+
+await test("V保証でDUAL DRIVEに当選したのに和楽器の演奏に進む誤りを検出する", () => {
+  function ready() {
+    const run = session();
+    for (let i = 0; i < 85; i++) run.play("common");
+    Object.assign(run.s, {
+      mode: "rush",
+      phase: "main",
+      left: 1,
+      points: 1000,
+      upperTicket: true,
+    });
+    return run;
+  }
+  const spin = { ticketDrive: true };
+  const { s, audit, play } = ready();
+  play("miss", { spin });
+  assert.equal(s.mode, "legend");
+  audit.finish(s);
+  assert.throws(
+    () => ready().play("miss", { spin, stop: { mode: "extra" } }),
+    /DUAL DRIVE確定権利/,
+  );
+});
