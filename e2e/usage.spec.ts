@@ -21,6 +21,7 @@ test("開発版は公開版のお知らせを表示し、遊技データは送�
     settings.getByRole("heading", { name: "プライバシー" }),
   ).toBeVisible();
   await expect(settings).toContainText("開発版では遊技データを送信しません");
+  await expect(settings).not.toContainText("このゲーム専用のID");
   const notice = settings.getByText("匿名で送信します", { exact: false });
   await notice.scrollIntoViewIfNeeded();
   await expect(notice).toBeInViewport();
@@ -75,7 +76,7 @@ test("公開版は匿名で送る内容を案内し、第三停止で初めて�
   await expect(settings).not.toContainText("開発版");
   await expect(settings).toContainText("匿名で送信します");
   await expect(settings).toContainText("お名前やメールアドレスは送りません");
-  await expect(settings).toContainText("このゲーム専用のID");
+  await expect(settings).not.toContainText("このゲーム専用のID");
   await expect(settings.locator("#usage")).toHaveCount(0);
   await expect(
     settings.getByRole("checkbox", { name: /集計|送信/ }),
