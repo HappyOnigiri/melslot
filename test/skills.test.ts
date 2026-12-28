@@ -416,8 +416,13 @@ await test("台移動は予約中に行えず、移動時は所持メダル、�
   assert.equal(next.skills?.flag, undefined);
 });
 
-await test("ステージ移動は他スキルなしで累計6,000Gから無料取得できる", () => {
+await test("ステージ移動は台移動の心得Lv.5と累計6,000Gから無料取得できる", () => {
   const s = initial();
+  s.games = 6000;
+  progress(s).levels.moveSeat = 4;
+  assert.equal(status(s, byId.stageMove), "pre");
+  assert(!buy(s, "stageMove"));
+  progress(s).levels.moveSeat = 5;
   s.games = 5999;
   assert(!buy(s, "stageMove"));
   s.games++;
@@ -426,6 +431,7 @@ await test("ステージ移動は他スキルなしで累計6,000Gから無料�
   assert.equal(s.coins, coins);
   assert(!buy(s, "stageMove"));
   progress(s).destination = "river";
+  delete progress(s).levels.moveSeat; // 前提追加前のセーブ
   assert.equal(restore(s).skills?.destination, "river");
   assert.equal(resetSeat(s).skills?.destination, undefined);
   setSkills(s, false);

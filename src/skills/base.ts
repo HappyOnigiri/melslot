@@ -129,9 +129,9 @@ export const base: Skill[] = [
   {
     id: "stageMove",
     branch: "base",
-    at: [1, 2],
+    at: [1.5, 2],
     name: "ステージ移動",
-    needs: {},
+    needs: { moveSeat: 5 },
     about:
       "次のステージ移動で、好きな日常ステージに行けます。夜の公園と秘密の特訓場は選べません。",
     cond: { count: "games", text: "累計で{n}G回す" },
@@ -141,7 +141,7 @@ export const base: Skill[] = [
   {
     id: "moveSeat",
     branch: "base",
-    at: [0.5, 3],
+    at: [0.5, 2],
     name: "台移動の心得",
     needs: {},
     about:
@@ -193,7 +193,7 @@ export const base: Skill[] = [
   {
     id: "readSetting",
     branch: "base",
-    at: [0.5, 4],
+    at: [0.5, 3],
     name: "設定看破",
     needs: { moveSeat: 1 },
     about:
@@ -241,7 +241,7 @@ export const base: Skill[] = [
   {
     id: "settingKey",
     branch: "base",
-    at: [0.5, 5],
+    at: [0.5, 4],
     name: "設定の合鍵",
     needs: { readSetting: 5 },
     about: "今の台の設定を、1〜6から好きに選べます。変えると0Gから始まります。",
@@ -252,7 +252,7 @@ export const base: Skill[] = [
   {
     id: "goldKey",
     branch: "base",
-    at: [0.5, 6],
+    at: [0.5, 5],
     name: "黄金の鍵・設定7",
     needs: { settingKey: 1 },
     about: "今の台を設定7に変えられます。変えると0Gから始まります。",
@@ -263,7 +263,7 @@ export const base: Skill[] = [
   {
     id: "darkKey",
     branch: "base",
-    at: [0.5, 7],
+    at: [0.5, 6],
     name: "闇の鍵・設定0",
     needs: { goldKey: 1 },
     about: "今の台を設定0に変えられます。変えると0Gから始まります。",
@@ -274,7 +274,7 @@ export const base: Skill[] = [
   {
     id: "zeroCeiling",
     branch: "base",
-    at: [0.5, 8],
+    at: [0.5, 7],
     name: "零ノ天井",
     needs: { darkKey: 1 },
     about: "設定0専用。天井が100Gに短縮されます。",
@@ -284,7 +284,7 @@ export const base: Skill[] = [
   {
     id: "zeroEclipse",
     branch: "base",
-    at: [0.5, 9],
+    at: [0.5, 8],
     name: "零ノ月蝕",
     needs: { zeroCeiling: 1 },
     about:

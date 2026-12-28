@@ -95,6 +95,7 @@ await test("高確前兆・見送り・公園では切替待ちを消化せず�
   const p = initial({ place: "walk", remaining: 0, pending: true });
   p.liveEnded = true;
   p.games = 6000;
+  progress(p).levels.moveSeat = 5;
   assert(buy(p, "stageMove"));
   progress(p).destination = "river";
   for (let i = 0; i < 32; i++) {
@@ -200,6 +201,7 @@ await test("移動予約は滞在終了まで待ち、復元後の次の移動�
   let s = initial({ place: "night", remaining: 1, pending: false });
   s.games = 6000;
   s.since = 10;
+  progress(s).levels.moveSeat = 5;
   assert(buy(s, "stageMove"));
   progress(s).destination = "arcade";
   assert(start(s, "miss", () => 0.98));

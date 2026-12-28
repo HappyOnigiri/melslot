@@ -79,6 +79,8 @@ export function count(
 export const nextLevel = (s: GameState, skill: Skill) =>
   skill.levels[Math.min(levelOf(s, skill.id), skill.levels.length - 1)];
 export function missing(s: GameState, skill: Skill) {
+  // 前提追加前に取得したステージ移動と移動予約を引き継ぐ。
+  if (skill.id === "stageMove" && levelOf(s, skill.id)) return;
   return Object.keys(skill.needs)
     .filter(isSkillId)
     .find((id) => levelOf(s, id) < skill.needs[id]!);

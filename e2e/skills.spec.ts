@@ -255,10 +255,17 @@ for (const width of [320, 1440]) {
     await expect(page.locator('[data-id="zeroEclipse"]')).toHaveAccessibleName(
       /零ノ月蝕/,
     );
-    const [wait, auto, aim, stage] = await page
+    const [wait, auto, aim, stage, seat, read] = await page
       .locator("#skillFloor")
       .evaluate((tree) =>
-        ["waitCut", "autoPlay", "aimMaster", "stageMove"].map((id) => {
+        [
+          "waitCut",
+          "autoPlay",
+          "aimMaster",
+          "stageMove",
+          "moveSeat",
+          "readSetting",
+        ].map((id) => {
           const node = tree.querySelector(`[data-id="${id}"]`)!;
           const rect = node.getBoundingClientRect();
           return { center: rect.x + rect.width / 2, y: rect.y };
@@ -267,7 +274,10 @@ for (const width of [320, 1440]) {
     expect(auto.center).toBeCloseTo(wait.center, 0);
     expect(auto.y).toBeGreaterThan(wait.y);
     expect(stage.y).toBeGreaterThan(auto.y);
-    expect(stage.center).toBeCloseTo((auto.center + aim.center) / 2, 0);
+    expect(stage.center).toBeCloseTo(aim.center, 0);
+    expect(stage.y).toBeCloseTo(seat.y, 0);
+    expect(seat.center).toBeCloseTo(read.center, 0);
+    expect(read.y).toBeGreaterThan(seat.y);
     await page.click('[data-id="goldKey"]');
     await page.click('[data-seat="7"]');
     await page.click('[data-do="setting"]');
@@ -381,6 +391,7 @@ test("日常の移動先を予約・変更し、再読み込み後に取り消�
   const s = initial({ place: "night", remaining: 10, pending: false });
   s.games = 6000;
   s.skills = afterSkillIntro();
+  s.skills.levels.moveSeat = 5;
   await seedSave(page, { s, sound: false }, 0.98);
   await page.goto(productionURL);
   await page.click("#skills");
