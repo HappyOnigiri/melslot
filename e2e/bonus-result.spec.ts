@@ -42,7 +42,7 @@ function fits(lcd: HTMLElement) {
 function background(page: Page, art: string) {
   return expect(page.locator("#bonusResult")).toHaveCSS(
     "background-image",
-    new RegExp("bonus-result-" + art + "\\.jpg"),
+    new RegExp("bonus-result-" + art + "\\.webp"),
   );
 }
 
@@ -146,7 +146,7 @@ for (const [kind, art] of [
           await image.decode();
           return image.naturalWidth > 0;
         },
-        "./assets/bonus-result-" + art + ".jpg",
+        "./assets/bonus-result-" + art + ".webp",
       );
       expect(loaded).toBe(true);
     },
@@ -270,7 +270,7 @@ test("DUAL BONUSの最終リザルトは専用背景の下部に実払い出し�
   expect(
     await page.evaluate(async () => {
       const image = new Image();
-      image.src = "./assets/bonus-result-dual.jpg";
+      image.src = "./assets/bonus-result-dual.webp";
       await image.decode();
       return [image.naturalWidth, image.naturalHeight];
     }),

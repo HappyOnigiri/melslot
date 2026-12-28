@@ -6,5 +6,5 @@ import test from "node:test";
 // caller. A missing file shows only as a badly cropped face during play.
 await test("目元のカットインに使う3枚を配信に含める", () => {
   for (const face of ["drum", "string", "duo"])
-    assert(existsSync("public/assets/cut-" + face + ".jpg"), face);
+    assert(existsSync("public/assets/cut-" + face + ".webp"), face);
 });

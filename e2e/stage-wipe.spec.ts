@@ -274,7 +274,7 @@ test("練習の絵を待つ間は題字を出さず、先に押すと読み込�
   const pending = new Promise<void>((resolve) => {
     deliver = resolve;
   });
-  await page.route("**/assets/practice.jpg", async (route) => {
+  await page.route("**/assets/practice.webp", async (route) => {
     await pending;
     await route.continue();
   });
@@ -293,7 +293,7 @@ test("練習の絵を待つ間は題字を出さず、先に押すと読み込�
   }
   await page.evaluate(async () => {
     const old = new Image();
-    old.src = new URL("assets/practice.jpg", document.baseURI).href;
+    old.src = new URL("assets/practice.webp", document.baseURI).href;
     await old.decode();
   });
   await page.clock.fastForward(1600);

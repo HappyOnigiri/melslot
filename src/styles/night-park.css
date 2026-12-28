@@ -1,7 +1,7 @@
 /* Frame zero of the loop is also the LCD still, so a reload starts on it. */
 main[data-zone="normal"][data-location="night-park"] .lcd {
   background-color: #0a1f32;
-  background-image: url(/assets/night-park.jpg);
+  background-image: url(/assets/night-park.webp);
 }
 [data-location="night-park"] #backdrop[data-camera] {
   /* The loop is a locked camera. A pan would sway the whole park again. */

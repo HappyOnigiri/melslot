@@ -84,7 +84,7 @@ test("和楽器成功の告知は成功画だけ。停止・復元後の次の�
   await expect(card.locator("small")).toHaveText("セッション成功");
   await expect(card.locator("> .session-success")).toHaveCount(1);
   await expect(page.locator(cut)).toHaveCount(0);
-  await expect(card.locator("img")).toHaveAttribute("src", /wa-win\.jpg$/);
+  await expect(card.locator("img")).toHaveAttribute("src", /wa-win\.webp$/);
   await expect(page.locator(bad)).toHaveCount(0);
   await halt(page, "1");
   await expect(page.locator(".spinning")).toHaveCount(2);

@@ -41,7 +41,7 @@ for (const place of Object.keys(dailyLocations).filter(isDailyPlace)) {
         const source = (name: string) =>
           name + (alt && name === pictures[place][0][2] ? "-2" : "");
         const match = (name: string) =>
-          new RegExp("/" + source(name) + "[.]jpg");
+          new RegExp("/" + source(name) + "[.]webp");
         await expect(deck).toHaveCSS("background-image", match(base));
         await expect(cabinet).toHaveAttribute("data-outing", art);
         if (art !== pictures[place][0][0])

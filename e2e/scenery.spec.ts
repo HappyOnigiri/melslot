@@ -16,7 +16,8 @@ const painted = (page: Page) =>
   page
     .locator(".lcd")
     .evaluate(
-      (lcd) => /([^/]+)[.]jpg/.exec(getComputedStyle(lcd).backgroundImage)?.[1],
+      (lcd) =>
+        /([^/]+)[.]webp/.exec(getComputedStyle(lcd).backgroundImage)?.[1],
     );
 const shows = (page: Page, name: string) =>
   expect.poll(() => painted(page)).toBe(name);
@@ -73,7 +74,7 @@ test("自然な到着で差分を選び、読み込めなくても遊技と会�
 }) => {
   // Arrive on the next lever, with the lowest display roll.
   await fixTalks(page, [0]);
-  await page.route("**/assets/training-room-2.jpg", (route) => route.abort());
+  await page.route("**/assets/training-room-2.webp", (route) => route.abort());
   await page.evaluate(
     (s) =>
       window.testSave.setItem(

@@ -68,7 +68,7 @@ async function watchPortraits(page: Page) {
     let decodes = 0;
     HTMLImageElement.prototype.decode = async function () {
       await decode.call(this);
-      if (this.src.endsWith("/assets/rehearsal.jpg"))
+      if (this.src.endsWith("/assets/rehearsal.webp"))
         document.documentElement.dataset.rehearsals = String(++decodes);
     };
   });
@@ -165,11 +165,11 @@ for (const game of [5, 12]) {
         );
         await expect(smile.locator("img")).toHaveAttribute(
           "src",
-          /\/assets\/rehearsal[.]jpg$/,
+          /\/assets\/rehearsal[.]webp$/,
         );
         await expect(shot.locator(".practice-hand .practice-crop")).toHaveCSS(
           "background-image",
-          game < 8 ? /\/assets\/practice[.]jpg/ : /\/assets\/frets[.]jpg/,
+          game < 8 ? /\/assets\/practice[.]webp/ : /\/assets\/frets[.]webp/,
         );
         await expect(page.locator("#practiceResult")).toContainText(
           game < 8 ? "今のすごい！" : "鳥肌立った！",
@@ -338,8 +338,8 @@ test("読み込みが遅い赤も従来の絵で演奏。途中で届いても�
   const waiting = new Promise<void>((resolve) => {
     resume = resolve;
   });
-  const begun = page.waitForRequest("**/assets/rehearsal.jpg");
-  await page.route("**/assets/rehearsal.jpg", async (route) => {
+  const begun = page.waitForRequest("**/assets/rehearsal.webp");
+  await page.route("**/assets/rehearsal.webp", async (route) => {
     await waiting;
     await route.continue();
   });
@@ -356,7 +356,7 @@ test("読み込みが遅い赤も従来の絵で演奏。途中で届いても�
     const shot = page.locator(take);
     await expect(shot.locator(".practice-face")).toHaveCSS(
       "background-image",
-      /\/assets\/frets[.]jpg/,
+      /\/assets\/frets[.]webp/,
     );
     await expect(shot.locator(".practice-hand")).toHaveCount(1);
     await expect(page.locator(".practice-reaction")).toHaveCount(0);
@@ -382,10 +382,10 @@ test("表情の画像が壊れていても元の手元と相方の一言を保�
 }) => {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
-  await page.route("**/assets/rehearsal.jpg", (route) =>
-    route.fulfill({ contentType: "image/jpeg", body: "invalid" }),
+  await page.route("**/assets/rehearsal.webp", (route) =>
+    route.fulfill({ contentType: "image/webp", body: "invalid" }),
   );
-  const request = page.waitForResponse("**/assets/rehearsal.jpg");
+  const request = page.waitForResponse("**/assets/rehearsal.webp");
   await roll(page, 4, 3);
   await (await request).finished();
   await pauseTake(page);
@@ -394,7 +394,7 @@ test("表情の画像が壊れていても元の手元と相方の一言を保�
   await expect(page.locator(".practice-reaction")).toHaveCount(0);
   await expect(page.locator(".practice-hand .practice-crop")).toHaveCSS(
     "background-image",
-    /\/assets\/practice[.]jpg/,
+    /\/assets\/practice[.]webp/,
   );
   await expect(page.locator("#practiceResult")).toContainText("今のすごい！");
   await page.keyboard.press("Space");
@@ -467,7 +467,7 @@ for (const game of [7, 15]) {
           };
         });
         expect(actual.image).toContain(
-          game === 7 ? "/assets/practice.jpg" : "/assets/frets.jpg",
+          game === 7 ? "/assets/practice.webp" : "/assets/frets.webp",
         );
         expect(actual.scale).toBeGreaterThan(lastScale);
         lastScale = actual.scale;

@@ -110,7 +110,7 @@ test("各曲は3Gの停止に合わせて寄りと2人の切り返し。履歴�
     await expect(failure.locator("b em")).toHaveText("一歩…");
     await expect(failure).toHaveText("もう一歩…あのフレーズ、もう一度やろう。");
     await expect(failure.locator("span, strong")).toHaveCount(0);
-    await expect(failure).toHaveCSS("background-image", /session-miss[.]jpg/);
+    await expect(failure).toHaveCSS("background-image", /session-miss[.]webp/);
     for (const k of "123") await page.keyboard.press(k);
     await expect(failure).toBeVisible();
     await expect(page.locator("#stamp")).toBeEmpty();
@@ -135,7 +135,7 @@ for (const side of ["drum", "guitar"] as const)
         for (const i of [0, 1]) expect(stop(s, i)).toBe(true);
         let release!: () => void;
         const held = new Promise<void>((resolve) => (release = resolve));
-        const file = "**/assets/challenge-" + side + ".jpg";
+        const file = "**/assets/challenge-" + side + ".webp";
         await page.route(file, async (route) => {
           await held;
           if (fail) await route.abort();
@@ -172,7 +172,7 @@ test("応答用の画像が遅れても停止可能。次のカットで前の�
   const pending = new Promise<void>((resolve) => {
     resume = resolve;
   });
-  await page.route("**/assets/challenge-guitar.jpg", async (route) => {
+  await page.route("**/assets/challenge-guitar.webp", async (route) => {
     await pending;
     await route.continue();
   });

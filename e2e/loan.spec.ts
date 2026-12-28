@@ -11,7 +11,7 @@ import { test, expect } from "./fixtures.ts";
 test.use({ hasTouch: true, serviceWorkers: "block" });
 
 const total = 8_123_456_789_000_000;
-const portrait = /\/assets\/credit\.jpg$/;
+const portrait = /\/assets\/credit\.webp$/;
 const read = (page: Page) =>
   page.evaluate((name) => JSON.parse(window.testSave.getItem(name)!).s, key);
 async function setup(

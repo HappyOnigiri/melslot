@@ -53,7 +53,7 @@ for (const [flag, clip, index] of clips) {
     });
     if (clip !== "encore")
       await page.route(
-        "**/assets/challenge-" + clip + ".jpg",
+        "**/assets/challenge-" + clip + ".webp",
         async (route) => {
           await pending;
           await route.continue();

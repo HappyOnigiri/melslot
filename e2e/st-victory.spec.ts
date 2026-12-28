@@ -191,7 +191,7 @@ test("内部当選済みでもV対応でないリプレイは金Vを出さない
 });
 
 test("金Vの画像を読めない場合も代替絵を表示する", async ({ page }) => {
-  await page.route("**/st-victory.jpg", (route) => route.abort());
+  await page.route("**/st-victory.webp", (route) => route.abort());
   await page.route("**/st-v-gold.webp", (route) => route.abort());
   await arrive(page, "st", 0.00809);
   await aimReel(page, 0);
@@ -200,7 +200,7 @@ test("金Vの画像を読めない場合も代替絵を表示する", async ({ p
   await expect(card.locator(".st-v-fallback")).toBeVisible();
   await expect(card.locator(".st-v-stage")).toHaveCSS(
     "background-image",
-    /st-duet\.jpg/,
+    /st-duet\.webp/,
   );
 });
 

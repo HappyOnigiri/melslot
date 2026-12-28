@@ -61,7 +61,7 @@ async function inRoom(page: Page) {
   await expect(page.locator("#stage")).toHaveText(title);
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /training-room[.]jpg/,
+    /training-room[.]webp/,
   );
   await expect(page.locator("#trainingRoom")).toBeVisible();
   await expect(page.locator(".lcd")).not.toContainText(/高確|残り/);

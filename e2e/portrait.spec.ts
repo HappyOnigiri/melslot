@@ -95,7 +95,7 @@ test("二人の12表情を各シートから切り出し、320幅の窓にも収
       );
       await expect(icon).toHaveAttribute(
         "src",
-        new RegExp("faces-" + actor.toLowerCase() + "[.]jpg$"),
+        new RegExp("faces-" + actor.toLowerCase() + "[.]webp$"),
       );
       const crop = await icon.evaluate(async (el: HTMLImageElement) => {
         await el.decode();
@@ -132,7 +132,7 @@ test("初回のシートが遅れて届いても第1停止の今の顔だけを�
   const wait = new Promise<void>((resolve) => {
     resume = resolve;
   });
-  await page.route("**/assets/faces-m.jpg", async (route) => {
+  await page.route("**/assets/faces-m.webp", async (route) => {
     await wait;
     await route.continue();
   });
@@ -142,7 +142,7 @@ test("初回のシートが遅れて届いても第1停止の今の顔だけを�
     await expect(actor).toHaveAttribute("data-expression", "focus");
     await expect(actor.locator("img")).toHaveAttribute(
       "src",
-      /st-unison[.]jpg/,
+      /st-unison[.]webp/,
     );
     await page.keyboard.press("1");
     await expect(actor).toHaveAttribute("data-expression", "talk");
@@ -169,7 +169,7 @@ test("初回のシートが遅れて届いても第1停止の今の顔だけを�
 test("顔シートが開けないときはウィンクを繰り返さず、既存の4表情から選ぶ", async ({
   page,
 }) => {
-  await page.route("**/assets/faces-*.jpg", (route) => route.abort());
+  await page.route("**/assets/faces-*.webp", (route) => route.abort());
   await page.goto("/");
   for (const [state, files] of [
     [park("normal", 1), ["session-entry"]],
@@ -184,7 +184,7 @@ test("顔シートが開けないときはウィンクを繰り返さず、既�
     for (const [i, file] of files.entries()) {
       await expect(images.nth(i)).toHaveAttribute(
         "src",
-        new RegExp(file + "[.]jpg$"),
+        new RegExp(file + "[.]webp$"),
       );
       await images.nth(i).evaluate((img: HTMLImageElement) => img.decode());
     }

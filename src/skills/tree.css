@@ -45,8 +45,8 @@
   color: white;
   text-align: left;
   font: 500 14px/1.5 var(--font-sans);
-  --mel: url(/assets/faces-m.jpg);
-  --nagi: url(/assets/faces-n.jpg);
+  --mel: url(/assets/faces-m.webp);
+  --nagi: url(/assets/faces-n.webp);
   --navy: #263150;
   --cream: #fff6dd;
   --paper-white: #fffcf3;

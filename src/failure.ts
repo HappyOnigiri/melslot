@@ -28,7 +28,7 @@ function primeFailure(s: GameState) {
           ? "high"
           : "cz"
         : "session";
-  const src = asset("assets/" + prefix + "-miss.jpg");
+  const src = asset("assets/" + prefix + "-miss.webp");
   if (still?.getAttribute("src") === src) return;
   still = new Image();
   still.src = src;

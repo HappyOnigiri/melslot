@@ -23,12 +23,12 @@ def render(name):
 
 
 def encode(name):
-    """Write public/assets/stage-*.mp4 and .webp and public/posters/stage-*.jpg."""
+    """Write public/assets/stage-*.mp4 and .webp and public/posters/stage-*.webp."""
     frames = ROOT / "frames" / name
     clip = "stage-" + name
     movie = REPO / "public" / "assets" / (clip + ".mp4")
     still = REPO / "public" / "assets" / (clip + ".webp")
-    poster = REPO / "public" / "posters" / (clip + ".jpg")
+    poster = REPO / "public" / "posters" / (clip + ".webp")
     subprocess.run(
         [
             *QUIET,
@@ -77,8 +77,8 @@ def encode(name):
             frames / f"{POSTER[name]:03d}.png",
             "-vf",
             "scale=520:292:flags=lanczos",
-            "-q:v",
-            "2",
+            "-quality",
+            "90",
             "-frames:v",
             "1",
             poster,

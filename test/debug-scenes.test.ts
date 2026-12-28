@@ -62,7 +62,7 @@ await test("全候補が通常の詳細欄に収まり、予約・回転中・�
   assert.equal(new Set(choices.map((c) => c.id)).size, choices.length);
   for (const { id, image, flag } of choices) {
     assert(categoryOf(flag), id);
-    assert(existsSync("public/" + image + ".jpg"), id);
+    assert(existsSync("public/" + image + ".webp"), id);
     const { s, debug } = queued(id);
     assert(startDebug(s, debug, miss));
     assert(stopDebug(s, debug, 2));

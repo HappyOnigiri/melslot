@@ -36,5 +36,5 @@ export function showLoan(
   art.onload = () => {
     art.hidden = false;
   };
-  art.src = asset("assets/credit.jpg");
+  art.src = asset("assets/credit.webp");
 }

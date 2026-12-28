@@ -28,5 +28,5 @@ export async function readyConcertShots(page: Page, ...names: string[]) {
         ""
       ).split(" "),
     )
-    .toEqual(expect.arrayContaining(names.map((name) => name + ".jpg")));
+    .toEqual(expect.arrayContaining(names.map((name) => name + ".webp")));
 }

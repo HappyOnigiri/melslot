@@ -15,7 +15,7 @@ function photo(name: string) {
     wrap.hidden = false;
   };
   image.onerror = () => wrap.remove();
-  image.src = asset("assets/" + name + ".jpg");
+  image.src = asset("assets/" + name + ".webp");
   return wrap;
 }
 

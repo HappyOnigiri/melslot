@@ -25,7 +25,7 @@ function group(
     .filter((id) => counts[id])
     .map((id) => {
       const { title, hint, art: path } = art[id];
-      const src = asset(path + ".jpg");
+      const src = asset(path + ".webp");
       return (
         '<details><summary><img alt="" src="' +
         src +

@@ -127,7 +127,7 @@ export function setupDraw(
       showImage(symbolSource(tile.symbol), true);
     else
       showImage(
-        tile?.image ? asset(tile.image + ".jpg") : art && asset(shotFile(art)),
+        tile?.image ? asset(tile.image + ".webp") : art && asset(shotFile(art)),
       );
     $("editNext").hidden = !tile || !details || !!playing;
     $("cancelFlag").hidden = !waiting || !!playing;

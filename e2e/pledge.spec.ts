@@ -236,7 +236,7 @@ test("確定絵が逆回転に間に合わなくても、最終カットから�
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/assets/bonus-celebrate.jpg", async (route) => {
+  await page.route("**/assets/bonus-celebrate.webp", async (route) => {
     await gate;
     await route.continue();
   });
@@ -260,7 +260,7 @@ test("確定絵が逆回転に間に合わなくても、最終カットから�
   }
   await expect(card.locator("> img")).toHaveAttribute(
     "src",
-    /bonus-celebrate\.jpg$/,
+    /bonus-celebrate\.webp$/,
   );
   await press(page);
   await page.keyboard.press("Space");
@@ -454,7 +454,7 @@ for (const award of ["judge", "legend"] as const)
       await expect(card.locator("strong")).toHaveText("ボーナス確定");
       await expect(card.locator("img")).toHaveAttribute(
         "src",
-        /bonus-celebrate\.jpg$/,
+        /bonus-celebrate\.webp$/,
       );
       await expect(page.locator("#stage")).toHaveText("ボーナス");
       await expect(page.locator("#count")).toHaveText("");

@@ -53,7 +53,7 @@ function link(g: number) {
 function contents() {
   return (
     `<div class="spread">設定1〜6　設定示唆イラスト全8枚<strong>非公式攻略情報</strong>
- <img src="${asset("assets/live-snapshot.jpg")}" alt=""></div>` +
+ <img src="${asset("assets/live-snapshot.webp")}" alt=""></div>` +
     groups
       .map(
         ({ title: heading, pictures }, g) =>
@@ -61,7 +61,7 @@ function contents() {
           pictures
             .map((id) => {
               const { title, hint, art: path } = art[id];
-              return `<button data-page="${ids.indexOf(id) + 1}"><img alt="" src="${asset(path + ".jpg")}">${title}<small>${hint}　›</small></button>`;
+              return `<button data-page="${ids.indexOf(id) + 1}"><img alt="" src="${asset(path + ".webp")}">${title}<small>${hint}　›</small></button>`;
             })
             .join(""),
       )
@@ -78,7 +78,7 @@ function body(n: number) {
   if (id) {
     const pic = art[id];
     return `${ribbon(title + "　／　" + pic.hint)}<h2>${pic.title}</h2>
- <button class="hero" aria-label="拡大"><img src="${asset(pic.art + ".jpg")}" alt="${pic.title}"><span>拡大</span></button>
+ <button class="hero" aria-label="拡大"><img src="${asset(pic.art + ".webp")}" alt="${pic.title}"><span>拡大</span></button>
  <h3>設定別出現率</h3><table><thead><tr>${settings.map((s) => `<th>設定${s}</th>`).join("")}</tr></thead>
  <tbody><tr>${rates[id].map((p) => `<td>${p}%</td>`).join("")}</tr></tbody></table><p>${scope}</p>`;
   }

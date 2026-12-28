@@ -33,7 +33,7 @@ test("通常10地点で構図とカメラを切り替え、止まる瞬間も液
     await expect(deck).toHaveCSS("animation-name", pan);
     await expect(deck).toHaveCSS(
       "background-image",
-      new RegExp(picture + "[.]jpg"),
+      new RegExp(picture + "[.]webp"),
     );
     const views = await deck.evaluate(async (art) => {
       await document.fonts.ready;
@@ -138,5 +138,5 @@ test("前兆では通常のカメラから練習のカメラに切り替わる",
   await expect(page.locator("main")).toHaveAttribute("data-zone", "chance");
   await expect(deck).not.toHaveAttribute("data-camera");
   await expect(deck).toHaveCSS("animation-name", "practice-drum");
-  await expect(deck).toHaveCSS("background-image", /practice[.]jpg/);
+  await expect(deck).toHaveCSS("background-image", /practice[.]webp/);
 });

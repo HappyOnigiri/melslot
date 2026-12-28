@@ -7,7 +7,7 @@ await test("STの結果絵をページから解決し、別階層のCSSに渡し
   for (const story of [1, 2, 3, 4, 5, 6, 7, 8, 9] as const) {
     for (const page of [base, base + "index.html?play=1#ready"]) {
       const value = storyStill(story, page);
-      const expected = base + "assets/st-move-" + story + ".jpg";
+      const expected = base + "assets/st-move-" + story + ".webp";
       assert.equal(value, 'url("' + expected + '")');
       const css = base + "assets/index-hashed.css";
       assert.equal(new URL(value.slice(5, -2), css).href, expected);
@@ -16,7 +16,7 @@ await test("STの結果絵をページから解決し、別階層のCSSに渡し
 });
 
 await test("単体HTMLが展開したST画像のBlob URLをそのまま使う", () => {
-  const file = "assets/st-move-1.jpg";
+  const file = "assets/st-move-1.webp";
   const url = URL.createObjectURL(new Blob(["standalone"]));
   const old = globalThis.melslotFiles;
   try {

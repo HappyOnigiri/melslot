@@ -3,13 +3,13 @@
 }
 
 [data-zone="chance"] .lcd {
-  background-image: url(/assets/backstage.jpg);
+  background-image: url(/assets/backstage.webp);
 }
 [data-zone="chance"][data-practice="8"] .lcd {
-  background-image: url(/assets/practice.jpg);
+  background-image: url(/assets/practice.webp);
 }
 [data-zone="chance"][data-practice="16"] .lcd {
-  background-image: url(/assets/frets.jpg);
+  background-image: url(/assets/frets.webp);
 }
 [data-zone="cz"] .lcd {
   background-image: url(/assets/cz-intro.webp);
@@ -21,18 +21,18 @@
   background-image: url(/assets/wa-intro.webp);
 }
 [data-zone="at"][data-track="drum"] .lcd {
-  background-image: url(/assets/stage-red.jpg);
+  background-image: url(/assets/stage-red.webp);
   --spot: #ff984d;
 }
 [data-zone="at"][data-track="guitar"] .lcd {
-  background-image: url(/assets/stage-blue.jpg);
+  background-image: url(/assets/stage-blue.webp);
   --spot: #6dd5ff;
 }
 [data-zone="at"][data-upper="true"] .lcd {
   --spot: #ffda68;
 }
 [data-zone="at"][data-mode="finale"] .lcd {
-  background-image: url(/assets/finale-loop.jpg);
+  background-image: url(/assets/finale-loop.webp);
 }
 [data-mode="finale"] .lcd > #event {
   display: none;

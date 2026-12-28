@@ -9,6 +9,6 @@ export function pictureLoaded(page: Page, file: string) {
       image.src = src;
       await image.decode();
     },
-    "./assets/" + file + ".jpg",
+    "./assets/" + file + ".webp",
   );
 }

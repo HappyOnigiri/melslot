@@ -62,7 +62,7 @@ async function expectSettled(page: Page, art: Outing["art"], file: string) {
   await expect(page.locator("main")).toHaveAttribute("data-outing", art);
   await expect(page.locator("#backdrop")).toHaveCSS(
     "background-image",
-    new RegExp(`/${file}[.]jpg`),
+    new RegExp(`/${file}[.]webp`),
   );
 }
 
@@ -169,7 +169,7 @@ test("静かなレバーで旧絵の上に1.5秒で重ね、停止・BET・再�
   expect(look.frames[2]).toBeGreaterThan(0.99);
   expect(look.covers).toBe(true);
   // The old picture stays complete underneath until the end.
-  expect(look.base).toMatch(/daily-outing[.]jpg/);
+  expect(look.base).toMatch(/daily-outing[.]webp/);
   expect(look.cuts).toBe(0);
   await stop(page);
   await lever(page);
@@ -292,7 +292,7 @@ for (const failure of [false, true])
     async ({ page }) => {
       let release!: () => void;
       const held = new Promise<void>((resolve) => (release = resolve));
-      await page.route("**/daily-outing-window.jpg", async (route) => {
+      await page.route("**/daily-outing-window.webp", async (route) => {
         if (failure) await route.abort();
         else {
           await held;
@@ -324,7 +324,7 @@ test("画像の遅れで停止後に割り込まず、次の静かなレバー�
 }) => {
   let deliver!: () => void;
   const held = new Promise<void>((resolve) => (deliver = resolve));
-  await page.route("**/daily-outing-window.jpg", async (route) => {
+  await page.route("**/daily-outing-window.webp", async (route) => {
     await held;
     await route.continue();
   });
@@ -345,7 +345,7 @@ test("読めない絵では今の絵を保ち、最初の絵なら街歩きに�
   page,
 }) => {
   let tries = 0;
-  await page.route("**/daily-outing-window.jpg", async (route) => {
+  await page.route("**/daily-outing-window.webp", async (route) => {
     tries++;
     await route.abort();
   });
@@ -369,7 +369,7 @@ test("場所を離れたら、遅れて届いた絵も転換の途中の絵も�
 }) => {
   let deliver!: () => void;
   const held = new Promise<void>((resolve) => (deliver = resolve));
-  await page.route("**/daily-outing-window.jpg", async (route) => {
+  await page.route("**/daily-outing-window.webp", async (route) => {
     await held;
     await route.continue();
   });
@@ -384,7 +384,7 @@ test("場所を離れたら、遅れて届いた絵も転換の途中の絵も�
   await expect(page.locator("main")).toHaveAttribute("data-outing", "grass");
   await expect(page.locator("#backdrop")).toHaveCSS(
     "background-image",
-    /daily-river[.]jpg/,
+    /daily-river[.]webp/,
   );
 });
 

@@ -31,12 +31,12 @@ export function parodyFiles(id: ParodyId) {
 // Every ST warms the same candidates, irrespective of the setting or draw.
 export const premiereFiles = {
   pictures: Object.fromEntries(
-    premiereIds.map((id) => [id, premieres[id].art + ".jpg"]),
+    premiereIds.map((id) => [id, premieres[id].art + ".webp"]),
   ),
 };
 export const curtainFiles = {
   pictures: Object.fromEntries(
-    curtainIds.map((id) => [id, curtains[id].art + ".jpg"]),
+    curtainIds.map((id) => [id, curtains[id].art + ".webp"]),
   ),
 };
 

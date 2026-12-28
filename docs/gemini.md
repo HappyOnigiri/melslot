@@ -52,7 +52,7 @@ npm run gemini:web -- "$output" \
 output="$(mktemp -d)/music"
 npm run gemini:web -- music "$output" \
   '熱気のあるライブステージをイメージした、ギターとドラムのオリジナルのロック曲を作成してください。' \
-  public/assets/rush-band.jpg --length short --vocals instrumental
+  public/assets/rush-band.webp --length short --vocals instrumental
 ```
 
 - `--length short` は短め（既定）、`--length full` は標準の長さ。どちらもモデルはヘリウムを選ぶ。
@@ -189,62 +189,62 @@ DUAL DRIVE の確定画面では押し順ナビを表示しない。
 `public/assets/` に置く。演奏と会話の一枚絵は 1344×756、顔の表情集は 1600×1200。
 差し替えるときは幅 320px でも、寄ったときの目・口と楽器の手元が見えるか確かめる。
 
-- **吹き出し**　`faces-m.jpg` はめるちゃも、`faces-n.jpg` はナギ。
+- **吹き出し**　`faces-m.webp` はめるちゃも、`faces-n.webp` はナギ。
   1 人ずつ正方形のコマを横4列・縦3行に並べる。並び順は[作画設定集](/docs/visual-guide.md#顔とシルエット)を参照する。
   丸い窓で各コマを約 1.23 倍に拡大する。目と口を中央に寄せ、区切り線は描かない。
-- **特訓場に向かう会話**　`cue-listen.jpg` は耳を澄ます二人、`cue-glance.jpg` は最後の一拍の目配せ、
-  `cue-hands.jpg` は差し出す手、`cue-stick.jpg` は髪に挟んだスティック。
+- **特訓場に向かう会話**　`cue-listen.webp` は耳を澄ます二人、`cue-glance.webp` は最後の一拍の目配せ、
+  `cue-hands.webp` は差し出す手、`cue-stick.webp` は髪に挟んだスティック。
   当否を明かす前に出るので、背景は場所の分からない淡いぼかしにし、部屋や楽器のセットを描かない。
-- **特訓場から練習への誘い**　`cue-count.jpg` はスティックを掲げた瞬間。打ち合わせる一打は次のレバーの転換で見せる。
-  夜の公園で二人の声が重なる場面は `cue-park.jpg`。
-- **直撃と天井の前兆**　`cue-omen-phone.jpg` は光る電話と二人の手元、`cue-omen-call.jpg` は電話を耳に当てるめるちゃもと隣のナギ、
-  `cue-omen-tap.jpg` は拍を刻む二人の足元、`cue-omen-map.jpg` は地図を見て迷う二人、`cue-omen-curtain.jpg` は幕を開ける二人。
-  どの場所からでも出るので、`cue-omen-curtain.jpg` のほかは背景を淡いぼかしにする。
+- **特訓場から練習への誘い**　`cue-count.webp` はスティックを掲げた瞬間。打ち合わせる一打は次のレバーの転換で見せる。
+  夜の公園で二人の声が重なる場面は `cue-park.webp`。
+- **直撃と天井の前兆**　`cue-omen-phone.webp` は光る電話と二人の手元、`cue-omen-call.webp` は電話を耳に当てるめるちゃもと隣のナギ、
+  `cue-omen-tap.webp` は拍を刻む二人の足元、`cue-omen-map.webp` は地図を見て迷う二人、`cue-omen-curtain.webp` は幕を開ける二人。
+  どの場所からでも出るので、`cue-omen-curtain.webp` のほかは背景を淡いぼかしにする。
   地図は胸の前に高く持たせ、吹き出しが重なっても見えるようにする。電話と地図に文字を描かない。
-- **練習**　`practice.jpg` はドラムを叩くめるちゃも、`frets.jpg` はギターを弾くナギ。
+- **練習**　`practice.webp` はドラムを叩くめるちゃも、`frets.webp` はギターを弾くナギ。
   顔と手元を画面の右寄り、上から 7 割までに置く。左に色の一言、下端に目盛りが重なる。
-- **練習の赤**　`rehearsal.jpg` は相方の演奏に驚く二人。左にめるちゃも、右にナギを描き、各場面で一人ずつ切り出す。
+- **練習の赤**　`rehearsal.webp` は相方の演奏に驚く二人。左にめるちゃも、右にナギを描き、各場面で一人ずつ切り出す。
   ドラム練習ではナギ、ギター練習ではめるちゃもの顔を使う。
   [左右の目の中点](/src/practice-takes.ts)は原画の左端から順に約 36%、66%。差し替える場合はこの位置も合わせる。
   画面の左には練習中の手元、右には切り出した顔が入る。2 回目以降の赤でさらに寄っても、
   目や口が下の目盛りや手元の境目にかからないか確認する。
-- **3G の課題曲**　`challenge-drum.jpg` と `challenge-guitar.jpg` は単独でも斜めに分割しても使う。
-  `challenge-duo.jpg` は二人の合奏。上に曲名、下に吹き出しと練習の目盛りを残す。
-- **判定前と失敗**　`backstage.jpg` は楽曲の判定を待つ絵。笑顔や悔しさを描かず、当否を読ませない。
-  楽曲の失敗は `session-miss.jpg`。下の3割に見出しが重なる。
+- **3G の課題曲**　`challenge-drum.webp` と `challenge-guitar.webp` は単独でも斜めに分割しても使う。
+  `challenge-duo.webp` は二人の合奏。上に曲名、下に吹き出しと練習の目盛りを残す。
+- **判定前と失敗**　`backstage.webp` は楽曲の判定を待つ絵。笑顔や悔しさを描かず、当否を読ませない。
+  楽曲の失敗は `session-miss.webp`。下の3割に見出しが重なる。
 - **通常・超・和楽器セッション**　素材の接頭辞は順に `cz-`、`high-`、`wa-`。各種の突入、成功、失敗は専用の静止画を使う。
   4パートそれぞれでレバー・第1停止・第2停止の画角を変える。第3停止では煽りの文字と下の星の軌跡が重なる。
   超・和楽器は手元の火花や目元の炎で強さを出す。画面を覆う大きな幻獣や宇宙の背景は必殺技の上位演出に残す。
 - **必殺ライブチャレンジ**　[チャージと必殺技](#st-の必殺ライブチャレンジ)の画像を使用する。
 - **LIVE JUDGE**　人物を出さず、稲妻のポスターにロゴを重ねる。
   黒い筆跡の上に「レバーを叩け！」を重ね、その下に赤7・赤7ダブル・青7をリールの図柄で並べる。
-  次のレバーで `judge-count.jpg`（めるちゃも）と `judge-pick.jpg`（ナギ）を斜めに並べ、7が揃うまで寄っていく。
+  次のレバーで `judge-count.webp`（めるちゃも）と `judge-pick.webp`（ナギ）を斜めに並べ、7が揃うまで寄っていく。
 - **DUAL DRIVE**　上乗せ中と合計の画面は、[場面ごとの空の絵](#dual-drive-の絵)の前に数字を重ねる。
-- **DUAL BONUS の終了画面**　`bonus-result-dual.jpg` は 1344×756。Gemini アプリの新規チャットで「Neon 高」を選び制作した。
+- **DUAL BONUS の終了画面**　`bonus-result-dual.webp` は 1344×756。Gemini アプリの新規チャットで「Neon 高」を選び制作した。
   赤と青のペンライトで埋まった客席に向かい、二人がつないだ手を高く掲げる後ろ姿を描いた。総払い出し枚数は画面下部に重なる。
-- **ST の V 演出**　`st-victory.jpg` は左右から二人がのぞき込む構図にする。中央を広く空け、翼の上に目と口を残す。
+- **ST の V 演出**　`st-victory.webp` は左右から二人がのぞき込む構図にする。中央を広く空け、翼の上に目と口を残す。
   背景は群青とシアンのライブステージ。舞台幕をなくし、青白い照明と客席の光をぼかして描く。
   中央の V は従来の形を参照して Gemini の「Neon 高」で黄金の紋章に描き直し、透過素材 `st-v-gold.webp` にした。
   翼と反射はゲーム側で重ねる。告知は V のみで、下端のポイント表示は演出中は隠す。
-- **LIVE RESULT**　通常の初回のみは雨上がりの帰り道の `live-home.jpg`、1 連以上は二人の記念写真の `live-snapshot.jpg`。
-  上位は連数を問わず夜明けの屋上の `live-sunrise.jpg`。顔を右寄りにして、左の総払出と右上の新記録を避ける。
+- **LIVE RESULT**　通常の初回のみは雨上がりの帰り道の `live-home.webp`、1 連以上は二人の記念写真の `live-snapshot.webp`。
+  上位は連数を問わず夜明けの屋上の `live-sunrise.webp`。顔を右寄りにして、左の総払出と右上の新記録を避ける。
   背景が明るいときは表示側で文字の下を暗くし、成績を読みやすくする。
-- **設定示唆**　[告知](/docs/after-school.md#ボーナス確定の設定示唆)のソロは `premiere-mel.jpg` と `premiere-nagi.jpg`。上端のナビ、下部の見出しを避けて顔と楽器を配置する。
-  [ライブ終演](/docs/at.md#ライブの終了画面)の `live-parade.jpg` は猫と鳩が左の石垣の上を一列に歩く。`live-toys.jpg`、`live-chalk.jpg` とともに左下の総払出を避ける。
-- **プロローグBONUS**　`prologue-sing.jpg`、`prologue-tambourine.jpg`、`prologue-ice-cream.jpg`。
+- **設定示唆**　[告知](/docs/after-school.md#ボーナス確定の設定示唆)のソロは `premiere-mel.webp` と `premiere-nagi.webp`。上端のナビ、下部の見出しを避けて顔と楽器を配置する。
+  [ライブ終演](/docs/at.md#ライブの終了画面)の `live-parade.webp` は猫と鳩が左の石垣の上を一列に歩く。`live-toys.webp`、`live-chalk.webp` とともに左下の総払出を避ける。
+- **プロローグBONUS**　`prologue-sing.webp`、`prologue-tambourine.webp`、`prologue-ice-cream.webp`。
   ライブ前のお祝いのカラオケ。熱唱、タンバリンと白いドリンク・コーラ、ソフトクリームの順に12秒ずつ表示する。
-  `bonus-celebrate.jpg` を二人の資料に添え、Gemini アプリの新しいチャットで1枚ずつ制作し、後からたすきだけを描き足した。
+  `bonus-celebrate.webp` を二人の資料に添え、Gemini アプリの新しいチャットで1枚ずつ制作し、後からたすきだけを描き足した。
   めるは3枚とも、白地に金の縁のたすきを画面左の肩から掛ける。文字は赤い太字の「祝！ライブ決定」。
   1枚目では7文字をすべて見せる。2・3枚目は手で隠れてよいが、同じたすきだと分かるようにする。
   店の部屋なので、壁にポスターや飾りを貼らない。
 
-練習の `rehearsal.jpg` と V 確定の `st-victory.jpg` は、それぞれ Gemini アプリの新しいチャットで、
+練習の `rehearsal.webp` と V 確定の `st-victory.webp` は、それぞれ Gemini アプリの新しいチャットで、
 「Neon 高」の「画像を作成」を使って横長 16:9 で制作した。練習は Nano Banana 3 の表示を確認した。
 V 確定は画像モデルの世代が表示されなかった。V 確定の背景はその後、Gemini API の `gemini-nano-banana-3` で部分修正した。
 
 ### 会話の専用絵
 
-`talk-<名前>.jpg` は1つの会話だけで使う絵。台本の `@名前` と対応する（[会話の台本](/docs/talks.md#絵)）。
+`talk-<名前>.webp` は1つの会話だけで使う絵。台本の `@名前` と対応する（[会話の台本](/docs/talks.md#絵)）。
 
 - 日常の3構図と専用絵は、毎回新規チャットに基本ヴィジュアルだけを添える。Aの服・荷物・光・内装、連作の小物と動作は文章で伝える。
 - A・B・Cと専用絵を横幅約200pxで並べ、連作は停止順と別オチごとに比べる。顔の位置、消失点、手元が重なる場合はカメラから設計し直す。
@@ -258,7 +258,7 @@ V 確定は画像モデルの世代が表示されなかった。V 確定の背�
 
 ### 秘密の特訓場
 
-`training-room.jpg`、`cue-count.jpg` と、練習・楽曲・セッションの絵は同じ部屋を描く。差し替えや追加では次の配置を保ち、`training-room.jpg` を参照画像に添える。
+`training-room.webp`、`cue-count.webp` と、練習・楽曲・セッションの絵は同じ部屋を描く。差し替えや追加では次の配置を保ち、`training-room.webp` を参照画像に添える。
 
 ```text
         画面の左                    中央                    右
@@ -276,7 +276,7 @@ V 確定は画像モデルの世代が表示されなかった。V 確定の背�
 
 ### めるの部屋
 
-`daily-mel-room.jpg` は日常の一枚。Gemini の Web 版で `mel-nagi-reference.jpg` と `arcade.jpg` を添えて制作した。
+`daily-mel-room.webp` は日常の一枚。Gemini の Web 版で `mel-nagi-reference.jpg` と `arcade.webp` を添えて制作した。
 
 - 左の窓から昼の自然光。ベッドの端のめるがスマホを差し出し、床のクッションのナギが苦笑いで見上げる。
 - 壁に文字のないバンドのポスター、机に練習パッドとスティック。ベッドのくまと白うさぎはゲームセンターの景品と同じ姿にする。
@@ -304,9 +304,9 @@ V 確定は画像モデルの世代が表示されなかった。V 確定の背�
 めるちゃもの元絵と既存の演奏・祝福シーンを参照し、Gemini 4 Neon（High）で制作した。
 3 枚とも別々の新規セッションで、文字や図柄を入れずに横長 16:9 で生成した。
 
-- 赤 7 の [judge-single.jpg](/public/assets/judge-single.jpg) は、深紅の舞台でめるちゃもがスティックを掲げる。
-- ダブルの [judge-double.jpg](/public/assets/judge-double.jpg) は、金色の逆光の中で二人がハイタッチする。
-- 青 7 の [judge-blue.jpg](/public/assets/judge-blue.jpg) は、青白い光に包まれた二人のアンコールを描く。
+- 赤 7 の [judge-single.webp](/public/assets/judge-single.webp) は、深紅の舞台でめるちゃもがスティックを掲げる。
+- ダブルの [judge-double.webp](/public/assets/judge-double.webp) は、金色の逆光の中で二人がハイタッチする。
+- 青 7 の [judge-blue.webp](/public/assets/judge-blue.webp) は、青白い光に包まれた二人のアンコールを描く。
 
 7 が揃った瞬間に絵を出し、図柄とボーナス名の[立体文字](/docs/molten.md)を重ねる。
 絵を差し替えたら、幅 320px でも人物の目から口までに文字が重ならないことを確認する。
@@ -317,7 +317,7 @@ SKY BONUS・DUAL DRIVE・DUAL BONUS の上乗せと、SKY BONUS・DUAL DRIVE の
 3色とも鋳造した金属の質感、荒々しい筆文字と厚い黒縁で統一する。既存のデザインを参照して生成し、文字ごとに背景を透過して切り出す。プラスの素材は数字と同じ高さに揃え、表示側で70%の高さに縮める。
 [液晶の描画](/src/sky/numerals.ts)では、表示中の枚数が100枚未満なら銀の `public/assets/drive-diamond-*.webp`、100〜299枚なら金の `public/assets/drive-gold-*.webp`、300枚以上なら虹の `public/assets/drive-prism-*.webp` を使う。
 
-SKY BONUS の[終了画面](/public/assets/bonus-result-sky.jpg)は空を背景に、地上で空を見上げる二人の上半身を描いた。
+SKY BONUS の[終了画面](/public/assets/bonus-result-sky.webp)は空を背景に、地上で空を見上げる二人の上半身を描いた。
 総払い出し枚数は画面下中央に重ねる。
 
 ## STAR MINE の絵
@@ -325,7 +325,7 @@ SKY BONUS の[終了画面](/public/assets/bonus-result-sky.jpg)は空を背景�
 [STAR MINE](/docs/sky-bonus.md) では、空の背景2枚と、切り抜いた雲・人物・小物を組み合わせて使う。
 素材の一覧は[読み込み処理](/src/sky/art.ts)にある。
 
-背景は夕暮れの `public/assets/sky-dusk.jpg` と、合計の画面で使う雲海の `public/assets/sky-sea.jpg`。
+背景は夕暮れの `public/assets/sky-dusk.webp` と、合計の画面で使う雲海の `public/assets/sky-sea.webp`。
 画風をそろえるため既存の空の絵を1枚添付し、中央に数字を重ねる余白を指定した。
 
 切り抜きの素材は `public/assets/sky-*.webp` に置く。
@@ -364,10 +364,10 @@ SKY BONUS の[終了画面](/public/assets/bonus-result-sky.jpg)は空を背景�
 
 ## ST の必殺ライブチャレンジ
 
-チャージの絵は1G目から順に `st-charge-1.jpg`、`st-charge-6.jpg`、`st-charge-12.jpg` を使う。各ゲームはレバーオンから第三停止まで同じ絵と画角を保つ。
-必殺技は[技名の順](/src/engine/hold-story.ts)に `st-move-1.jpg` から `st-move-9.jpg` を使う。9枚目は復活限定のアルティメットユニゾン。
+チャージの絵は1G目から順に `st-charge-1.webp`、`st-charge-6.webp`、`st-charge-12.webp` を使う。各ゲームはレバーオンから第三停止まで同じ絵と画角を保つ。
+必殺技は[技名の順](/src/engine/hold-story.ts)に `st-move-1.webp` から `st-move-9.webp` を使う。9枚目は復活限定のアルティメットユニゾン。
 技の強さは背景や楽器の描写で差をつける。ドラムはステージ用のセットを描き、一つの大太鼓やマーチング用の太鼓にしない。
-[液晶の表示](/src/st-art.ts)に合わせ、第3停止で寄った画角を参照して、同じ構図のアップを `st-close-1.jpg` から `st-close-9.jpg` に用意する。2人技は左右の顔を合わせた1枚にする。
+[液晶の表示](/src/st-art.ts)に合わせ、第3停止で寄った画角を参照して、同じ構図のアップを `st-close-1.webp` から `st-close-9.webp` に用意する。2人技は左右の顔を合わせた1枚にする。
 
 ## 二人のデザイン
 
@@ -385,7 +385,7 @@ SKY BONUS の[終了画面](/public/assets/bonus-result-sky.jpg)は空を背景�
 めるちゃもの元絵とステージの二人の絵を参照し、Gemini の新しいセッションで文字やロゴのない一枚絵を生成した。
 左に葉巻をくわえためるちゃも、右に黒い帳簿を持つナギを配し、二人ともダークスーツとサングラス姿にした。
 
-[credit.jpg](/public/assets/credit.jpg) は 1152×648 の JPEG（4:4:4）で、貸出とプレビューに共通で使う。
+[credit.webp](/public/assets/credit.webp) は 1152×648 の WebPで、貸出とプレビューに共通で使う。
 商品名とメダルの明細、操作ボタンは絵の外に置く。画面の縦横を変えてもサングラスと葉巻が隠れないか確認する。
 
 ## リールのベル・チェリー・スイカ

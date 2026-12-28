@@ -41,7 +41,7 @@ function picture(name: string) {
     image.alt = "";
     image.decoding = "async";
     image.fetchPriority = "low";
-    image.src = asset("assets/" + name + ".jpg");
+    image.src = asset("assets/" + name + ".webp");
     pictures.set(name, image);
   }
   return image;

@@ -43,4 +43,4 @@ export const shotFile = (art: string) =>
   "assets/" +
   (art === stageWing ? "" : isMoment(art) ? "cue-" : "talk-") +
   art +
-  ".jpg";
+  ".webp";

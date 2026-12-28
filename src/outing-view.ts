@@ -44,7 +44,7 @@ function paint(here: Visit, art: OutingArt) {
   cabinet.dataset.outing = cabinet.dataset.outingNext = art;
   const url = (name: string) =>
     'url("' +
-    new URL(asset("assets/" + name + ".jpg"), document.baseURI).href +
+    new URL(asset("assets/" + name + ".webp"), document.baseURI).href +
     '")';
   const { file, daylight } = angles[art];
   deck().style.setProperty("--daylight", daylight ?? "");
@@ -73,7 +73,7 @@ function picture(
     "assets/" +
       angles[art].file +
       (here.alt && pictures[here.place][0][0] === art ? "-2" : "") +
-      ".jpg",
+      ".webp",
   );
   return image;
 }

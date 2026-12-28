@@ -69,7 +69,7 @@ test("精算後は旧背景を保ち、次のレバーでページをめくり�
   await expect(page.locator("#stage")).toHaveText("放課後");
   await expect(page.locator("#backdrop")).toHaveCSS(
     "background-image",
-    /daily-school[.]jpg/,
+    /daily-school[.]webp/,
   );
   await expect(page.locator(".scene-cut")).toHaveCount(0);
   await page.click("#lowerPanel");
@@ -83,11 +83,11 @@ test("精算後は旧背景を保ち、次のレバーでページをめくり�
   await expect(outgoing).toContainText("10 G");
   await expect(outgoing.locator(".scene-frame > :first-child")).toHaveCSS(
     "background-image",
-    /daily-school[.]jpg/,
+    /daily-school[.]webp/,
   );
   await expect(page.locator("#backdrop")).toHaveCSS(
     "background-image",
-    /arcade[.]jpg/,
+    /arcade[.]webp/,
   );
   await expect(page.locator("#stage")).toHaveText("ゲームセンター");
   await expect(page.locator("#count")).toHaveText("11 G");
@@ -188,7 +188,7 @@ test("練習開始の題字は一度だけ。再開後と8G通過には出し直
   await expect(badge.locator("span")).toBeHidden();
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /frets[.]jpg/,
+    /frets[.]webp/,
   );
   await page.click("#menu");
   await expect(page.locator(".scene-cut")).toHaveCount(0);
@@ -428,7 +428,7 @@ test("次の絵が届く前は光を止めて題字も出さず、旧画面か�
   const pending = new Promise<void>((resolve) => {
     deliver = resolve;
   });
-  await page.route("**/assets/practice.jpg", async (route) => {
+  await page.route("**/assets/practice.webp", async (route) => {
     await pending;
     await route.continue();
   });

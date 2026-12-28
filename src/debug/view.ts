@@ -66,7 +66,7 @@ function poster(id: Preview) {
     "wa-session": "assets/wa-entry",
     finale: "assets/finale",
   };
-  return asset((stills[id] ?? "posters/" + id) + ".jpg");
+  return asset((stills[id] ?? "posters/" + id) + ".webp");
 }
 const filmGrid = (columns: number, ids: Preview[]) =>
   tileGrid(
@@ -84,7 +84,7 @@ const pictureGrid = (
     columns,
     Object.entries(entries)
       .map(([id, [title, art]]) =>
-        filmTile(`${attribute}="${id}"`, title, asset(art + ".jpg")),
+        filmTile(`${attribute}="${id}"`, title, asset(art + ".webp")),
       )
       .join(""),
   );

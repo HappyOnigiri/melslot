@@ -100,7 +100,7 @@
   padding-left: 6cqw;
   background:
     linear-gradient(90deg, #16112fe0, #1b14388a 30%, transparent 56%),
-    url(/assets/live-snapshot.jpg) 50% 35% / cover;
+    url(/assets/live-snapshot.webp) 50% 35% / cover;
   color: white;
   font-size: clamp(13px, 3.75cqw, 18px);
   font-weight: 700;

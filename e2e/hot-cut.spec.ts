@@ -50,7 +50,7 @@ async function open(page: Page, s: GameState) {
       HTMLImageElement.prototype.decode = async function () {
         await decode.call(this);
         if (
-          /[/]assets[/](?:rehearsal|cut-(?:duo|drum|string))[.]jpg$/.test(
+          /[/]assets[/](?:rehearsal|cut-(?:duo|drum|string))[.]webp$/.test(
             this.src,
           )
         ) {
@@ -77,7 +77,7 @@ async function holdParkPhoto(page: Page) {
     prototype.decode = new Proxy(Reflect.get(prototype, "decode"), {
       async apply(fn, photo: HTMLImageElement, args: []) {
         await Reflect.apply(fn, photo, args);
-        if (!photo.src.endsWith("/assets/cue-park.jpg")) return;
+        if (!photo.src.endsWith("/assets/cue-park.webp")) return;
         document.documentElement.dataset.parkPending = "";
         await new Promise<void>((resolve) =>
           window.addEventListener("show-park", () => resolve(), { once: true }),

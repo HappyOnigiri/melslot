@@ -17,7 +17,7 @@ function prime(name: string) {
     retried.add(name);
     cache.delete(name);
   });
-  photo.src = asset("assets/st-" + name + ".jpg");
+  photo.src = asset("assets/st-" + name + ".webp");
   cache.set(name, photo);
   return photo;
 }

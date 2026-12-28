@@ -40,9 +40,9 @@ function image(tier: number) {
       return;
     }
     art.setAttribute("data-fallback", "");
-    art.src = asset("assets/" + fallback + ".jpg");
+    art.src = asset("assets/" + fallback + ".webp");
   };
-  art.src = asset("assets/" + file + ".jpg");
+  art.src = asset("assets/" + file + ".webp");
   return art;
 }
 

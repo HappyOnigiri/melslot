@@ -15,7 +15,7 @@ export function isChallenge(id: string): id is Track {
 }
 
 export function challengeArt(track: Track) {
-  return asset("assets/challenge-" + track + ".jpg");
+  return asset("assets/challenge-" + track + ".webp");
 }
 
 function songTitle(track: Track) {

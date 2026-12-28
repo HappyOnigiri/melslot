@@ -28,7 +28,7 @@ function prepare(kind: JudgeKind) {
   // The status of the view already names the win.
   scene.setAttribute("aria-hidden", "true");
   const [shot, ...pieces] = wins[kind];
-  const art = picture("judge-" + shot + ".jpg");
+  const art = picture("judge-" + shot + ".webp");
   art.className = "judge-art";
   scene.append(art);
   for (const name of pieces) {

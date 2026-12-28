@@ -169,7 +169,7 @@ test("1停止後に別カメラ。持ち替えと再読込で同じ弦を再び�
     const shots = new Set<string>();
     HTMLImageElement.prototype.decode = async function () {
       await decode.call(this);
-      if (/\/assets\/st-(?:drum|guitar|duet)[.]jpg$/.test(this.src)) {
+      if (/\/assets\/st-(?:drum|guitar|duet)[.]webp$/.test(this.src)) {
         shots.add(this.src);
         document.documentElement.dataset.readyAngles = String(shots.size);
       }

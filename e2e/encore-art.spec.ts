@@ -53,7 +53,7 @@ async function shot(page: Page, name: string) {
   await expect(image).toBeVisible();
   await expect(image).toHaveAttribute(
     "src",
-    new RegExp("st-" + name + "[.]jpg"),
+    new RegExp("st-" + name + "[.]webp"),
   );
   expect(
     await image.evaluate(
@@ -190,19 +190,19 @@ test("メニュー・画面非表示で残り時間を止める", async ({ page 
 test("先頭の絵がなくても残りを順に表示し、画像が全滅してもATの背景で停止できる", async ({
   page,
 }) => {
-  await page.route(/st-drum[.]jpg$/, (route) => route.abort());
+  await page.route(/st-drum[.]webp$/, (route) => route.abort());
   await load(page);
   await shot(page, "guitar");
   await readyConcertShots(page, "st-guitar", "st-duet");
   await page.clock.fastForward(3400);
   await shot(page, "duet");
-  await page.route(/st-(?:guitar|duet)[.]jpg$/, (route) => route.abort());
+  await page.route(/st-(?:guitar|duet)[.]webp$/, (route) => route.abort());
   await page.reload();
   await page.clock.fastForward(10000);
   await expect(page.locator(deck + " img")).toHaveCount(0);
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /stage-red[.]jpg/,
+    /stage-red[.]webp/,
   );
   await page.keyboard.press("Space");
   await finish(page);
@@ -216,7 +216,7 @@ test("ST背景の読み込み中でも最終ゲームを停止でき、退出後
   const pending = new Promise<void>((resolve) => {
     release = resolve;
   });
-  const files = /st-(?:drum|guitar|duet)[.]jpg$/;
+  const files = /st-(?:drum|guitar|duet)[.]webp$/;
   const requested = page.waitForRequest(files);
   await page.route(files, async (route) => {
     await pending;
@@ -228,7 +228,7 @@ test("ST背景の読み込み中でも最終ゲームを停止でき、退出後
     await expect(page.locator(deck + " img")).toHaveCount(0);
     await expect(page.locator(".lcd")).toHaveCSS(
       "background-image",
-      /stage-red[.]jpg/,
+      /stage-red[.]webp/,
     );
     await page.keyboard.press("Space");
     await finish(page);

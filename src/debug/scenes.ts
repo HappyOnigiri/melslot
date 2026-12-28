@@ -111,7 +111,7 @@ const omenScenes = omens.map(([omen]): Highlight => ({
   id: "omen-" + omen,
   // Its conditions choose the words of a chain.
   label: omenNames[omen].split("・")[0],
-  image: shotFile(omenArt(omen)[0] ?? "glance").replace(/\.jpg$/, ""),
+  image: shotFile(omenArt(omen)[0] ?? "glance").replace(/\.webp$/, ""),
   flag: "omen",
   details: { omen, award: "at" },
   guide:

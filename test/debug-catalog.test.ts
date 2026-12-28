@@ -24,7 +24,7 @@ await test("全フラグと全見どころを、いずれかのタブに一度�
   assert.equal(shown.length, new Set(shown).size);
   assert.deepEqual(new Set(shown), new Set(expected));
   for (const { key, image } of tiles.values())
-    if (image) assert(existsSync("public/" + image + ".jpg"), key);
+    if (image) assert(existsSync("public/" + image + ".webp"), key);
 });
 
 await test("保存した予約から元の見どころを見分け、条件を変えたものはフラグ名で示す", () => {

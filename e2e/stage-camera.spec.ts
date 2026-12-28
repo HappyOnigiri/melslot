@@ -130,9 +130,7 @@ test("練習2面・楽曲・セッション・RUSH全5カットは絵だけが�
       ? deck.locator(".rush-scenes > img:first-child")
       : deck;
     await expect(picture).toHaveCSS("animation-name", pan);
-    const source = new RegExp(
-      still + (pan === "session-pair" ? "[.]webp" : "[.]jpg"),
-    );
+    const source = new RegExp(still + "[.]webp");
     if (player) await expect(picture).toHaveAttribute("src", source);
     else await expect(deck).toHaveCSS("background-image", source);
     const hud = await cameraFrames(picture, pan, player);

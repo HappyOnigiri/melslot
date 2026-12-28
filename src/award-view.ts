@@ -135,7 +135,7 @@ function picture(src: string) {
 function picturesOf(win: Win) {
   const { usual, art } = awardCard(win);
   const names = usual ? [usual.art, art] : [art];
-  return names.map((name) => asset(name + ".jpg"));
+  return names.map((name) => asset(name + ".webp"));
 }
 function isPrepared(win: Win) {
   const sources = prepared.map((image) => image.getAttribute("src"));

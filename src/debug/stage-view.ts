@@ -18,21 +18,21 @@ const panes = {
   sky: {
     title: "SKY BONUS",
     tile: "青7揃いから STAR MINE へ",
-    art: "posters/sky-mine.jpg",
+    art: "posters/sky-mine.webp",
     lucks: skyLucks,
     note: "「大量」は大きな玉が出やすくなります。<br>「復活」「終了」は玉を込めたあとから始まります。",
   },
   climb: {
     title: "DUAL DRIVE",
     tile: "LIVE JUDGE から DUAL DRIVE へ",
-    art: "posters/sky-climb.jpg",
+    art: "posters/sky-climb.webp",
     lucks: climbLucks,
     note: "「月まで」は毎ゲーム1段ずつ昇ります。<br>「復活」「終了」は残り0Gの大気圏から始まります。",
   },
   pay: {
     title: "DUAL BONUS",
     tile: "DUAL DRIVE のあとの払い出しへ",
-    art: "posters/stage-duo.jpg",
+    art: "posters/stage-duo.webp",
     lucks: payLucks,
     note: "枚数を選ぶと、払い出し中の毎ゲームでその枚数を上乗せします。",
   },
@@ -61,7 +61,7 @@ export const stagePanes = () =>
     filmTile(
       'id="guaranteeStart"',
       "DUAL BONUS・完走確定",
-      asset("assets/finale.jpg"),
+      asset("assets/finale.webp"),
       resetMark,
     ),
   ) +

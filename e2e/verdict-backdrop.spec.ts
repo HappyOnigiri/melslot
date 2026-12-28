@@ -29,7 +29,7 @@ async function song(page: Page, game: "8" | "16", route: string, prize = "") {
   await expect(page.locator("#suspense")).toBeVisible();
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /backstage[.]jpg/,
+    /backstage[.]webp/,
   );
 }
 
@@ -89,7 +89,7 @@ async function postpone(page: Page, name: string) {
   const loaded = new Promise<void>((done) => {
     release = done;
   });
-  await page.route("**/assets/" + name + ".jpg", async (route) => {
+  await page.route("**/assets/" + name + ".webp", async (route) => {
     await loaded;
     await route.continue();
   });
@@ -117,7 +117,7 @@ test("和楽器の失敗画は専用画像で表示し、MAX BET後はリザル�
   const image = await card.evaluate(
     (layer) => getComputedStyle(layer, "::before").backgroundImage,
   );
-  expect(image).toContain("wa-miss.jpg");
+  expect(image).toContain("wa-miss.webp");
   const stage = page.locator("main");
   await expect(stage).toHaveAttribute("data-location", "night-park");
   await page.keyboard.press("b");
@@ -156,19 +156,22 @@ for (const game of ["8", "16"] as const) {
       await expect(failure).toContainText("もう一歩…");
       const outgoing = failure.locator(".failure-outgoing");
       expectSameCrop(await crop(outgoing), framed);
-      await expect(outgoing).toHaveCSS("background-image", /backstage[.]jpg/);
+      await expect(outgoing).toHaveCSS("background-image", /backstage[.]webp/);
       await expect(outgoing).toHaveCSS("opacity", "1");
       await page
         .locator(".lcd")
         .screenshot({ path: info.outputPath("first.png") });
-      await covered(page, "#failure", /backstage[.]jpg/);
+      await covered(page, "#failure", /backstage[.]webp/);
       await expect(outgoing).toHaveCSS("opacity", "0");
       await expect(page.locator(".scene-cut")).toHaveCount(0);
       await page
         .locator(".lcd")
         .screenshot({ path: info.outputPath("readable.png") });
       await page.reload();
-      await expect(failure).toHaveCSS("background-image", /session-miss[.]jpg/);
+      await expect(failure).toHaveCSS(
+        "background-image",
+        /session-miss[.]webp/,
+      );
       await expect(failure).toHaveCSS("opacity", "1");
       for (const key of "132") await page.keyboard.press(key);
       await expect(failure).toContainText("もう一歩…");
@@ -187,7 +190,7 @@ test("8G失敗から後半に続くときも共通の失敗画面。次のレバ
     await song(page, "8", "retry");
     await page.click("#lowerPanel");
     const still = page.locator("#failure");
-    await expect(still).toHaveCSS("background-image", /session-miss[.]jpg/);
+    await expect(still).toHaveCSS("background-image", /session-miss[.]webp/);
     await expect(still).toHaveCSS("opacity", "1");
     await expect(still).toHaveText("もう一歩…あのフレーズ、もう一度やろう。");
     await expect(still).not.toHaveAttribute("data-continued");
@@ -237,7 +240,7 @@ test("8G失敗から後半に続くときも共通の失敗画面。次のレバ
   await expect(page.locator("#stage")).toHaveText("ギター練習");
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /frets[.]jpg/,
+    /frets[.]webp/,
   );
   // An early stop shows the second half at once and never replays the cut.
   await page.keyboard.press("1");
@@ -264,7 +267,7 @@ test("成功絵の読み込みは3停止を妨げず次のレバー後に届い�
     await page.click("#lowerPanel");
     await expect(page.locator("#reels")).toHaveAttribute("aria-busy", "true");
     await finishReveal(page);
-    await covered(page, "#awardArt", /backstage[.]jpg/);
+    await covered(page, "#awardArt", /backstage[.]webp/);
     await expect(page.locator("#awardArt > img")).toHaveCount(0);
     await heldScreenshot(page.locator(".lcd"), info.outputPath("waiting.png"));
     for (const key of "132") await page.keyboard.press(key);
@@ -302,7 +305,7 @@ async function checkStoryPicture(card: Locator, story: HoldStory) {
     "assets/st-" +
       ((await card.getAttribute("id")) === "failure" ? "fail-" : "move-") +
       tech[story] +
-      ".jpg",
+      ".webp",
   );
   const url = 'url("' + expected + '")';
   expect(paint).toContain(url);
@@ -323,7 +326,7 @@ async function checkStoryPicture(card: Locator, story: HoldStory) {
 async function checkStoryFailure(card: Locator, story: HoldStory) {
   await expect(card).toHaveCSS(
     "background-image",
-    new RegExp("st-fail-" + tech[story] + "[.]jpg"),
+    new RegExp("st-fail-" + tech[story] + "[.]webp"),
   );
   await checkStoryPicture(card, story);
   await expect(card).toHaveAttribute("data-kind", "hold");
@@ -364,7 +367,7 @@ for (const story of ["count", "answer", "unison"] as const) {
       await covered(
         page,
         "#failure",
-        new RegExp("st-close-" + tech[story] + "[.]jpg"),
+        new RegExp("st-close-" + tech[story] + "[.]webp"),
       );
       await checkStoryFailure(card, story);
       await page.reload();

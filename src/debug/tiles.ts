@@ -30,7 +30,7 @@ export const icon = (id: keyof typeof paths) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
 
 export const picture = (path: string) =>
-  `<img alt="" loading="lazy" src="${asset(path + ".jpg")}">`;
+  `<img alt="" loading="lazy" src="${asset(path + ".webp")}">`;
 
 // The mark says that pressing this tile ends the game in progress.
 export const resetMark = '<i class="reset-mark" aria-hidden="true"></i>';

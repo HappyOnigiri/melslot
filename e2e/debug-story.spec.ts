@@ -130,7 +130,7 @@ test("320pxでチャージ3Gの各画角を停止と復元で保ち、赤枠か�
     await expect(art).toHaveAttribute(
       "src",
       new RegExp(
-        "st-charge-" + [1, 6, 12][Math.floor((n - 1) / 4)] + "[.]jpg$",
+        "st-charge-" + [1, 6, 12][Math.floor((n - 1) / 4)] + "[.]webp$",
       ),
     );
     await expect(lcd).toHaveAttribute(
@@ -197,7 +197,7 @@ test("320pxでチャージ3Gの各画角を停止と復元で保ち、赤枠か�
     }
     if (n === 6) {
       await page.reload();
-      await expect(art).toHaveAttribute("src", /st-charge-6.jpg$/);
+      await expect(art).toHaveAttribute("src", /st-charge-6.webp$/);
       await expect(lcd).toHaveAttribute("data-st-level", "3");
       expect(await art.evaluate((el) => el.getAnimations().length)).toBe(0);
     }
@@ -219,7 +219,7 @@ test("320pxでチャージ3Gの各画角を停止と復元で保ち、赤枠か�
   await expect(page.locator("#stStory .st-last-cut")).toHaveCount(0);
   await expect(page.locator("#stStory > b")).toHaveText("天空ハーモニクス");
   await expect(gauge).toBeHidden();
-  await expect(art).toHaveAttribute("src", /st-move-8.jpg$/);
+  await expect(art).toHaveAttribute("src", /st-move-8.webp$/);
   await expect(lcd).toHaveAttribute("data-st-level", "4");
   await lcd.screenshot({ path: info.outputPath("move.png") });
   for (const [i, k] of ["1", "2", "3"].entries()) {
@@ -257,7 +257,7 @@ test("320pxでチャージ3Gの各画角を停止と復元で保ち、赤枠か�
   await expect(shout).toHaveAccessibleName("響かせろ！");
   await expect(last).toHaveCSS("animation-name", "none");
   const close = page.locator("#stStory > .st-detail");
-  await expect(close).toHaveAttribute("src", /st-close-8[.]jpg$/);
+  await expect(close).toHaveAttribute("src", /st-close-8[.]webp$/);
   expect(await close.evaluate((el) => el.getAnimations().length)).toBe(0);
   await expect(page.locator("#stStory")).toHaveAttribute(
     "data-step",
@@ -364,7 +364,7 @@ for (const [move, line, gold] of [
     // after the lever press. Keep the clock paused until that callback runs.
     await expect(page.locator("#stStory > img.ready")).toHaveAttribute(
       "src",
-      new RegExp(`st-move-${move}\\.jpg$`),
+      new RegExp(`st-move-${move}\\.webp$`),
     );
     await page.clock.runFor(480);
     await expect(heading).toHaveAttribute("data-moving", "");
@@ -604,7 +604,7 @@ for (const late of [false, true])
       const pending = new Promise<void>((done) => {
         release = done;
       });
-      await page.route("**/st-charge-6.jpg", async (route) => {
+      await page.route("**/st-charge-6.webp", async (route) => {
         if (++attempts === 1) return route.abort();
         await pending;
         await route.continue();
@@ -621,26 +621,26 @@ for (const late of [false, true])
       await stop(page);
       await pull();
       const art = page.locator("#stStory > img.ready");
-      await expect(art).toHaveAttribute("src", /st-charge-1.jpg$/);
+      await expect(art).toHaveAttribute("src", /st-charge-1.webp$/);
       await expect.poll(() => attempts).toBe(1);
       await stop(page);
       await pull();
       await expect.poll(() => attempts).toBe(2);
-      await expect(art).toHaveAttribute("src", /st-charge-1.jpg$/);
+      await expect(art).toHaveAttribute("src", /st-charge-1.webp$/);
       if (late) {
         await stop(page);
         await pull();
-        await expect(art).toHaveAttribute("src", /st-charge-12.jpg$/);
+        await expect(art).toHaveAttribute("src", /st-charge-12.webp$/);
       }
       const arrived = page.waitForResponse(
         (response) =>
-          response.url().endsWith("st-charge-6.jpg") && response.ok(),
+          response.url().endsWith("st-charge-6.webp") && response.ok(),
       );
       release();
       await (await arrived).finished();
       await expect(art).toHaveAttribute(
         "src",
-        late ? /st-charge-12.jpg$/ : /st-charge-6.jpg$/,
+        late ? /st-charge-12.webp$/ : /st-charge-6.webp$/,
       );
       expect(attempts).toBe(2);
     },

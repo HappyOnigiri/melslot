@@ -113,7 +113,7 @@ function createSequence(lead: Instrument, encore: boolean) {
   }, loadGrace);
   for (const shot of shots) {
     const { photo, name } = shot;
-    photo.src = asset("assets/" + (encore ? "st-" : "") + name + ".jpg");
+    photo.src = asset("assets/" + (encore ? "st-" : "") + name + ".webp");
     void photo.decode().then(
       () => {
         shot.ready = true;

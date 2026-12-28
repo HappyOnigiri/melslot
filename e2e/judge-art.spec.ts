@@ -10,7 +10,7 @@ const scene = "#judgeView > .judge-win";
 const artwork = scene + " > .judge-art";
 const pieces = scene + " > .judge-piece";
 const panel = "#lowerPanel";
-const pictures = ["judge-blue.jpg", "judge-double.jpg", "judge-single.jpg"];
+const pictures = ["judge-blue.webp", "judge-double.webp", "judge-single.webp"];
 const letters = [
   "molten-blue-7.webp",
   "molten-blue-bonus.webp",
@@ -105,7 +105,7 @@ for (const [kind, name, roll, label, faces, title] of [
       await page.clock.runFor(1);
       await expect(art).toHaveAttribute(
         "src",
-        "./assets/judge-" + name + ".jpg",
+        "./assets/judge-" + name + ".webp",
       );
       await expect(page.locator(".judge-title")).toHaveText(label);
       await expect(page.locator(".judge-sevens img")).toHaveCount(
@@ -167,7 +167,7 @@ for (const [kind, name, roll, label, faces, title] of [
       await page.reload();
       await expect(art).toHaveAttribute(
         "src",
-        "./assets/judge-" + name + ".jpg",
+        "./assets/judge-" + name + ".webp",
       );
       await expect(page.locator(".frame[data-reveal]")).toHaveCount(0);
       expect(await shown()).toEqual(still);
@@ -190,7 +190,7 @@ for (const [kind, name, roll, label, faces, title] of [
 }
 
 for (const [missing, art] of [
-  ["judge-single.jpg", 0],
+  ["judge-single.webp", 0],
   ["molten-red-big.webp", 1],
 ] as const)
   test(missing + "が欠けた場合も7と種類は文字で残る", async ({ page }) => {
@@ -213,13 +213,13 @@ test("遅れて届いた絵が次のゲームを上書きしない", async ({ pa
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/assets/judge-single.jpg", async (route) => {
+  await page.route("**/assets/judge-single.webp", async (route) => {
     await gate;
     await route.continue();
   });
   await prepare(page, 0.98);
   const done = page.waitForEvent("requestfinished", (r) =>
-    r.url().endsWith("judge-single.jpg"),
+    r.url().endsWith("judge-single.webp"),
   );
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.click(panel);

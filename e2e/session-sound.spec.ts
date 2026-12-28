@@ -429,7 +429,7 @@ for (const pursuit of [false, true]) {
       const pending = new Promise<void>((done) => {
         release = done;
       });
-      const file = "st-move-" + (pursuit ? 9 : 1) + ".jpg";
+      const file = "st-move-" + (pursuit ? 9 : 1) + ".webp";
       await page.route("**/" + file, async (route) => {
         await pending;
         await route.continue();
@@ -477,7 +477,7 @@ for (const action of ["第1停止", "離脱", "再読込", "失敗"]) {
     const pending = new Promise<void>((done) => {
       release = done;
     });
-    await page.route("**/st-move-1.jpg", async (route) => {
+    await page.route("**/st-move-1.webp", async (route) => {
       if (action === "失敗") return route.abort();
       await pending;
       await route.continue();

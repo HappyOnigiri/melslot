@@ -59,7 +59,7 @@ async function picture(page: Page, kind: string, beat: string) {
   const image = surface.locator("img");
   await expect(image).toHaveAttribute(
     "src",
-    new RegExp("cue-" + kind + "[.]jpg$"),
+    new RegExp("cue-" + kind + "[.]webp$"),
   );
   expect(
     await image.evaluate((el) =>
@@ -226,7 +226,7 @@ test("夜の公園は二人の掛け声で寄り、次の一言まで同じ絵�
 test("遅い絵を待たずに止める。話が進めば古い絵が読み込めても出てこない", async ({
   page,
 }) => {
-  const url = "**/assets/cue-stick.jpg";
+  const url = "**/assets/cue-stick.webp";
   let deliver!: () => void;
   const pending = new Promise<void>((resolve) => {
     deliver = resolve;
@@ -258,7 +258,7 @@ test("遅い絵を待たずに止める。話が進めば古い絵が読み込�
   }
   await page.evaluate(async () => {
     const old = new Image();
-    old.src = new URL("assets/cue-stick.jpg", document.baseURI).href;
+    old.src = new URL("assets/cue-stick.webp", document.baseURI).href;
     await old.decode();
   });
   await page.clock.fastForward(1400);
@@ -277,13 +277,13 @@ test("端末で動きを減らしていても差し込み絵を表示する", as
   await stop(page, "3");
   const frame = await picture(page, "hands", "show");
   await expect(frame).toHaveAttribute("data-arrive", "");
-  expect(requests.some((url) => url.endsWith("/cue-hands.jpg"))).toBe(true);
+  expect(requests.some((url) => url.endsWith("/cue-hands.webp"))).toBe(true);
 });
 
 test("白線の途中の絵が欠けても最初の絵を保ち、靴の場面から再開できる", async ({
   page,
 }) => {
-  await page.route("**/talk-walk-line-2.jpg", (route) => route.abort());
+  await page.route("**/talk-walk-line-2.webp", (route) => route.abort());
   await fixTalks(page, talkRolls("walk.white-line", 0.999, "bridge"));
   await load(page, "", {
     since: 9,
@@ -351,7 +351,7 @@ for (const { talk, place, arts } of [
         const pending = new Promise<void>((resolve) => {
           gates.set(art, resolve);
         });
-        await page.route("**/talk-" + art + ".jpg", async (route) => {
+        await page.route("**/talk-" + art + ".webp", async (route) => {
           await pending;
           await route.continue();
         });

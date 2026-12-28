@@ -12,7 +12,7 @@ export function primePortraits() {
     const image = new Image();
     stills.set(name, image);
     image.decoding = "async";
-    image.src = asset("assets/cut-" + name + ".jpg");
+    image.src = asset("assets/cut-" + name + ".webp");
     void image.decode().catch(() => {
       /* The closing cut falls back to the visible illustration. */
     });

@@ -5,9 +5,9 @@ import { format, signed, type Score } from "./score.ts";
 // Both sizes use the same design. Only the full preview needs a PNG.
 export async function card(score: Score, thumbnail = false) {
   const logo = scenePicture("assets/loading-logo.svg");
-  const snapshot = scenePicture("assets/live-snapshot.jpg");
+  const snapshot = scenePicture("assets/live-snapshot.webp");
   const { player, mood, text } = score.line;
-  const face = scenePicture("assets/" + sheetFace(player, mood).art + ".jpg");
+  const face = scenePicture("assets/" + sheetFace(player, mood).art + ".webp");
   await Promise.all([
     logo.decode(),
     snapshot.decode(),

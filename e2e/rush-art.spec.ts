@@ -49,7 +49,7 @@ async function shot(page: Page, name: string) {
   const stage = page.locator(deck);
   await expect(stage).toHaveAttribute("data-shot", name);
   const pic = stage.locator("img:last-child");
-  await expect(pic).toHaveAttribute("src", new RegExp("/" + name + "[.]jpg$"));
+  await expect(pic).toHaveAttribute("src", new RegExp("/" + name + "[.]webp$"));
   await expect(pic).toBeVisible();
   expect(
     await pic.evaluate(
@@ -128,7 +128,7 @@ test("上位前半の3停止と手動BETで写真を巻き戻さず、後半の�
   await expect(page.locator(deck)).toHaveCount(0);
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /stage-blue[.]jpg/,
+    /stage-blue[.]webp/,
   );
   await expect(page.locator(encore)).toHaveAttribute("data-shot", "guitar");
   await expect(page.locator("#stage")).toHaveText("アンコールRUSH");
@@ -143,9 +143,9 @@ test("ソロの読み込みが遅く合奏絵が欠けても舞台を残し、�
   const pending = new Promise<void>((resolve) => {
     release = resolve;
   });
-  const late = /rush-drum[.]jpg$/;
+  const late = /rush-drum[.]webp$/;
   const request = page.waitForRequest(late);
-  await page.route(/rush-band[.]jpg$/, (r) => r.abort());
+  await page.route(/rush-band[.]webp$/, (r) => r.abort());
   await page.route(late, async (r) => {
     await pending;
     await r.continue();

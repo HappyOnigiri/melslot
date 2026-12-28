@@ -49,7 +49,7 @@ async function live(page: Page, settings: Record<string, string>) {
   await expect(art.locator(":scope > div")).toHaveText("ボーナス確定");
   await expect(art.locator(":scope > img")).toHaveAttribute(
     "src",
-    /bonus-celebrate[.]jpg$/,
+    /bonus-celebrate[.]webp$/,
   );
   await expect(art).toHaveAttribute("data-tone", "gold");
   await expect(art.locator(":scope > div > b")).toBeHidden();

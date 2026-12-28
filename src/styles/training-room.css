@@ -2,7 +2,7 @@
    under the slow drift, even at its edges. */
 main[data-zone="normal"][data-location="training-room"] .lcd {
   background-color: #d9b98d;
-  background-image: url(/assets/training-room.jpg);
+  background-image: url(/assets/training-room.webp);
   --sweep-x: 4.6%;
   --sweep-y: -1%;
   --sway-x: 0.17%;
@@ -10,7 +10,7 @@ main[data-zone="normal"][data-location="training-room"] .lcd {
 }
 main[data-zone="normal"][data-location="training-room"][data-scenery] .lcd {
   background-image:
-    url(/assets/training-room-2.jpg), url(/assets/training-room.jpg);
+    url(/assets/training-room-2.webp), url(/assets/training-room.webp);
 }
 [data-location="training-room"] #backdrop[data-camera] {
   --glow-time: 8.4s;

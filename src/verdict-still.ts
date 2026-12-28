@@ -42,7 +42,7 @@ export function storyStill(
   base: string,
   art: "move" | "close" | "fail" = "move",
 ) {
-  const url = new URL(asset(`assets/st-${art}-${move}.jpg`), base);
+  const url = new URL(asset(`assets/st-${art}-${move}.webp`), base);
   return 'url("' + url.href + '")';
 }
 

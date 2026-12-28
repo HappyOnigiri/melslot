@@ -25,7 +25,9 @@ function entry(s: GameState, id: number) {
    ${open ? '<i aria-hidden="true">›</i>' : ""}</button>`;
 }
 function detail(p: Photo) {
-  const face = asset("assets/faces-" + (p.who === "める" ? "m" : "n") + ".jpg");
+  const face = asset(
+    "assets/faces-" + (p.who === "める" ? "m" : "n") + ".webp",
+  );
   const pos =
     ((p.face % 4) * 100) / 3 + "% " + Math.floor(p.face / 4) * 50 + "%";
   return `<div class="photo-paper">

@@ -67,7 +67,7 @@ export function showBonusResult(s: GameState, active: boolean) {
   result.dataset.kind = card.kind;
   const art = card.kind === "bonus" ? s.track : resultArt[card.kind];
   const url = new URL(
-    asset("assets/bonus-result-" + art + ".jpg"),
+    asset("assets/bonus-result-" + art + ".webp"),
     result.baseURI,
   );
   result.style.setProperty("--result-art", 'url("' + url.href + '")');

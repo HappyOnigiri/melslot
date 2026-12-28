@@ -12,8 +12,8 @@ import {
 } from "./gl.ts";
 
 const files = {
-  sea: "sky-sea.jpg",
-  dusk: "sky-dusk.jpg",
+  sea: "sky-sea.webp",
+  dusk: "sky-dusk.webp",
   cloudA: "sky-cloud-a.webp",
   cloudB: "sky-cloud-b.webp",
   cloudC: "sky-cloud-c.webp",
@@ -23,7 +23,7 @@ const files = {
   tube: "sky-tube.webp",
   shell: "sky-shell.webp",
   climbCall: "climb-call.webp",
-  climbCloud: "climb-cloud.jpg",
+  climbCloud: "climb-cloud.webp",
   climbBlue: "climb-blue.webp",
   climbDusk: "climb-dusk.webp",
   climbStars: "climb-stars.webp",

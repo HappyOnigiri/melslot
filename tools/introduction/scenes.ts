@@ -301,7 +301,7 @@ export const scenes: Scene[] = [
       );
       await game.expect(award).toBeVisible();
       await game
-        .expect(award.locator('img[src$="/bonus-celebrate.jpg"]'))
+        .expect(award.locator('img[src$="/bonus-celebrate.webp"]'))
         .toBeVisible();
       await game.expect(award.locator(".title-card > canvas")).toBeVisible();
       await game.expect(award.locator("strong")).toHaveText("ボーナス確定");

@@ -18,7 +18,7 @@ export function illustration(
   }
   if (item.id === "strategy")
     return `<span class="booklet" aria-hidden="true"><b><em>非公式</em>攻略情報</b>
-      <img src="${asset("assets/live-snapshot.jpg")}" alt=""><small>設定示唆 全８枚</small></span>`;
+      <img src="${asset("assets/live-snapshot.webp")}" alt=""><small>設定示唆 全８枚</small></span>`;
   const angle = view === "front" ? "" : "-" + view;
   const url = asset(`assets/prizes/${item.id}${angle}.webp`);
   return `<img class="${item.kind}-art" src="${url}" alt="">`;

@@ -304,7 +304,7 @@ test("終幕の一枚が遅れても金額は見え、次ゲームで画像が�
   const gate = new Promise<void>((yes) => {
     release = yes;
   });
-  const url = /live-home[.]jpg$/;
+  const url = /live-home[.]webp$/;
   const asked = page.waitForRequest(url);
   await page.route(url, async (route) => {
     await gate;
@@ -476,7 +476,7 @@ for (const [tier, id, roll] of [
       await expect(photo).toHaveCount(1);
       await expect(photo).toHaveAttribute(
         "src",
-        "./" + curtains[id].art + ".jpg",
+        "./" + curtains[id].art + ".webp",
       );
       await expect(layer).toHaveAttribute("data-curtain", id);
       await expect(layer).toHaveCSS("animation-name", "none");
@@ -524,7 +524,7 @@ test("確定絵の到着を待つ間もTOTALが見え、通常絵は挟まない
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/assets/live-parade.jpg", async (route) => {
+  await page.route("**/assets/live-parade.webp", async (route) => {
     await gate;
     await route.continue();
   });
@@ -536,21 +536,21 @@ test("確定絵の到着を待つ間もTOTALが見え、通常絵は挟まない
     await expect(page.locator("#tourValue")).toHaveText("105 枚");
     await expect(page.locator("#tourValue")).toBeVisible();
     await expect(photo).toHaveCount(1);
-    await expect(photo).toHaveAttribute("src", /live-parade[.]jpg$/);
+    await expect(photo).toHaveAttribute("src", /live-parade[.]webp$/);
     await expect(photo).toBeHidden();
     await expect(page.locator("#sharePhoto")).toBeHidden();
   } finally {
     release();
   }
   await expect(photo).toBeVisible();
-  await expect(photo).toHaveAttribute("src", /live-parade[.]jpg$/);
+  await expect(photo).toHaveAttribute("src", /live-parade[.]webp$/);
 });
 
 test("終演の確定絵を取得できなかったときだけ通常絵で続行する", async ({
   page,
 }) => {
   await fixQuestionRoll(page, 0.07);
-  await page.route("**/assets/live-toys.jpg", (route) => route.abort());
+  await page.route("**/assets/live-toys.webp", (route) => route.abort());
   await load(page, lastReel(tours[1], "miss", 6));
   await page.keyboard.press("2");
   await page.click("#lowerPanel");

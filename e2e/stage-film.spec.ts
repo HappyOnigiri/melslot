@@ -145,7 +145,7 @@ for (const [count, art, name, place] of [
       );
       await page.goto("/");
       await page.click("#lowerPanel");
-      await check("normal", "normal", new RegExp("/" + art + "[.]jpg"));
+      await check("normal", "normal", new RegExp("/" + art + "[.]webp"));
       await screenshot(page, info, art);
       for (const k of "123") await page.keyboard.press(k);
       await expect(page.locator("#games")).toHaveText(String(count + 1));
@@ -155,9 +155,9 @@ for (const [count, art, name, place] of [
 }
 
 for (const [flag, name, zone, music, art] of [
-  ["prelude", "楽曲チャレンジ", "chance", "songDuo", /backstage[.]jpg/],
+  ["prelude", "楽曲チャレンジ", "chance", "songDuo", /backstage[.]webp/],
   ["cz", "セッション", "cz", "cz", /cz-intro[.]webp/],
-  ["top", "上位RUSHとSTの物語", "at", "upper", /stage-(red|blue)[.]jpg/],
+  ["top", "上位RUSHとSTの物語", "at", "upper", /stage-(red|blue)[.]webp/],
 ] as const) {
   test(
     name + "は専用の一枚絵と曲を使い、3DのMP4を読み込まない",

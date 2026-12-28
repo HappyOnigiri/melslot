@@ -125,7 +125,7 @@ for (const [kind, prefix, lines] of [
       );
       await expect(page.locator("#awardArt > img")).toHaveAttribute(
         "src",
-        new RegExp(prefix + "-entry[.]jpg$"),
+        new RegExp(prefix + "-entry[.]webp$"),
       );
       await page
         .locator(".lcd")
@@ -221,7 +221,7 @@ for (const [kind, prefix, lines] of [
       );
       await expect(page.locator("#awardArt > img")).toHaveAttribute(
         "src",
-        new RegExp(prefix + "-win[.]jpg$"),
+        new RegExp(prefix + "-win[.]webp$"),
       );
       await page.reload();
       await expect(page.locator("#awardArt small")).toHaveText(
@@ -246,7 +246,7 @@ for (const kind of ["cz", "high", "extra"]) {
         await page
           .locator("#failure")
           .evaluate((el) => getComputedStyle(el, "::before").backgroundImage),
-      ).toContain("cz-miss.jpg");
+      ).toContain("cz-miss.webp");
     await press(page);
   });
 }

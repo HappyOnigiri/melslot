@@ -70,7 +70,7 @@ test("予告中は通常画面を保ち、練習に入ると前半を残して�
   await expect(page.locator("#stage")).toHaveText("ドラム練習");
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /practice[.]jpg/,
+    /practice[.]webp/,
   );
   const previous = page.locator("#practicePrevious");
   await expect(previous).toBeHidden();
@@ -134,7 +134,7 @@ test("予告中は通常画面を保ち、練習に入ると前半を残して�
   await expect(page.locator(".lcd > .lyric")).toBeEmpty();
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /frets[.]jpg/,
+    /frets[.]webp/,
   );
   await forceNext(page, "strong");
   await page.click("#lowerPanel");

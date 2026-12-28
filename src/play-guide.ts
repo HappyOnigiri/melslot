@@ -5,7 +5,7 @@ import { rushGames } from "./engine/rush.ts";
 function scene(title: string, image: string, hint = "") {
   return (
     '<figure><img alt="" src="' +
-    asset("assets/" + image + ".jpg") +
+    asset("assets/" + image + ".webp") +
     '"><figcaption><strong>' +
     title +
     "</strong>" +

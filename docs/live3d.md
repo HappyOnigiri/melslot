@@ -14,7 +14,7 @@
 ## 作り直す
 
 リポジトリのルートで実行します。角度ごとにシーンを作り直し、全コマを描画してから、
-`public/assets/stage-*.mp4`、`public/assets/stage-*.webp`、`public/posters/stage-*.jpg` を上書きします。
+`public/assets/stage-*.mp4`、`public/assets/stage-*.webp`、`public/posters/stage-*.webp` を上書きします。
 手元の Mac では 3 角度で約 25 分かかりました。
 
 ```sh

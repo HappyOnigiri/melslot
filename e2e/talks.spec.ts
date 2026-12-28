@@ -169,7 +169,7 @@ test("早打ちでは最後の台詞だけを残し、遅れて届いた絵を�
   const pending = new Promise<void>((resolve) => {
     deliver = resolve;
   });
-  await page.route("**/assets/talk-potato-*.jpg", async (route) => {
+  await page.route("**/assets/talk-potato-*.webp", async (route) => {
     await pending;
     await route.continue();
   });
@@ -197,7 +197,7 @@ test("早打ちでは最後の台詞だけを残し、遅れて届いた絵を�
     for (const name of ["reach", "caught"]) {
       const late = new Image();
       late.src = new URL(
-        "assets/talk-potato-" + name + ".jpg",
+        "assets/talk-potato-" + name + ".webp",
         document.baseURI,
       ).href;
       await late.decode();
@@ -572,7 +572,7 @@ test("次の写真が欠けても前の写真を残し、次のゲームで横�
   const promise = new Promise<void>((done) => {
     resolve = done;
   });
-  await page.route("**/talk-outing-selfie-2.jpg", async (route) => {
+  await page.route("**/talk-outing-selfie-2.webp", async (route) => {
     await promise;
     await route.abort();
   });
@@ -594,7 +594,7 @@ test("次の写真が欠けても前の写真を残し、次のゲームで横�
     "paused",
   );
   const failure = page.waitForEvent("requestfailed", (req) =>
-    req.url().endsWith("talk-outing-selfie-2.jpg"),
+    req.url().endsWith("talk-outing-selfie-2.webp"),
   );
   resolve();
   await failure;

@@ -46,7 +46,7 @@ test("DUAL DRIVEで途中復旧し、合計の画面から専用ボーナスへ"
   await expect(card.locator(":scope > div")).toHaveText("ボーナス確定");
   await expect(card.locator(":scope > img")).toHaveAttribute(
     "src",
-    /bonus-celebrate[.]jpg$/,
+    /bonus-celebrate[.]webp$/,
   );
   await expect(card).toHaveAttribute("data-tone", "gold");
   await expect(page.locator("#stage")).toHaveText("ボーナス");

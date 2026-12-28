@@ -47,7 +47,7 @@ test("告知の示唆絵は導光板の裏から復元まで同じ1枚で、通�
   await expect(page.locator(handoff)).toHaveCount(0);
   await pull(page);
   const picture = page.locator(handoff);
-  const art = /premiere-studio[.]jpg$/;
+  const art = /premiere-studio[.]webp$/;
   await expect(page.locator(".light-guide")).toHaveCount(1);
   await expect(picture).toHaveCount(1);
   await expect(picture).toHaveAttribute("src", art);
@@ -89,7 +89,7 @@ test("告知の示唆絵が遅れても文字と停止を待たせず、通常�
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/assets/premiere-dream.jpg", async (route) => {
+  await page.route("**/assets/premiere-dream.webp", async (route) => {
     await gate;
     await route.continue();
   });
@@ -112,12 +112,12 @@ test("告知の示唆絵が遅れても文字と停止を待たせず、通常�
 test("プレミアの絵が届かなくても、通常の告知のまま操作を続けられる", async ({
   page,
 }) => {
-  await page.route("**/assets/premiere-*.jpg", (route) => route.abort());
+  await page.route("**/assets/premiere-*.webp", (route) => route.abort());
   await announce(page, "plush");
   await expect(page.locator(card + " > img")).toHaveCount(1);
   await expect(page.locator(card + " > img")).toHaveAttribute(
     "src",
-    /bonus-celebrate[.]jpg$/,
+    /bonus-celebrate[.]webp$/,
   );
   await stop(page);
   await pull(page);

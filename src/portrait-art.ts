@@ -11,7 +11,7 @@ function sheet(who: Player) {
   const image = new Image();
   image.decoding = "async";
   image.fetchPriority = "low";
-  image.src = asset("assets/" + sheetFace(who, "talk").art + ".jpg");
+  image.src = asset("assets/" + sheetFace(who, "talk").art + ".webp");
   const state: { ready: boolean; loaded: Promise<boolean> } = {
     ready: false,
     loaded: image.decode().then(
@@ -32,7 +32,7 @@ function place(image: HTMLImageElement, crop: ReturnType<typeof sheetFace>) {
   image.style.width = crop.width + "%";
   image.style.top = crop.top + "%";
   image.style.left = crop.left + "%";
-  const source = asset("assets/" + crop.art + ".jpg");
+  const source = asset("assets/" + crop.art + ".webp");
   if (image.getAttribute("src") !== source) image.src = source;
 }
 
@@ -53,7 +53,7 @@ export function faceIcon(who: Player, emotion: Expression) {
   };
   // Fall back to the original panel on a partially cached install.
   icon.onerror = () => {
-    const cabinet = asset("assets/cabinet.jpg");
+    const cabinet = asset("assets/cabinet.webp");
     if (icon.getAttribute("src") === cabinet) return;
     delete icon.dataset.sheet;
     icon.removeAttribute("style");

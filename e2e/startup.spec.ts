@@ -574,7 +574,7 @@ test("本番のSTでは筐体を表示してから設定示唆の8枚を先読�
       return performance
         .getEntriesByType("resource")
         .filter((entry) =>
-          /\/assets\/(premiere-\w+|live-(parade|toys|chalk))\.jpg$/.test(
+          /\/assets\/(premiere-\w+|live-(parade|toys|chalk))\.webp$/.test(
             entry.name,
           ),
         )
@@ -603,7 +603,7 @@ test("本番の初期画面の素材が増えすぎず、演出と音源を先�
     ["locker", "passage"].every(
       (name) =>
         performance.getEntriesByName(
-          new URL("assets/daily-night-" + name + ".jpg", location.href).href,
+          new URL("assets/daily-night-" + name + ".webp", location.href).href,
         ).length > 0,
     ),
   );

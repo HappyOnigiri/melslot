@@ -112,7 +112,7 @@ both hands still.
 初回は `uv tool install gflow-cli`、`gflow auth login --browser chrome` の順で実行し、
 専用ウィンドウで本人が Flow のプロジェクト一覧まで進みます。認証情報は作業フォルダにコピーしません。
 
-花火の原画は差し替え前のコミットにあります。現在の[静止画](/public/assets/finale.jpg)はデバッグのサムネイル用です。
+花火の原画は差し替え前のコミットにあります。現在の[静止画](/public/assets/finale.webp)はデバッグのサムネイル用です。
 リポジトリのルートで次を実行し、以降はリポジトリ外の作業ディレクトリで進めます。
 新しい原画が必要なら[Gemini での画像作成](/docs/gemini.md)を参照してください。
 
@@ -248,7 +248,7 @@ if encoder.wait():
 デバッグのサムネイルに使う静止画も、このコマから取り出します。
 
 ```sh
-ffmpeg -v error -ss 12.766 -i finale.mp4 -frames:v 1 -q:v 2 hold.jpg
+ffmpeg -v error -ss 12.766 -i finale.mp4 -frames:v 1 -quality 90 hold.webp
 ffprobe -v error -show_entries \
   stream=codec_name,width,height,r_frame_rate,nb_frames,duration finale.mp4
 ffmpeg -v error -i finale.mp4 -vf 'fps=2,scale=256:-2,tile=5x6' -frames:v 1 overview.jpg
@@ -267,7 +267,7 @@ ffmpeg -v error -i finale.mp4 \
 - **映像の検品**。一覧で話者と構図、接続前後8コマで動きの連続性、等速で芝居の間を確認します。
   完成ファイルはH.264・960×540・30 fps・384コマ・12.8秒で音声ストリームなしです。
 - **差し替え**。完成MP4を [public/assets/finale.mp4](/public/assets/finale.mp4)、
-  `hold.jpg` を [public/assets/finale.jpg](/public/assets/finale.jpg) として一緒に更新します。
+  `hold.webp` を [public/assets/finale.webp](/public/assets/finale.webp) として一緒に更新します。
   [再生処理](/src/movie.ts)が動画を、[デバッグのサムネイル](/src/debug/view.ts)が静止画を参照します。
 - **動作確認**。単体テストは
   `node --test test/film-titles.test.ts test/finale.test.ts` です。
@@ -312,7 +312,7 @@ ffmpeg -v error -i out.mp4 -frames:v 1 -q:v 3 out.jpg
 
 ### 静止画を動かして作る
 
-夜の公園の[ループ映像](/public/assets/night-park-loop.mp4)は、[背景の静止画](/public/assets/night-park.jpg)を変形して作りました。
+夜の公園の[ループ映像](/public/assets/night-park-loop.mp4)は、[背景の静止画](/public/assets/night-park.webp)を変形して作りました。
 同じ絵を Google Flow に渡した生成は、2回とも `PUBLIC_ERROR_MINOR` で拒否されました。
 
 1. 閉じた目や口などの表情差分と、髪と小物を消した下地を Gemini で生成し、元の絵に位置を合わせます。

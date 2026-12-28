@@ -372,7 +372,7 @@ test("プロローグのカラオケがゆっくり動き、12秒ごとにフェ
     await Promise.all(
       ["tambourine", "ice-cream"].map((cut) => {
         const image = new Image();
-        image.src = "./assets/prologue-" + cut + ".jpg";
+        image.src = "./assets/prologue-" + cut + ".webp";
         return image.decode();
       }),
     );
@@ -463,7 +463,7 @@ test("連続で当選したプロローグもBONUS STARTから1枚目を12秒表
     await Promise.all(
       ["tambourine", "ice-cream"].map((cut) => {
         const image = new Image();
-        image.src = "./assets/prologue-" + cut + ".jpg";
+        image.src = "./assets/prologue-" + cut + ".webp";
         return image.decode();
       }),
     );

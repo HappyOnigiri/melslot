@@ -22,7 +22,7 @@ function preparePortrait() {
   photo.alt = "";
   photo.decoding = "async";
   photo.fetchPriority = "low";
-  photo.src = asset("assets/rehearsal.jpg");
+  photo.src = asset("assets/rehearsal.webp");
   // A late decode may serve a later stop, never repaint a running cut.
   void photo.decode().then(
     () => {
@@ -66,7 +66,10 @@ function closeUp(rows: PracticeRows) {
   node.dataset.pan = pan;
   node.setAttribute("aria-hidden", "true");
   const picture = player === "drum" ? "practice" : "frets";
-  const source = new URL(asset("assets/" + picture + ".jpg"), document.baseURI);
+  const source = new URL(
+    asset("assets/" + picture + ".webp"),
+    document.baseURI,
+  );
   node.style.setProperty("--take-photo", 'url("' + source.href + '")');
   node.style.setProperty("--take-lens", String(lens));
   const face = layer("face");

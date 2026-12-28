@@ -179,7 +179,7 @@ header button svg {
 }
 /* Before the game knows its scene, this picture may be one that nobody sees. */
 :where(main[data-zone]) .lcd {
-  background-image: url(/assets/daily-school.jpg);
+  background-image: url(/assets/daily-school.webp);
 }
 .lcd:after {
   content: "";

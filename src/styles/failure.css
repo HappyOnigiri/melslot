@@ -1,7 +1,7 @@
 /* Keep a solid copy beneath the incoming image for every load state.
    Only the incoming layer can move. Both faces stay clear of the caption. */
 .failure-card {
-  --still: url(/assets/session-miss.jpg);
+  --still: url(/assets/session-miss.webp);
   --tone: #a2e4ff;
   --night: #101536;
   --ink: #0c1736;
@@ -20,7 +20,7 @@
   text-shadow: 0 0.28cqw 0.65cqw #000c;
 }
 .failure-card[data-kind="cz"] {
-  --still: url(/assets/cz-miss.jpg);
+  --still: url(/assets/cz-miss.webp);
 }
 .failure-card::before {
   content: "";
@@ -40,28 +40,28 @@
 }
 .failure-card[data-kind="song"] {
   /* The waiting pair stays until the veil is opaque. */
-  --outgoing: url(/assets/backstage.jpg);
+  --outgoing: url(/assets/backstage.webp);
   --tone: #ffcf8c;
   --night: #25102a;
 }
 .failure-card[data-kind="high"] {
-  --still: url(/assets/high-miss.jpg);
+  --still: url(/assets/high-miss.webp);
   --tone: #ffaed2;
   --night: #25102c;
 }
 .failure-card[data-kind="extra"] {
-  --still: url(/assets/wa-miss.jpg);
+  --still: url(/assets/wa-miss.webp);
   --tone: #ffe095;
   --night: #21152b;
   --ink: #311532;
   box-shadow: inset 0 0 0 0.4cqw #e7bb6870;
 }
 .failure-card[data-kind="hold"] {
-  --still: url(/assets/stage-red.jpg);
+  --still: url(/assets/stage-red.webp);
   --tone: #ffc0d8;
 }
 [data-track="guitar"] .failure-card[data-kind="hold"] {
-  --still: url(/assets/stage-blue.jpg);
+  --still: url(/assets/stage-blue.webp);
 }
 .failure-card span {
   position: absolute;

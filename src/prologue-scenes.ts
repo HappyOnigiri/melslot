@@ -22,7 +22,7 @@ function karaoke() {
     image.alt = "";
     image.className = "prologue-scene";
     image.dataset.cut = cut;
-    image.src = asset("assets/prologue-" + cut + ".jpg");
+    image.src = asset("assets/prologue-" + cut + ".webp");
     const shot = { image, ready: false, failed: false };
     void image.decode().then(
       () => {

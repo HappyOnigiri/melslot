@@ -182,7 +182,7 @@ for (const [flag, tone, title, still] of [
         (name) =>
           window.awardPreloads.find(
             (image) =>
-              image.getAttribute("src") === "./assets/" + name + ".jpg" &&
+              image.getAttribute("src") === "./assets/" + name + ".webp" &&
               image.complete &&
               image.naturalWidth > 0,
           ),
@@ -229,8 +229,8 @@ for (const [flag, tone, title, still] of [
   );
 }
 for (const [kind, label, image] of [
-  ["cz", "セッションチャレンジ", /cz-entry[.]jpg$/],
-  ["high", "超セッションチャレンジ", /high-entry[.]jpg$/],
+  ["cz", "セッションチャレンジ", /cz-entry[.]webp$/],
+  ["high", "超セッションチャレンジ", /high-entry[.]webp$/],
 ] as const) {
   test(
     label + "の楽曲成功は突入画と題字を次のレバーまで保つ",
@@ -259,7 +259,7 @@ for (const [kind, label, image] of [
             (count) =>
               window.awardPreloads.filter(
                 (photo) =>
-                  /(?:cz-entry|high-entry)[.]jpg$/.test(photo.src) &&
+                  /(?:cz-entry|high-entry)[.]webp$/.test(photo.src) &&
                   photo.complete &&
                   photo.naturalWidth,
               ).length === count,
@@ -276,7 +276,7 @@ for (const [kind, label, image] of [
       await expect(card).toHaveAttribute("data-primed", "");
       await expect(title).toHaveCount(0);
       // Both sessions hand over the same picture.
-      await expect(photo).toHaveAttribute("src", /cz-entry[.]jpg$/);
+      await expect(photo).toHaveAttribute("src", /cz-entry[.]webp$/);
       const handed = await photo.elementHandle();
       await page.clock.runFor(flowerUnlock - 3100);
       await expect(card).not.toHaveAttribute("data-primed", "");
@@ -387,7 +387,7 @@ test("16Gの次のレバーで課題曲を開始し、イラストの読込中�
     "start",
   );
   await page.keyboard.press("b");
-  await page.route("**/assets/challenge-drum.jpg", async (route) => {
+  await page.route("**/assets/challenge-drum.webp", async (route) => {
     await pending;
     await route.continue();
   });
@@ -476,7 +476,7 @@ test("和楽器の突入は一枚絵と二段の見出しを保持する", async
   await acceptAward(page);
   const card = page.locator("#awardArt");
   await expect(card.locator("strong")).toHaveText("和楽器セッション");
-  await expect(card.locator("img")).toHaveAttribute("src", /wa-entry[.]jpg$/);
+  await expect(card.locator("img")).toHaveAttribute("src", /wa-entry[.]webp$/);
   await expect(card.locator("video")).toHaveCount(0);
   await page.keyboard.press("1");
   await page.reload();
@@ -501,7 +501,7 @@ test("虹色の確定画は3停止・MAX BET・復元を経て、LIVE JUDGEを�
   await expect(notice.locator("> .notice-trim")).toBeVisible();
   await expect(notice.locator("> img")).toHaveAttribute(
     "src",
-    /bonus-celebrate[.]jpg$/,
+    /bonus-celebrate[.]webp$/,
   );
   for (const index of [1, 2, 3]) {
     await page.keyboard.press(String(index));
@@ -554,7 +554,7 @@ test("遅れた確定絵は白金の光の境で不透明に交代し、210ms後
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/assets/bonus-celebrate.jpg", async (route) => {
+  await page.route("**/assets/bonus-celebrate.webp", async (route) => {
     await gate;
     await route.continue();
   });
@@ -571,7 +571,7 @@ test("遅れた確定絵は白金の光の境で不透明に交代し、210ms後
   } finally {
     release();
   }
-  await expect(still).toHaveAttribute("src", /bonus-celebrate[.]jpg$/);
+  await expect(still).toHaveAttribute("src", /bonus-celebrate[.]webp$/);
   const samples = await still.evaluate((photo) => {
     const root = photo.parentElement!;
     const tracks = root.getAnimations({ subtree: true });

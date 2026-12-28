@@ -239,16 +239,16 @@ async function previewFilm(page: Page, name: string) {
   await expect(poster).toHaveAttribute(
     "src",
     challenge
-      ? `./assets/challenge-${name}.jpg`
+      ? `./assets/challenge-${name}.webp`
       : name === "session"
-        ? "./assets/cz-entry.jpg"
+        ? "./assets/cz-entry.webp"
         : name === "high-session"
-          ? "./assets/high-entry.jpg"
+          ? "./assets/high-entry.webp"
           : name === "wa-session"
-            ? "./assets/wa-entry.jpg"
+            ? "./assets/wa-entry.webp"
             : name === "finale"
-              ? "./assets/finale.jpg"
-              : `./posters/${name}.jpg`,
+              ? "./assets/finale.webp"
+              : `./posters/${name}.webp`,
   );
   await expect
     .poll(() => poster.evaluate((img: HTMLImageElement) => img.naturalWidth))

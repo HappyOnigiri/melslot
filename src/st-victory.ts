@@ -24,7 +24,7 @@ $("panel").addEventListener("toggle", settle);
 function prime() {
   art.alt = "";
   art.decoding = "async";
-  art.src = asset("assets/st-victory.jpg");
+  art.src = asset("assets/st-victory.webp");
   void art.decode().then(
     () => {
       ready = true;
@@ -85,7 +85,7 @@ export function showVictory(
   stage.setAttribute("aria-hidden", "true");
   if (ready) stage.append(art);
   else {
-    stage.style.backgroundImage = 'url("' + asset("assets/st-duet.jpg") + '")';
+    stage.style.backgroundImage = 'url("' + asset("assets/st-duet.webp") + '")';
   }
   card.innerHTML = plate;
   card.prepend(stage);

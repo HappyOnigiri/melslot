@@ -122,7 +122,7 @@ test("ライブ後の1回転目と101・251・401・601回転目の当該レバ�
     await park(page, game, "sign");
     await expect(page.locator(".lcd")).toHaveCSS(
       "background-image",
-      /night-park[.]jpg/,
+      /night-park[.]webp/,
     );
     // The loop is a locked camera.
     await expect(page.locator("#backdrop")).toHaveCSS("animation-name", "none");
@@ -208,7 +208,7 @@ test("談笑の映像を読めないときは、公園の静止画のまま遊�
   await expect(page.locator(loop)).toHaveCount(0);
   await expect(page.locator(".lcd")).toHaveCSS(
     "background-image",
-    /night-park[.]jpg/,
+    /night-park[.]webp/,
   );
   await stop(page);
   await lever(page);
