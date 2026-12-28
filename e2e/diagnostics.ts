@@ -366,6 +366,7 @@ function pageState() {
 
 type PageLog = {
   opened: number;
+  navigation: { at: number; event: string; status?: number }[];
   beat?: { at: number; page: unknown };
   console: { at: number; type: string; text: string }[];
   errors: { at: number; text: string }[];
@@ -441,21 +442,34 @@ export function watchContext(context: BrowserContext) {
   const watch = (page: Page) => {
     const log: PageLog = {
       opened: since(),
+      navigation: [],
       console: [],
       errors: [],
       requests: [],
       films: [],
     };
     pages.set(page, log);
+    // A browser crash during goto leaves no page for diagnose() to query.
+    // Keep the last navigation milestones on the worker side.
+    const navigation = (event: string, status?: number) =>
+      bounded(log.navigation, { at: since(), event, status });
+    page.on("framenavigated", (frame) => {
+      if (frame === page.mainFrame()) navigation("commit");
+    });
+    page.on("domcontentloaded", () => navigation("domcontentloaded"));
+    page.on("load", () => navigation("load"));
     const film = (event: string, request: Request, detail = {}) => {
       const url = path(request.url());
       if (url.endsWith(".mp4"))
         bounded(log.films, { at: since(), event, url, ...detail });
     };
-    page.on("request", (request) =>
-      film("request", request, { range: request.headers().range }),
-    );
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) navigation("request");
+      film("request", request, { range: request.headers().range });
+    });
     page.on("response", (response) => {
+      if (response.request().isNavigationRequest())
+        navigation("response", response.status());
       const headers = response.headers();
       film("response", response.request(), {
         status: response.status(),
