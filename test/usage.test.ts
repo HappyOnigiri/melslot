@@ -18,7 +18,6 @@ function harness() {
       storage: () => ({
         getItem: (k) => store.get(k) ?? null,
         setItem: (k, v) => store.set(k, v),
-        removeItem: (k) => store.delete(k),
       }),
       now: () => time,
       uuid: () => crypto.randomUUID(),
@@ -104,20 +103,23 @@ await test("非表示と放置を時間から除外し、送信中に進んだ�
   assert.equal(reports.at(-1)!.days[0].manual, 6);
 });
 
-await test("オフで再送を破棄し、他のタブも送信を止める", async () => {
-  const { make, reports } = harness();
-  const t = make();
-  const other = make();
+await test("端末に保存できないときは遊技を続け、集計は送らない", async () => {
+  const reports: PlayReport[] = [];
+  const t = tracker({
+    storage: () => {
+      throw new Error("Storage unavailable");
+    },
+    now: Date.now,
+    uuid: () => crypto.randomUUID(),
+    send: async (report) => {
+      reports.push(report);
+      return true;
+    },
+  });
+  t.lever(false);
   t.finish(false, 0, 0);
-  assert.ok(t.setEnabled(false));
-  assert.equal(make().enabled(), false);
-  other.finish(true, 1, 0);
-  await other.flush();
-  assert.equal(reports.length, 1);
-  t.setEnabled(true);
-  t.finish(false, 2, 0);
-  assert.notEqual(reports[1].player, reports[0].player);
-  assert.equal(reports[1].days[0].manual, 1);
+  await t.flush();
+  assert.deepEqual(reports, []);
 });
 
 const site = "https://melslot.vercel.app";

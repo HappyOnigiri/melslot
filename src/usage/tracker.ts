@@ -1,11 +1,10 @@
 import { japanDay, type PlayDay, type PlayReport } from "./model.ts";
 
 const key = "melslot.usage.v1";
-const off = "melslot.usage.off";
 type RecordDay = PlayDay & { pending: boolean };
 type History = { player: string; prior: number; days: RecordDay[] };
 type Environment = {
-  storage: () => Pick<Storage, "getItem" | "setItem" | "removeItem">;
+  storage: () => Pick<Storage, "getItem" | "setItem">;
   send: (report: PlayReport) => Promise<boolean>;
   now: () => number;
   uuid: () => string;
@@ -35,28 +34,6 @@ function isHistory(h: unknown): h is History {
 export function tracker({ storage, send, now, uuid }: Environment) {
   let last: number | undefined;
   let previousAuto: boolean | undefined;
-  let disabled = false;
-  function enabled() {
-    try {
-      return !disabled && !storage().getItem(off);
-    } catch {
-      return false;
-    }
-  }
-  function setEnabled(value: boolean) {
-    disabled = !value;
-    pause();
-    try {
-      if (value) storage().removeItem(off);
-      else {
-        storage().setItem(off, "1");
-        storage().removeItem(key);
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  }
   function read(today: number) {
     const raw = storage().getItem(key);
     if (!raw) return undefined;
@@ -79,7 +56,6 @@ export function tracker({ storage, send, now, uuid }: Environment) {
   }
   async function flush() {
     try {
-      if (!enabled()) return;
       const history = read(japanDay(now()));
       if (!history) return;
       const days = history.days
@@ -97,9 +73,9 @@ export function tracker({ storage, send, now, uuid }: Environment) {
         !(await send({ player: history.player, prior: history.prior, days }))
       )
         return;
-      // New games or an opt-out can arrive while a request is in flight.
+      // Only mark the counters sent by this request, even if another game finished.
       const current = read(japanDay(now()));
-      if (!current || current.player !== history.player || !enabled()) return;
+      if (!current || current.player !== history.player) return;
       for (const d of current.days) {
         const sent = days.find((row) => row.day === d.day);
         if (sent && sent.manual === d.manual && sent.auto === d.auto)
@@ -124,7 +100,6 @@ export function tracker({ storage, send, now, uuid }: Environment) {
     previousAuto = auto;
     last = time;
     try {
-      if (!enabled()) return;
       const day = japanDay(time);
       const history = read(day) ?? { player: uuid(), prior, days: [] };
       let row = history.days.find((d) => d.day === day);
@@ -154,5 +129,5 @@ export function tracker({ storage, send, now, uuid }: Environment) {
       /* Play and save are independent of telemetry storage. */
     }
   }
-  return { enabled, setEnabled, flush, lever, finish, pause };
+  return { flush, lever, finish, pause };
 }

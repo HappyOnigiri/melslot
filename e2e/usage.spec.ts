@@ -6,7 +6,7 @@ import type { PlayReport } from "../src/usage/model.ts";
 
 test.use({ serviceWorkers: "block" });
 
-test("開発版はプライバシー設定を表示し、遊技データは送信しない", async ({
+test("開発版は公開版のお知らせを表示し、遊技データは送信しない", async ({
   page,
 }) => {
   let requests = 0;
@@ -21,14 +21,10 @@ test("開発版はプライバシー設定を表示し、遊技データは送�
     settings.getByRole("heading", { name: "プライバシー" }),
   ).toBeVisible();
   await expect(settings).toContainText("開発版では遊技データを送信しません");
-  await expect(settings).toContainText("ブラウザごとのランダムなID");
-  const toggle = settings.getByRole("checkbox", {
-    name: "匿名の遊技集計に協力する",
-  });
-  await toggle.scrollIntoViewIfNeeded();
-  await expect(toggle).toBeInViewport();
-  await expect(toggle).toBeDisabled();
-  await expect(toggle).not.toBeChecked();
+  const notice = settings.getByText("匿名で送信します", { exact: false });
+  await notice.scrollIntoViewIfNeeded();
+  await expect(notice).toBeInViewport();
+  await expect(settings.locator("#usage")).toHaveCount(0);
   await page.click("#ok");
   await pullLever(page);
   for (const stop of await page.locator(".stops button").all())
@@ -41,7 +37,7 @@ test("開発版はプライバシー設定を表示し、遊技データは送�
   expect(requests).toBe(0);
 });
 
-test("本番の画面は第三停止で初めて送信し、設定をオフにすると送信をやめる", async ({
+test("公開版は匿名で送る内容を案内し、第三停止で初めて送信する", async ({
   page,
 }) => {
   const reports: PlayReport[] = [];
@@ -75,20 +71,15 @@ test("本番の画面は第三停止で初めて送信し、設定をオフに�
   expect(reports[0].prior).toBe(0);
   expect(reports[0].days[0]).toMatchObject({ manual: 1, auto: 0, autoMs: 0 });
   await page.click("#menu");
-  await expect(page.locator("#settingsTabPanel")).not.toContainText("開発版");
-  await expect(page.locator("#usage")).toBeChecked();
-  await page.locator("#usage").uncheck();
-  await page.reload();
-  await page.click("#menu");
-  await expect(page.locator("#usage")).not.toBeChecked();
-  await page.click("#ok");
-  await pullLever(page);
-  for (const stop of await stops.all()) await stop.click();
-  await page.evaluate(() => window.dispatchEvent(new Event("online")));
-  expect(
-    await page.evaluate(() => localStorage.getItem("melslot.usage.v1")),
-  ).toBeNull();
-  expect(reports).toHaveLength(1);
+  const settings = page.getByRole("tabpanel", { name: "設定" });
+  await expect(settings).not.toContainText("開発版");
+  await expect(settings).toContainText("匿名で送信します");
+  await expect(settings).toContainText("お名前やメールアドレスは送りません");
+  await expect(settings).toContainText("このゲーム専用のID");
+  await expect(settings.locator("#usage")).toHaveCount(0);
+  await expect(
+    settings.getByRole("checkbox", { name: /集計|送信/ }),
+  ).toHaveCount(0);
   await page.goto("about:blank");
   await page.unrouteAll({ behavior: "wait" });
 });
