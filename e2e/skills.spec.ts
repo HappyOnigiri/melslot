@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures.ts";
+import { finishReveal, pauseAwardClock } from "./award-controls.ts";
 import { initial } from "../src/engine/game.ts";
 import { setSkills } from "../src/debug/skills.ts";
 import { useFlag } from "../src/skills/progress.ts";
@@ -19,12 +20,15 @@ test("直撃スキルはレバーオンで確定画面を出し、停止後も�
   s.games = 900;
   setSkills(s, true);
   expect(useFlag(s, "flagRed7")).toBe(true);
+  await pauseAwardClock(page);
   await seedSave(page, { s, sound: false }, 0.98);
   await page.goto("/");
   await page.keyboard.press("Space");
   const suspense = page.locator("#suspense");
   await expect(suspense).toBeHidden();
+  await finishReveal(page, "paused");
   await expect(page.locator("#awardArt strong")).toHaveText("ボーナス確定");
+  await page.clock.resume();
   await page.reload();
   await expect(page.locator("#awardArt")).toBeVisible();
   for (const key of ["1", "2", "3"]) await page.keyboard.press(key);
