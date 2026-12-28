@@ -31,7 +31,7 @@ test("アルバムは筐体から開き、未解除は開かず、既読と写�
   page,
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  // The notice disappears after two seconds. Hold its timer while taking
+  // The notice disappears after three seconds. Hold its timer while taking
   // the screenshot, even on a runner that takes longer to paint the cabinet.
   const now = Date.now();
   await page.clock.install({ time: now });

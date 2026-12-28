@@ -67,7 +67,7 @@ export function installAlbum(host: {
     );
     notice.onclick = () => open(first);
     notice.hidden = false;
-    timer = window.setTimeout(hide, 2000);
+    timer = window.setTimeout(hide, 3000);
   }
   function restore(checkGoals = true) {
     pending = [];
