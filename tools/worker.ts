@@ -114,10 +114,16 @@ export function install(scope: ServiceWorkerGlobalScope) {
     return undefined;
   }
 
-  async function obtain(url: string, hash: string) {
-    const copy = await earlier(url);
-    const kept = copy && (await verified(copy, hash));
-    if (kept) return kept;
+  async function obtain(url: string, hash: string, legacy: string[]) {
+    // A current-format copy already has its hash in the key. Only older
+    // stores can have an unversioned match worth reading and hashing again.
+    for (const name of legacy) {
+      const copy = await (
+        await caches.open(name)
+      ).match(url, { ignoreSearch: true });
+      const kept = copy && (await verified(copy, hash));
+      if (kept) return kept;
+    }
     // The page has just loaded many of the files. Take those from the browser's
     // own cache, unless they belong to another version.
     for (const cache of ["force-cache", "reload"] as const) {
@@ -169,15 +175,20 @@ export function install(scope: ServiceWorkerGlobalScope) {
     if (files.has(program) && !(await pinned(id))) await pin(id, files);
     const kept = new Set((await (await store).keys()).map(({ url }) => url));
     // What the page has loaded costs nothing until the browser drops it.
-    const turn = (url: string) =>
-      url === page ? 2 : loaded.includes(url) ? 0 : 1;
+    const legacy = (await caches.keys()).filter(
+      (name) => name.startsWith(prefix) && name !== storeName,
+    );
+    const seen = new Set(loaded);
+    const turn = (url: string) => (url === page ? 2 : seen.has(url) ? 0 : 1);
     const missing = [...files]
       .filter(([url, hash]) => !kept.has(url + "?" + hash))
       .sort(([a], [b]) => turn(a) - turn(b));
     let left = missing.length;
     for (const [url, hash] of missing) {
       if (Date.now() > until) return left;
-      await (await store).put(url + "?" + hash, await obtain(url, hash));
+      await (
+        await store
+      ).put(url + "?" + hash, await obtain(url, hash, legacy));
       left--;
     }
     await tidy(files, program);

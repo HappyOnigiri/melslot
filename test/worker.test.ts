@@ -181,6 +181,16 @@ await test("保存したファイルは通信せずに使い、通信がなく�
   }
 });
 
+await test("保存中はファイルごとにキャッシュ一覧を取り直さない", async (t) => {
+  const { start, serve, api } = browser();
+  const keys = t.mock.method(api, "keys");
+  serve(first);
+  const worker = start();
+  assert.equal(await worker.save("one.js"), 0);
+  // One scan for legacy stores, one to tidy up after the page is saved.
+  assert.equal(keys.mock.callCount(), 2);
+});
+
 await test("新しい Service Worker は、開いているページが閉じるのを待たずに交代する", async () => {
   const worker = browser().start();
   await worker.install();
