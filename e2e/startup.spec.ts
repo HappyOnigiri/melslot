@@ -99,9 +99,29 @@ test.describe("起動画面の切り替わり", () => {
           const screen = document.getElementById("startupLoading");
           if (!screen) throw Error("起動画面がありません");
           const names: string[] = [];
-          screen.addEventListener("animationend", ({ animationName }) => {
-            names.push(animationName);
-            if (animationName === "startup-fade") resolve(names);
+          // leaveStartup removes the screen as soon as finished settles.
+          // WebKit can still have animationend queued at that point.
+          const record = (animations: Animation[]) =>
+            animations.flatMap((animation) => {
+              if (
+                !(animation instanceof CSSAnimation) ||
+                animation.effect?.getTiming().iterations === Infinity
+              )
+                return [];
+              return animation.finished.then(() => {
+                names.push(animation.animationName);
+              });
+            });
+          const holding = record(screen.getAnimations());
+          const observer = new MutationObserver(() => {
+            if (!screen.classList.contains("leaving")) return;
+            observer.disconnect();
+            const leaving = record(screen.getAnimations({ subtree: true }));
+            resolve(Promise.all([...holding, ...leaving]).then(() => names));
+          });
+          observer.observe(screen, {
+            attributes: true,
+            attributeFilter: ["class"],
           });
           document.adoptedStyleSheets = [];
         }),
