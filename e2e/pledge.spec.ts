@@ -9,7 +9,7 @@ import { readLamps } from "./lamps.ts";
 import { enterDaily } from "../src/daily-stage.ts";
 import type { GameState } from "../src/engine/types.ts";
 import { finishReveal, pauseAwardClock } from "./award-controls.ts";
-import { openDebug, forceNext } from "./debug.ts";
+import { choose, openDebug, forceNext } from "./debug.ts";
 import { expect, test } from "./fixtures.ts";
 import { savedGame, seedSave } from "./save.ts";
 import { observeTakes, playLog, readyTakes } from "./takes.ts";
@@ -570,7 +570,7 @@ test("旧設定を読み込んでも下部パネルのタップは演出完了�
   expect(await savedGame(page)).not.toHaveProperty("skipParody");
 });
 
-test("オートは演出完了を待たずに次のゲームを始める", async ({ page }) => {
+test("倍速オートは演出完了を待たずに次のゲームを始める", async ({ page }) => {
   await pauseAwardClock(page);
   await open(page, { daily: enterDaily("records") });
   await forceNext(page, "middleCherry");
@@ -578,8 +578,9 @@ test("オートは演出完了を待たずに次のゲームを始める", async
   const canvas = page.locator("#parody");
   await expect(canvas).toHaveAttribute("data-id", "cardduel");
   await openDebug(page, "run");
+  await choose(page, "autoSpeed", 2);
   await page.click("#auto");
-  await page.clock.runFor(950);
+  await page.clock.runFor(475);
   await expect(canvas).toHaveAttribute("data-turn", "2");
 });
 

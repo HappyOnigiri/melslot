@@ -3,7 +3,13 @@ import { applyPracticeDetails } from "../src/debug/practice.ts";
 import { initial, start, stop } from "../src/engine/game.ts";
 import { hintColors } from "../src/engine/practice.ts";
 import type { Hint } from "../src/engine/types.ts";
-import { forceDetails, forceNext, toggleAuto } from "./debug.ts";
+import {
+  choose,
+  forceDetails,
+  forceNext,
+  openDebug,
+  toggleAuto,
+} from "./debug.ts";
 import { expect, test } from "./fixtures.ts";
 
 const take = "#backdrop > .practice-take";
@@ -482,7 +488,7 @@ for (const game of [7, 15]) {
     },
   );
 }
-test("オートでの第3停止は色と札だけ。手動に戻しても同じマスを再演しない", async ({
+test("倍速オートでの第3停止は色と札だけ。手動に戻しても同じマスを再演しない", async ({
   page,
 }) => {
   const now = Date.UTC(2026, 0, 1);
@@ -490,8 +496,10 @@ test("オートでの第3停止は色と札だけ。手動に戻しても同じ�
   await page.clock.pauseAt(now + 60000);
   await roll(page, 5, 3);
   await throughSecond(page);
+  await openDebug(page, "run");
+  await choose(page, "autoSpeed", 2);
   await toggleAuto(page);
-  await page.clock.runFor(180);
+  await page.clock.runFor(90);
   await expect(page.locator("main")).toHaveAttribute("data-calm", "");
   await expect(page.locator(rail).nth(4)).toHaveAttribute("data-color", "red");
   await expect(page.locator("#practiceResult")).toHaveAttribute(

@@ -330,7 +330,7 @@ for (const [kind, label, image] of [
       await openDebug(page, "run");
       await choose(page, "autoSpeed", 1);
       await toggleAuto(page);
-      await expect(page.locator("main")).toHaveAttribute("data-calm", "");
+      await expect(page.locator("main")).not.toHaveAttribute("data-calm", "");
       await holds();
       await toggleAuto(page);
       await expect(page.locator("main")).not.toHaveAttribute("data-calm", "");
@@ -458,7 +458,7 @@ for (const reload of [false, true]) {
       await page.click("#ok");
       await openDebug(page, "run");
       await toggleAuto(page);
-      await expect(page.locator("main")).toHaveAttribute("data-calm", "");
+      await expect(page.locator("main")).not.toHaveAttribute("data-calm", "");
       await toggleAuto(page);
       await expect(page.locator("main")).not.toHaveAttribute("data-calm", "");
       await page.keyboard.press("1");

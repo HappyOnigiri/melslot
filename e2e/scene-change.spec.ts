@@ -3,7 +3,13 @@ import { finishReveal } from "./award-controls.ts";
 
 import type { Page } from "@playwright/test";
 import { createSave, expect, test } from "./fixtures.ts";
-import { forceNext, forceDetails, toggleAuto } from "./debug.ts";
+import {
+  choose,
+  forceNext,
+  forceDetails,
+  openDebug,
+  toggleAuto,
+} from "./debug.ts";
 
 async function stopBeforeCut(page: Page) {
   await page.click("#lowerPanel");
@@ -391,8 +397,22 @@ test("曲紹介の自然終了後も同じ演奏画を保ち、第1停止で次�
   await expect(stage).toHaveAttribute("data-beat", "1");
 });
 
-test("オート中の場面変更にカットインを挟まない", async ({ page }) => {
+test("等速オートでも練習開始のカットインと見出しを表示する", async ({
+  page,
+}) => {
   await forceNext(page, "practice8");
+  await toggleAuto(page);
+  await page.clock.runFor(1200);
+  await expect(page.locator('.scene-cut[data-cut="practice"]')).toHaveCount(1);
+  await expect(
+    page.locator('.title-card[data-title="practice"]'),
+  ).toBeVisible();
+});
+
+test("倍速オート中の場面変更にカットインを挟まない", async ({ page }) => {
+  await forceNext(page, "practice8");
+  await openDebug(page, "run");
+  await choose(page, "autoSpeed", 2);
   await toggleAuto(page);
   await page.clock.runFor(1200);
   await expect(page.locator("main")).toHaveAttribute("data-zone", "chance");

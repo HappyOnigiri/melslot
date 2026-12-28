@@ -320,8 +320,11 @@ test("オートは加点後も通常の間隔で次レバーへ。別タブで�
   await toggleAuto(page);
   await page.clock.runFor(180);
   await expect(page.locator("#pointGain")).toHaveText("+5");
-  await expect(page.locator("#pointGain")).toHaveCSS("animation-name", "none");
-  await expect(page.locator("#points b")).toHaveText("5/100");
+  await expect(page.locator("#pointGain")).toHaveCSS(
+    "animation-name",
+    "point-flight",
+  );
+  await expect(page.locator("#points b")).toHaveText("0/100");
   await expect(other.locator("#points b")).toHaveText("5/100");
   await expect(other.locator("#pointGain")).toHaveCount(0);
   await page.clock.runFor(320);

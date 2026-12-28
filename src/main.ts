@@ -183,6 +183,7 @@ const album = installAlbum({
 });
 const automatic = () => spinAuto.running || !!debug?.auto.running;
 const speed = () => (spinAuto.running ? spinAuto.rate : (debug?.speed() ?? 1));
+const quickAuto = () => spinAuto.skipping || speed() > 1;
 const waitLength = () => Math.min(skillWait(s), debug?.reelWait() ?? 4100);
 function changeScreen(state: GameState, commit?: () => void, jump = false) {
   const change = screenChange(state, paintedStage(), s, jump);
@@ -309,7 +310,7 @@ const reelsCovered = () =>
 const reelsHeld = () => reelsCovered() || starting.holding;
 let reservedLever = false;
 function waitingForParody() {
-  return !automatic() && !s.spin && parodyPlaying();
+  return !quickAuto() && !s.spin && parodyPlaying();
 }
 function reserveLever() {
   if (waitingForParody()) reservedLever = true;
@@ -319,7 +320,11 @@ function parodyDone() {
     album.finished();
     album.paint(reveal.active || shrine.open);
   }
-  if (s.spin || automatic()) return;
+  if (s.spin) return;
+  if (automatic()) {
+    if (!quickAuto()) scheduleAuto();
+    return;
+  }
   paintControls(action(), !!s.casino?.normal);
   if (reservedLever) {
     reservedLever = false;
@@ -360,7 +365,7 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   if (!resting && unlockShop(s)) save();
   $("shop").hidden = !s.prizes;
   showDecorations(s.prizes?.equipped);
-  if (s.bet || automatic() || $("panel").open || document.hidden)
+  if (s.bet || quickAuto() || $("panel").open || document.hidden)
     clearSceneChange();
   else if (s.spin?.stopped.length) stopSceneChange();
   const paused = showing() || $("panel").open || document.hidden;
@@ -383,7 +388,7 @@ function update(payout?: Role, landing?: ReelStop & { i: number }) {
   }
   if (
     renderPlayScreen(s, {
-      auto: automatic(),
+      auto: quickAuto(),
       reveal,
       skipEffects: spinAuto.skipping,
       speed: speed(),
@@ -440,7 +445,7 @@ function updateControls(payout?: Role, landing?: ReelStop & { i: number }) {
 }
 function scheduleAuto() {
   debug?.refresh({ reveal: reveal.active, auto: automatic() });
-  if (!automatic()) return;
+  if (!automatic() || waitingForParody()) return;
   const auto = spinAuto.running ? spinAuto : debug?.auto;
   const next = spinAuto.skipping
     ? spinAuto.skipDelay(s, waitLength())
@@ -532,7 +537,7 @@ function openStage() {
   endBonusFanfare();
   stopCabinetSamples("lever");
   strikeLever();
-  if (!automatic()) feedback(s, "lever");
+  if (!quickAuto()) feedback(s, "lever");
   unlock(sound, s);
   playSample("judgeStart");
   spinAuto.nextAt = 0;
@@ -558,18 +563,17 @@ function revealJudge() {
   cancelAwardView();
   stopCabinetSamples();
   strikeLever();
-  if (!automatic()) feedback(s, "lever");
+  if (!quickAuto()) feedback(s, "lever");
   const effects = speed() === 1;
   if (kind && effects) waitForSevens(s);
   unlock(sound, s);
   if (kind) {
     if (effects) reveal.seven(from, kind, judgeGlow(kind, Math.random));
     else playSevenLanding();
-  } else enterDrive(automatic());
+  } else enterDrive(quickAuto());
   update();
 }
 function enterDrive(auto: boolean) {
-  // The stop condition can have ended auto since the last paint.
   cabinet.toggleAttribute("data-calm", auto);
   holdDriveMusic();
   playSample("driveBlackout");
@@ -589,9 +593,9 @@ function play() {
   if (command === "stop") return stopNext();
   if (command === "credit") return credit();
   if (command === "bet") return bet();
-  // A big SKY number that is still on its way arrives first.
   if (settleSky()) {
     strikeLever();
+    if (automatic()) scheduleAuto();
     return "settled";
   }
   if (syncOtherTab()) return;
@@ -620,17 +624,15 @@ function startPlay() {
     }
     return;
   }
-  // The accepted lever has drawn the actual card and any premiere. A
-  // matching game continues through the ordinary reveal with that same draw.
+  // A stop condition keeps the same draw for the ordinary reveal.
   usage?.lever(automatic());
   if (!resting) album.lever(result, amount);
   if (spinAuto.running && (pauseOnLever(s) || pauseForPhoto(s)))
     spinAuto.stop();
   if (spinAuto.skipping) return settleSkippedSpin();
-  const auto = automatic();
+  const auto = quickAuto();
   starting.pull(s.spin, speed() > 1 ? 0 : waitLength());
-  // The song failure shown until this lever decides what follows it. The
-  // new spin's result, zone and stamps never stand in for it.
+  // Only the outgoing song failure decides what follows it.
   const loss = result?.kind === "song" && !result.won ? result : undefined;
   const follow = loss?.continued ? "retry" : loss?.stamp ? "stamp" : undefined;
   delete s.reply;
@@ -732,7 +734,7 @@ function startPlay() {
       align,
       accent,
       onWin: (clip) => {
-        if (auto)
+        if (automatic())
           debug?.auto.result(
             { ...s, lastClip: clip },
             debug.preferences.autoPause,
@@ -778,7 +780,7 @@ function halt(i: number) {
   const from = s.positions[i];
   clearChallengeIntro();
   if (s.mode !== "finale" && showing()) endMovie();
-  if (!auto) {
+  if (!quickAuto()) {
     feedback(s, "stop");
     unlock(sound, s);
   }
@@ -826,7 +828,7 @@ function finishStop(
   // A live third stop only. A restored line or missed bell has no pulse.
   const award = paidRole(s);
   const payout = award === spin.role ? award : undefined;
-  if (payout && !automatic()) cabinet.dataset.payout = payout;
+  if (payout && !quickAuto()) cabinet.dataset.payout = payout;
   showMedals(s, true);
   if (before)
     showPointGain(
@@ -946,7 +948,7 @@ function bet() {
     return;
   if (spinAuto.running) spinAuto.nextAt = 0;
   else if (debug?.auto.running) debug.auto.nextAt = 0;
-  else feedback(s, "bet");
+  if (!quickAuto()) feedback(s, "bet");
   unlock(sound, s);
   if (hasResultFanfare(s)) {
     bonusSound(s, true);

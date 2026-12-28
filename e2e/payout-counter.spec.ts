@@ -186,7 +186,7 @@ test("オートの次ゲームも所持表示の完了を待たず、二重加�
   });
   await page.clock.runFor(200);
   await amounts(page, 503, 6);
-  await expect(page.locator(".payout-rail")).toHaveCount(0);
+  await expect(page.locator(".payout-rail")).toHaveCount(1);
   await page.clock.runFor(120);
   await expect(page.locator(".spinning")).toHaveCount(3);
   await toggleAuto(page);

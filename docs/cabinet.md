@@ -81,7 +81,7 @@ Blender 5.3 以降と `cwebp` を使います。Blender の場所は[ボーナ�
 
 ### 規則を足すとき
 
-- 動きを変える規則は `prefers-reduced-motion: no-preference` と `main:not([data-calm])` の中に書きます。オート中と動きを減らす設定では一定の明るさにします。
+- 動きを変える規則は `prefers-reduced-motion: no-preference` と `main:not([data-calm])` の中に書きます。×2以上のオート中と動きを減らす設定では一定の明るさにします。
 - 一度だけ流す動きには、専用のアニメーション名を付けます。`lamp-spin` のように普段から動いている名前を使うと、途中から再生されます。
 - 当選や継続が決まる前に、ランプの色で結果が分からないようにします。[小役](/docs/small-roles.md)と[楽曲の失敗](/docs/practice.md)の決まりも確かめます。
 - 試験でランプを読むときは[readLamps](/e2e/lamps.ts)を使います。

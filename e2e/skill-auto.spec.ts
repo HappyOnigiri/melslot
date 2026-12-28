@@ -184,7 +184,24 @@ for (const [speed, premiere, kind] of [
     );
   });
 
-test("停止条件なしのオートはプレミア演出の完了を待たずに次のゲームへ進む", async ({
+test("等速オートはパロディの演出を最後まで再生して次のゲームへ進む", async ({
+  page,
+}) => {
+  await pauseAwardClock(page);
+  await init(page);
+  await configure(page);
+  await forceNext(page, "middleCherry");
+  await page.click("#spinRun");
+  await expect(page.locator("main")).not.toHaveAttribute("data-calm", "");
+  await page.clock.runFor(1500);
+  const s = await savedGame(page);
+  expect(s.parody?.turn).toBe(1);
+  expect(s.spin).toBeNull();
+  await page.clock.runFor(10000);
+  expect((await savedGame(page)).games).toBeGreaterThan(s.games);
+});
+
+test("停止条件なしの倍速オートはプレミア演出の完了を待たずに次のゲームへ進む", async ({
   page,
 }) => {
   await pauseAwardClock(page);
