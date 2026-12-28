@@ -139,3 +139,22 @@ await test("和楽器成功後の準備中は1Gだけ。準備中の払い出し
   audit.finish(s);
   assert.throws(() => success().play("miss", { stop: { left: 1 } }), /準備中/);
 });
+
+await test("和楽器でDUAL DRIVEが決まった場合は準備中への誤切断を検出する", () => {
+  function ready() {
+    const run = session();
+    for (let i = 0; i < 85; i++) run.play("common");
+    run.play("extra");
+    run.play("miss");
+    run.s.run = { part: 3, clear: false, locked: true, drive: true };
+    return run;
+  }
+  const { s, audit, play } = ready();
+  play("common");
+  assert.equal(audit.upperCuts, 0);
+  audit.finish(s);
+  assert.throws(
+    () => ready().play("common", { stop: { mode: "rush", intervalNet: null } }),
+    /DUAL DRIVE確定権利/,
+  );
+});

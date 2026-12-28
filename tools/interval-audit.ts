@@ -170,6 +170,10 @@ export class IntervalAudit {
     this.net += change;
     this.maxInterval = Math.max(this.maxInterval, this.net);
     if (this.net > 2400) this.fail(s, "区間差枚が＋2,400枚を超えました");
+    const ticket = s.extra > this.extra && s.mode !== "extra";
+    const drive =
+      (this.mode === "extra" && spin.event === "legend") ||
+      (ticket && spin.ticketDrive);
     const between =
       this.mode === "rush" || this.mode === "cz" || this.mode === "extra";
     if (
@@ -188,9 +192,8 @@ export class IntervalAudit {
       this.remaining = 5;
     } else if (
       this.net >= 1000 &&
-      ((this.mode === "extra" &&
-        (spin.event === "pass" || spin.event === "legend")) ||
-        (s.extra > this.extra && s.mode !== "extra"))
+      !drive &&
+      ((this.mode === "extra" && spin.event === "pass") || ticket)
     ) {
       this.gap = "rush";
       this.remaining = 1;
@@ -200,6 +203,8 @@ export class IntervalAudit {
       this.remaining = 1;
       this.lossCuts++;
     } else {
+      if (drive && s.mode !== "legend")
+        this.fail(s, "和楽器成功時のDUAL DRIVE確定権利が消えました");
       if (s.intervalNet === null || s.mode === "finale")
         this.fail(s, "切断条件を満たす前に切断しました");
       if (s.mode === "legend" && this.mode !== "legend" && this.net >= 2000)

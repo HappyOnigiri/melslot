@@ -89,16 +89,16 @@ export function rewriteStoryFailure(s: GameState, verdict: Verdict | null) {
 }
 function upperAward(s: GameState, drive = false) {
   if (!s.live) openLive(s);
+  if (drive) {
+    startLegend(s);
+    return announce(s, "legend", "DUAL DRIVE！");
+  }
   if (s.intervalNet !== null && s.intervalNet >= upperCutThreshold) {
     cutInterval(s);
     s.mode = "rush";
     s.left = 1;
     s.ceiling = normalCeiling;
     return announce(s, "live", "和楽器セッション成功　上位RUSH準備中");
-  }
-  if (drive) {
-    startLegend(s);
-    return announce(s, "legend", "DUAL DRIVE！");
   }
   s.upper = true;
   s.top++;

@@ -547,25 +547,50 @@ await test("和楽器のV保証でも準備中を経由し、切断前のスト�
     assert.throws(() => readTransfer(malformed({ s: { ...s, ...bad } })));
 });
 
-await test("和楽器の成功前に決まったDUAL DRIVEは切断した場合だけ新しく抽選する", () => {
-  for (const net of [999, 1000, 2000]) {
+await test("和楽器で確定したDUAL DRIVEは＋1,999枚まで同一区間で開始し、＋2,000枚では完走優先", () => {
+  for (const net of [999, 1000, 1999, 2000]) {
     const s = initial();
     playGame(s, "extra", 0.98);
     playGame(s, "miss", 0.98);
     s.run = { part: 3, clear: false, locked: true, drive: true };
     s.intervalNet = net - 12;
     playGame(s, "common", 0.98);
-    assert.equal(
-      s.mode,
-      net === 999 ? "legend" : net === 1000 ? "rush" : "finale",
-    );
-    assert.equal(s.legends, Number(net === 999));
-    if (net === 1000) {
-      playGame(s, "miss", 0.98);
-      assert(start(s, "miss", () => 0.98));
-      assert.equal(s.mode, "rush");
-      assert.equal(s.legends, 0);
-      assert.equal(s.left, 50);
+    const saved = restore(s);
+    assert.equal(saved.mode, net === 2000 ? "finale" : "legend");
+    assert.equal(saved.intervalNet, net === 2000 ? null : net);
+    assert.equal(saved.legends, Number(net < 2000));
+    if (net < 2000) {
+      assert.equal(saved.verdict?.kind, "legend");
+      playGame(saved, "miss", 0.98);
+      assert.equal(saved.legends, 1);
+      assert.equal(saved.intervalNet, net - 3);
     }
+  }
+});
+
+await test("和楽器のV保証でDUAL DRIVE当選なら＋1,000枚でも準備中を挟まず権利を使う", () => {
+  const s = lastST(1003);
+  s.points = 1000;
+  s.upperTicket = true;
+  assert(start(s, "miss", () => 0.98));
+  s.spin!.ticketDrive = true;
+  finish(s);
+  assert.equal(s.intervalNet, 1000);
+  assert.equal(s.mode, "legend");
+  assert.equal(s.legends, 1);
+  assert.equal(s.upperTicket, false);
+  assert.equal(totalMeter(s.meters).extraClear, 1);
+});
+
+await test("和楽器の自然成功で1/32を引いた場合だけ準備中を省く", () => {
+  for (const roll of [0.03124, 0.03125]) {
+    const s = initial();
+    playGame(s, "extra", 0.98);
+    playGame(s, "miss", 0.98);
+    s.run = { part: 3, clear: false, locked: true, drive: false };
+    s.intervalNet = 1500;
+    playGame(s, "", roll);
+    assert.equal(s.mode, roll < 1 / 32 ? "legend" : "rush");
+    assert.equal(s.intervalNet === null, roll >= 1 / 32);
   }
 });
