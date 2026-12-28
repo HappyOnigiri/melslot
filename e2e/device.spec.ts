@@ -147,6 +147,12 @@ test("PCの筐体背景は星座から始まり、画面幅と再読み込みを
   await expect(layer.locator("span").first()).toBeVisible();
   await choice.selectOption("plain");
   await expect(layer).toBeHidden();
+  await choice.selectOption({ label: "無地（白）" });
+  await expect(layer).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(layer.locator("div:visible")).toHaveCount(0);
+  await page.reload();
+  await page.click("#menu");
+  await expect(choice).toHaveValue("white");
   await choice.selectOption("album");
   await expect(layer.locator("i:visible")).toHaveCount(4);
   await page.setViewportSize({ width: 390, height: 844 });

@@ -6,6 +6,7 @@ const backgrounds = {
   solo: "ふたりのソロポスター",
   album: "放課後の写真帳",
   plain: "無地（濃紺）",
+  white: "無地（白）",
 };
 const storageKey = "mel.cabinetBackground";
 const layer = document.createElement("div");

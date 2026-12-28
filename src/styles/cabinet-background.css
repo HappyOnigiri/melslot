@@ -20,6 +20,12 @@
     justify-content: space-between;
     pointer-events: none;
   }
+  #cabinetBackground[data-theme="white"] {
+    background: #fff;
+  }
+  #cabinetBackground[data-theme="white"] > div {
+    display: none;
+  }
   #cabinetBackground > div {
     position: relative;
     width: calc((100% - (100dvh - var(--safe)) * 100 / 174) / 2);
