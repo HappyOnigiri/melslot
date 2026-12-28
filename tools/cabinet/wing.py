@@ -250,7 +250,8 @@ def menu(kit, paint):
     shader = pane.node_tree.nodes["Principled BSDF"]
     shader.inputs["Specular IOR Level"].default_value = 0.16
     kit.extrude(poly(window, 1.1), 4.4, 2.6, pane, 0.2)
-    for x in (6.6, 82.0, 93.4):
+    # The game overlays the inner keys only when they are available.
+    for x in (6.6, 93.4):
         button(kit, paint, x)
 
 
