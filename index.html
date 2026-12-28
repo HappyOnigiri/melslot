@@ -65,10 +65,10 @@
       // when it is behind. The last step to 100% is up to src/startup.ts.
       var stopStartupBar = (() => {
         const { style, classList } = document.getElementById("startupLoading");
-        // Pictures and faces take about 3.8 MB, including the first daily picture.
-        // The compressed program adds about 0.66 MB.
-        const whole = 4.6e6;
-        const program = 0.66e6;
+        // The daily picture, cabinet and opening faces plus compressed JS.
+        // Leave room for the final picture, which can finish on the last frame.
+        const whole = 4.1e6;
+        const program = 0.77e6;
         const sizes = new Map();
         let arrived = 0;
         const files = new PerformanceObserver((list) => {

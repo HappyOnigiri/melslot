@@ -46,7 +46,7 @@ function steps({ mode, music, effects }: Plan) {
     list.push({
       name: "effects",
       url: effectsURL(),
-      size: 8,
+      size: 7.4,
       load: loadEffects,
     });
   if (music && !list.includes(zones)) list.push(zones);
@@ -57,6 +57,11 @@ const done = new Set<string>();
 const failed = new Set<string>();
 let plan: Plan | undefined;
 let running: Promise<void> | undefined;
+let song: Promise<unknown> | undefined;
+
+/** Let the current song have the line before warming the title fonts. */
+export const songLoaded = () =>
+  song?.catch(() => undefined) ?? Promise.resolve();
 
 const next = () =>
   plan && steps(plan).find(({ name }) => !done.has(name) && !failed.has(name));
@@ -68,7 +73,7 @@ function progress() {
   let loaded = 0;
   for (const { name, url, size } of steps(plan)) {
     total += size;
-    loaded += size * (done.has(name) ? 1 : arrived(url));
+    loaded += size * (done.has(name) ? 1 : arrived(url, size * 1e6));
   }
   return total ? loaded / total : undefined;
 }
@@ -86,12 +91,16 @@ async function run() {
   const close = openMeter(progress);
   for (let step = next(); step; step = next()) {
     try {
-      await step.load();
+      const job = step.load();
+      if (step.name === "song") song = job;
+      await job;
       done.add(step.name);
     } catch {
       failed.add(step.name);
       // The line can be back before the other files have had their turn.
       window.addEventListener("online", retry);
+    } finally {
+      song = undefined;
     }
   }
   close();

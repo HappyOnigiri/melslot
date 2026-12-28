@@ -44,6 +44,7 @@ function prepare(canvas: HTMLCanvasElement, p: Parody) {
   const turns = picturesByTurn[p.id].map((row) => row.split(" "));
   const pictures = filmPictures(files.pictures, turns, p.turn);
   const common = Promise.allSettled([
+    document.fonts.load('900 1em "Melslot Serif"', "一"),
     ...files.fonts.map(sceneFont),
     bus.ac && loadSound(p.id, bus.ac, effects, music),
   ]);

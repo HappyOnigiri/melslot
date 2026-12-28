@@ -4,6 +4,7 @@ import { deflateSync } from "node:zlib";
 import { loadSounds, soundsLoaded } from "../src/sound-queue.ts";
 import { musicBuffer, score } from "../src/zone-music.ts";
 import { padding, partNames, parts, scoreRate } from "../src/zone-score.ts";
+import { arrived, takeFile } from "../src/sound-files.ts";
 import { openMeter } from "../src/sound-meter.ts";
 
 const park = { mode: "park", music: true, effects: false } as const;
@@ -153,4 +154,20 @@ await test("音量を両方0にすると進捗を隠し、片方を戻すと再�
   tick(250);
   assert.equal(visible, "音をロード中 50%");
   close();
+});
+
+await test("Content-Length がない音源も概算量で進め、完了前に100%にしない", async (t) => {
+  const stream = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = stream.writable.getWriter();
+  t.mock.method(globalThis, "fetch", async () => new Response(stream.readable));
+  const url = "test.score";
+  const job = takeFile(url);
+  await writer.write(new Uint8Array(50));
+  await new Promise<void>((done) => setImmediate(done));
+  assert.equal(arrived(url, 100), 0.5);
+  await writer.write(new Uint8Array(60));
+  await new Promise<void>((done) => setImmediate(done));
+  assert.equal(arrived(url, 100), 0.99);
+  await writer.close();
+  assert.equal((await job).byteLength, 110);
 });

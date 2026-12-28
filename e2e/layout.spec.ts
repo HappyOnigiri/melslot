@@ -28,6 +28,9 @@ test("本番の同梱書体でゲームと告知の全文字を描画できる",
     .sort()
     .join("");
   await page.goto(productionURL);
+  await page.evaluate(() =>
+    document.fonts.load('900 1em "Melslot Serif"', "一").then(() => true),
+  );
   const families = ["Melslot Sans", "Melslot Serif"];
   await page.evaluate(
     ({ text, faces }) => {
@@ -83,6 +86,9 @@ for (const [width, height] of [
   test("画面内に収まる " + width + "x" + height, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
+    await page.waitForFunction(() =>
+      document.fonts.check('900 1em "Melslot Serif"', "一"),
+    );
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("#cabinet")).toHaveCSS(
       "font-family",

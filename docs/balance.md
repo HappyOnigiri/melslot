@@ -598,7 +598,7 @@ STランプがLv.1以上の役を引くと、どのSTでも必ずチャレンジ
   - 所持メダル・払い出し・回転数のカウンタ：DSEG7 Classic Bold（未改変）
   - 通常の表示・STの叫び文字：Noto Sans JP の可変ウェイトのサブセット
   - 明朝体の演出と告知：Noto Serif JP の可変ウェイトのサブセット
-- ゲームと紹介動画には同梱書体を使います。ゲームの書体は筐体の表示前に読み込みます。
+- ゲームと紹介動画には同梱書体を使います。最初の画面に必要な書体は筐体の表示前に読み込みます。日常画面の明朝体は[操作解禁後に先読みします](/docs/game.md#ファイルを読み込む順番)。
 - RocknRoll One、Reggae One、Russo One、Noto Sans JP、Noto Serif JP のサブセットは [tools/subset-fonts.py](/tools/subset-fonts.py) で作ります。
   Russo One の数字は、回転数などが揺れないように同じ幅にそろえます。
   原本は [google/fonts](https://github.com/google/fonts) の `ofl/rocknrollone/RocknRollOne-Regular.ttf`、`ofl/reggaeone/ReggaeOne-Regular.ttf`、`ofl/russoone/RussoOne-Regular.ttf` です。

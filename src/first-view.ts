@@ -1,7 +1,7 @@
 import { warmOuting } from "./outing-view.ts";
 import { unpacked } from "./inflate.ts";
 import { restoredChallenge, finishChallengeRestore } from "./challenge-view.ts";
-import { soundsLoaded } from "./sound-queue.ts";
+import { songLoaded, soundsLoaded } from "./sound-queue.ts";
 import { easeLamps } from "./cabinet-lamps.ts";
 import { registerServiceWorker } from "./service-worker.ts";
 import { leaveStartup, startupSeen } from "./startup.ts";
@@ -43,7 +43,11 @@ function picturesIn(root: Element) {
 }
 
 /** Waits until the first view can be painted whole, without an empty glass. */
-async function firstView(root: Element, canvas?: Promise<void>) {
+async function firstView(
+  root: Element,
+  deferSerif: boolean,
+  canvas?: Promise<void>,
+) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   await new Promise<void>((resolve) => {
     const wait = () => {
@@ -51,7 +55,9 @@ async function firstView(root: Element, canvas?: Promise<void>) {
       timer = setTimeout(resolve, patience);
     };
     wait();
-    const fonts = [...document.fonts].map((face) => face.load());
+    const fonts = [...document.fonts]
+      .filter((face) => !deferSerif || !face.family.includes("Melslot Serif"))
+      .map((face) => face.load());
     const pictures = [...picturesIn(root)].map(async (url) => {
       const picture = new Image();
       picture.src = url;
@@ -79,10 +85,23 @@ export async function openCabinet(
   await unpacked().catch(() => undefined);
   easeLamps(cabinet, element(".housing"));
   update();
+  const initial = snapshot().s;
+  // The ordinary daily picture has no serif text. Restored scenes can have
+  // captions in a canvas, which the browser cannot discover from the DOM.
+  const deferSerif =
+    initial.mode === "normal" &&
+    !initial.parody &&
+    !visitingShrine(initial) &&
+    !initial.scene &&
+    !initial.verdict &&
+    !initial.resultNotice &&
+    !initial.casino &&
+    !initial.cue;
   await Promise.all([
     firstView(
       cabinet,
-      visitingShrine(snapshot().s) ? prepareShrine() : parodyPainted(),
+      deferSerif,
+      visitingShrine(initial) ? prepareShrine() : parodyPainted(),
     ),
     startupSeen(),
   ]);
@@ -94,9 +113,18 @@ export async function openCabinet(
   if (sound) prepareAudio();
   $("cabinet").inert = false;
   const entered = leaveStartup();
+
   warmOuting();
   prepareLightGuide();
-  void prepareTitles().then((drawn) =>
+  const titles = deferSerif
+    ? songLoaded().then(() => {
+        void document.fonts
+          .load('900 1em "Melslot Serif"', "一")
+          .catch(() => {});
+        return prepareTitles();
+      })
+    : prepareTitles();
+  void titles.then((drawn) =>
     drawn ? prepareGlass(element(".lcd")) : undefined,
   );
   prepareMemo();

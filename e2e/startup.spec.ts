@@ -84,7 +84,10 @@ test.describe("起動画面の切り替わり", () => {
     // The program has started and has every face it asks for.
     await expect(page.locator(".reel")).toHaveCount(3);
     await page.waitForFunction(() =>
-      [...document.fonts].every(({ status }) => status === "loaded"),
+      [...document.fonts].every(
+        ({ family, status }) =>
+          family.includes("Melslot Serif") || status === "loaded",
+      ),
     );
     await page.waitForFunction(() => {
       const [paint] = performance.getEntriesByName("first-contentful-paint");
@@ -314,8 +317,8 @@ test("何も届かない間もゲージを動かし続け、準備が終わる�
   });
   // If this fails, the first view has become lighter or heavier. Correct the
   // sizes in index.html.
-  expect(shared).toBeGreaterThan(3.4);
-  expect(shared).toBeLessThan(4.2);
+  expect(shared).toBeGreaterThan(2.8);
+  expect(shared).toBeLessThan(3.6);
   expect(await progress()).toBeLessThan(100);
   last.release();
   const seen = await steps;
@@ -777,4 +780,50 @@ test("上乗せの復元画像が届かなくても待機上限で操作でき�
   await page.keyboard.press("Space");
   await expect(page.locator("#bonusStart")).toBeVisible();
   art.release();
+});
+
+test("日常は明朝体の到着前に遊べ、操作解禁後に明朝体を取得する", async ({
+  page,
+}) => {
+  const song = await hold(page, /normal\.mp3$/);
+  const font = await hold(page, /noto-serif-jp\.woff2/);
+  try {
+    await page.goto(productionURL, { waitUntil: "commit" });
+    await expect(page.locator("#cabinet")).toBeVisible();
+    await expect.poll(() => song.requests.length).toBe(1);
+    await page.keyboard.press("Space");
+    await expect(page.locator(".spinning")).toHaveCount(3);
+    expect(font.requests).toEqual([]);
+    song.release();
+    await expect.poll(() => font.requests.length).toBe(1);
+    await page.keyboard.press("1");
+    await expect(page.locator(".spinning")).toHaveCount(2);
+  } finally {
+    song.release();
+    font.release();
+  }
+  await page.waitForFunction(() =>
+    document.fonts.check('900 1em "Melslot Serif"', "一"),
+  );
+});
+
+test("神社の復元は明朝体が届いてから表示する", async ({ page }) => {
+  const s = initial();
+  s.games = s.since = 100;
+  s.shrine = { step: "gift", since: 100 };
+  await seedSave(page, { s, sound: false }, 0.98);
+  const font = await hold(page, /noto-serif-jp\.woff2/);
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect.poll(() => font.requests.length).toBe(1);
+    await expect(page.locator("#cabinet")).toBeHidden();
+  } finally {
+    font.release();
+  }
+  await expect(page.locator("#shrine .mel")).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      document.fonts.check('900 1em "Melslot Serif"', "一"),
+    ),
+  ).toBe(true);
 });

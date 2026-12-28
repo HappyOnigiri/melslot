@@ -7,9 +7,12 @@ interface Transfer {
 const transfers = new Map<string, Transfer>();
 
 /** How much of a file has arrived, from 0 to 1. */
-export function arrived(url: string) {
+export function arrived(url: string, estimatedBytes: number) {
   const file = transfers.get(url);
-  return file?.total ? Math.min(1, file.loaded / file.total) : 0;
+  if (!file) return 0;
+  // Cached and streamed responses can omit Content-Length. Only the queue
+  // knows when the last byte and the decoding step are both complete.
+  return Math.min(0.99, file.loaded / (file.total || estimatedBytes));
 }
 
 async function countedResponse(
