@@ -22,6 +22,10 @@ import { endCardSeconds, makeEndCard, mixAudio } from "./end-card.ts";
 import { scenes } from "./scenes.ts";
 import { fps, framePump, record, viewport } from "./record.ts";
 
+const openingSeconds = 1;
+const openingFrames = openingSeconds * fps;
+const crossfadeFrames = openingFrames / 2;
+const audioStartSeconds = (openingFrames - crossfadeFrames) / fps;
 const output = resolve("standalone/introduction.mp4");
 await mkdir("standalone", { recursive: true });
 const work = await mkdtemp(resolve("standalone/.introduction-"));
@@ -93,6 +97,8 @@ async function shoot(origin: string) {
         serviceWorkers: "block",
       });
       const dir = join(work, String(index));
+      const opening = index === 0;
+      const audioLeadFrames = opening ? crossfadeFrames : 0;
       let take;
       try {
         await context.addInitScript({ content: await saveScript() });
@@ -168,6 +174,7 @@ async function shoot(origin: string) {
           scene.play,
           scene.start,
           scene.prepare,
+          audioLeadFrames,
         );
         assert.deepEqual(errors, [], scene.name);
       } finally {
@@ -180,6 +187,25 @@ async function shoot(origin: string) {
         ...(index > 0 ? [`fade=t=in:s=0:n=${fadeFrames}`] : []),
         `fade=t=out:s=${fadeOutAt}:n=${fadeFrames}`,
       ];
+      // Freeze the first game frame under the cover until gameplay starts.
+      const count = take.count + (opening ? openingFrames : 0);
+      const filters = videoFilters.join(",");
+      const videoArgs = opening
+        ? [
+            "-loop",
+            "1",
+            "-framerate",
+            String(fps),
+            "-i",
+            "tools/introduction/opening.png",
+            "-filter_complex",
+            `[0:v]${filters},tpad=start=${openingFrames}:start_mode=clone[game];` +
+              `[1:v]format=yuva420p,fade=t=out:s=${openingFrames - crossfadeFrames}:n=${crossfadeFrames}:alpha=1[cover];` +
+              "[game][cover]overlay=shortest=1[video]",
+            "-map",
+            "[video]",
+          ]
+        : ["-map", "0:v:0", "-vf", filters];
       ffmpeg(
         "-framerate",
         String(fps),
@@ -187,12 +213,9 @@ async function shoot(origin: string) {
         String(take.first),
         "-i",
         join(dir, "frame-%d.jpg"),
-        "-map",
-        "0:v:0",
-        "-vf",
-        videoFilters.join(","),
+        ...videoArgs,
         "-frames:v",
-        String(take.count),
+        String(count),
         "-c:v",
         "libx264",
         "-preset",
@@ -205,8 +228,8 @@ async function shoot(origin: string) {
         "30000",
         join(work, file),
       );
-      clips.push("file " + file, "duration " + (take.count / fps).toFixed(9));
-      clipSeconds.push(take.count / fps);
+      clips.push("file " + file, "duration " + (count / fps).toFixed(9));
+      clipSeconds.push((take.count + audioLeadFrames) / fps);
       audioInputs.push("-i", join(dir, "audio.wav"));
       timeline.push({
         name: scene.name,
@@ -232,7 +255,7 @@ async function shoot(origin: string) {
       "-i",
       song,
       "-filter_complex",
-      mixAudio(clipSeconds, gain),
+      mixAudio(clipSeconds, gain, audioStartSeconds),
       "-map",
       "0:v:0",
       "-map",
@@ -286,6 +309,7 @@ async function shoot(origin: string) {
     const sound = info.streams.find((stream) => stream.codec_type === "audio");
     assert.equal(sound?.codec_name, "aac");
     const frameCount =
+      openingFrames +
       timeline.reduce((sum, take) => sum + take.count, 0) +
       endCardSeconds * fps;
     assert.equal(Number(video.nb_frames), frameCount);
@@ -296,14 +320,22 @@ async function shoot(origin: string) {
     assert.equal(Number(sound.start_time), 0);
     ffmpeg("-xerror", "-i", movie, "-f", "null", "-");
     assert(
-      duration >= 50 + endCardSeconds && duration <= 60 + endCardSeconds,
-      `本編約55秒と告知${endCardSeconds}秒の範囲を外れています (${duration} 秒)`,
+      duration >= openingSeconds + 50 + endCardSeconds &&
+        duration <= openingSeconds + 60 + endCardSeconds,
+      `冒頭${openingSeconds}秒と本編約55秒と告知${endCardSeconds}秒の範囲を外れています (${duration} 秒)`,
     );
     await rename(movie, output);
     await writeFile(
       resolve("standalone/introduction-audio.json"),
       JSON.stringify(
-        { fps, sampleRate, scenes: timeline, endCardSeconds },
+        {
+          fps,
+          sampleRate,
+          openingSeconds,
+          audioStartSeconds,
+          scenes: timeline,
+          endCardSeconds,
+        },
         null,
         2,
       ),

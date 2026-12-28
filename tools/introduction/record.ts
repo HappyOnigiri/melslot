@@ -30,6 +30,7 @@ export async function record(
   play: (cabinet: Cabinet, time: number) => Promise<void>,
   start?: (cabinet: Cabinet) => Promise<SceneStart>,
   prepare?: (cabinet: Cabinet) => Promise<void>,
+  audioLeadFrames = 0,
 ) {
   mkdirSync(dir);
   const { virtualTimeTicksBase } = await client.send(
@@ -81,8 +82,14 @@ export async function record(
   await play(cabinet, first * period);
   const count = index - first;
   assert(count > 1, "Recording too short");
-  const seconds = count / fps;
-  const { audio, events } = await readAudio(page, client, first / fps, seconds);
+  // Include the pre-roll BGM without shifting any gameplay sound effects.
+  assert(first >= audioLeadFrames);
+  const { audio, events } = await readAudio(
+    page,
+    client,
+    (first - audioLeadFrames) / fps,
+    (count + audioLeadFrames) / fps,
+  );
   // Every accepted reel strike must have a corresponding scheduled SE.
   // The SKY BONUS stage answers a stop with strikes of its own.
   const starts = events.filter(

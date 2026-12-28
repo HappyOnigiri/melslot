@@ -110,7 +110,11 @@ export async function makeEndCard(
 
 // Join PCM first and encode AAC once, so codec delay cannot accumulate
 // between clips. The W BONUS track begins during the last blackout.
-export function mixAudio(clipSeconds: number[], gain: number) {
+export function mixAudio(
+  clipSeconds: number[],
+  gain: number,
+  audioStartSeconds: number,
+) {
   const gameSeconds = clipSeconds.reduce((sum, seconds) => sum + seconds, 0);
   const totalSeconds = gameSeconds + endCardSeconds;
   const delaySamples = Math.round(
@@ -125,7 +129,7 @@ export function mixAudio(clipSeconds: number[], gain: number) {
     `${inputs}concat=n=${clipSeconds.length}:v=0:a=1,apad=whole_dur=${totalSeconds}[game]`,
     `[${clipSeconds.length + 1}:a]aresample=${sampleRate},atrim=duration=${introSeconds},asetpts=PTS-STARTPTS,volume=${gain},` +
       `afade=t=out:st=${introSeconds - musicFadeSeconds}:d=${musicFadeSeconds},adelay=${delaySamples}S:all=1[song]`,
-    "[game][song]amix=inputs=2:duration=first:normalize=0[audio]",
+    `[game][song]amix=inputs=2:duration=first:normalize=0,adelay=${audioStartSeconds * sampleRate}S:all=1[audio]`,
   );
   return filters.join(";");
 }

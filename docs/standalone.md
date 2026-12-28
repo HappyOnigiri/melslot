@@ -34,7 +34,10 @@ Playwright の Linux コンテナを使います。
 make introduction-movie
 ```
 
-`standalone/introduction.mp4` に、ゲーム音付きの約59秒の本編と12.8秒の告知を合わせた縦長動画を出力します。
+`standalone/introduction.mp4` に、1秒のサムネイル、ゲーム音付きの約59秒の本編と12.8秒の告知を合わせた縦長動画を出力します。
+冒頭は[サムネイル](/tools/introduction/opening.png)を無音で0.5秒表示し、続く0.5秒で本編の先頭画面にクロスフェードします。
+クロスフェード開始と同時に通常時のBGMを流し、1秒地点で最初のレバー操作と効果音が入ります。
+
 通常時の「あ、髪に挟んでた！」、楽曲チャレンジの3G成功、
 STのツインインパクトからLIVE JUDGEの赤7ダブル当選、SKY BONUSのSTAR MINE、
 LIVE JUDGEの画面からDUAL DRIVEに入る暗転までを順に収録します。
@@ -61,6 +64,7 @@ W BONUSの楽曲は告知画の0.3秒前から流し、イントロの終わり�
 1008 × 1792 ピクセル、30 fps の MP4 を入れ替えます。
 `standalone/introduction-audio.json` に場面ごとの開始フレーム、フレーム数、操作時刻、
 SE・BGM の名前と音声操作ログを出力します。
+`openingSeconds` は本編が始まるまでの秒数、`audioStartSeconds` は音声が始まるまでの秒数です。
 ログの `first` と `count` はその場面の撮影時計での開始フレームと収録枚数、
 `operations.frame` と `events.time` は同じ時計でのフレーム番号と秒数です。
 音声データは含まれません。
