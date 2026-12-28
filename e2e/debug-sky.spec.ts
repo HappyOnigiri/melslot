@@ -38,6 +38,32 @@ test("「上乗せ」タブから青7揃いへ移り、次のレバーで STAR M
   expect(back.spin?.stopped).toHaveLength(1);
 });
 
+test("再消化で青7揃いに戻り、停止すると上乗せ中のリールに戻る", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openDebug(page, "gain");
+  await page.click("#skyStart");
+  await stageReady(page);
+  await page.click("#lowerPanel");
+  await expect(page.locator(skyView)).toBeVisible();
+  await page.keyboard.press("1");
+  await openDebug(page);
+  const own = await savedGame(page);
+  await page.click("#replayDebug");
+  await expect(page.locator("#judgeView")).toHaveAttribute(
+    "data-step",
+    "seven",
+  );
+  await stageReady(page);
+  await page.click("#lowerPanel");
+  await expect(page.locator(skyView)).toBeVisible();
+  await openDebug(page);
+  await page.click("#endPreview");
+  await expect(page.locator(skyView)).toBeVisible();
+  expect(await savedGame(page)).toEqual(own);
+});
+
 test("「終了」は合計のあとのレバーで払い出しへ移り、「復活」は上乗せが続く", async ({
   page,
 }) => {
