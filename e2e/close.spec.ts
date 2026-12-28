@@ -93,7 +93,7 @@ test("遊び方・設定のタブと×は、各タブの末尾までスクロー
   expect(button.y + button.height).toBeLessThanOrEqual(top.y + top.height);
   const tabs = panel.getByRole("tablist");
   const tabBounds = await tabs.boundingBox();
-  for (const name of ["遊び方", "配列", "クレジット"]) {
+  for (const name of ["遊び方", "配当", "クレジット"]) {
     await tabs.getByRole("tab", { name, exact: true }).click();
     const content = panel.getByRole("tabpanel", { name, exact: true });
     expect(

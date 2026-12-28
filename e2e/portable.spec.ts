@@ -45,7 +45,7 @@ test("単体HTMLをローカルで開き、動画と保存を確認", async ({
     );
   await page.click("#menu");
   await expect(page.locator("[data-draw], #auto, #setting")).toHaveCount(0);
-  await page.click("#stripGuide");
+  await page.click("#payoutTable");
   const bars = page.locator('.strip-layout img[alt^="BAR"]');
   await expect(bars).toHaveCount(3);
   await expect(bars.first()).toHaveAttribute("src", /^blob:/);

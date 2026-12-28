@@ -153,11 +153,10 @@ function showMachineMenu(
       },
     },
     { id: "howtoTab", label: "遊び方", render: playGuide },
-    { id: "stripGuide", label: "配列", render: () => reelLayout(s) },
     {
       id: "payoutTable",
-      label: "配当表",
-      render: () => payoutGuide(rateOf(s)),
+      label: "配当",
+      render: () => payoutGuide(rateOf(s)) + reelLayout(s),
       bind: bindPayoutGuide,
     },
     { id: "creditsTab", label: "クレジット", render: credits },
@@ -271,10 +270,12 @@ function reelLayout(s: GameState) {
     )
     .join("");
   return (
+    "<h3>リール配列</h3>" +
     '<p class="hint">各20コマ。金枠は停止中の中段です。図柄は上から下へ流れ、20番の次は01番です。</p>' +
     '<div class="strip-layout"><table><thead><tr><th>NO.</th><th>左</th><th>中</th><th>右</th></tr></thead><tbody>' +
     cells +
     "</tbody></table></div>" +
-    '<p class="hint">目押し中も回転速度は変わりません。BARは左中段、スイカは左上・中段を狙います。右は12番の赤7がスイカの代用になるため目押し不要です。逆回転中のセッション柄と7は自動で揃います。</p>'
+    '<p class="hint">目押し中も回転速度は変わりません。チェリーと中段チェリーは、左リールの上段〜枠外（上側）にBARを狙います。中段チェリーは外しても右上がりのリプレイ揃いで15枚です。</p>' +
+    '<p class="hint">スイカは左上・中段を狙います。右は12番の赤7がスイカの代用になるため目押し不要です。逆回転中のセッション柄と7は自動で揃います。</p>'
   );
 }

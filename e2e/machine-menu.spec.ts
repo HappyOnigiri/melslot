@@ -13,13 +13,7 @@ test("設定内で各20コマの配列を表示し、動画ボタンから1回�
   await page.click("#menu");
   const panel = page.locator("#panel");
   const tabs = panel.getByRole("tablist").getByRole("tab");
-  await expect(tabs).toHaveText([
-    "設定",
-    "遊び方",
-    "配列",
-    "配当表",
-    "クレジット",
-  ]);
+  await expect(tabs).toHaveText(["設定", "遊び方", "配当", "クレジット"]);
   await expect(panel.getByRole("tab", { selected: true })).toHaveText("設定");
   await expect(panel.getByRole("tabpanel")).toHaveAccessibleName("設定");
   await expect(panel.getByRole("button", { name: /戻る/ })).toHaveCount(0);
@@ -27,9 +21,14 @@ test("設定内で各20コマの配列を表示し、動画ボタンから1回�
   await page.screenshot({
     path: "test-results/" + info.project.name + "/machine.png",
   });
-  await page.click("#stripGuide");
+  await page.click("#payoutTable");
   expect(await panel.boundingBox()).toEqual(bounds);
-  await expect(page.locator(".strip-layout img")).toHaveCount(60);
+  const payout = panel.getByRole("tabpanel", { name: "配当" });
+  await expect(payout.locator(".payout")).toHaveCount(11);
+  await expect(payout.locator(".strip-layout img")).toHaveCount(60);
+  await payout
+    .getByRole("heading", { name: "リール配列" })
+    .scrollIntoViewIfNeeded();
   const emblems = page.locator('.strip-layout img[alt^="セッション柄"]');
   await expect(emblems).toHaveCount(7);
   await expect(emblems.first()).toHaveAttribute("src", /reels\/bloom[.]png$/);
@@ -85,7 +84,7 @@ test("設定内で各20コマの配列を表示し、動画ボタンから1回�
   await page.click("#menu");
   await expect(panel.getByRole("tab", { selected: true })).toHaveText("設定");
   await expect(page.locator('[data-draw][aria-pressed="true"]')).toHaveCount(0);
-  await page.click("#stripGuide");
+  await page.click("#payoutTable");
   await expect(page.locator(".centerCell")).toHaveCount(1);
   const source = await page
     .locator(".reel")

@@ -234,7 +234,7 @@ async function checkSafeMenus(page: Page) {
 
 test.describe("タッチ端末の設定画面", () => {
   test.use({ hasTouch: true });
-  test("縦画面と横画面の全体を使い、配列・配当表に切り替えても同じ大きさを保つ", async ({
+  test("縦画面と横画面の全体を使い、配当タブに切り替えても同じ大きさを保つ", async ({
     page,
   }) => {
     await page.goto("/");

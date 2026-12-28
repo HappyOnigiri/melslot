@@ -43,14 +43,13 @@ test("本番は台だけを中央に表示し、URLやメニューからデバ�
   await expect(page.locator("#settingsTabPanel > :last-child")).toHaveText(
     "バージョン " + version(),
   );
-  await page.click("#stripGuide");
+  await page.click("#payoutTable");
   await expect(page.locator('.strip-layout img[src$="/bar.png"]')).toHaveCount(
     3,
   );
   await expect(
     page.locator('.strip-layout img[src$="/replay.svg"]'),
   ).toHaveCount(12);
-  await page.click("#payoutTable");
   const rows = page.locator(".payout");
   await expect(rows).toHaveCount(11);
   await expect(missing).toHaveCount(0);

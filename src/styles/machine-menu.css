@@ -68,7 +68,7 @@ body:has(> * > #panel[open][data-page]) main {
 }
 .menu-tabs {
   display: grid;
-  grid-template-columns: 1fr 1.3fr 1fr 1.3fr 1.85fr;
+  grid-template-columns: 1fr 1.3fr 1fr 1.85fr;
   gap: 2px;
   padding: 0 4px;
   background: #30264d;
@@ -114,7 +114,8 @@ dialog .version {
   width: min(100%, 510px);
   margin-inline: auto;
 }
-#howto > h3 {
+#howto > h3,
+#payoutTablePanel > h3 {
   margin: 5px 0 12px;
   color: #fff1ca;
   text-align: center;
