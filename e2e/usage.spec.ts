@@ -55,9 +55,10 @@ test("公開版は匿名で送る内容を案内し、第三停止で初めて�
       return route.fulfill({ status: 204 });
     }
     if (url.pathname.endsWith(".score")) return route.abort();
-    const response = await route.fetch({
-      url: new URL(url.pathname, productionURL).href,
-    });
+    // Firefox forwards the public Host header through route.fetch, which Vite rejects.
+    const response = await page.request.get(
+      new URL(url.pathname, productionURL).href,
+    );
     return route.fulfill({ response });
   });
   await page.goto(site);
