@@ -1,0 +1,151 @@
+#cabinetBackground,
+.switch.background-setting,
+#cabinetBackground > div > * {
+  display: none;
+}
+
+/* The menu stays inside the machine. Only decorate the space beside it. */
+@media (pointer: fine) and (min-width: 768px) and (min-aspect-ratio: 4/5) {
+  .switch.background-setting {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #backgroundChoice {
+    max-width: 100%;
+  }
+  #cabinetBackground:not([data-theme="plain"]) {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  #cabinetBackground > div {
+    position: relative;
+    width: calc((100% - (100dvh - var(--safe)) * 100 / 174) / 2);
+    overflow: hidden;
+    container-type: size;
+  }
+  #cabinetBackground > div::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      #04071718,
+      #04071704,
+      #05092016,
+      #05091b99
+    );
+  }
+  #cabinetBackground > div + div::after {
+    transform: scaleX(-1);
+  }
+  #cabinetBackground[data-theme="stars"] > div {
+    background:
+      linear-gradient(#040d2d55, #0a235484, #091335fa),
+      url(/assets/climb-stars.webp) 50% 12% / cover;
+  }
+  #cabinetBackground[data-theme="stars"] > div + div {
+    transform: scaleX(-1);
+  }
+  #cabinetBackground[data-theme="stars"] > div + div::after {
+    transform: none;
+  }
+  #cabinetBackground[data-theme="stars"] svg {
+    display: block;
+    position: absolute;
+    top: 36%;
+    left: 47%;
+    transform: translate(-50%, -50%);
+    width: min(60%, 42cqh);
+    height: auto;
+    stroke: none;
+    fill: white;
+    filter: drop-shadow(0 0 6px #9edaff);
+  }
+  #cabinetBackground[data-theme="stars"] div + div svg {
+    top: 42%;
+  }
+  #cabinetBackground[data-theme="sky"] {
+    background:
+      linear-gradient(#08254e33, #1e4da511, #12255099),
+      url(/assets/sky-sea.webp) center / cover;
+  }
+  #cabinetBackground[data-theme="solo"] > div {
+    background:
+      linear-gradient(#05092022, #0a122010, #090c21ee),
+      url(/assets/premiere-mel.webp) center / cover;
+  }
+  #cabinetBackground[data-theme="solo"] > div + div {
+    background-position: 55% center;
+    background-image:
+      linear-gradient(#05092022, #0a122010, #090c21ee),
+      url(/assets/premiere-nagi.webp);
+  }
+  #cabinetBackground[data-theme="solo"] span {
+    display: block;
+    position: absolute;
+    bottom: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(52cqw, 36cqh);
+    text-align: center;
+    font:
+      italic 900 min(20cqw, 14cqh)/1.4 Arial,
+      sans-serif;
+    border-bottom: 0.5cqh solid #ff868c;
+  }
+  #cabinetBackground[data-theme="solo"] div + div span {
+    border-color: #7cdcff;
+  }
+  #cabinetBackground[data-theme="album"] {
+    background:
+      linear-gradient(90deg, #fff2 2px, transparent 2px) 0 0 / 4.4dvh 100%,
+      linear-gradient(#fff2 2px, transparent 2px) 0 0 / 100% 4.4dvh,
+      #645055;
+  }
+  #cabinetBackground[data-theme="album"] i {
+    display: block;
+    position: absolute;
+    width: min(81cqw, 56cqh);
+    aspect-ratio: 500/360;
+    top: 29%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+    background: #fff9eb;
+    box-shadow: 0 0 2.5cqh #170a17aa;
+  }
+  #cabinetBackground[data-theme="album"] i::before {
+    content: "";
+    position: absolute;
+    inset: 5% 3.4% 17%;
+    background: url(/assets/daily-walk-sunset.webp) center / cover;
+  }
+  #cabinetBackground[data-theme="album"] i::after {
+    content: "";
+    position: absolute;
+    inset: -7% 32% auto;
+    height: 15%;
+    background: #ffe1aacc;
+  }
+  #cabinetBackground[data-theme="album"] i + i {
+    top: 71%;
+  }
+  #cabinetBackground[data-theme="album"]
+    :is(div:first-child i + i, div + div i:first-of-type) {
+    transform: translate(-50%, -50%) rotate(6deg);
+  }
+  #cabinetBackground[data-theme="album"] i + i::after {
+    background: #b9dbd5cc;
+  }
+  #cabinetBackground[data-theme="album"] i + i::before {
+    background-image: url(/assets/practice.webp);
+  }
+  #cabinetBackground[data-theme="album"] div + div i::before {
+    background-image: url(/assets/talk-records-pose.webp);
+  }
+  #cabinetBackground[data-theme="album"] div + div i + i::before {
+    background-image: url(/assets/talk-river-cat.webp);
+  }
+}

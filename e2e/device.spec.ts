@@ -121,3 +121,41 @@ test("省電力などで点灯を維持できない場合はゲームを続行�
   await expect(page.locator("#deviceInfo")).toContainText("維持できません");
   expect(errors).toEqual([]);
 });
+
+test("PCの筐体背景は星座から始まり、画面幅と再読み込みをまたいで選択を保つ", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await page.goto("/");
+  await page.click("#menu");
+  const choice = page.getByLabel("筐体の背景");
+  const layer = page.locator("#cabinetBackground");
+  if (!(await page.evaluate(() => matchMedia("(pointer: fine)").matches))) {
+    await expect(choice).toBeHidden();
+    await expect(layer).toBeHidden();
+    return;
+  }
+  await expect(choice).toHaveValue("stars");
+  await expect(layer.locator("svg").first()).toBeVisible();
+  await expect(layer.locator("path").first()).toHaveCSS(
+    "fill",
+    "rgb(255, 255, 255)",
+  );
+  await choice.selectOption("sky");
+  await expect(layer).toHaveCSS("background-image", /sky-sea/);
+  await choice.selectOption("solo");
+  await expect(layer.locator("span").first()).toBeVisible();
+  await choice.selectOption("plain");
+  await expect(layer).toBeHidden();
+  await choice.selectOption("album");
+  await expect(layer.locator("i:visible")).toHaveCount(4);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(choice).toBeHidden();
+  await expect(layer).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await expect(choice).toHaveValue("album");
+  await page.reload();
+  await expect(layer.locator("i:visible")).toHaveCount(4);
+  await page.click("#menu");
+  await expect(choice).toHaveValue("album");
+});

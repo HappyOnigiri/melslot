@@ -1,3 +1,8 @@
+import {
+  backgroundMenu,
+  bindBackground,
+  installBackground,
+} from "./cabinet-background.ts";
 import { usageNotice } from "./usage/browser.ts";
 import { ticket } from "./share/view.ts";
 import { rateOf } from "./casino/rules.ts";
@@ -32,6 +37,7 @@ function settingsOptions() {
     '<h3 id="controlTitle">操作・演出</h3>' +
     '<p class="hint">ボーナス終了とライブ終演は、1回目のタップで結果を表示し、次のタップで回転します。PCではBキーでMAX BET、スペースキーで回転・停止できます。</p>' +
     displayMenu() +
+    backgroundMenu() +
     '<label class="switch">演出の画質<select id="quality">' +
     Object.entries(qualities)
       .map(([value, name]) => `<option value="${value}">${name}</option>`)
@@ -65,6 +71,7 @@ function settingsOptions() {
 
 function bindSettings(s: GameState, save: Action, sound: SoundSetting) {
   bindDisplayMenu();
+  bindBackground();
   const vibrate = document.querySelector<HTMLInputElement>("#vibrate");
   if (vibrate) {
     vibrate.checked = s.vibrate;
@@ -111,6 +118,7 @@ export function installMachineMenu(host: {
   sound: () => boolean;
   setSound: (enabled: boolean) => void;
 }) {
+  installBackground();
   $("menu").onclick = () => {
     const s = host.state();
     showMachineMenu(
