@@ -4,6 +4,7 @@
     "types": ["node", "vite/client"]
   },
   "include": [
+    "api/**/*.ts",
     "tools/**/*.ts",
     "playwright.config.ts",
     "playwright.quick.config.ts",

@@ -1,3 +1,4 @@
+import { usage } from "./usage/browser.ts";
 import { installAlbum } from "./album/controller.ts";
 import { amountGoal, pauseForPhoto, spinScenes } from "./album/goals.ts";
 import { skillWait } from "./skills/progress.ts";
@@ -53,6 +54,7 @@ import type {
 import { paintedStage } from "./show.ts";
 import {
   captureSceneChange,
+  screenChange,
   clearSceneChange,
   stopSceneChange,
 } from "./scene-change.ts";
@@ -183,16 +185,7 @@ const automatic = () => spinAuto.running || !!debug?.auto.running;
 const speed = () => (spinAuto.running ? spinAuto.rate : (debug?.speed() ?? 1));
 const waitLength = () => Math.min(skillWait(s), debug?.reelWait() ?? 4100);
 function changeScreen(state: GameState, commit?: () => void, jump = false) {
-  const old = paintedStage();
-  const change = captureSceneChange(
-    state,
-    old,
-    false,
-    // The same place with another picture dissolves as well.
-    jump ||
-      (old?.location === screenPlace(state) &&
-        !!state.scenery?.alt !== !!s.scenery?.alt),
-  );
+  const change = screenChange(state, paintedStage(), s, jump);
   replaceState(state);
   commit?.();
   update();
@@ -231,11 +224,12 @@ function snapshot(): Snapshot {
 function save() {
   void saveResult();
 }
-async function saveResult(data = snapshot()) {
+async function saveResult(data = snapshot(), played?: boolean) {
   if (resting) return false;
   try {
     if (backstage) data.backstage = true;
     if (await saves.save(data)) {
+      if (played !== undefined) usage?.settled(data.s, played);
       if (data.backstage && !backstage) grantPass();
       $("panel").removeAttribute("data-unsaved");
       return true;
@@ -262,6 +256,7 @@ function refreshSnapshot(imported = false) {
   if (broke(s)) credit();
 }
 function clearPlayEffects() {
+  usage?.pause();
   reservedLever = false;
   spinAuto.stop();
   shrine.close();
@@ -520,7 +515,7 @@ function settleSkippedSpin() {
       offerShrine(s);
     }
   }
-  save();
+  void saveResult(snapshot(), skipped && !s.spin ? true : undefined);
   update();
   if (broke(s)) credit();
 }
@@ -627,6 +622,7 @@ function startPlay() {
   }
   // The accepted lever has drawn the actual card and any premiere. A
   // matching game continues through the ordinary reveal with that same draw.
+  usage?.lever(automatic());
   if (!resting) album.lever(result, amount);
   if (spinAuto.running && (pauseOnLever(s) || pauseForPhoto(s)))
     spinAuto.stop();
@@ -811,7 +807,7 @@ function halt(i: number) {
   const payout = s.spin ? undefined : finishStop(spin, before, reply, outgoing);
   const victory = victoryCue(s, spin);
   if (victory) playSample(victory);
-  save();
+  void saveResult(snapshot(), thirdStop ? auto : undefined);
   update(payout, elapsed === undefined ? undefined : { i, from, elapsed });
   if (!locked && s.finaleLocked) announceFinale(s, speed() > 1);
   const storyCut = storyStopCut(s);
@@ -852,6 +848,7 @@ function finishStop(
 const dialog = installCabinetPanel({
   beforeOpen() {
     if (cancelRevival || reveal.active) return false;
+    usage?.pause();
     clearChallengeIntro();
     debug?.stop();
     spinAuto.stop();

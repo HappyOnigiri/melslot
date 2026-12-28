@@ -1,3 +1,4 @@
+import { usageSetting, bindUsage } from "./usage/browser.ts";
 import { ticket } from "./share/view.ts";
 import { rateOf } from "./casino/rules.ts";
 import { $, element } from "./dom.ts";
@@ -55,6 +56,7 @@ function settingsOptions() {
           "</output></label>",
       )
       .join("") +
+    usageSetting() +
     '<p class="version">バージョン ' +
     SLOT_VERSION +
     "</p>"
@@ -63,6 +65,7 @@ function settingsOptions() {
 
 function bindSettings(s: GameState, save: Action, sound: SoundSetting) {
   bindDisplayMenu();
+  bindUsage();
   const vibrate = document.querySelector<HTMLInputElement>("#vibrate");
   if (vibrate) {
     vibrate.checked = s.vibrate;

@@ -1,3 +1,4 @@
+import { screenPlace } from "./story.ts";
 import type { GameState } from "./engine/types.ts";
 import { nextSceneCut, type SceneStage } from "./scene-stage.ts";
 import { element } from "./dom.ts";
@@ -190,4 +191,21 @@ export function leaveSceneFilm(video: HTMLVideoElement) {
   if (!video.ended || document.hidden) return;
   const frame = lastFrame(video);
   if (frame) display("end", frame);
+}
+
+export function screenChange(
+  state: GameState,
+  old: SceneStage | undefined,
+  s: GameState,
+  jump: boolean,
+) {
+  return captureSceneChange(
+    state,
+    old,
+    false,
+    // The same place with another picture dissolves as well.
+    jump ||
+      (old?.location === screenPlace(state) &&
+        !!state.scenery?.alt !== !!s.scenery?.alt),
+  );
 }
