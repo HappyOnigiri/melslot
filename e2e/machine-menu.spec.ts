@@ -26,9 +26,10 @@ test("設定内で各20コマの配列を表示し、動画ボタンから1回�
   const payout = panel.getByRole("tabpanel", { name: "配当" });
   await expect(payout.locator(".payout")).toHaveCount(11);
   await expect(payout.locator(".strip-layout img")).toHaveCount(60);
-  await payout
-    .getByRole("heading", { name: "リール配列" })
-    .scrollIntoViewIfNeeded();
+  const heading = payout.getByRole("heading", { name: "リール配列" });
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(payout.locator("#payoutExample")).toBeInViewport({ ratio: 1 });
   const emblems = page.locator('.strip-layout img[alt^="セッション柄"]');
   await expect(emblems).toHaveCount(7);
   await expect(emblems.first()).toHaveAttribute("src", /reels\/bloom[.]png$/);

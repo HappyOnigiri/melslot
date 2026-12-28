@@ -159,7 +159,7 @@ function showMachineMenu(
     {
       id: "payoutTable",
       label: "配当",
-      render: () => payoutGuide(rateOf(s)) + reelLayout(s),
+      render: () => payoutGuide(rateOf(s), reelLayout(s)),
       bind: bindPayoutGuide,
     },
     { id: "creditsTab", label: "クレジット", render: credits },
