@@ -13,15 +13,30 @@ test("デバッグメニューから筐体全体を表示し、そのまま遊�
   await expect(main).toHaveAttribute("data-whole", "");
   await expect(crest).toBeVisible();
   await expect(page.locator("header")).toBeHidden();
-  // The crown and the lamps beside it are pictures of their own.
+  // A CSS URL can point to the development server's HTML fallback.
   for (const [selector, name] of [
     [".housing", "housing"],
+    [".housing .pillar", "housing-pillar"],
+    [".housing .plume", "housing-plume"],
     [".housing .crest", "housing-crest"],
-  ])
-    await expect(page.locator(selector)).toHaveCSS(
-      selector === ".housing" ? "background-image" : "mask-image",
-      new RegExp("/posters/" + name + "\\.webp"),
-    );
+  ]) {
+    const url = await page
+      .locator(selector)
+      .first()
+      .evaluate((element) => {
+        const style = getComputedStyle(element);
+        const image = element.matches(".housing")
+          ? style.backgroundImage
+          : style.maskImage;
+        return image.slice(5, -2);
+      });
+    expect(url).toMatch(new RegExp("/posters/" + name + "\\.webp$"));
+    await page.evaluate(async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+    }, url);
+  }
   const box = (await main.boundingBox())!;
   const crown = (await crest.boundingBox())!;
   expect(crown.y).toBeCloseTo(box.y, 0);

@@ -11,10 +11,9 @@ export function wholeCabinet() {
     ["plume", "housing-plume"],
     ["crest", "housing-crest"],
   ]) {
-    main.style.setProperty(
-      "--whole-" + name,
-      `url("${asset("posters/" + file + ".webp")}")`,
-    );
+    // CSS resolves relative URLs against the stylesheet that uses the variable.
+    const url = new URL(asset("posters/" + file + ".webp"), document.baseURI);
+    main.style.setProperty("--whole-" + name, `url("${url.href}")`);
   }
   const tile = $("showWhole");
   const crest = document.createElement("i");
