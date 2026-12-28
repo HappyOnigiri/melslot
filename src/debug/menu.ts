@@ -77,7 +77,7 @@ interface Cabinet extends MarketHost {
 }
 
 interface Playing {
-  id: Preview | "guide" | "talk" | "replay";
+  id: Preview | "guide" | "talk";
   title: string;
 }
 
@@ -230,22 +230,18 @@ export function setupDebug(host: Cabinet) {
       title,
       games,
       playback,
-    }: {
-      title: string;
-      games: number;
-      playback: "manual" | "once" | "auto" | "replay";
-    },
+    }: { title: string; games: number; playback: "manual" | "once" | "auto" },
   ) {
     if (broke(state)) borrow(state);
-    if (games && playback !== "replay") maxBet(state);
+    if (games) maxBet(state);
     host.sandbox(state);
-    preview = { id: playback === "replay" ? "replay" : "talk", title };
+    preview = { id: "talk", title };
     const run = { prefs, games, timer: 0, manual: playback === "manual" };
     rehearsal = run;
     host.unlock();
     host.update();
     toCabinet();
-    if (playback === "manual" || playback === "replay") return;
+    if (playback === "manual") return;
     const step = () => {
       if (rehearsal !== run) return;
       host.play();
@@ -275,18 +271,6 @@ export function setupDebug(host: Cabinet) {
     },
   );
   const displayDraw = setupDraw(preferences, booking, commit);
-  const replay = $("replayDebug");
-  replay.onclick = () => {
-    const saved = booking.replay();
-    if (!saved) return;
-    auto.stop();
-    endPreview();
-    perform(saved.state, saved.prefs, {
-      title: "再消化　" + saved.title,
-      games: Infinity,
-      playback: "replay",
-    });
-  };
   const displayPlaces = setupPlaces(
     host.state,
     (visit) => booking.move(visit),
@@ -336,7 +320,7 @@ export function setupDebug(host: Cabinet) {
     if (broke(host.state())) return host.credit();
     if (auto.running) auto.stop();
     else {
-      if (preview?.id !== "replay") leavePreview();
+      leavePreview();
       auto.begin(host.state().games, preferences.autoLimit);
     }
     host.unlock();
@@ -566,11 +550,6 @@ export function setupDebug(host: Cabinet) {
       if (checked) checked.checked = false;
     } else syncChoice(setting, s.setting);
     displayDraw(s, preview?.title);
-    replay.hidden =
-      !booking.replayTitle || (!!preview && preview.id !== "replay");
-    replay.title = booking.replayTitle
-      ? booking.replayTitle + "を最初から再消化"
-      : "";
     displayPlaces();
     displayStages(s);
     talkList.display();
@@ -593,7 +572,7 @@ export function setupDebug(host: Cabinet) {
     preferences,
     judgeKind() {
       if (host.state().judge?.step !== "ready") return undefined;
-      const kind = (rehearsal?.prefs ?? preferences).judge?.kind;
+      const kind = preferences.judge?.kind;
       return kind === "bonus" || kind === "double" || kind === "blue"
         ? kind
         : undefined;
@@ -612,7 +591,7 @@ export function setupDebug(host: Cabinet) {
     startSpin() {
       if (!rehearsal) {
         booking.settle();
-        return booking.start();
+        return startDebug(host.state(), preferences);
       }
       // The lever after the last line gives the cabinet back.
       if (rehearsal.games-- < 1) {

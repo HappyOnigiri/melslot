@@ -21,7 +21,6 @@ export function footerMarkup() {
     '<div class="debug-recents" id="recentDraws" role="group" aria-label="最近使った項目"></div>' +
     '<button type="button" class="debug-key" id="editNext">条件</button>' +
     '<button type="button" class="debug-key" id="cancelFlag">解除</button>' +
-    '<button type="button" class="debug-key" id="replayDebug" hidden>再消化</button>' +
     '<button type="button" class="debug-key" id="endPreview" disabled>停止</button></div>'
   );
 }

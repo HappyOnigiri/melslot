@@ -171,7 +171,22 @@ stroke-linecap='round' stroke-linejoin='round'%3E\
 #debugToggle {
   display: none;
 }
-.compact-debug {
+.debug-minimized #queued {
+  display: none;
+}
+#debugMinimize {
+  flex: none;
+  margin-right: -10px;
+  color: var(--ice);
+}
+#debugMinimize::before {
+  content: "";
+  width: 17px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+:is(.compact-debug, .debug-minimized) {
   #debugToggle {
     /* Fit over the keyhole to the right of the stops, clear of the faceplate. */
     --x: 92;
@@ -183,6 +198,11 @@ stroke-linecap='round' stroke-linejoin='round'%3E\
   #debugToggle.active {
     color: #ffe16e;
     outline: 2px solid currentColor;
+  }
+}
+.compact-debug {
+  #debugMinimize {
+    display: none;
   }
   #debugShade {
     position: fixed;

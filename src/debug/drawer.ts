@@ -23,6 +23,11 @@ export function drawer(change: (from: TabId, to: TabId) => void) {
     return right - main.getBoundingClientRect().right < 288;
   };
   let compact = inDrawer();
+  let minimized = false;
+  minimized =
+    remembered("drawer", () => ({
+      minimized: String(minimized),
+    })).minimized === "true";
   document.body.classList.add("local-cabinet");
   setupSheets(panel);
   const buttons = tabs.map(([id]) => $("tab-" + id));
@@ -71,9 +76,10 @@ export function drawer(change: (from: TabId, to: TabId) => void) {
     const modal = small && open;
     const wasOpen = main.inert;
     main.inert = modal;
-    panel.hidden = small && !open;
+    panel.hidden = small ? !open : minimized;
+    document.body.classList.toggle("debug-minimized", !small && minimized);
     shade.hidden = !modal;
-    opener.setAttribute("aria-expanded", String(modal));
+    opener.setAttribute("aria-expanded", String(!panel.hidden));
     if (modal) {
       panel.setAttribute("role", "dialog");
       panel.setAttribute("aria-modal", "true");
@@ -81,12 +87,21 @@ export function drawer(change: (from: TabId, to: TabId) => void) {
     } else {
       panel.removeAttribute("role");
       panel.removeAttribute("aria-modal");
-      if (small && (wasOpen || panel.contains(document.activeElement)))
+      if (panel.hidden && (wasOpen || panel.contains(document.activeElement)))
         $("lowerPanel").focus({ preventScroll: true });
     }
   }
   const close = () => show(false);
-  opener.onclick = () => show(true);
+  opener.onclick = () => {
+    if (!compact) minimized = false;
+    show(true);
+    if (!compact) buttons[active].focus({ preventScroll: true });
+  };
+  $("debugMinimize").onclick = () => {
+    minimized = true;
+    close();
+    $("lowerPanel").focus({ preventScroll: true });
+  };
   $("debugClose").onclick = shade.onclick = close;
   const layout = new ResizeObserver(() => {
     const next = inDrawer();

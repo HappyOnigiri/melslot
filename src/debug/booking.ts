@@ -6,7 +6,7 @@ import { drawScenery, hasScenery } from "../scenery.ts";
 import { locations } from "../story.ts";
 import { isPreset, presetOf, type Tile, tileFor } from "./catalog.ts";
 import { type Draft, staysInPlay } from "./draw-fields.ts";
-import { enterZone, startDebug } from "./draw.ts";
+import { enterZone } from "./draw.ts";
 import type { DebugPreferences } from "./preferences.ts";
 import { remember } from "./recent.ts";
 import { needsSceneReset, resetForScene } from "./scenes.ts";
@@ -75,11 +75,6 @@ export function prepareTalk(
 export function setupBooking(desk: Desk) {
   const { preferences: prefs, state: current } = desk;
   let origin: string | undefined;
-  let replay:
-    { state: GameState; prefs: DebugPreferences; title: string } | undefined;
-  function checkpoint(title: string) {
-    replay = structuredClone({ state: current(), prefs, title });
-  }
   // The save read at startup keeps the conditions but not the pressed tile.
   let reloaded = remembered("booking", () => ({ origin: origin ?? "" })).origin;
   let before:
@@ -102,25 +97,6 @@ export function setupBooking(desk: Desk) {
         };
   }
   return {
-    get replayTitle() {
-      return replay?.title;
-    },
-    replay() {
-      return structuredClone(replay);
-    },
-    start() {
-      const state = current();
-      const { details } = prefs;
-      const title = tileFor(prefs, origin)?.label ?? (prefs.talk ? "会話" : "");
-      const pending =
-        title && !state.spin
-          ? structuredClone({ state, prefs, title })
-          : undefined;
-      const started = startDebug(state, prefs);
-      if (started && pending && (!prefs.force || prefs.details !== details))
-        replay = pending;
-      return started;
-    },
     get tile() {
       return tileFor(prefs, origin);
     },
@@ -150,7 +126,6 @@ export function setupBooking(desk: Desk) {
           origin = undefined;
         }
         desk.changeScreen(next, true);
-        if (!prefs.force) checkpoint(tile.label);
       }
       remember({
         draw: tile.key,
@@ -194,7 +169,6 @@ export function setupBooking(desk: Desk) {
       delete prefs.skipParkGate;
       origin = undefined;
       desk.changeScreen(state, true);
-      checkpoint(places[id]);
       desk.done();
     },
     move({ place, art, scenery }: Visit) {
@@ -227,7 +201,6 @@ export function setupBooking(desk: Desk) {
       }
       prefs.skipParkGate = true;
       desk.changeScreen(next);
-      checkpoint(locations[place]);
       desk.done();
     },
     reset() {
@@ -277,7 +250,6 @@ export function setupBooking(desk: Desk) {
       before = undefined;
     },
     forget() {
-      replay = undefined;
       before = undefined;
       origin = reloaded;
       reloaded = undefined;

@@ -210,6 +210,7 @@ export function markup() {
   return (
     '<div class="debug-title"><h2 id="debugTitle">デバッグ</h2>' +
     resetNote() +
+    '<button type="button" class="close-button" id="debugMinimize" aria-label="デバッグを最小化" title="デバッグを最小化"></button>' +
     '<button class="close-button" id="debugClose" aria-label="デバッグを閉じる">' +
     icon("close") +
     '</button></div><div class="debug-middle">' +

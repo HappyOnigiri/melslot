@@ -7,6 +7,44 @@ import { choose, chosen, forceNext, openDebug, toggleAuto } from "./debug.ts";
 
 const saved = (page: Page) =>
   page.evaluate(() => window.testSave.getItem("melslot.v3"));
+test("広い画面でデバッグを最小化しても筐体の位置と予約を保ち、同じタブに戻せる", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  await forceNext(page, "cherry");
+  await openDebug(page, "run");
+  const slot = page.locator("main");
+  const position = await slot.boundingBox();
+  const panel = page.locator("#debugPanel");
+  const toggle = page.locator("#debugToggle");
+  await expect(page.locator("#queued")).toBeVisible();
+  await page.getByRole("button", { name: "デバッグを最小化" }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator("#queued")).toBeHidden();
+  await expect(toggle).toBeVisible();
+  await expect(page.locator("#lowerPanel")).toBeFocused();
+  expect(await slot.boundingBox()).toEqual(position);
+  await page.reload();
+  await expect(toggle).toBeVisible();
+  await expect(panel).toBeHidden();
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await expect(page.locator("#tab-run")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.locator("#queued")).toBeVisible();
+  expect(await slot.boundingBox()).toEqual(position);
+  await page.click("#debugMinimize");
+  await page.keyboard.press("Space");
+  await expect(page.locator("#lowerPanel")).toHaveAttribute(
+    "data-action",
+    "stop",
+  );
+  await expect(page.locator("#queued")).toBeEmpty();
+  await expect(panel).toBeHidden();
+});
 test("PCは右側に13タブを常設し、全フラグをタイルに並べる。下段のボタンやキー入力が筐体と競合しない", async ({
   page,
 }, info) => {

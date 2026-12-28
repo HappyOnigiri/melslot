@@ -51,28 +51,6 @@ test("条件を開くだけでは予約せず、解除・復元・1Gだけの中
   });
   expect((await read(page)).debug?.force).toBe("");
 });
-test("再消化は予約を使った直前に何度でも戻り、停止すると元の台と次の予約に戻る", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await forceNext(page, "bell");
-  await play(page);
-  await expect(page.locator("#games")).toHaveText("1");
-  await forceNext(page, "middleCherry");
-  const own = await read(page);
-  for (const turn of [1, 2]) {
-    await page.click("#replayDebug");
-    await expect(page.locator("#debugQueue")).toContainText("再消化");
-    await expect(page.locator("#games")).toHaveText("0");
-    await play(page);
-    await expect(page.locator("#games")).toHaveText("1");
-    expect(await read(page), "再消化 " + turn).toEqual(own);
-  }
-  await page.click("#endPreview");
-  await expect(page.locator("#debugQueue")).toHaveText("中段チェリー");
-  await expect(page.locator("#games")).toHaveText("1");
-  expect(await read(page)).toEqual(own);
-});
 test("条件は予約を消化しても残り、同じ条件や一部を変えた条件で再予約できる", async ({
   page,
 }) => {
