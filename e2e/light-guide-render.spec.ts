@@ -58,18 +58,27 @@ function withoutSharedLayers() {
 // Stop every animation of the plate where it is, so the presentation
 // cannot end while the etching is drawn. The pulse time must survive the
 // etched update.
-async function holdPlate() {
+async function holdPlate(playFirst = false) {
+  // A round trip after the click can outlast the entire animation on WebKit.
+  if (playFirst)
+    document.querySelector<HTMLButtonElement>("#lowerPanel")!.click();
   const plate = document.querySelector(".light-guide")!;
-  const animations = plate.getAnimations({ subtree: true });
-  for (const animation of animations) animation.pause();
-  // A pause requested before the first frame settles its time only then.
-  await Promise.all(animations.map((animation) => animation.ready));
   const pulse = plate
     .querySelector(":scope > .guide-engraving")!
     .getAnimations()
     .find(
       (a) => a instanceof CSSAnimation && a.animationName === "guide-filament",
     )!;
+  if (playFirst) {
+    while (Number(pulse.currentTime) < 450 && pulse.playState === "running")
+      await new Promise(requestAnimationFrame);
+    if (pulse.playState !== "running")
+      throw Error("導光板の点滅が終了しました");
+  }
+  const animations = plate.getAnimations({ subtree: true });
+  for (const animation of animations) animation.pause();
+  // A pause requested before the first frame settles its time only then.
+  await Promise.all(animations.map((animation) => animation.ready));
   pulse.id ||= "held-shimmer";
   return { id: pulse.id, time: Number(pulse.currentTime) };
 }
@@ -227,7 +236,7 @@ for (const fallback of [false, true]) {
       expect(first.early).toBe(false);
       // A slow renderer may etch after three real seconds. Hold the plate
       // so the pulse time shows whether the etched update rewinds it.
-      const held = await page.evaluate(holdPlate);
+      const held = await page.evaluate(holdPlate, false);
       expect(held.id).toBe("initial-shimmer");
       const etched = await awaitEtching(page);
       expect(etched.pulses).toEqual([{ ...held, state: "paused" }]);
@@ -348,27 +357,13 @@ for (const blank of [false, true]) {
       await expect(page.locator("#suspense")).toBeVisible();
       // Keep this plate on the LCD however long the etching takes.
       await page.evaluate(() => Reflect.set(window, "holdTimers", true));
-      await page.locator("#lowerPanel").click();
+      const held = await page.evaluate(holdPlate, true);
+      expect(held.time).toBeGreaterThanOrEqual(450);
       if (blank)
         await expect(page.locator("html")).toHaveAttribute(
           "data-held-stroke",
           "true",
         );
-      // Let the plate play before any pixel is read. Bound the wait by the
-      // presentation itself rather than by a fixed budget.
-      const played = await page.waitForFunction(
-        () => {
-          const pulse = document
-            .querySelector(".light-guide > .guide-engraving")
-            ?.getAnimations()[0];
-          if (pulse?.playState !== "running") return "gone";
-          return Number(pulse.currentTime) >= 450 && "played";
-        },
-        undefined,
-        { timeout: 2 * guideDuration },
-      );
-      expect(await played.jsonValue(), "導光板が450ms点滅する").toBe("played");
-      const held = await page.evaluate(holdPlate);
       const etched = await awaitEtching(page);
       expect(etched.pulses).toEqual([{ ...held, state: "paused" }]);
       expect(etched.split).toBe(true);
