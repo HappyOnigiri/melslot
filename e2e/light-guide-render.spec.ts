@@ -69,16 +69,20 @@ async function holdPlate(playFirst = false) {
     .find(
       (a) => a instanceof CSSAnimation && a.animationName === "guide-filament",
     )!;
-  if (playFirst) {
-    while (Number(pulse.currentTime) < 450 && pulse.playState === "running")
-      await new Promise(requestAnimationFrame);
-    if (pulse.playState !== "running")
-      throw Error("導光板の点滅が終了しました");
-  }
+  if (playFirst && pulse.playState !== "running")
+    throw Error("導光板が点滅していません");
   const animations = plate.getAnimations({ subtree: true });
   for (const animation of animations) animation.pause();
   // A pause requested before the first frame settles its time only then.
   await Promise.all(animations.map((animation) => animation.ready));
+  if (playFirst) {
+    // WebKit can spend the whole three seconds on a single frame. Advance
+    // the actual CSS effects together, without reading any canvas pixels.
+    for (let ms = 0; ms <= 450; ms += 25) {
+      for (const animation of animations) animation.currentTime = ms;
+      await new Promise(requestAnimationFrame);
+    }
+  }
   pulse.id ||= "held-shimmer";
   return { id: pulse.id, time: Number(pulse.currentTime) };
 }
