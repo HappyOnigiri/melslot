@@ -30,7 +30,6 @@ export default function install(kit) {
     edge,
     cam,
     shot,
-    pins,
     bub,
     ARROW,
     SLIDE,
@@ -319,7 +318,6 @@ export default function install(kit) {
       cam(s, 0.5, 0.3, x, y, () => {
         put(bake("flat esc", W, H, () => pic("esc", 1)));
         flow("esc", PT.esc, (t - S.esc.len) / CLUNK);
-        pins(PT.esc.pin);
       });
       lines(t, 0.4 * (1 - seg(t, 500, 600)), {
         y: H * 0.3,

@@ -21,7 +21,6 @@ export default function install(kit) {
     push,
     jolt,
     sprite,
-    crop,
     tate,
     balloon,
     title,
@@ -38,7 +37,6 @@ export default function install(kit) {
     hold,
     onCar,
     sideSign,
-    chase,
     along,
   } = kit;
   S.over = {
@@ -102,7 +100,6 @@ export default function install(kit) {
       pic("driftb", s, 0.42, 0.55, X, Y);
       onCar("driftb", s, 0.42, 0.55, X, Y, () => {
         sideSign(PT.driftb.sign);
-        chase();
       });
       const [x, y] = at("driftb", s, 0.42, 0.55, ...PT.driftb.tyre);
       smoke(t + 700, x + X, y + Y, -1, 18, 1.2, 0.45);
@@ -400,71 +397,18 @@ export default function install(kit) {
     },
   };
   // 2台は切り抜きを動かす。x, y は元の絵（1344×756）の中で、左の後ろのタイヤが地面に着く所
-  // 後ろ姿ではヘッドレスト越しに髪だけが見える。同じ原画の頭頂と両脇の毛先を使う。
-  const melHair = new Path2D(
-    "M572 337Q576 330 578 291Q576 259 599 260L606 254L613 255Q627 246 648 252L661 250Q680 272 668 3" +
-      "00L680 326L662 318L658 304L657 280Q649 257 606 270L604 305Q600 338 585 342Z",
-  );
-  const crown = new Path2D(
-    "M601 296Q594 255 628 254Q661 250 660 300L652 286Q650 279 641 279L615 279Q606 279 601 296Z",
-  );
-  const rearMel = (x, y, scale) => {
-    c.save();
-    c.translate(x, y);
-    c.scale(scale, scale);
-    c.translate(-625, -250);
-    c.fillStyle = "#868c65";
-    c.fill(crown);
-    c.clip(melHair);
-    crop(
-      "drifta",
-      [568 / 1344, 245 / 756, 116 / 1344, 100 / 756],
-      568,
-      245,
-      116,
-      100,
-      {
-        a: 0.68,
-      },
-    );
-    c.restore();
-  };
-  const rearNagi = new Path2D(
-    "M450 91C448 29 512 30 515 78L512 74L511 82Q510 61 499 61L478 61Q465 61 457 88Z",
-  );
-  const wiper = new Path2D("M370 145H250M390 165L368 147H327");
-  const rear = (key, x, y, h, ax, ay, angle) => {
-    const mel = key === "carA",
-      w0 = mel ? 600 : 816,
-      h0 = mel ? 426 : 375;
+  const tailLights = (x, y, h, ax, ay, angle) => {
+    const w0 = 600,
+      h0 = 426;
     c.save();
     c.translate(x, y);
     c.rotate(angle);
     c.scale(h / h0, h / h0);
     c.translate(-ax * w0, -ay * h0);
-    if (mel) {
-      rearMel(369, 60, 0.82);
-      c.strokeStyle = "#222b35";
-      c.lineWidth = 5;
-      c.stroke(wiper);
-      lit(() => {
-        glow(224, 232, 66, "255,65,35", 0.56);
-        glow(554, 230, 54, "255,65,35", 0.48);
-      });
-    } else {
-      c.clip(rearNagi);
-      crop(
-        "away",
-        [1060 / 1344, 122 / 756, 160 / 1344, 278 / 756],
-        444,
-        40,
-        74,
-        56,
-        {
-          a: 0.8,
-        },
-      );
-    }
+    lit(() => {
+      glow(224, 232, 66, "255,65,35", 0.56);
+      glow(554, 230, 54, "255,65,35", 0.48);
+    });
     c.restore();
   };
   const way = (L, q) => {
@@ -529,7 +473,8 @@ export default function install(kit) {
             ay: localay,
             r,
           });
-          rear(k, x, y + b, h * z * m, localax, localay, r);
+          if (k === "carA")
+            tailLights(x, y + b, h * z * m, localax, localay, r);
           return [x, y, z * m];
         };
       const [bx, by, bz] = car(
@@ -599,7 +544,6 @@ export default function install(kit) {
           Math.sin(t * 0.0034) * 3,
         ]);
       pic("away", s, ...f, dx, dy);
-      onCar("away", s, ...f, dx, dy, () => rearMel(403, 295, 0.19));
       lit(() =>
         PT.away.lamp.forEach(([u, v], i) => {
           const [x, y, m] = at("away", s, ...f, u, v);

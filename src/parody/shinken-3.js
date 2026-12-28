@@ -26,7 +26,6 @@ export default function install(kit) {
     put,
     title,
     nextTag,
-    aids,
     swing,
     shaken,
     BLUE,
@@ -328,9 +327,8 @@ export default function install(kit) {
     },
     draw(t) {
       const s = lerp(1.085, 1.17, eo(seg(t, 0, 1600))),
-        [x, y] = jolt(t, 34, 700),
-        [dx, dy] = shaken("m-split", s, 0.5, 0.4, x, y, swing(t, 34, 700));
-      aids("m-split", s, 0.5, 0.4, dx, dy);
+        [x, y] = jolt(t, 34, 700);
+      shaken("m-split", s, 0.5, 0.4, x, y, swing(t, 34, 700));
       embers(t, 26, ["255,214,120", "200,220,255"]);
       impact(t, W / 2, H * 0.4, 1.3);
       shards(t + 60, W / 2, H * 0.36, 34, {
@@ -355,7 +353,6 @@ export default function install(kit) {
           t < DROP ? 0 : Math.sin((t - DROP) * 0.07) * swing(t - DROP, 16, 380),
         [dx, dy] = shaken("m-kneel", s, 0.5, 0.55, 0, y, 0, 16),
         [X, Y] = at("m-kneel", s, 0.5, 0.55, m.x, m.y);
-      aids("m-kneel", s, 0.5, 0.55, dx, dy);
       // 膝の着いた所から砂ぼこりが低く広がる
       if (t > DROP) {
         const p = seg(t, DROP, 900);

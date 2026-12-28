@@ -35,8 +35,6 @@ export default function install(kit) {
     title,
     mtext,
     nextTag,
-    aids,
-    plasters,
     swing,
     shaken,
     RED,
@@ -264,17 +262,8 @@ export default function install(kit) {
     },
     draw(t) {
       const s = lerp(1.03, 1.12, eo(seg(t, 0, 5000))),
-        [jx, jy] = jolt(t - 230, 12, 420),
-        [x, y] = shaken(
-          "m-boast",
-          s,
-          0.5,
-          0.42,
-          jx,
-          jy,
-          swing(t - 230, 12, 420),
-        );
-      aids("m-boast", s, 0.5, 0.42, x, y);
+        [jx, jy] = jolt(t - 230, 12, 420);
+      shaken("m-boast", s, 0.5, 0.42, jx, jy, swing(t - 230, 12, 420));
       fire(t);
       say("フハハハハ！\nあたしの名を 言ってみな！", t, {
         at: 200,
@@ -282,33 +271,6 @@ export default function install(kit) {
       });
     },
   };
-  // 構えと炎の包囲で共通の絵。マフラーの下で途切れるサラシを、上着の内側に沿って一巻き補う。
-  // 座標は n-stance の原画（2688×1512）上。画角の変化と衝撃の揺れに同じ倍率で追従させる。
-  function collar(s, fx, fy, dx = 0, dy = 0) {
-    const [x, y, z] = at("n-stance", s, fx, fy, 0, 0);
-    c.save();
-    c.translate(x + dx, y + dy);
-    c.scale((z * W) / 2688, (z * W) / 2688);
-    c.fillStyle = grad(c, 686, 758, [
-      "#51413c",
-      "#87746d",
-      "#e5d9c7",
-      "#eee2cf",
-    ]);
-    c.fill(
-      new Path2D(
-        "M1273 685Q1308 720 1332 723Q1347 728 1412 698L1436 697L1414 758Q1330 768 1252 743Z",
-      ),
-    );
-    c.strokeStyle = "#312623";
-    c.lineWidth = 2;
-    c.stroke(
-      new Path2D(
-        "M1253 739Q1340 746 1425 728M1262 716L1299 721M1390 717L1431 705",
-      ),
-    );
-    c.restore();
-  }
   S.stance = {
     tr: "whipR",
     len: 1500,
@@ -319,7 +281,6 @@ export default function install(kit) {
     draw(t) {
       const s = lerp(1.03, 1.12, eo(seg(t, 0, 5000)));
       pic("n-stance", s, 0.42, 0.5);
-      collar(s, 0.42, 0.5);
       fire(t);
       say("メルギ……。\n冷蔵庫の プリンを 食べたな。", t, {
         at: 170,
@@ -351,7 +312,6 @@ export default function install(kit) {
     draw(t) {
       const s = lerp(1.42, 1.67, eo(seg(t, 0, 3400)));
       pic("m-boast", s, 0.5, 0.36);
-      aids("m-boast", s, 0.5, 0.36);
       fire(t);
       say("プリンに 名前なんて\n書いてなかったねえ！", t, {
         at: 190,
@@ -447,13 +407,6 @@ export default function install(kit) {
         ax: 0,
         sy: b,
       });
-      const m = PT["c-mel"];
-      plasters(
-        -150 - (1 - p) * 700 + m.x * 690,
-        H + 24 - m.y * 690 * b,
-        m.w * 690,
-        m.r,
-      );
       sprite("c-nagi", W + 96 + (1 - p) * 700, H + 24, 690, {
         ax: 1,
         sy: b,
@@ -492,7 +445,6 @@ export default function install(kit) {
         Math.cos(t * 0.1) * j * 0.6,
         j,
       );
-      aids("m-seed", s, 0.4, 0.5, dx, dy);
       fire(t);
       const m = PT.mouth,
         [mx, my] = at("m-seed", s, 0.4, 0.5, m.x, m.y),
@@ -611,8 +563,5 @@ export default function install(kit) {
       });
     },
   };
-  more({
-    ...kit,
-    collar,
-  });
+  more(kit);
 }

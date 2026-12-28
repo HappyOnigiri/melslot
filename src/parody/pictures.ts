@@ -45,9 +45,9 @@ export const picturesByTurn: Record<ParodyId, string[]> = {
   downhill: [
     "door",
     "duel nagi",
-    "drifta over driftb duel crowd",
+    "drifta over driftb crowd",
     "owan4 owan0 owan1 owan2 owan3 owan5 owan6 owan7 owan8 mel",
-    "gutter shout passbg carB away carA drifta",
+    "gutter shout passbg carB away carA",
     "arrive duo tofu",
   ],
   golden: [
@@ -72,7 +72,7 @@ export const picturesByTurn: Record<ParodyId, string[]> = {
     "pick open",
     "pen hand pen2",
     "clock hall grin0 grin3 grin1 grin2",
-    "door kime",
+    "door frame kime",
     "door cover",
   ],
   stick: [
@@ -108,6 +108,6 @@ export const picturesByTurn: Record<ParodyId, string[]> = {
     "field pluck startled",
     "field lead",
     "field charge",
-    "field feast",
+    "field feast before",
   ],
 };

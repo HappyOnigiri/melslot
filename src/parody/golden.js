@@ -25,7 +25,6 @@ export default function install(kit) {
     push,
     jolt,
     sprite,
-    crop,
     sub,
     tate,
     title,
@@ -529,46 +528,6 @@ export default function install(kit) {
   };
 
   // ---- 5G ----
-  // かじった瞬間と返すときはクリームが本人の左頬。5Gだけ左右が逆なので、
-  // 1344×756の原画から両頬の小片だけを入れ替える。輪郭、口、目、ピンには触れない。
-  function swap(axis, contour) {
-    const mask = new Path2D(contour);
-    mask.addPath(
-      new Path2D(contour),
-      new DOMMatrix([-1, 0, 0, 1, 2 * axis, 0]),
-    );
-    return {
-      axis,
-      mask,
-    };
-  }
-  const CREAM = {
-    "n-anpan": [
-      swap(
-        910,
-        "M855 321L858 310L870 312L873 321L887 328L887 338L869 339L859 331Z",
-      ),
-    ],
-    // 口角が上がっているので、小さいしずくは口から少し離す。
-    "n-smirk": [
-      swap(669, "M559 348L570 329L591 323L597 328L595 380L579 380L565 366Z"),
-      swap(674, "M594 321L600 314L606 314L606 326L598 326Z"),
-    ],
-  };
-  function cheek(k, s, fx, fy) {
-    pic(k, s, fx, fy);
-    const [x, y, z] = at(k, s, fx, fy, 0, 0);
-    for (const { axis, mask } of CREAM[k]) {
-      c.save();
-      c.translate(x, y);
-      c.scale((z * W) / 1344, (z * W) / 1344);
-      c.clip(mask);
-      c.translate(2 * axis, 0);
-      c.scale(-1, 1);
-      crop(k, [0, 0, 1, 1], 0, 0, 1344, 756);
-      c.restore();
-    }
-  }
   S.anpan = {
     tr: "soft",
     len: 1400,
@@ -585,7 +544,7 @@ export default function install(kit) {
       a(0, "hover", 0.8);
     },
     draw(t) {
-      cheek("n-anpan", push(t, 1.03, 1.11, 2400), 0.62, 0.45);
+      pic("n-anpan", push(t, 1.03, 1.11, 2400), 0.62, 0.45);
       embers(t, 20, VIO, 0.6);
       say("次は あんパンですよ。", t, {
         at: SOFT_END,
@@ -605,7 +564,7 @@ export default function install(kit) {
       a(0, "hover", 0.7);
     },
     draw(t) {
-      cheek("n-smirk", push(t, 1.05, 1.17, 2400), 0.5, 0.42);
+      pic("n-smirk", push(t, 1.05, 1.17, 2400), 0.5, 0.42);
       embers(t, 20, VIO, 0.6);
       say("あの クリームパンの ように……", t, {
         at: 40,

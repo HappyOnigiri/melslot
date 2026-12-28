@@ -201,7 +201,6 @@
     ],
     "points": {
       "card": { "x": 0.392, "y": 0.56, "h": 1.08 },
-      "m-boast": { "x": 0.501, "y": 0.455, "w": 0.046 },
       "mouth": { "x": 0.415, "y": 0.385 },
       "pinch": { "x": 0.386, "y": 0.205 },
       "lid": { "x": 0.2838, "y": 0.3105, "r": 0.0722, "a": -0.05 },
@@ -225,14 +224,7 @@
         "y": 0.3,
         "lead": [232, 415, 310],
         "heavy": [584, 470, 330]
-      },
-      "m-kneel": { "x": 0.507, "y": 0.415, "w": 0.042, "r": -0.12 },
-      "m-split": { "x": 0.5, "y": 0.83, "w": 0.062 },
-      "roof-trap": { "x": 0.322, "y": 0.43, "w": 0.03, "r": 0.03 },
-      "m-shock": { "x": 0.463, "y": 0.55, "w": 0.046, "r": 0.04 },
-      "m-side": { "x": 0.515, "y": 0.615, "w": 0.044, "r": 0.2 },
-      "m-seed": { "x": 0.336, "y": 0.635, "w": 0.034, "r": 0.05 },
-      "c-mel": { "x": 0.535, "y": 0.55, "w": 0.054, "r": 0.05 }
+      }
     },
     "pixel": [],
     "img": {
@@ -603,11 +595,7 @@
         ],
         "top": 0.6025,
         "l": [0.2438, 0.1077],
-        "r": [0.7562, 0.8919],
-        "pin": [
-          [0.4918, 0.1058],
-          [0.4929, 0.1135]
-        ]
+        "r": [0.7562, 0.8919]
       },
       "foot": {
         "u": 0.67,
@@ -658,11 +646,7 @@
         "y": [0.64286, 0.68651, 0.73479, 0.78836, 0.85053, 0.9213, 1.002],
         "top": 0.632,
         "l": [0.23, 0.1088],
-        "r": [0.769, 0.8916],
-        "pin": [
-          [0.4918, 0.108],
-          [0.4929, 0.1157]
-        ]
+        "r": [0.769, 0.8916]
       },
       "wall": { "x": [0.2535, 0.5005], "y": [0, 1] },
       "ride": {
@@ -792,7 +776,8 @@
       "open": "parody/notebook/open.webp",
       "pen": "parody/notebook/pen.webp",
       "pen2": "parody/notebook/pen2.webp",
-      "pick": "parody/notebook/pick.webp"
+      "pick": "parody/notebook/pick.webp",
+      "frame": "parody/notebook/frame.webp"
     },
     "sfx": {
       "whip": [[0, 14418], { "gain": 0.1778, "end": 460 }],
@@ -1113,7 +1098,8 @@
       "field": "parody/nantoka/field.webp",
       "lead": "parody/nantoka/lead.webp",
       "pluck": "parody/nantoka/pluck.webp",
-      "startled": "parody/nantoka/startled.webp"
+      "startled": "parody/nantoka/startled.webp",
+      "before": "parody/nantoka/before.webp"
     },
     "sfx": {
       "whip": [[0, 14418], { "gain": 0.1778, "end": 460 }],

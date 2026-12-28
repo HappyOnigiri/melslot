@@ -548,30 +548,19 @@ export default function install(kit) {
       );
     }
   }
-  // 原画は二人とも食べた後。衣と頬の小さなかけらだけ、各自の一口まで隠しておく。
-  // 座標は食事の原画（1730×974）に合わせ、寄りとともに動かす。
+  // 一口目までは、食べる前の口元を左右別々に重ねる。
   function crust(t, right) {
-    alpha(1 - eio(seg(t, -16, 56)), () => {
-      if (right) {
-        oval(1222, 681, 15, 15, "#fffdf8", null);
-        oval(1199, 701, 8, 8, "#fffdf8", null);
-        oval(1247, 717, 10, 10, "#fffdf8", null);
-        const edge =
-          "M1080 652Q1100 641 1119 653Q1143 641 1156 666Q1180 676 1180 707Q1193 708 1207 723";
-        path(edge + "L1212 759L1147 770L1094 726Z", "#eea344", null);
-        line(edge, "#573126", 5);
-        oval(1144, 685, 17, 10, "#ffd47c", null, 0, 0.65);
-      } else {
-        oval(557, 683, 14, 15, "#fffdf8", null);
-        oval(584, 696, 8, 8, "#fffdf8", null);
-        oval(528, 727, 10, 10, "#fffdf8", null);
-        const edge =
-          "M563 731Q567 712 585 705Q580 679 605 672Q623 644 655 650Q667 644 679 647";
-        path(edge + "L704 711L661 749L588 754Z", "#eea344", null);
-        line(edge, "#573126", 5);
-        oval(618, 689, 14, 9, "#ffd47c", null, 0, -0.72);
-      }
-    });
+    crop(
+      "before",
+      [right ? 0.5 : 0, 0, 0.5, 1],
+      right ? 986 : 433,
+      577,
+      346,
+      249,
+      {
+        a: 1 - eio(seg(t, -16, 56)),
+      },
+    );
   }
   const melBite = 298,
     nagiBite = 868,

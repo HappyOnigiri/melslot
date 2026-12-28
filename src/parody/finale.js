@@ -112,29 +112,6 @@ export default function install(kit) {
     });
   }
 
-  // 扉絵の鍔にある黒い菱形と白い縁。絵と同じ倍率と角度で剣の付け根へ載せる。
-  function guard(x, y, size, angle) {
-    c.save();
-    c.translate(x, y);
-    c.rotate(angle);
-    c.scale(size, size);
-    const diamond = (r) => [
-      [0, -r],
-      [r, 0],
-      [0, r],
-      [-r, 0],
-    ];
-    poly(diamond(1), {
-      fill: white,
-      edge: black,
-      ew: 0.17,
-    });
-    poly(diamond(0.53), {
-      fill: black,
-    });
-    c.restore();
-  }
-
   // 扉絵の二段組みの題字。「める」の下に剣の輪郭を通す。
   function masthead(t) {
     c.save();
@@ -334,7 +311,6 @@ export default function install(kit) {
         // 上に伸ばした指先を枠の中に残す。
         const dy = 13;
         pic("sweep", 1, 0.5, 0.5, 0, dy);
-        guard(674, 598 + dy, 10.5, 0.29);
         label("グアアアアア！！", 695, 730, 116, {
           font: "round",
           gap: 0.143,
@@ -362,7 +338,6 @@ export default function install(kit) {
     draw(t) {
       panel(() => {
         pic("arrival");
-        guard(580, 696, 13, 0.39);
         c.fillStyle = white;
         c.strokeStyle = black;
         c.lineWidth = 9;
@@ -475,17 +450,9 @@ export default function install(kit) {
     draw(t) {
       panel(
         () => {
-          const height = 844,
-            scale = height / H;
-          sprite("duel", 756, 19, height, {
+          sprite("duel", 756, 19, 844, {
             ay: 0,
           });
-          guard(
-            756 + (479 - W / 2) * scale,
-            19 + 116 * scale,
-            12 * scale,
-            -0.43,
-          );
         },
         1492,
         782,

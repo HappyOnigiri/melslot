@@ -4,7 +4,6 @@ export default function install(kit) {
     W,
     H,
     c,
-    PT,
     clamp,
     lerp,
     seg,
@@ -28,61 +27,6 @@ export default function install(kit) {
   // 5 甘党神拳。台本と、変えてはいけない所は PLAN.md にある
   const HOOK = 13.026; // 戦闘曲で、主旋律が高く伸びる8小節の頭（秒）
 
-  // ばんそうこう7枚。並びは北斗七星
-  const DIP = [
-    [-1, -0.62],
-    [-0.52, -0.44],
-    [-0.16, -0.16],
-    [0.2, 0.12],
-    [0.3, 0.62],
-    [0.92, 0.5],
-    [0.86, -0.02],
-  ];
-  // k は絵の名前。demo.json の points に、胸の中心 x・y、大きさ w、傾き r、横幅の縮み sx を書く
-  function aids(k, s, fx, fy, dx = 0, dy = 0) {
-    const p = PT[k];
-    if (!p) return;
-    const [x, y, z] = at(k, s, fx, fy, p.x, p.y);
-    plasters(x + dx, y + dy, p.w * W * z, p.r, p.sx);
-  }
-  // (x, y) を中心に、大きさ u で7枚を貼る。切り抜きの人物には直接使う
-  function plasters(x, y, u, r = 0, q = 1) {
-    DIP.forEach(([a, b], i) => {
-      const w = u * 0.4,
-        h = w * 0.36,
-        X = a * u * q,
-        Y = b * 0.8 * u;
-      c.save();
-      c.translate(
-        x + X * Math.cos(r) - Y * Math.sin(r),
-        y + X * Math.sin(r) + Y * Math.cos(r),
-      );
-      c.rotate(r);
-      c.scale(q, 1);
-      c.rotate([0.5, -0.4, 0.7, -0.2, 0.45, -0.55, 0.3][i]);
-      c.fillStyle = "rgba(60,30,20,.35)";
-      c.beginPath();
-      c.roundRect(-w / 2 + 2, -h / 2 + 4, w, h, h / 2);
-      c.fill();
-      c.fillStyle = "#e9b483";
-      c.strokeStyle = "#4d2a1c";
-      c.lineWidth = Math.max(1.5, u * 0.012);
-      c.beginPath();
-      c.roundRect(-w / 2, -h / 2, w, h, h / 2);
-      c.fill();
-      c.stroke();
-      c.fillStyle = "#d99a66";
-      c.fillRect(-w * 0.17, -h / 2, w * 0.34, h);
-      c.fillStyle = "#8a5736";
-      for (const m of [-0.33, -0.26, 0.26, 0.33])
-        for (const n of [-0.18, 0.18]) {
-          c.beginPath();
-          c.arc(m * w, n * h, Math.max(1, w * 0.016), 0, 7);
-          c.fill();
-        }
-      c.restore();
-    });
-  }
   // 衝撃の揺れ幅（時間とともに小さくなる）
   const swing = (t, a, d) => (t < 0 ? 0 : a * (1 - clamp(t / d)) ** 2);
   // 一枚絵を揺らして描く。揺れ幅 ax・ay のぶんだけ寄る先をずらし、絵の端が画面の内側に入らないようにする。
@@ -540,8 +484,6 @@ export default function install(kit) {
   more({
     ...kit,
     HOOK,
-    aids,
-    plasters,
     swing,
     shaken,
     RED,

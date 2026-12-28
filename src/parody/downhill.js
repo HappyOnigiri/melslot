@@ -23,7 +23,6 @@ export default function install(kit) {
     at,
     push,
     jolt,
-    crop,
     bake,
     put,
     sub,
@@ -197,43 +196,6 @@ export default function install(kit) {
     c.transform(1, slope / w, 0.03, 1, x, y);
     c.globalAlpha = 0.84;
     put(sign(), 0, 0, w, h);
-    c.restore();
-  };
-  // 並走の遠景でも、ナギ本人の右のこめかみに銀の交差ピンを2組見せる。
-  const pins = new Path2D(
-    "M814 309l5 6 M813 314l7 -3 M813 315l5 6 M812 320l7 -3",
-  );
-  const nagiPins = () => {
-    c.strokeStyle = "#142034";
-    c.lineWidth = 1.9;
-    c.stroke(pins);
-    c.strokeStyle = "#e2e8ef";
-    c.lineWidth = 0.96;
-    c.stroke(pins);
-  };
-  // 追走車の窓は車体だけの原画なので、並走中のナギを同じガラスの内側に置く。
-  const driver = new Path2D(
-    "M783 375Q785 358 808 347C796 307 815 286 834 287Q866 286 869 350L885 366Z",
-  );
-  const chase = () => {
-    c.save();
-    c.translate(997, 318);
-    c.rotate(-0.065);
-    c.scale(0.5, 0.5);
-    c.translate(-834, -330);
-    c.clip(driver);
-    crop(
-      "duel",
-      [780 / 1344, 285 / 756, 110 / 1344, 92 / 756],
-      780,
-      285,
-      110,
-      92,
-      {
-        a: 0.84,
-      },
-    );
-    nagiPins();
     c.restore();
   };
   // 題字は同じ仮想版面で組み、最後の M だけを独立して飛び込ませる。
@@ -486,7 +448,6 @@ export default function install(kit) {
         a: 0.32,
         step: 80,
       });
-      onCar("duel", s, 0.5, 0.55, dx, dy, nagiPins);
       // フロントが迫る音に合わせて光量を上げ、落ち着いたらグリルの輪郭を戻す。
       const flare = Math.exp(-(((t - lampAt - 240) / 130) ** 2));
       lamps(
@@ -613,7 +574,6 @@ export default function install(kit) {
     sign,
     onCar,
     sideSign,
-    chase,
     along,
   });
 }

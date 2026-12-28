@@ -235,19 +235,11 @@ export default function install(kit) {
           b = at("door", s, fx, fy, PT.gate[1][0], PT.gate[1][1]),
           w = b[0] - a[0],
           h = b[1] - a[1];
-        // ナギの手は元絵で左の戸枠にまたがっている。開くまでは同じ枠の上側で隠す。
+        // ナギの手は元絵で左の戸枠にまたがっている。開くまでは手のない戸枠を重ねる。
         const [left, top] = at("door", s, fx, fy, 0.224, 0.34);
-        crop(
-          "door",
-          [0.224, 0.125, 0.027, 0.164],
-          left,
-          top,
-          a[0] - left + 1,
-          h * 0.19,
-          {
-            a: 1 - seg(t, 176, 34),
-          },
-        );
+        crop("frame", [0, 0, 1, 1], left, top, a[0] - left + 1, h * 0.19, {
+          a: 1 - seg(t, 176, 34),
+        });
         c.save();
         c.beginPath();
         c.rect(a[0], a[1], w, h);

@@ -30,7 +30,6 @@ export default function install(kit) {
     title,
     nextTag,
     HOOK,
-    aids,
     swing,
     shaken,
     RED,
@@ -43,7 +42,6 @@ export default function install(kit) {
     streak,
     rays,
     share,
-    collar,
   } = kit;
   S.lid = {
     tr: "soft",
@@ -140,17 +138,8 @@ export default function install(kit) {
     draw(t) {
       const p = eo(seg(t, 40, 620)),
         [x, y] = jolt(t - 60, 16, 700);
-      const s = lerp(1.14, 1.24, eo(seg(t, 0, 1600))),
-        [dx, dy] = shaken(
-          "n-stance",
-          s,
-          0.5,
-          0.42,
-          x,
-          y,
-          swing(t - 60, 16, 700),
-        );
-      collar(s, 0.5, 0.42, dx, dy);
+      const s = lerp(1.14, 1.24, eo(seg(t, 0, 1600)));
+      shaken("n-stance", s, 0.5, 0.42, x, y, swing(t - 60, 16, 700));
       const F = ["255,84,16", "255,128,30", "255,176,60"];
       for (const q of [0.04, 0.96])
         flame(
@@ -179,7 +168,6 @@ export default function install(kit) {
     draw(t) {
       const s = lerp(1.02, 1.08, eo(seg(t, 0, 2600)));
       pic("roof-trap", s, 0.5, 0.5);
-      aids("roof-trap", s, 0.5, 0.5);
       embers(t, 60);
       heat(t, 0.8);
       say("フハハハハ！！\nこれで終わりだ！！", t, {
@@ -206,7 +194,6 @@ export default function install(kit) {
           lerp(0.5, m.y, q),
         ];
       pic("roof-trap", ...v);
-      aids("roof-trap", ...v);
       embers(t, 60);
       heat(t, 0.8);
       say("冥土のみやげに\n教えてやろう……", t, {
@@ -227,7 +214,6 @@ export default function install(kit) {
     draw(t) {
       const s = lerp(1.82, 2.14, eo(seg(t, 0, 1100)));
       pic("m-boast", s, 0.503, 0.24);
-      aids("m-boast", s, 0.503, 0.24);
       fire(t);
       say("名前なら……", t, {
         at: 145,
@@ -436,17 +422,16 @@ export default function install(kit) {
       a(200, "hitC", 0.8);
     },
     draw(t) {
-      const s = lerp(1.05, 1.13, eo(seg(t, 0, 1400))),
-        [x, y] = shaken(
-          "m-shock",
-          s,
-          0.5,
-          0.4,
-          Math.sin(t * 0.09) * 5,
-          Math.cos(t * 0.11) * 3,
-          5,
-        );
-      aids("m-shock", s, 0.5, 0.4, x, y);
+      const s = lerp(1.05, 1.13, eo(seg(t, 0, 1400)));
+      shaken(
+        "m-shock",
+        s,
+        0.5,
+        0.4,
+        Math.sin(t * 0.09) * 5,
+        Math.cos(t * 0.11) * 3,
+        5,
+      );
       speed(t, {
         dir: -1,
         n: 16,
@@ -540,7 +525,6 @@ export default function install(kit) {
           swing(u, 24, 420) + 22,
         ),
         [X, Y] = at("m-side", s, 0.45, 0.36, m.x, m.y);
-      aids("m-side", s, 0.45, 0.36, dx, dy);
       streak(u, "m-side", s, 0.45, 0.36, dx, dy);
       if (t > MILK)
         speed(t, {

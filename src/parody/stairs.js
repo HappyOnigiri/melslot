@@ -116,27 +116,6 @@ export default function install(kit) {
     pic(k, s, fx, fy, x - x0, y - y0);
   };
 
-  // 小さく写るナギの、銀の交差ピン。絵の中の (u,v) に上下2組
-  const pins = (list, z = 5) =>
-    list.forEach(([u, v]) => {
-      const x = u * W,
-        y = v * H;
-      for (const [col, w] of [
-        [INK, 3.6],
-        ["#c3ccda", 1.7],
-      ]) {
-        c.strokeStyle = col;
-        c.lineWidth = w;
-        c.lineCap = "round";
-        c.beginPath();
-        c.moveTo(x - z, y - z * 0.45);
-        c.lineTo(x + z, y + z * 0.5);
-        c.moveTo(x - z, y + z * 0.5);
-        c.lineTo(x + z, y - z * 0.45);
-        c.stroke();
-      }
-    });
-
   /* ---------- 自作の字と図形 ---------- */
   // 「ゴ」。角を段々に刻んだ石の板として描く。100×100 の枠
   const GO = [
@@ -440,7 +419,6 @@ export default function install(kit) {
     cam(s, 0.5, 0.3, x, y, () => {
       put(bake("flat hall", W, H, () => pic("hall", 1)));
       flow("hall", PT.hall, t * 0.00016);
-      pins(PT.hall.pin);
     });
     lit(() =>
       glow(
@@ -581,7 +559,6 @@ export default function install(kit) {
     edge,
     cam,
     shot,
-    pins,
     bub,
     ARROW,
     SLIDE,
