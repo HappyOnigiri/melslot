@@ -182,7 +182,13 @@ test("描画を失っても文字で見出しを続け、復帰後の見出し�
       const key = "WEBGL_lose_context";
       const lost = Reflect.get(window, key) ?? gl?.getExtension(key);
       Reflect.set(window, key, lost);
-      lost[call]();
+      // The browser allows restoration only after handling context loss.
+      return new Promise<void>((resolve) => {
+        const event =
+          call === "loseContext" ? "webglcontextlost" : "webglcontextrestored";
+        gl!.canvas.addEventListener(event, () => resolve(), { once: true });
+        lost[call]();
+      });
     }, action);
   await context("loseContext");
   await context("restoreContext");
