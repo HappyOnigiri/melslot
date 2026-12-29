@@ -1,19 +1,46 @@
 import { sheetFace } from "../expression.ts";
-import { scenePicture } from "../scene-loading.ts";
+import { pictureFile, scenePicture } from "../scene-loading.ts";
 import { format, signed, type Score } from "./score.ts";
+
+type Picture = HTMLImageElement | ImageBitmap;
+
+// Decoding an <img> alone still lets Chrome decode WebP again at PNG export.
+async function picture(path: string): Promise<Picture> {
+  try {
+    return await createImageBitmap(await pictureFile(path, "high"));
+  } catch {
+    const image = scenePicture(path);
+    await image.decode();
+    return image;
+  }
+}
 
 // Both sizes use the same design. Only the full preview needs a PNG.
 export async function card(score: Score, thumbnail = false) {
   const logo = scenePicture("assets/loading-logo.svg");
-  const snapshot = scenePicture("assets/live-snapshot.webp");
-  const { player, mood, text } = score.line;
-  const face = scenePicture("assets/" + sheetFace(player, mood).art + ".webp");
-  await Promise.all([
+  const { player, mood } = score.line;
+  const [snapshot, face] = await Promise.all([
+    picture("assets/live-snapshot.webp"),
+    picture("assets/" + sheetFace(player, mood).art + ".webp"),
     logo.decode(),
-    snapshot.decode(),
-    face.decode(),
     document.fonts.ready,
   ]);
+  try {
+    return draw(score, thumbnail, logo, snapshot, face);
+  } finally {
+    if ("close" in snapshot) snapshot.close();
+    if ("close" in face) face.close();
+  }
+}
+
+function draw(
+  score: Score,
+  thumbnail: boolean,
+  logo: HTMLImageElement,
+  snapshot: Picture,
+  face: Picture,
+) {
+  const { player, mood, text } = score.line;
   const cv = document.createElement("canvas");
   cv.width = thumbnail ? 320 : 1200;
   cv.height = thumbnail ? 180 : 675;
@@ -60,7 +87,7 @@ export async function card(score: Score, thumbnail = false) {
     c.fillText(s, x, y);
   };
   const pic = (
-    im: HTMLImageElement,
+    im: Picture,
     x: number,
     y: number,
     w: number,
@@ -210,7 +237,7 @@ export async function card(score: Score, thumbnail = false) {
     554 + crop.left,
     380 + crop.top,
     crop.width,
-    (crop.width * face.naturalHeight) / face.naturalWidth,
+    (crop.width * face.height) / face.width,
   );
   c.restore();
   box(561, 454, 86, 32, hue, 16);

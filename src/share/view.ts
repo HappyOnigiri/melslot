@@ -36,6 +36,22 @@ export function ticket(s: GameState) {
  <span><small>${amount.length > 10 ? "" : "累計収支　"}${amount}</small>結果を投稿</span><i>${x}</i></button>`;
 }
 
+// Encode off the input handler while keeping a self-contained download URL.
+function png(canvas: HTMLCanvasElement) {
+  return new Promise<string>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) return reject(Error("PNG"));
+      const reader = new FileReader();
+      reader.onload = () =>
+        typeof reader.result === "string"
+          ? resolve(reader.result)
+          : reject(Error("PNG"));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    }, "image/png");
+  });
+}
+
 function preview(result: Score, dialog: DataDialog, settings: boolean) {
   dialog(
     "投稿プレビュー",
@@ -91,9 +107,10 @@ function preview(result: Score, dialog: DataDialog, settings: boolean) {
   const image = element(HTMLImageElement, "#shareImage"),
     link = element(HTMLAnchorElement, "#shareSave");
   void card(result)
-    .then((canvas) => {
+    .then(async (canvas) => {
       if (!image.isConnected) return;
-      const url = canvas.toDataURL("image/png");
+      const url = await png(canvas);
+      if (!image.isConnected) return;
       image.src = url;
       link.href = url;
       image.hidden = link.hidden = false;

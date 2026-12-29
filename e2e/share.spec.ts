@@ -72,6 +72,11 @@ test("第3停止後に液晶で1000Gを一度だけ祝い、投稿には収支�
   await page.click("#lowerPanel");
   await expect(prompt).toContainText("すごーい！1000G達成！");
   await expect(prompt).toHaveCSS("opacity", "1");
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toDataURL = () => {
+      throw Error("投稿画像は同期で書き出さない");
+    };
+  });
   await prompt.click();
   const text = await page.locator("#shareText").innerText();
   expect(text).toContain("総回転数　1,000G");
