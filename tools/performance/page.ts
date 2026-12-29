@@ -363,6 +363,12 @@ export async function play({
     if (over) {
       let completed = 0;
       for (const selector of buttons ?? []) {
+        // The casino simulates six histories before it can offer a seat.
+        while (
+          document.querySelector("#shopScreen .prepare") &&
+          performance.now() < end
+        )
+          await wait(100);
         const button = document.querySelector(selector);
         const modal = dialog();
         if (

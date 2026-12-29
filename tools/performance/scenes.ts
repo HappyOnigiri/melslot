@@ -13,7 +13,8 @@ import { lengths } from "../../src/engine/parody-lengths.ts";
 import { progress, unlockGames } from "../../src/skills/progress.ts";
 import { initial, roles } from "../../src/engine/game.ts";
 import { wager } from "../../src/engine/medals.ts";
-import { unlockMedals } from "../../src/prizes/collection.ts";
+import { prizes } from "../../src/prizes/catalog.ts";
+import { exchange, unlockMedals } from "../../src/prizes/collection.ts";
 import type { Flag, GameState } from "../../src/engine/types.ts";
 import { enterBonus } from "../../e2e/bonus-entry.ts";
 
@@ -113,6 +114,14 @@ function lastPayout() {
   while (seed.s.left > roles.bell[1]) played(seed, "bell");
   seed.debug.payNote = 500;
   return seed;
+}
+function shopVisit(target: "strategy" | "ticket") {
+  const seed = game({ coins: 2000000, totalOut: 1999500 });
+  for (const item of prizes) {
+    if (item.id === target) break;
+    assert(exchange(seed.s, item.id));
+  }
+  return queue(seed, "miss");
 }
 function autoSpin() {
   const seed = game({ games: 6000, at: 1 });
@@ -362,6 +371,47 @@ export const scenes: Scene[] = [
       "#commit",
       "#ok",
     ],
+  },
+  {
+    id: "strategy",
+    label: "攻略冊子の交換と閲覧",
+    levers: 1,
+    seed: () => shopVisit("strategy"),
+    buttons: [
+      "#shop",
+      "[data-item=strategy]",
+      "#buy",
+      "#commit",
+      "#readClose",
+      "#ok",
+    ],
+  },
+  {
+    id: "casino",
+    label: "チケット交換から裏カジノの台選びと着席",
+    levers: 1,
+    seed: () => shopVisit("ticket"),
+    buttons: [
+      "#shop",
+      "[data-item=ticket]",
+      "#buy",
+      "#commit",
+      "#respond",
+      '[data-k="0"]',
+      '[data-seat="2"]',
+      "#sit",
+    ],
+  },
+  {
+    id: "share",
+    label: "1000G達成から投稿画像のプレビュー",
+    levers: 1,
+    seed: () => {
+      const seed = game({ games: 999, talks: { last: 998, recent: [] } });
+      progress(seed.s).introduced = true;
+      return queue(seed, "miss");
+    },
+    buttons: ["#sharePrompt", "#shareClose"],
   },
   {
     id: "album",
