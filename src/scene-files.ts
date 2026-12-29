@@ -69,6 +69,7 @@ const selectors: ((s: GameState) => SceneFiles | undefined)[] = [
     const cue = practiceDisplay(s);
     if (!s.parody && cue && inPractice(cue))
       return practiceFiles[cue.course?.previous ? "guitar" : "drum"];
+    return undefined;
   },
 ];
 
