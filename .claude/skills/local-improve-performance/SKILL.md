@@ -19,7 +19,7 @@ description: melslot のゲーム全体のパフォーマンスを再測定し�
   追加前に測れなかった場面は既存場面と分けて報告する。
 - 作業ごとに `tmp/` 配下に専用フォルダーを作る。
   以下の `out` は変更前後と試行ごとに新しい保存先にする。
-  端末、画質、負荷、ブラウザ、CPU の減速倍率、計測コードの版を残す。手元の計測は重い処理と並行させない。
+  端末、画質、負荷、並列数、ブラウザ、CPU の減速倍率、計測コードの版を残す。手元の計測中は計測以外の重い処理を避ける。
 
 ## 全場面を測る
 
@@ -51,20 +51,28 @@ npm run perf -- --merge "$out/actions"
 
 ### 手元の Mac で両画質と自動調整を比べる
 
+変更前・修正後とも、手元の全場面計測は試行ごとに4並列で実行する。
+場面を4分割し、分割ごとに保存先を分ける。負荷変動の試験は `linger` を含む分割でのみ行う。
+
 ```sh
-npm run perf:slow -- --phones mid,old --qualities high,light,auto \
-  --loads steady --out "$out/steady"
-npm run perf:slow -- --scenes linger --phones mid --qualities auto \
-  --loads busy --costs "$out/steady" --out "$out/busy"
+printf '%s\n' 1 2 3 4 | xargs -P 4 -n 1 sh -ec '
+  dir="$1/shard-$2"
+  npm run perf:slow -- --shard "$2/4" --phones mid,old \
+    --qualities high,light,auto --loads steady --out "$dir/steady"
+  if [ -f "$dir/steady/linger.costs.json" ]; then
+    npm run perf:slow -- --scenes linger --phones mid --qualities auto \
+      --loads busy --costs "$dir/steady" --out "$dir/busy"
+  fi
+' sh "$out"
 ```
 
 - [端末の定義](/tools/performance/device.ts) に沿い、まず mid の高画質と old の軽量を評価する。
   同じ端末の high と light も比較し、端末差と画質差を分ける。
   軽量で重い場面は entry でも調べる。
   発熱時は hot、省電力時は saver を追加する。
-- live.md と live.json の場面・条件の組を一覧と突き合わせる。
+- 4分割すべての live.md と live.json の場面・条件の組を一覧と突き合わせる。
   エラー、描画量不明、欠測を成功に含めず、原因を直して該当条件を再測定する。
-  長時間になる場合は `--scenes` で分割し、保存先も分ける。
+  中断時は取得済みの結果を残し、未測定の条件だけを `--scenes` などで指定して最大4並列で別の保存先に補う。
   描画変更後は古い costs を使わない。
 - 平均55fps以上、最も遅い1秒で30fps以上、GPU による落ちが5%以下を60Hzでの目安にする。saver は上限30fps。auto は最高画質の割合、低下・復帰回数、負荷解消後の戻りと往復も確認する。高画質設定でも内部解像度が変わり得るので、画質低下による速度差を処理の改善に数えない。
 
