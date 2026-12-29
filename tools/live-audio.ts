@@ -49,7 +49,7 @@ export function liveAudio(): Plugin {
           const { stdout } = await run("python3", ["tools/private-assets.py"], {
             cwd: root,
           });
-          logger.info("音源を更新しました: " + stdout.trim(), {
+          logger.info("素材を更新しました: " + stdout.trim(), {
             timestamp: true,
           });
           return true;
@@ -60,7 +60,7 @@ export function liveAudio(): Plugin {
               ? String(error.stderr).trim()
               : "";
           logger.error(
-            "音源を更新できませんでした: " + (detail || String(error)),
+            "素材を更新できませんでした: " + (detail || String(error)),
             { timestamp: true },
           );
           return false;
@@ -73,7 +73,10 @@ export function liveAudio(): Plugin {
         const restored = await restore();
         busy = false;
         // The restored files are still being reported. Reload once after them.
-        if (restored) return schedule();
+        if (restored) {
+          changed = true;
+          return schedule();
+        }
         if (!changed || closed) return;
         changed = false;
         server.environments.client.hot.send({ type: "full-reload", path: "*" });

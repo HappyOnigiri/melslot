@@ -5,7 +5,7 @@
 
 ## ゲームだけを作る
 
-Git の管理ファイル、[復元済みの非公開音源](/docs/testing.md#非公開音源の準備)、Node.js 24 があれば、リポジトリのルートで次の手順を実行できます。
+Git の管理ファイル、[復元済みの非公開音源](/docs/testing.md#非公開素材の準備)、Node.js 24 があれば、リポジトリのルートで次の手順を実行できます。
 
 1. `npm ci` で依存関係を入れます。
 2. `npm run portable` で `standalone/melslot.html` を作ります。
@@ -15,7 +15,7 @@ Web 配信用には `npm run build:production` で `dist/` を作れます。
 `npm run build` は開発用の `dist-local/` も作ります。
 いずれも録画や映像編集は行いません。
 
-画像や動画は `public/`、遊技中の音は [非公開リポジトリから復元した音源パック](/docs/testing.md#非公開音源の準備)を使います。
+画像や動画は `public/`、遊技中の音は [非公開リポジトリから復元した音源パック](/docs/testing.md#非公開素材の準備)を使います。
 単体 HTML にはボーナスの 5 曲も別々のパックとして組み込まれます。曲ごとの対応はメニューの「著作権・クレジット」で確認できます。
 画像の再生成や原本のダウンロードは不要です。
 `assets/source/` の[音源原本](/assets/source/README.md)を使うのは曲や効果音を再パックするときだけです。
@@ -28,7 +28,7 @@ Linux では `npx playwright install --with-deps chromium` で Chromium を導�
 筐体のモデルを変えたときは、[筐体の描画に使う道具](/docs/cabinet.md#形を変えて描き直す)も要ります。
 macOS などでは Docker を起動しておきます。撮影には依存関係と同じバージョンの
 Playwright の Linux コンテナを使います。
-[非公開音源](/docs/testing.md#非公開音源の準備)を復元してから、リポジトリのルートで実行します。
+[非公開音源](/docs/testing.md#非公開素材の準備)を復元してから、リポジトリのルートで実行します。
 
 ```sh
 make introduction-movie

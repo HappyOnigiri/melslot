@@ -15,6 +15,7 @@ import { test, type TestContext } from "node:test";
 import { createServer } from "vite";
 import { liveAudio } from "../tools/live-audio.ts";
 
+const picture = "public/scene.webp";
 const bank = "assets/cabinet.sfx";
 const song = "public/audio/normal.mp3";
 
@@ -35,7 +36,8 @@ async function workspace(t: TestContext, follow: boolean) {
     git(dir, "init", "--quiet");
   }
   const publish = (text: string) => {
-    for (const name of [bank, song]) writeFileSync(join(source, name), text);
+    for (const name of [bank, song, picture])
+      writeFileSync(join(source, name), text);
     git(source, "add", ".");
     git(source, "commit", "--quiet", "--no-verify", "-m", text);
     return git(source, "rev-parse", "HEAD");
@@ -50,7 +52,7 @@ async function workspace(t: TestContext, follow: boolean) {
 
   const first = publish("first");
   pin(first);
-  for (const name of [bank, song])
+  for (const name of [bank, song, picture])
     copyFileSync(join(source, name), join(root, name));
 
   const before = process.env.MELSLOT_AUDIO_PIN;
@@ -102,6 +104,7 @@ await test("音源の版が変わると、復元してからページを1回だ�
   await until(() => work.reloads() > 0);
   assert.equal(work.read(bank), "second");
   assert.equal(work.read(song), "second");
+  assert.equal(work.read(picture), "second");
   await quiet();
   assert.equal(work.reloads(), 1);
 });
@@ -114,11 +117,13 @@ await test("未公開の音源は上書きせず、元に戻すと新しい版�
   await quiet();
   assert.equal(work.read(bank), "unpublished");
   assert.equal(work.read(song), "first");
+  assert.equal(work.read(picture), "first");
   work.write(bank, "first");
   // The files are replaced one by one. The page reloads after the last one.
   await until(() => work.reloads() > 1);
   assert.equal(work.read(bank), "second");
   assert.equal(work.read(song), "second");
+  assert.equal(work.read(picture), "second");
 });
 
 await test("npm run dev では復元せず、手元の音源の変更だけを反映する", async (t) => {

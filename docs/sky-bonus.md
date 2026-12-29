@@ -113,7 +113,7 @@ SKY BONUS では当たる時刻を先に決め、音と絵の両方をその時�
 打ち上げるゲームの停止音は、止めたリールの筒に100枚以上の玉があるかどうかで2種類に分かれます。
 
 曲は専用の「STAR MINE」で、払い出しから「空へ解き放て」に替わります。
-曲は [zone-score.ts](/src/zone-score.ts)、打音は [sound-inputs.ts](/tools/sound-inputs.ts) で管理し、どちらも[非公開の音源](/docs/testing.md#非公開音源の準備)のパックに入れます。
+曲は [zone-score.ts](/src/zone-score.ts)、打音は [sound-inputs.ts](/tools/sound-inputs.ts) で管理し、どちらも[非公開の音源](/docs/testing.md#非公開素材の準備)のパックに入れます。
 
 ## 画面の作り
 

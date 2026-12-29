@@ -32,3 +32,16 @@ __pycache__/
 *.score
 *.sfx
 .vercel
+*.parody
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.avif
+*.gif
+*.ico
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.mkv
