@@ -34,11 +34,13 @@ export async function historyForVisit(active: () => boolean) {
         if (data.floor) resolve({ ...data.floor, day: localDay() });
         else reject();
       };
-      host.onerror = host.onmessageerror = (event) => {
+      function failed(event: Event) {
         event.preventDefault();
         finish();
         reject();
-      };
+      }
+      host.onerror = failed;
+      host.onmessageerror = failed;
       host.postMessage(id);
     });
   } catch {
