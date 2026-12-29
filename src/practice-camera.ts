@@ -1,5 +1,7 @@
 import { $ } from "./dom.ts";
 import { asset } from "./files.ts";
+import { practiceFiles } from "./scene-files.ts";
+import { scenePicture } from "./scene-loading.ts";
 import { practiceTake, type PracticeRows } from "./practice-takes.ts";
 import "./styles/practice-camera.css";
 import "./styles/practice-detail.css";
@@ -10,6 +12,7 @@ const panel = $("panel");
 let current: HTMLElement | undefined;
 let owner: object | undefined;
 let rolling = false;
+let hands: HTMLImageElement | undefined;
 
 // Both reactions come from one rehearsal still. Request it once even on
 // a practice run with no red lamps, before the course is known on screen.
@@ -83,6 +86,12 @@ function closeUp(rows: PracticeRows) {
   }
   if (color !== "blue") {
     const detail = layer("detail");
+    // Freeze the choice at the stop. A late download must not change the
+    // picture halfway through the cut.
+    if (hands?.complete && hands.naturalWidth) {
+      detail.dataset.hands = "";
+      detail.style.setProperty("--take-hands", 'url("' + hands.src + '")');
+    }
     if (color === "green" && player === "drum") detail.append(layer("pad"));
     detail.append(crop("instrument"));
     if (color === "red") detail.append(crop("hand"));
@@ -113,10 +122,17 @@ export function showPracticeCamera(
   const landed = rolling && step === undefined;
   rolling = !!rows && step !== undefined;
   if (!rows || calm || document.hidden || panel.open) {
+    hands = undefined;
     clear();
     return;
   }
-  if (step !== undefined) preparePortrait();
+  if (step !== undefined) {
+    preparePortrait();
+    const player = rows.previous ? "guitar" : "drum";
+    const path = practiceFiles[player].pictures.hands;
+    if (hands?.src !== new URL(asset(path), document.baseURI).href)
+      hands = scenePicture(path, "low");
+  }
   if (step === undefined && !landed) return;
   if (current && step === 0) {
     // Match the eyes with the underlying room before lifting the cut.

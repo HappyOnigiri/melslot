@@ -53,10 +53,21 @@
     transparent 78%
   );
 }
+/* The high-resolution files cover the middle half of the original width
+   for drums and the right half shifted left by 1/16 for guitar. Both start
+   a quarter of the way down. Keep the original coordinates for the lenses. */
+.practice-detail[data-hands] {
+  --hands-position: 50% 100%;
+  --hands-size: 50% 75%;
+}
+.practice-take[data-player="guitar"] .practice-detail[data-hands] {
+  --hands-position: 87.5% 100%;
+}
 .practice-crop {
   position: absolute;
   inset: 0;
-  background: var(--take-photo) center/cover;
+  background: var(--take-hands, var(--take-photo))
+    var(--hands-position, center) / var(--hands-size, cover) no-repeat;
   transform-origin: 0 0;
   transform: translate(var(--take-x), var(--take-y)) scale(var(--take-scale));
 }
@@ -65,7 +76,8 @@
 .practice-pad {
   position: absolute;
   inset: 0;
-  background: var(--take-photo) center/cover;
+  background: var(--take-hands, var(--take-photo))
+    var(--hands-position, center) / var(--hands-size, cover) no-repeat;
   mask-image: linear-gradient(transparent 83%, #000 91% 97%, transparent);
   transform-origin: 0 0;
   transform: translate(-145%, -132.4%) scale(2.83);

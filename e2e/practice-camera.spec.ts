@@ -169,7 +169,9 @@ for (const game of [5, 12]) {
         );
         await expect(shot.locator(".practice-hand .practice-crop")).toHaveCSS(
           "background-image",
-          game < 8 ? /\/assets\/practice[.]webp/ : /\/assets\/frets[.]webp/,
+          game < 8
+            ? /\/assets\/practice-hands[.]webp/
+            : /\/assets\/frets-hands[.]webp/,
         );
         await expect(page.locator("#practiceResult")).toContainText(
           game < 8 ? "今のすごい！" : "鳥肌立った！",
@@ -377,12 +379,12 @@ test("読み込みが遅い赤も従来の絵で演奏。途中で届いても�
     resume();
   }
 });
-test("表情の画像が壊れていても元の手元と相方の一言を保ち、次の回転を受け付ける", async ({
+test("表情と手元の画像が壊れていても元の手元と相方の一言を保ち、次の回転を受け付ける", async ({
   page,
 }) => {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
-  await page.route("**/assets/rehearsal.webp", (route) =>
+  await page.route(/\/assets\/(rehearsal|practice-hands)\.webp$/, (route) =>
     route.fulfill({ contentType: "image/webp", body: "invalid" }),
   );
   const request = page.waitForResponse("**/assets/rehearsal.webp");

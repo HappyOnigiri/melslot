@@ -60,8 +60,8 @@ function closeUp([x, y, scale]: Portrait, target: number) {
 let detail: HTMLImageElement | undefined;
 let partner: HTMLElement | undefined;
 
-// The new artwork is composed at the final framing. Blend it over both
-// lenses only in the last part of the push, when their faces line up.
+// Bring in the close-up before the enlarged wide shot loses its detail.
+// Keep moving towards the final framing while the two pictures overlap.
 function revealDetail(
   picture: HTMLImageElement,
   move: number,
@@ -81,13 +81,13 @@ function revealDetail(
   if (!animate || !image.complete || !image.naturalWidth) return;
   image.animate(
     [
-      { opacity: 0, transform: "scale(.91)" },
+      { opacity: 0, transform: "scale(.9)" },
       { opacity: 1, transform: "scale(1)" },
     ],
     {
       id: "st-detail",
-      delay: 180,
-      duration: 80,
+      delay: 105,
+      duration: 75,
       easing: "ease-out",
       fill: "backwards",
     },

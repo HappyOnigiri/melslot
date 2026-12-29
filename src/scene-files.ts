@@ -1,6 +1,7 @@
 import { nextParody, type ParodyId } from "./engine/parody.ts";
 import { curtains, curtainIds, premieres, premiereIds } from "./premiere.ts";
 import { latest } from "./engine/results.ts";
+import { inPractice, practiceDisplay } from "./engine/practice.ts";
 import { approachingShrine } from "./engine/shrine.ts";
 import type { GameState } from "./engine/types.ts";
 import library from "./parody/library.json" with { type: "json" };
@@ -8,6 +9,10 @@ import { planScenes, type SceneFiles } from "./scene-loading.ts";
 
 export const shrineFiles = {
   pictures: { house: "assets/shrine.webp", mel: "assets/shrine-miko.webp" },
+};
+export const practiceFiles = {
+  drum: { pictures: { hands: "assets/practice-hands.webp" } },
+  guitar: { pictures: { hands: "assets/frets-hands.webp" } },
 };
 export const climbFiles = {
   bitmap: true,
@@ -60,6 +65,11 @@ const selectors: ((s: GameState) => SceneFiles | undefined)[] = [
       ? curtainFiles
       : undefined,
   (s) => (!s.parody && s.mode === "rush" ? premiereFiles : undefined),
+  (s) => {
+    const cue = practiceDisplay(s);
+    if (!s.parody && cue && inPractice(cue))
+      return practiceFiles[cue.course?.previous ? "guitar" : "drum"];
+  },
 ];
 
 export function upcoming(s: GameState) {
