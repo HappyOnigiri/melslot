@@ -173,6 +173,31 @@ test("怪しいチケットの交換、案内の再開、フロア選択、台�
   await expect(page.locator("#coins")).toHaveText(String(played.coins));
 });
 
+test("台の準備中に戻って別のフロアに入ると、後から選んだ履歴だけを保存する", async ({
+  page,
+}) => {
+  const s = wallet(3000000);
+  exchange(s, "ticket");
+  unlock(s);
+  await seedSave(page, { s, sound: false }, 0.98);
+  await page.goto(productionURL);
+  await page.click("#shop");
+  await page.click("#enterCasino");
+  await expect(page.locator(".pick")).toHaveCount(3);
+  await page.evaluate(() => {
+    const press = (selector: string) =>
+      document.querySelector<HTMLButtonElement>(selector)!.click();
+    press('[data-k="0"]');
+    press("#backPage");
+    press('[data-k="1"]');
+  });
+  await expect(page.locator("[data-seat]")).toHaveCount(6, { timeout: 15000 });
+  const casino = (await savedGame(page)).casino!;
+  expect(casino.inside).toBe(1);
+  expect(casino.floors[0]).toBeNull();
+  expect(casino.floors[1]?.seats).toHaveLength(6);
+});
+
 test("旧版で裏カジノ左上のオートボタンを押した後のセーブから遊技を再開できる", async ({
   page,
 }) => {

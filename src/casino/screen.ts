@@ -3,15 +3,9 @@ import { $, element, type Action } from "../dom.ts";
 import type { GameState } from "../engine/types.ts";
 import { asset } from "../files.ts";
 import { showShop } from "../prizes/screen.ts";
-import {
-  admit,
-  checkFloor,
-  leave,
-  prepareFloor,
-  sit,
-  unlock,
-} from "./floors.ts";
+import { admit, checkFloor, leave, sit, unlock } from "./floors.ts";
 import { finished, floors, rateOf } from "./rules.ts";
+import { historyForVisit } from "./history.ts";
 import { guide, foyer, hall } from "./view.ts";
 
 interface Host {
@@ -106,7 +100,7 @@ export function installCasino(host: Host) {
     if (!f) {
       const active = () =>
         panel.open && root.isConnected && state() === s && c.inside === k;
-      void prepareFloor(active).then((fresh) => {
+      void historyForVisit(active).then((fresh) => {
         if (!fresh || !active() || sync()) return;
         c.floors[k] = fresh;
         selected[k] = 0;
